@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-5.4",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-5.4",
+  "impact": 0,
+  "reasoning": "Compared with synchronously verifying that referenced entity IDs exist, importing those entities does not distinguish a retried checkout submission from a new purchase. Both options validate references; neither defines a checkout idempotency key, unique transaction identity, duplicate-order detection or payment deduplication. Order creation and payment execution remain separate behavior in architecture/services/order.md and architecture/services/payment.md, with redelivery and retry concerns described by architecture/adr/7-saga-and-retry-policy.md. The imported entities shown in diagrams/services/orderDomainModel.hyl do not establish a uniqueness constraint on checkout attempts. Therefore ADR-6 has no foreseeable direct impact on recording exactly one valid order and avoiding a duplicate charge in S-5.4."
+}

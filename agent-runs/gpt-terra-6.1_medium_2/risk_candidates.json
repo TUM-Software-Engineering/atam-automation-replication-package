@@ -1,0 +1,99 @@
+{
+  "candidates": [
+    {
+      "decision_id": "ADR-2",
+      "refinements": [
+        {
+          "refinement_id": "RF-2.1",
+          "sensitivity_point_ids": [
+            "SP-2-2.3"
+          ]
+        },
+        {
+          "refinement_id": "RF-5.1",
+          "sensitivity_point_ids": [
+            "SP-2-5.2"
+          ]
+        }
+      ]
+    },
+    {
+      "decision_id": "ADR-4",
+      "refinements": [
+        {
+          "refinement_id": "RF-2.1",
+          "sensitivity_point_ids": [
+            "SP-4-2.3"
+          ]
+        },
+        {
+          "refinement_id": "RF-5.2",
+          "sensitivity_point_ids": [
+            "SP-4-5.4",
+            "SP-4-5.5",
+            "SP-4-5.6"
+          ]
+        }
+      ]
+    },
+    {
+      "decision_id": "ADR-7",
+      "refinements": [
+        {
+          "refinement_id": "RF-2.1",
+          "sensitivity_point_ids": [
+            "SP-7-2.3"
+          ]
+        },
+        {
+          "refinement_id": "RF-5.2",
+          "sensitivity_point_ids": [
+            "SP-7-5.4",
+            "SP-7-5.5",
+            "SP-7-5.6"
+          ]
+        },
+        {
+          "refinement_id": "RF-8.1",
+          "sensitivity_point_ids": [
+            "SP-7-8.1"
+          ]
+        }
+      ]
+    },
+    {
+      "decision_id": "ADR-8",
+      "refinements": [
+        {
+          "refinement_id": "RF-2.1",
+          "sensitivity_point_ids": [
+            "SP-8-2.1",
+            "SP-8-2.2",
+            "SP-8-2.3"
+          ]
+        },
+        {
+          "refinement_id": "RF-5.1",
+          "sensitivity_point_ids": [
+            "SP-8-5.1"
+          ]
+        },
+        {
+          "refinement_id": "RF-5.2",
+          "sensitivity_point_ids": [
+            "SP-8-5.6"
+          ]
+        },
+        {
+          "refinement_id": "RF-8.1",
+          "sensitivity_point_ids": [
+            "SP-8-8.1"
+          ]
+        }
+      ]
+    }
+  ],
+  "not_analyzed": [
+    "ADR-6"
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.1",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.1",
+  "impact": 1,
+  "reasoning": "Compared with the considered alternative of the services sharing one database, which is the option whose coupling would most affect recovery in this scenario: the chosen option lets a failed service instance be restarted or redeployed and scaled without coordinating with other services, so recovery within 5 minutes and routing to healthy instances do not depend on another service's schema or migration state. Under a shared database, the schema coupling in ADR-4 would make such recovery depend on other contexts. The effect is small: the scenario stimulus is a single instance failure, and the corpus does not document replication, failover or health-check mechanisms for the database or the services, so the routing and recovery behaviour is largely determined by other decisions (notably ADR-8, Dapr service invocation). The corpus also records a negative effect that works against the measure: each service may use a different stack, which increases the operations effort and could slow manual intervention. This is not applied as a separate rating, because the consequence is not described as affecting recovery time in the corpus. Net effect: a small positive impact."
+}

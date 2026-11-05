@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-8.2",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-8.2",
+  "impact": 0,
+  "reasoning": "Compared with direct HTTP or gRPC plus broker clients, Dapr adds a container per application instance but does not prescribe a minimum replica count or keep extra application replicas alive when traffic drops. The scenario's quantitative criterion concerns services with more than two active instances remaining below 10% load for over 30 minutes. Neither ADR-8 nor the component documentation defines the downscaling controller, its utilization metric, or a policy that differs between the alternatives. Absolute resource cost per replica may be higher with a sidecar, but that alone does not demonstrate a different outcome against the specified idle-instance criterion. No foreseeable net effect on this particular scale-down requirement is established, hence 0. Sources: architecture/adr/8-use-dapr.md; architecture/component-diagram.md; diagrams/componentInteraction.hyl; requirements/atam-scenarios.md, SC2."
+}

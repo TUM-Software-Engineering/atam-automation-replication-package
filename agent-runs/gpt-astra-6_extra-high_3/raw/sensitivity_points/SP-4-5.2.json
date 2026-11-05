@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.2",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.2",
+  "impact": 0,
+  "reasoning": "Compared with the shared-database alternative considered in ADR-4, separate persistence does not by itself change how product-page composition handles the stipulated unavailability of the Review service. The alternative still has separate application services. Review imports user and product references, while Catalog, ShoppingCart and the checkout saga have no documented runtime dependence on Review (architecture/services/review.md; diagrams/services/reviewDomainModel.hyl; architecture/checkout.md; diagrams/component.hyl). Those dependency directions help isolate the outage in either persistence alternative. Database ownership would matter for a shared-database failure or resource contention, but neither is specified here. No gateway partial-response or frontend degradation behavior follows from ADR-4, so its impact on this exact scenario is 0; this does not establish that graceful degradation is implemented."
+}

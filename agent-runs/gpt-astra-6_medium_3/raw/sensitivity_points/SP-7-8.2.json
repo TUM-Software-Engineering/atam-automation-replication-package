@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-8.2",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-8.2",
+  "impact": 0,
+  "reasoning": "Compared with orchestration or bounded retries, choreography supplies no autoscaling policy. The overnight load reduction does not itself imply persistent failures or a retry backlog, so no directional effect on removing underutilized instances within thirty minutes is established (architecture/adr/7-saga-and-retry-policy.md)."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-2.2",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-2.2",
+  "impact": 1,
+  "reasoning": "Compared with a central orchestrator, event choreography avoids a dedicated coordination hop or dependency in the checkout saga, potentially helping the checkout interaction. Completion still depends on local transactions and event delivery, and the documentation does not establish that confirmation waits for these steps; the effect on the stated API timing is therefore limited. See architecture/adr/7-saga-and-retry-policy.md and architecture/checkout.md."
+}

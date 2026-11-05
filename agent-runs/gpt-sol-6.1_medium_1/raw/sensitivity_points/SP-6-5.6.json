@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-5.6",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-5.6",
+  "impact": 0,
+  "reasoning": "Compared with synchronous foreign-ID verification, imported entities may be stale, but neither option coordinates an order/payment rollback. In this scenario payment confirmation fails after workflow initiation; compensation is specified separately in architecture/checkout.md and ADR-7. ADR-6 determines relation validation rather than failure completion, so no foreseeable direct change in the 100% final-outcome measure is established."
+}

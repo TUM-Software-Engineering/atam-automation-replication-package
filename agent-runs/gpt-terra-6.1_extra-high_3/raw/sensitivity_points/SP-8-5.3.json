@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.3",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.3",
+  "impact": 0,
+  "reasoning": "Compared with direct HTTP or gRPC plus broker libraries, Dapr provides logical service discovery, but the ADR does not describe detecting a failed rollout, version-aware traffic shifting, or rollback. No foreseeable effect on the specified deployment response is established (architecture/adr/8-use-dapr.md)."
+}

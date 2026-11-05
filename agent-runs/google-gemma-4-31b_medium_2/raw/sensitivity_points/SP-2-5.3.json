@@ -1,0 +1,7 @@
+{
+	"id": "SP-2-5.3",
+	"decision_id": "ADR-2",
+	"scenario_id": "S-5.3",
+	"impact": 0,
+	"reasoning": "Compared with REST, the use of GraphQL does not impact the process of halting a rollout and shifting traffic to a stable version during a failed deployment."
+}

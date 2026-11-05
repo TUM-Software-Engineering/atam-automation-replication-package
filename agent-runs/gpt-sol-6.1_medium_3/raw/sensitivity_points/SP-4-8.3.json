@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-8.3",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-8.3",
+  "impact": 2,
+  "reasoning": "Compared with a shared database, private databases remove a shared persistence coupling and ADR-4 explicitly allows each service to scale independently. Catalog search uses its own PostgreSQL persistence while Payment owns MongoDB (architecture/services/catalog.md; architecture/services/payment.md; architecture/component-diagram.md), allowing the search hotspot to receive capacity without scaling payment. This directly supports the scenario; no deployment scaling rules or measured two-minute response are documented."
+}

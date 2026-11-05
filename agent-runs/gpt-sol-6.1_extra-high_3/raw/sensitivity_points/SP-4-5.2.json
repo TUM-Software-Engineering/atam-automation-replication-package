@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.2",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.2",
+  "impact": 0,
+  "reasoning": "Compared with the considered shared-database alternative, ADR-4 does not establish a different outcome for the specified Review service outage. architecture/services/review.md and diagrams/services/reviewDomainModel.hyl locate reviews and their imported user/product references in Review; diagrams/component.hyl shows the service boundaries. Owning a separate database protects other services from Review-specific persistence changes or incidents, but the scenario does not state that shared database failure or contention caused the outage. The service could remain separately callable even with a shared database. Whether the product page hides reviews and completes successfully depends on frontend/gateway failure handling, which ADR-4 does not specify. Independent database ownership therefore cannot be credited with the required graceful degradation in this particular failure scenario."
+}

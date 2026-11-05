@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-2.1",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-2.1",
+  "impact": 0,
+  "reasoning": "Compared with the considered alternative 'retry failed steps up to n times, and treat exhaustion as an unrecoverable failure' (the alternative whose retry behaviour differs most from the chosen one under load), ADR-7 has no foreseeable impact on the peak-time product search (S-2.1: 500-800ms average, p95 at most 2s, error rate below 1% at 5-10x Black Friday load). ADR-7 scopes the choreographed, indefinitely retried saga to the checkout/buy process (order, inventory, discount, payment, shipment, invoice; architecture/checkout.md, architecture/adr/7-saga-and-retry-policy.md). Search is a read path and is not a saga step, so neither the chosen choreography nor the indefinite retries lie on its response path, and the choice between choreography and orchestration is likewise irrelevant to it. The corpus is silent on the architecture of the search path itself (no search service or search component is documented under architecture/), so the analysis cannot confirm which components serve the search request. The only plausible indirect effect, retries adding load to a saturated service during peak traffic, applies to saga steps that the corpus does not link to search, so it is not counted here."
+}

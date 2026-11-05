@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.1",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.1",
+  "impact": 1,
+  "reasoning": "Compared with a shared database, independent service databases limit a single database failure from directly taking down every context and permit independent deployment and scaling; this modestly supports recovery, while instance routing and redundancy are not specified by this ADR."
+}

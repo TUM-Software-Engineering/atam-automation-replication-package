@@ -1,0 +1,7 @@
+{
+	"id": "SP-6-5.4",
+	"decision_id": "ADR-6",
+	"scenario_id": "S-5.4",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternative of sending a synchronous request to the owning service to verify each referenced entity ID: ADR-6 only governs how the Order service (and other services) check that referenced foreign entities such as users, addresses, coupons, shipment methods and product variant versions exist, by importing them from creation events (architecture/services/order.md). The scenario's measure, exactly one order and no duplicate charge when a customer resubmits during high latency, depends on duplicate detection or idempotency of order placement and of the payment step, which neither option provides: both options would equally accept a second, valid order request referencing the same existing entities. The corpus documents no idempotency key or duplicate-submit handling, and the redelivery concern comes from ADR-7 and ADR-8, not ADR-6. A minor indirect effect exists: local validation avoids synchronous calls during order creation, so under high latency the order mutation responds faster and slightly reduces the UI delay that prompts retries, whereas the alternative would lengthen it; conversely, ADR-6's temporary inconsistencies concern stale or deleted referenced entities, not duplicate orders. These effects do not change whether a duplicate order or charge occurs, so the decision has no foreseeable impact on this scenario."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-5.1",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-5.1",
+  "impact": 1,
+  "reasoning": "Compared with synchronous owner validation, already imported entities permit dependent relation creation while the owner is unavailable, limiting propagation of an instance failure. This modestly supports availability, but healthy-instance routing and recovery within five minutes are not supplied by entity imports (architecture/adr/6-check-entity-consistency.md; architecture/services/order.md)."
+}

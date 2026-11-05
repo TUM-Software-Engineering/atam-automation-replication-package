@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-8.1",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-8.1",
+  "impact": 1,
+  "reasoning": "Compared with the considered alternative of synchronously querying entity owners on relation creation, local imports let added cart/order capacity validate already imported references without generating a matching increase in validation requests to User, Catalog and other owners. The concrete imported references are documented in architecture/services/shoppingcart.md, architecture/services/order.md and their domain-model sources. This reduces one source of amplified dependency load when customer transactions rise tenfold, supporting independent capacity growth. Import delivery and storage still consume resources, and ADR-6 explicitly says total communication can increase for entities referenced less than once; it supplies no reference-frequency measurements or new-instance import readiness procedure. Horizontal scaling and the two-minute recovery target depend mainly on deployment capacity and communication infrastructure, which this decision does not select. The net contribution is therefore small and does not prove that the flash-sale measures are met."
+}

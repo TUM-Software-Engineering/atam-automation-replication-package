@@ -1,0 +1,7 @@
+{
+	"id": "SP-7-2.3",
+	"decision_id": "ADR-7",
+	"scenario_id": "S-2.3",
+	"impact": -1,
+	"reasoning": "Compared with the considered alternative of orchestration and bounded retries: choreography makes identifying the specific bottleneck in the distributed checkout process more difficult than a central orchestrator would, as the process state is fragmented across services. Additionally, the policy of indefinite retries can exacerbate a performance regression by creating a 'retry storm' that adds further load to a saturated service, which hurts the stability and potentially delays mitigation. While monitoring will still detect the regression, the response time to identify the root cause and mitigate the impact is negatively affected."
+}

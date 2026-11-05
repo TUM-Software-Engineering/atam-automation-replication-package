@@ -1,0 +1,86 @@
+[
+  {
+    "id": "SP-7-2.1",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-2.1",
+    "impact": 0,
+    "reasoning": "Compared with orchestration and bounded retries, checkout coordination has no foreseeable effect on product search performance."
+  },
+  {
+    "id": "SP-7-2.2",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-2.2",
+    "impact": -1,
+    "reasoning": "Compared with orchestration, choreography and indefinite retries avoid a central call but can add event hops and keep retrying; this can hurt checkout latency, though transient effects are mitigable."
+  },
+  {
+    "id": "SP-7-2.3",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-2.3",
+    "impact": 0,
+    "reasoning": "Compared with orchestration and bounded retries, the coordination choice does not specify latency monitoring or rollback, so no foreseeable impact."
+  },
+  {
+    "id": "SP-7-5.1",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-5.1",
+    "impact": 0,
+    "reasoning": "Compared with orchestration and bounded retries, the saga choice does not determine instance failover; no foreseeable impact."
+  },
+  {
+    "id": "SP-7-5.2",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-5.2",
+    "impact": 0,
+    "reasoning": "Compared with orchestration, choreography avoids a single coordinator dependency, but this scenario concerns the non-critical review service, so no foreseeable impact."
+  },
+  {
+    "id": "SP-7-5.3",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-5.3",
+    "impact": 0,
+    "reasoning": "Compared with orchestration and bounded retries, the decision does not specify deployment rollout or rollback behavior, so no foreseeable impact."
+  },
+  {
+    "id": "SP-7-5.4",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-5.4",
+    "impact": -1,
+    "reasoning": "Compared with orchestration and bounded retries, choreography requires consumers to tolerate duplicate event delivery and indefinite retries can repeat work; idempotency can mitigate duplicate order or charge risk."
+  },
+  {
+    "id": "SP-7-5.5",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-5.5",
+    "impact": 0,
+    "reasoning": "Compared with orchestration and bounded retries, checkout coordination does not specify inventory concurrency controls; no foreseeable impact."
+  },
+  {
+    "id": "SP-7-5.6",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-5.6",
+    "impact": -1,
+    "reasoning": "Compared with orchestration, distributed choreography leaves services temporarily inconsistent during saga and compensation, hurting the requirement for fully confirmed or rolled-back outcomes; compensation mitigates it."
+  },
+  {
+    "id": "SP-7-8.1",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-8.1",
+    "impact": -1,
+    "reasoning": "Compared with orchestration and bounded retries, indefinite retries against overloaded services can add load during a surge; retry behavior is mitigable but may impede recovery."
+  },
+  {
+    "id": "SP-7-8.2",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-8.2",
+    "impact": 0,
+    "reasoning": "Compared with orchestration and bounded retries, checkout saga coordination has no foreseeable impact on scaling resources down."
+  },
+  {
+    "id": "SP-7-8.3",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-8.3",
+    "impact": 0,
+    "reasoning": "Compared with orchestration, choreography removes a coordinator dependency but does not itself define independent scaling; no foreseeable impact."
+  }
+]

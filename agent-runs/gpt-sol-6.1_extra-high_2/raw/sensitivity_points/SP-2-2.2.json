@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-2.2",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-2.2",
+  "impact": 1,
+  "reasoning": "Compared with the considered REST alternative, GraphQL can return precisely the cart and related checkout information needed for a step in one client request instead of requiring client-side composition of several resource responses (architecture/adr/2-use-graphql-api-gateway.md; architecture/services/frontend.md). This modestly supports the one-second interaction target. It does not collapse the Dapr calls shown in diagrams/component.hyl or the local transactions and event propagation described in architecture/checkout.md into one backend operation. Those backend costs remain, so the gain is rated small rather than sufficient to establish the latency target."
+}

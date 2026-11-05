@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-2.2",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-2.2",
+  "impact": -1,
+  "reasoning": "Compared with the considered shared-database alternative, ADR-4 prevents joins and transactions across contexts, so obtaining and confirming a checkout step cannot use one database operation over cart, order, inventory and payment state. diagrams/component.hyl shows Order invoking several services, and architecture/checkout.md describes separate local commits and event propagation. This adds coordination and data-composition work to a one-second interaction budget. Imported local copies and event-based relation checks documented in ADR-6 reduce many synchronous lookups, and independent storage avoids shared-database contention. The remaining latency disadvantage is rated modest and feasible to mitigate rather than asserting a measured deadline miss."
+}

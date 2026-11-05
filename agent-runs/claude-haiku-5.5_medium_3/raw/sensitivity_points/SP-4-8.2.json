@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-8.2",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-8.2",
+  "impact": 0,
+  "reasoning": "Compared with the considered alternative of one prescribed stack for all services (the alternative that makes the largest difference here), the chosen option has no net foreseeable impact on the scale-down measure (no service with more than 2 active instances at less than 10% load for more than 30 minutes). Supporting effect: ADR-4 states that a service can be scaled without coordinating with other services, so each service's instance count can be reduced on its own schedule, and a scale-down in one context does not wait for or affect others. Negative effect: each service chooses its own language and framework, so the scale-down mechanics (readiness, graceful shutdown and drain, metrics) must be configured and kept correct per stack; ADR-4 lists this multiplication of operations effort as a consequence, and a single prescribed stack would allow one configuration to be reused. These effects roughly cancel out for this scenario. The shared-database alternative makes less difference here, because the scenario measures application instances, not database capacity. The corpus does not document the autoscaling mechanism or its policy (only NFR-5.2 and the scenario require it), so the rating rests on ADR-4's independence property and the consequences it lists, not on any documented scale-down configuration."
+}

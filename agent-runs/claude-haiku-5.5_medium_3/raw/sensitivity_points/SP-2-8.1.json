@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-8.1",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-8.1",
+  "impact": 0,
+  "reasoning": "Compared with the considered alternative of REST, which has the largest difference in this scenario because of browser caching of read responses: the GraphQL gateway has partly offsetting effects on the flash-sale surge (10x users, capacity scales up, core journeys stay available). Supporting effect: GraphQL lets the client fetch and combine data in one request, which reduces round trips and backend calls per browse, search and checkout journey, and the client selects only the fields it needs, which reduces payload size under load. Hurting effect: the ADR documents REST as good for browser caching and lists no such benefit for GraphQL, so product browsing and search reads may reach the services more often under a surge, and the gateway, which is the single entry point on every request, must be scaled as well. The ADR does not address scaling of the gateway itself, and the corpus does not describe query-cost limits or caching for the GraphQL endpoint, so no further effect is inferred. Capacity scaling in this scenario is mainly determined by the per-service scaling enabled by the service-owned databases and Dapr decisions (ADR-4, ADR-8), which the gateway choice does not change. The net effect is small and roughly balanced, so the impact is rated 0; the caching drawback is feasible to mitigate with a caching layer, which would move the rating toward 1."
+}

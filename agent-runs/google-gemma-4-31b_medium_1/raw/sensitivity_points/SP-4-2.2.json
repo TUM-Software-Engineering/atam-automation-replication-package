@@ -1,0 +1,7 @@
+{
+	"id": "SP-4-2.2",
+	"decision_id": "ADR-4",
+	"scenario_id": "S-2.2",
+	"impact": 1,
+	"reasoning": "Compared with the alternative of a shared database: by ensuring that the cart and checkout services have their own dedicated databases, the system avoids the resource contention and lock-wait issues typical of a shared database architecture, especially during periods of high activity. This supports the requirement for response times under 1s. While other factors also influence latency, avoiding a shared database bottleneck is a distinct advantage."
+}

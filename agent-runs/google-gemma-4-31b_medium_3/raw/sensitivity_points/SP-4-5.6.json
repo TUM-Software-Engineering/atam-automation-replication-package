@@ -1,0 +1,7 @@
+{
+	"id": "SP-4-5.6",
+	"decision_id": "ADR-4",
+	"scenario_id": "S-5.6",
+	"impact": -1,
+	"reasoning": "Compared with the considered alternative of using a shared database, the decision to have service-owned databases removes the possibility of using ACID transactions to ensure atomicity across the order and payment contexts. This makes achieving the 'Data Integrity & Consistency' goal in S-5.6 harder, as the system must rely on application-level coordination (e.g., a Saga pattern) to handle partial failures. However, this negative effect is feasible to mitigate, as specifically addressed by the implementation of compensating transactions and retry policies in ADR-7."
+}

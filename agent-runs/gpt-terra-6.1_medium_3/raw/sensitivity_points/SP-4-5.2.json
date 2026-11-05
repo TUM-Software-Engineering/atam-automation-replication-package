@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.2",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.2",
+  "impact": 1,
+  "reasoning": "Compared with a shared database, separate persistence reduces coupling between review and other contexts, supporting isolation. Graceful degradation still depends on how the gateway and clients handle an unavailable review service; database separation alone does not guarantee it."
+}

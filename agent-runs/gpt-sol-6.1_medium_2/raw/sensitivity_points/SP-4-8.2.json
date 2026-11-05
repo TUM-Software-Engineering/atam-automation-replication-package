@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-8.2",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-8.2",
+  "impact": 1,
+  "reasoning": "Compared with the considered shared-database alternative: independent service and persistence ownership allows capacity to be reduced for lightly loaded contexts without coordinating the capacity or migration requirements of all services (architecture/adr/4-service-autonomy.md). This is a small enabling benefit for reducing overnight resources. Per-service stacks and two database technologies also increase operational complexity, and owned stores can impose their own resource floors; no such floors are specified. More importantly, ADR-4 supplies no utilization metrics or downscale policy. The net architectural support is positive but limited, and the rule concerning replicas below ten-percent load for thirty minutes is not demonstrated."
+}

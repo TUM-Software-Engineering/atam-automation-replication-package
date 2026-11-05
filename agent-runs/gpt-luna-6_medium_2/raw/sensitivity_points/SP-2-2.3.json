@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-2.3",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-2.3",
+  "impact": 1,
+  "reasoning": "Compared with REST, the considered alternative with the largest difference for this checkout-latency regression scenario: GraphQL lets the frontend combine data from backend services in one request and request only needed fields, which can reduce sequential client round trips and overfetching when checkout latency rises. The benefit is limited because GraphQL does not provide the monitoring, rollback, or service-level bottleneck mitigation required by the scenario, and its gateway and resolver work may still contribute latency; the overall support is therefore small."
+}

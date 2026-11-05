@@ -1,0 +1,7 @@
+{
+	"id": "SP-4-5.1",
+	"decision_id": "ADR-4",
+	"scenario_id": "S-5.1",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternative of one prescribed stack with service-owned databases, which makes the largest difference in this scenario: the choice of stack has no foreseeable effect on whether traffic is routed to healthy instances after one instance fails. Dapr addresses services by application id, handles service discovery, and determines delivery retries and redelivery for every language stack (ADR-8), so the per-stack cost that ADR-4 names for cross-cutting concerns is avoided for communication and delivery. Each service's database is external to its instances, so a crashed instance loses no data under either option, and owned versus shared databases do not change this scenario. The costs ADR-4 records, multiplied build, upgrade and operations effort, affect maintenance and manual intervention, while S-5.1 requires recovery without manual intervention (NFR-2.3). The corpus does not describe how failed instances are replaced, and nothing in it ties that mechanism to a particular stack, so no difference is attributed to it. Net effect: no foreseeable impact on the reliability of this scenario."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-5.5",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-5.5",
+  "impact": 0,
+  "reasoning": "Compared with REST, GraphQL does not change ownership or atomic reservation of inventory. architecture/services/inventory.md and diagrams/services/inventoryDomainModel.hyl place ProductItem reservation in Inventory, and architecture/checkout.md triggers it after order creation. The API choice supplies neither locking nor a freshness bound; therefore it has no foreseeable differential effect on avoiding oversell or reflecting sales within thirty seconds."
+}

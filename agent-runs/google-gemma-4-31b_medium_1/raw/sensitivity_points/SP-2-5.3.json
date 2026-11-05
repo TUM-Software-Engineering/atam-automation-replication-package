@@ -1,0 +1,7 @@
+{
+	"id": "SP-2-5.3",
+	"decision_id": "ADR-2",
+	"scenario_id": "S-5.3",
+	"impact": 0,
+	"reasoning": "The ability to halt a rollout and shift traffic back to a stable version depends on the deployment strategy (e.g., Blue-Green, Canary) and the monitoring tools used, not on whether the API gateway uses GraphQL, REST, or gRPC Web. The choice of API technology does not introduce or mitigate risks associated with the deployment process itself."
+}

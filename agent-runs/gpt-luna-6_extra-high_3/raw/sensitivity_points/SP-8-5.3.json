@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.3",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.3",
+  "impact": 0,
+  "reasoning": "Compared with direct HTTP or gRPC plus broker clients, Dapr does not define rollout halting or traffic shifting for a faulty application version. Those deployment controls are outside the decision, so there is no foreseeable impact."
+}

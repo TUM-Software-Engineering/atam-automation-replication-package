@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-8.3",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-8.3",
+  "impact": 0,
+  "reasoning": "Compared with central orchestration of checkout, choreography changes checkout coordination but does not define the search service scaling boundary or resource policy for a search-only hotspot. See architecture/adr/7-saga-and-retry-policy.md."
+}

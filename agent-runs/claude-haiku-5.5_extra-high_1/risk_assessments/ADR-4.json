@@ -1,0 +1,19 @@
+[
+  {
+    "id": "RA-4-5.2",
+    "decision_id": "ADR-4",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-4-5.4",
+      "SP-4-5.5",
+      "SP-4-5.6"
+    ],
+    "risk_level": 2,
+    "description": "Each service commits only its own local state, so the order record, the stock reservation, the payment and the shipments are not changed in one transaction, and the outcome of a checkout depends on event consumers reacting to each other. Three paths can leave partial or duplicated state against the requirement of one valid order per checkout, no duplicate charge, and every affected transaction ending fully confirmed or fully rolled back. (1) Under contention for the last units, Order records each attempt as PLACED before Inventory reserves stock, and a failed reservation is published as inventory/product-item/reservation-failed, which no documented service consumes, so excess orders can stay PLACED without a documented rejection or backorder. (2) When payment capture fails after shipments were created on payment-enabled, Inventory releases the items on payment-failed, but no documented service cancels the shipments or changes the order status, and order-compensation/created has no documented consumer. (3) A repeated checkout submission or a redelivered event can create a second order or a second payment, and the corpus documents no idempotency key, duplicate check or unique constraint for this.",
+    "reasoning": "RF-5.2 requires one valid order per checkout, no duplicate charges, 100% of affected transactions ending fully confirmed or fully rolled back, and inventory reflected within 30 seconds. ADR-4 accepts that there are no transactions spanning contexts and that consistency is eventual (ADR-4 consequences), so the three sensitivity points are negative: no single commit can change order, stock and payment state together, and the saga becomes the only convergence mechanism. The documented convergence is incomplete on the paths the scenarios stimulate. Order's documented status is PLACED only, and Order subscribes to no reservation, payment-processed or payment-failed event, so no documented event moves an order to confirmed or rolled back. S-5.5 reaches the reservation-failed path directly, so excess orders are likely to stay PLACED. Under S-5.6, checkout.md creates shipments and sends inventory to fulfilment on payment-enabled, before payment-processed; domain-model.md states that payment completes before shipping, so the corpus is inconsistent on this point, and a capture failure leaves shipments in place. Mitigating decisions: ADR-7 provides the convergence mechanism (choreography, final-failure events and compensating actions), but its documented reactions cover only inventory release on discount and payment failures and order compensation on shipment failure. ADR-8 redelivery addresses lost events, not duplicates, and ADR-7 requires consumers to tolerate redelivery without documenting how. The compensation gaps partly lie in ADR-7's saga design, but ADR-4 is the reason the saga must carry these state changes: a shared database could commit order and stock, or order and payment, in one transaction. Because the gaps lie on paths the stated stimuli trigger, closer monitoring alone is not enough, so the requirement is likely violated unless the gaps are addressed. The corpus does not quantify the 30-second freshness target and does not document how duplicate checkouts are detected.",
+    "mitigating_decision_ids": [
+      "ADR-7",
+      "ADR-8"
+    ]
+  }
+]

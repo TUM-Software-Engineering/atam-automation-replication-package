@@ -1,0 +1,7 @@
+{
+	"id": "SP-7-5.2",
+	"decision_id": "ADR-7",
+	"scenario_id": "S-5.2",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternative of orchestration (the alternative with the largest difference for checkout coordination): in S-5.2 the review service becomes unavailable during a promotional peak, and browse, cart and checkout must continue. According to architecture/checkout.md, the buy saga involves only Order, Inventory, Discount, Payment, Shipment and Invoice; ShoppingCart and Return are side subscribers. The review service (architecture/services/review.md) takes part in no saga step and subscribes only to user/user/created and catalog/product-variant/created; it publishes no event that the checkout consumes. Neither choreography nor orchestration would add a dependency of checkout on reviews, and the indefinite-retry policy applies to saga steps, not to the product-detail review lookup. The degradation of the page (hiding reviews) is determined by other decisions, such as the gateway and frontend handling of a failed review query, not by the coordination and retry policy of the checkout. A small indirect effect exists (indefinite retries add load to saturated services at peak, and no coordinator is a single point of failure), but it concerns checkout services, not the review outage, so there is no foreseeable impact on this scenario."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-8.2",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-8.2",
+  "impact": 1,
+  "reasoning": "Compared with the considered alternative of sending a synchronous request to the owning service to verify each referenced entity, the chosen option supports scaling down, but only slightly. Creating a relation needs no call to the owning service, so an owner can be scaled down overnight without its remaining instances also having to answer validation requests from several other services. Against this, every consuming service keeps imported copies and must process the creation and deletion events of other services, so consumers scaled down to fewer instances may work through these events more slowly, and delayed events cause temporary inconsistencies, as ADR-6 accepts. The corpus does not document autoscaling rules, instance limits, or whether a consumer may scale to zero. Overnight validation traffic is small under either option, so the difference for the 10% load measure is small, and scaling is mainly governed by ADR-4 (independent scaling of services) and ADR-8 (Dapr platform). Net effect: small positive."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.6",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.6",
+  "impact": -1,
+  "reasoning": "Compared with direct HTTP or gRPC plus broker clients, Dapr makes pub/sub delivery and redelivery behavior dependent on the platform and configured component. If that path is unavailable or delayed, the failure and compensation events can be delayed too, extending partial state; the event path can be operated and monitored, but the ADR does not guarantee atomic rollback."
+}

@@ -1,0 +1,17 @@
+[
+	{
+		"id": "RA-6-5.2",
+		"decision_id": "ADR-6",
+		"refinement_id": "RF-5.2",
+		"sensitivity_point_ids": [
+			"SP-6-5.6"
+		],
+		"risk_level": 2,
+		"description": "When the payment fails after the order workflow has started, in particular after payment/payment/payment-enabled, the order lives on as imported copies in other services. Invoice, Shipment and Return hold their own copies of the Order (from order/order/created and from the saga event payloads), and the invoice and the shipments are created from those copies. Under ADR-6, these copies change only when an event reaches them. The documented design has no event that carries the rollback to them: only Inventory consumes payment/payment/payment-failed, the Order service does not subscribe to it, and Order publishes no event for a rejected or rolled-back order. The affected transaction then ends neither fully confirmed nor fully rolled back. The invoice and shipments stay in place, and Return still holds the order as a valid one that a customer could reference for a return. In addition, references that Order checks against imported copies that are stale or never updated, such as PaymentInformation or an archived address whose event is delayed, are only found to be invalid in later saga steps. This makes mid-workflow payment or shipment failures, which need such rollbacks, happen more often.",
+		"reasoning": "The refinement requires that 100% of affected transactions end fully confirmed or fully rolled back, and that no partial order states remain. Because of ADR-6, rolling back a failed order means reaching every imported copy of it by event, and ADR-6 bases imports on creation events. The documented compensation (the failure model in architecture/checkout.md, following ADR-7) covers only Inventory releasing the product items on payment-failed. Invoice, Shipment, Return and Order have no documented subscription to payment-failed and no documented rollback event, so their copies do not converge to the rolled-back state. ADR-6 accepts temporary inconsistency, but here the inconsistency is permanent. Payment failures and provider timeouts are a normal occurrence under the scenario's incident conditions, so the requirement is likely to be violated for every transaction whose payment fails after payment-enabled. ADR-7 softens the impact in part. It defines failure events and local compensation by the affected participants, its indefinite retries keep transient faults from aborting forward steps, and the stock release runs on Inventory's local data. ADR-8's pub/sub redelivery would make an event eventually reach every service that subscribes to it, so the inconsistency would stay temporary for any copy that is subscribed. Neither decision documents compensation for the imported order copies. ADR-7's choreography also stores no overall process state, so no component notices that copies were left behind (ADR-7 itself notes that checking failure paths requires inspecting all participants). ADR-4 rules out a cross-context transaction that could cover the copies. The main cause lies in the saga's compensation design (ADR-7), but ADR-6 multiplies the copies that must be rolled back. The gap is in the documented event contracts of several services, not in an implementation detail, so the risk is high.",
+		"mitigating_decision_ids": [
+			"ADR-7",
+			"ADR-8"
+		]
+	}
+]

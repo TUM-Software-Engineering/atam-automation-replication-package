@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-2.2",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-2.2",
+  "impact": -1,
+  "reasoning": "Compared with direct HTTP or gRPC calls and broker clients, the documented Dapr sidecar sits on synchronous service calls, including gateway forwarding and order-service dependencies, adding processing to cart and checkout interactions. This may consume part of the one-second latency budget; the magnitude is not documented and can be mitigated through performance measurement and capacity tuning."
+}

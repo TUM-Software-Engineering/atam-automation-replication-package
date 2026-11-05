@@ -1,0 +1,7 @@
+{
+	"id": "SP-6-5.3",
+	"decision_id": "ADR-6",
+	"scenario_id": "S-5.3",
+	"impact": 0,
+	"reasoning": "Compared with the alternative of synchronous requests, this decision on entity consistency does not have a foreseeable impact on the process of halting a rollout and shifting traffic to a stable version."
+}

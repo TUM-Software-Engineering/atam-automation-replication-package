@@ -1,0 +1,86 @@
+[
+  {
+    "id": "SP-6-2.1",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-2.1",
+    "impact": 0,
+    "reasoning": "Compared with synchronous requests to the owning service, imports affect cross-service relation creation; this scenario searches existing products. No validation call on the search path is documented, so no foreseeable response-time impact is established."
+  },
+  {
+    "id": "SP-6-2.2",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-2.2",
+    "impact": 2,
+    "reasoning": "Compared with synchronously requesting validation from the owning service, checking imported entities avoids network round trips on relation creation. ShoppingCart validates product variants using catalog events, and Order imports several referenced entities. This supports response targets, although delayed events can leave imports stale or incomplete."
+  },
+  {
+    "id": "SP-6-2.3",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-2.3",
+    "impact": 0,
+    "reasoning": "Compared with synchronous validation requests, imports change a possible latency source but do not specify detection, diagnosis, rollback or mitigation of a regression. No foreseeable impact on the stated times follows."
+  },
+  {
+    "id": "SP-6-5.1",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-5.1",
+    "impact": 1,
+    "reasoning": "Compared with synchronous validation requests to the owning service, previously imported entities let a receiving service create relations without depending on that owner being reachable. This can limit an owner instance failure's impact, but does not route traffic or establish recovery timing, and depends on imported data being available."
+  },
+  {
+    "id": "SP-6-5.2",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-5.2",
+    "impact": 0,
+    "reasoning": "Compared with synchronous validation requests, imports remove dependencies when relations are created. Review imports users and variants; shopping and checkout are not documented as validating Review-owned entities. The decision does not specify hiding reviews or handling failed Review reads, so no foreseeable impact is established."
+  },
+  {
+    "id": "SP-6-5.3",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-5.3",
+    "impact": 0,
+    "reasoning": "Compared with synchronous validation requests, entity imports do not provide deployment error detection, halting, rollback or traffic shifting. No foreseeable effect on these measures is established."
+  },
+  {
+    "id": "SP-6-5.4",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-5.4",
+    "impact": 0,
+    "reasoning": "Compared with synchronous validation of referenced entities by their owner, importing entities changes reference checks, not deduplication of payment submissions. Neither option establishes exactly-once order creation or charge handling."
+  },
+  {
+    "id": "SP-6-5.5",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-5.5",
+    "impact": 0,
+    "reasoning": "Compared with synchronous validation by the owner, an imported ProductVariant can be stale, but this decision concerns validity of cross-service references rather than reservation of stock quantities. Inventory owns and reserves ProductItems in the buy saga. Neither option establishes concurrency control or the 30-second stock update."
+  },
+  {
+    "id": "SP-6-5.6",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-5.6",
+    "impact": 0,
+    "reasoning": "Compared with synchronous requests to verify referenced entities, imports can be stale but do not determine compensation or completion after payment confirmation fails. Neither validation option establishes the fully confirmed or rolled-back outcome."
+  },
+  {
+    "id": "SP-6-8.1",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-8.1",
+    "impact": 1,
+    "reasoning": "Compared with synchronous validation requests to owning services, imported references avoid per-relation calls during the surge, reducing synchronous load and dependencies. Imports also create event-processing work; autoscaling and capacity are not specified, so support for the target is limited."
+  },
+  {
+    "id": "SP-6-8.2",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-8.2",
+    "impact": 0,
+    "reasoning": "Compared with synchronous entity-validation requests, imports change validation work but do not specify instance counts, scale-down policies or thresholds. No foreseeable effect on the stated measure is established."
+  },
+  {
+    "id": "SP-6-8.3",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-8.3",
+    "impact": 0,
+    "reasoning": "Compared with synchronous validation requests, imports avoid calls during relation creation, but this scenario increases search reads. The documentation does not establish entity validation as the search bottleneck or a scaling policy, so no foreseeable impact on this hotspot outcome is established."
+  }
+]

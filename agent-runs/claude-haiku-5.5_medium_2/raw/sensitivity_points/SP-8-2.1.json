@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-2.1",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-2.1",
+  "impact": -1,
+  "reasoning": "Compared with the considered alternative of direct HTTP or gRPC calls plus a broker client library per language (the alternative that makes the largest difference here, since it removes the sidecar hop from the synchronous path). The search path is one synchronous request from the gateway to the catalog service (architecture/services/gateway.md, architecture/services/catalog.md), and the ADR states that the sidecar is on the path of every request between services (architecture/adr/8-use-dapr.md). Each call therefore gains a sidecar hop on both the caller and the callee side, and each service instance spends extra CPU and memory on its sidecar, which matters at Black Friday load of 5-10x normal traffic against a p95 target of 2s. The effect is small compared with the response-time budget, because the dominant cost of ranked results and facet counts lies in the catalog's PostgreSQL queries rather than in the inter-service hop, so the hurt is feasible to mitigate by sizing sidecar resources and scaling the catalog and gateway instances. The architecture documentation does not quantify the sidecar latency overhead, so the rating rests on the structural argument and not on measured figures."
+}

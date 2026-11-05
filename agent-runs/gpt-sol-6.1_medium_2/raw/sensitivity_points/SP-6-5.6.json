@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-5.6",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-5.6",
+  "impact": 0,
+  "reasoning": "Compared with the considered alternative of synchronous owner validation, imported foreign entities can be temporarily stale, but this decision does not choose order/payment coordination or compensation. architecture/checkout.md and the Order, Inventory and Payment service pages describe local saga transactions and payment-failure events; no compensation step is documented as branching on a delayed foreign-entity existence update. Both validation options therefore leave the specified payment-confirmation failure handling unchanged. A general eventual-reference-consistency concern is documented by ADR-6, but there is no supported causal difference for this scenario that warrants assigning it the saga rollback problem."
+}

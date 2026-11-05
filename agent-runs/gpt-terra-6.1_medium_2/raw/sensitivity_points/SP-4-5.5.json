@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.5",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.5",
+  "impact": -2,
+  "reasoning": "Compared with the considered shared database, separate order and inventory databases cannot use one cross-context transaction to commit an order and reserve stock. Inventory reserves items after an order-created event, so stale cross-context state and concurrent requests require careful coordination and atomic reservation within Inventory. This makes the no-oversell and 30-second consistency goals harder; the documentation describes reservation success and failure but does not establish its concurrency guarantees or timing. Sources: architecture/adr/4-service-autonomy.md; architecture/checkout.md; architecture/services/inventory.md; requirements/atam-scenarios.md (D2)."
+}

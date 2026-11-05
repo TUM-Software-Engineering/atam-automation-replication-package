@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-8.1",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-8.1",
+  "impact": -1,
+  "reasoning": "Compared with the considered alternative of retrying failed steps up to n times and treating exhaustion as an unrecoverable failure, which makes the largest difference in this scenario. The chosen indefinite retries hurt the flash sale response: the 10x surge saturates services, and the decision itself notes that retries against a saturated service add load to it (architecture/adr/7-saga-and-retry-policy.md). Transient errors are retried until they succeed (architecture/checkout.md), so retried work can keep the saturated services under load and delay the normalization within 2 minutes while capacity is still scaling up. The bounded alternative would limit this amplification, but its exhaustion path turns overload into failed orders and compensation chains during the surge, which counts against core journeys remaining available; this counterweight is why the net effect is small. Retry behaviour is configured at platform level through Dapr (architecture/adr/8-use-dapr.md), so a backoff or bound can be added without changing the services, which makes the effect feasible to mitigate. The corpus does not document retry intervals, backoff, or capacity limits, so the size of the amplification cannot be quantified. The choreography part is not rated against orchestration here, since the corpus shows no scaling difference between them for this scenario."
+}

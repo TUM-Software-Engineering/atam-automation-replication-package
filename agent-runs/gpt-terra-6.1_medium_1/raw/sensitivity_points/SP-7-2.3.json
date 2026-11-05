@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-2.3",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-2.3",
+  "impact": -1,
+  "reasoning": "Compared with orchestration, choreography spreads the checkout process over service events without a complete central process state, making a latency bottleneck harder to trace. Instrumentation and correlation can mitigate this, but the decision does not specify them."
+}

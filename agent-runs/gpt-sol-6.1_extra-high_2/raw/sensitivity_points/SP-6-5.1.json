@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-5.1",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-5.1",
+  "impact": 1,
+  "reasoning": "Compared with synchronous validation requests to the owning service, local imported User, ProductVariant and other reference entities let healthy cart/order services continue creating relations while an owner instance is briefly unavailable (architecture/services/shoppingcart.md; architecture/services/order.md). This removes one possible propagation path for the instance fault. The benefit is limited: ADR-6 neither provides healthy replicas nor routes traffic away from a failed customer-facing instance, and it cannot validate an entity whose creation event has not yet arrived. The scenario's error-rate and 5-minute recovery outcomes remain dominated by the deployment and communication infrastructure."
+}

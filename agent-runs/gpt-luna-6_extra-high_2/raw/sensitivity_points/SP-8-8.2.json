@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-8.2",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-8.2",
+  "impact": -1,
+  "reasoning": "Compared with direct calls and broker clients, Dapr requires an additional container for each active service instance. This creates some resource overhead during scale-down and may make the low-load cost target harder to meet; the sidecar scales with its service, and the ADR specifies no minimum replica policy, so the effect is limited."
+}

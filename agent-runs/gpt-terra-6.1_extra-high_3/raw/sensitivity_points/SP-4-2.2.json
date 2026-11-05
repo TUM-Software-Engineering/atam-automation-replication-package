@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-2.2",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-2.2",
+  "impact": -1,
+  "reasoning": "Compared with the shared-database alternative, service-owned stores preclude cross-context queries and transactions; cart and checkout data must be accessed or propagated across contexts. That can add interaction or synchronization overhead to the one-second target, though local copies and implementation choices can mitigate it."
+}

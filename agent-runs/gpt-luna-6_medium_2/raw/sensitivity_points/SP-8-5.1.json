@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.1",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.1",
+  "impact": 1,
+  "reasoning": "Compared with direct calls to service addresses, Dapr's logical application IDs and service discovery modestly support sending inter-service calls to available service instances after an instance failure. This helps the internal request path, but the scenario's routing and recovery targets also depend on ingress and deployment mechanisms not specified by this ADR, so the contribution is limited."
+}

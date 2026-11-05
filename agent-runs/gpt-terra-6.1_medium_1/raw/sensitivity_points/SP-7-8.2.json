@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-8.2",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-8.2",
+  "impact": 0,
+  "reasoning": "Compared with orchestration, choreography and indefinite retries do not prescribe how instances scale down or establish the specified utilization threshold."
+}

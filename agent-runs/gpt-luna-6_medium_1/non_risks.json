@@ -1,0 +1,44 @@
+[
+  {
+    "id": "RA-2-5.1",
+    "decision_id": "ADR-2",
+    "refinement_id": "RF-5.1",
+    "sensitivity_point_ids": [
+      "SP-2-5.1",
+      "SP-2-5.2"
+    ],
+    "risk_level": 0,
+    "description": "A gateway fault could interrupt customer requests, and a review resolver could make page requests fail during a review outage.",
+    "reasoning": "The concern is limited to gateway availability and optional review resolution. Resolver error handling is an implementation-level mitigation; no documented decision establishes a broader threat to the availability target.",
+    "mitigating_decision_ids": [],
+    "importance": "High"
+  },
+  {
+    "id": "RA-6-5.2",
+    "decision_id": "ADR-6",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-6-5.5"
+    ],
+    "risk_level": 0,
+    "description": "An event-fed copy of entity data may briefly be stale after deletion, potentially affecting a concurrent inventory decision.",
+    "reasoning": "The sensitivity point characterizes the effect as temporary and feasibly mitigated in implementation. ADR-7's checkout saga also provides workflow coordination and recovery; available evidence does not show this decision alone threatens the inventory consistency target.",
+    "mitigating_decision_ids": [
+      "ADR-7"
+    ],
+    "importance": "High"
+  },
+  {
+    "id": "RA-4-5.1",
+    "decision_id": "ADR-4",
+    "refinement_id": "RF-5.1",
+    "sensitivity_point_ids": [
+      "SP-4-5.3"
+    ],
+    "risk_level": 0,
+    "description": "Using different technology stacks across independently deployed services could complicate coordinated deployments and rollbacks.",
+    "reasoning": "The documented impact is modest and implementation practices can address service-specific rollout complexity; no documented architecture decision makes the availability target likely to be breached.",
+    "mitigating_decision_ids": [],
+    "importance": "Medium"
+  }
+]

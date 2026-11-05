@@ -1,0 +1,86 @@
+[
+  {
+    "id": "SP-2-2.1",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-2.1",
+    "impact": 1,
+    "reasoning": "Compared with REST, GraphQL lets the frontend request only the product fields and facet data it needs and combine backend sources in one request, which can reduce overfetching and sequential round trips during peak search. That is a modest benefit; the ADR does not specify resolver performance, caching, or query limits, so it cannot establish the 500\u00e2\u20ac\u201c800 ms average or p95 target by itself."
+  },
+  {
+    "id": "SP-2-2.2",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-2.2",
+    "impact": 1,
+    "reasoning": "Compared with REST, GraphQL gives the frontend one API request to fetch the data needed for a cart update or checkout step and can avoid some consecutive requests. The effect is small because service-side work and any sequential checkout interactions remain, and the ADR does not state latency characteristics."
+  },
+  {
+    "id": "SP-2-2.3",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-2.3",
+    "impact": 0,
+    "reasoning": "Compared with REST, GraphQL's unified, typed API does not foreseeably change detection of a checkout latency regression within five minutes or starting mitigation within fifteen. The ADR does not choose monitoring, tracing, or rollback mechanisms; the gateway context mentions tracing metadata independently of the API technology choice."
+  },
+  {
+    "id": "SP-2-5.1",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-5.1",
+    "impact": 0,
+    "reasoning": "Compared with REST, GraphQL does not foreseeably affect routing traffic away from a failed application instance or meeting the recovery target. The ADR selects an API style and notes added authorization complexity, but instance health handling and failover are not specified as consequences of that choice."
+  },
+  {
+    "id": "SP-2-5.2",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-5.2",
+    "impact": 0,
+    "reasoning": "Compared with REST, GraphQL's unified API can combine backend data sources, but the ADR does not specify how resolver errors or unavailable review data are handled. It therefore provides no documented basis to conclude that browse, cart, and checkout will degrade gracefully when the review service is down."
+  },
+  {
+    "id": "SP-2-5.3",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-5.3",
+    "impact": 0,
+    "reasoning": "Compared with REST, GraphQL does not specify deployment rollout, health detection, traffic shifting, or rollback behavior. Its added implementation and authorization complexity could affect operations, but the documented decision does not establish an effect on the ten-minute recovery measure."
+  },
+  {
+    "id": "SP-2-5.4",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-5.4",
+    "impact": 0,
+    "reasoning": "Compared with REST, GraphQL does not specify idempotency keys, duplicate-mutation handling, or payment transaction semantics. The API style alone gives no foreseeable change to the requirement for one valid order and no duplicate charge."
+  },
+  {
+    "id": "SP-2-5.5",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-5.5",
+    "impact": 0,
+    "reasoning": "Compared with REST, GraphQL can combine data from backend services, but the ADR does not specify inventory reservation, freshness, or consistency behavior. It therefore does not establish a foreseeable effect on preventing overselling or reflecting committed sales within thirty seconds."
+  },
+  {
+    "id": "SP-2-5.6",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-5.6",
+    "impact": 0,
+    "reasoning": "Compared with REST, GraphQL does not define cross-service transaction or compensation behavior for a failed payment confirmation. The ADR's unified API choice has no documented effect on whether the order workflow reaches a confirmed or fully rolled-back state."
+  },
+  {
+    "id": "SP-2-8.1",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-8.1",
+    "impact": 1,
+    "reasoning": "Compared with REST, GraphQL's ability to limit returned fields and combine backend data in a single request can reduce avoidable payload and request overhead during a traffic surge. This is a modest potential aid; the ADR does not define gateway capacity, query-cost controls, or autoscaling, so it does not ensure the p95 or two-minute normalization targets."
+  },
+  {
+    "id": "SP-2-8.2",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-8.2",
+    "impact": 0,
+    "reasoning": "Compared with REST, GraphQL does not specify resource scaling policies or minimum instance counts. Its request efficiency could influence resource use, but the ADR provides no evidence that this changes whether services scale down to the stated utilization threshold."
+  },
+  {
+    "id": "SP-2-8.3",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-8.3",
+    "impact": 0,
+    "reasoning": "Compared with REST, GraphQL gives the frontend a unified API, while the documented gateway routes requests to services. The ADR does not describe per-service scaling controls or show that this API choice would cause unrelated services to scale, so no specific impact on independent hotspot scaling is established."
+  }
+]

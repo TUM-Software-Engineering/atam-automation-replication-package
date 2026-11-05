@@ -1,0 +1,18 @@
+[
+	{
+		"id": "RA-6-5.2",
+		"decision_id": "ADR-6",
+		"refinement_id": "RF-5.2",
+		"sensitivity_point_ids": [
+			"SP-6-5.5",
+			"SP-6-5.6"
+		],
+		"risk_level": 0,
+		"description": "ADR-6 validates cross-service relations in the checkout path (users, addresses, coupons, product-variant versions, tax rates) against locally imported copies delivered asynchronously via dapr events, which the ADR itself notes can lag when events such as deletions are delayed. Under high contention on the last units of a low-stock item (S-5.5) or a payment-confirmation incident (S-5.6), excess checkout attempts could pass the Order service's local existence checks against a stale imported entity and only fail later in the saga, and the window in which services hold inconsistent views of the transaction widens while a compensation propagates, instead of the current state being validated synchronously at the point of relation creation.",
+		"reasoning": "The refinement's metrics cannot be violated by this staleness window under the documented architecture. Stock is not an imported entity: the hard oversell guard is the Inventory service's local reservation of its own ProductItems (step 2 of the buy saga in architecture/checkout.md), which publishes reservation-failed and triggers compensation, so excess attempts are rejected safely and no oversell results from a stale imported copy. Transactions that enter the saga on stale references still end in a complete final state, because the compensation machinery is decided in ADR-7 and works entirely on events and each service's own data (discount validation-failed, payment-failed and shipment creation-failed each trigger documented compensating actions, with indefinite retries), and dapr pub/sub delivery with platform-level retry and redelivery (ADR-8) lets imported copies catch up automatically; the 30-second inventory reflection is likewise driven by that event-based saga coordination, not by the imported reference copies. Imported copies held outside the buy saga (e.g., the Return service's imported Orders) are read models that do not change the transaction's measured outcome of fully confirmed or fully rolled back. Both sensitivity points rate the impact only -1: the residual effect is extra transactions passing through the documented compensation path and short, bounded staleness windows, which is too small to cause issues with NFR-3.1 to NFR-3.3.",
+		"mitigating_decision_ids": [
+			"ADR-7",
+			"ADR-8"
+		]
+	}
+]

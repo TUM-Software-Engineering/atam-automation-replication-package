@@ -1,0 +1,7 @@
+{
+	"id": "SP-6-5.5",
+	"decision_id": "ADR-6",
+	"scenario_id": "S-5.5",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternative of synchronously requesting the owning service to verify a referenced entity: the oversell scenario is decided by the Inventory service reserving ProductItems in its own database on order/order/created (architecture/checkout.md, architecture/services/inventory.md). The stock count is owned by Inventory and is never an imported copy, so neither option changes whether stale stock data can be used. ADR-6 only governs how references to foreign entities (for example the imported ProductVariant in Inventory) are validated. Stale imported entities, such as delayed deletion events, could in theory let a reservation refer to a withdrawn variant, but this concerns entity validity rather than stock limits. The reservation is a local transaction in either option. The 30-second inventory-reflection measure depends on ADR-7 (event-based saga, retries) and on the reservation implementation, which the documentation does not detail. The documentation does not show that the ordering path reads imported stock figures, so no foreseeable impact is identified."
+}

@@ -1,0 +1,7 @@
+{
+	"id": "SP-6-8.3",
+	"decision_id": "ADR-6",
+	"scenario_id": "S-8.3",
+	"impact": 1,
+	"reasoning": "Compared with the considered alternative of sending a synchronous verification request to the owning service: because ADR-6 has services import related entities via Dapr creation events instead, no synchronous inter-service call path exists on the relation-creation path. When the operations team scales only the catalog (search) service for the 3x search traffic, the scaled-out instances neither issue nor receive additional requests to or from the services that own referenced entities, so the hotspot stays contained and the measure 'no unnecessary scaling of other components' is not endangered by hidden verification traffic. Under the alternative, a traffic spike in one service would proportionally multiply synchronous verification calls to the owning services, turning a single-service hotspot into a load problem for otherwise stable services (like the checkout path) and potentially forcing co-scaling them. The effect is nevertheless small in this scenario: the read-heavy search path is served entirely from the catalog service's own database, so independent scaling is dominated by other decisions (ADR-4 service-owned databases with imported copies and ADR-8 Dapr communication), and ADR-6 mainly removes coupling on the write path. Minor counter-effects (each additional instance also consumes import events; the documented delayed deletion events) do not materially affect the 2-minute bottleneck-resolution measure."
+}

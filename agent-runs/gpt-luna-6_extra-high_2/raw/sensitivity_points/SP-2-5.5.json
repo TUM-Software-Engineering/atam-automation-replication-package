@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-5.5",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-5.5",
+  "impact": 0,
+  "reasoning": "Compared with REST, GraphQL can combine data from backend services, but the ADR does not specify inventory reservation, freshness, or consistency behavior. It therefore does not establish a foreseeable effect on preventing overselling or reflecting committed sales within thirty seconds."
+}

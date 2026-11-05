@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-2.2",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-2.2",
+  "impact": 2,
+  "reasoning": "Compared with synchronously requesting the owning service to validate each referenced entity, event-based imports remove remote existence checks from relation creation. ShoppingCart explicitly imports users and product variants to validate cart membership, while Order imports users, addresses, coupons and shipment methods (architecture/services/shoppingcart.md; architecture/services/order.md; diagrams/services/shoppingcartDomainModel.hyl; diagrams/services/orderDomainModel.hyl). For already imported entities, adding a cart item and forming checkout references use local data instead of waiting for multiple owner calls through the communication path in diagrams/componentInteraction.hyl. This directly supports the 1 s average and 2 s p95 interaction targets. Newly created entities can be temporarily unavailable in imports and subscription processing adds background work, so the benefit is not a guarantee of end-to-end latency. The remaining checkout calls and saga work documented in architecture/checkout.md are not removed by this decision."
+}

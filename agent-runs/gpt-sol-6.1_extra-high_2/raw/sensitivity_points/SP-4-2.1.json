@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-2.1",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-2.1",
+  "impact": 1,
+  "reasoning": "Compared with the considered shared-database alternative, service-owned persistence lets Catalog absorb and tune its search workload without competing for the same database as order and payment work. ADR-4 explicitly permits a persistence model suited to each context; Catalog uses PostgreSQL and contains product, category and characteristic data locally (architecture/services/catalog.md; diagrams/services/catalogDomainModel.hyl). This supports filtered search under Black Friday load, but it does not specify search indexes, available capacity or timing measurements. The heterogeneous stacks also increase operations effort. The net contribution to the 500-800ms target is therefore positive but small, not evidence that the target is achieved."
+}

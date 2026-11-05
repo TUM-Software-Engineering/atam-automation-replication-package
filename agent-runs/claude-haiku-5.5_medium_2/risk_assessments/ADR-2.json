@@ -1,0 +1,46 @@
+[
+  {
+    "id": "RA-2-2.1",
+    "decision_id": "ADR-2",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-2-2.1",
+      "SP-2-2.2",
+      "SP-2-2.3"
+    ],
+    "risk_level": 1,
+    "description": "During Black Friday traffic (5-10x normal load), search and browsing responses may exceed the 500-800ms average or the p95 of 2s. The GraphQL gateway sends queries as POST requests, which browser and HTTP caches do not store, so repeated popular searches and filter combinations reach the catalog service on every request. Every cart and checkout request also passes through the gateway for parsing, validation and resolution before being forwarded via Dapr, adding per-request overhead. A post-release latency regression may additionally be harder to attribute to a single service, because all frontend traffic enters through one GraphQL endpoint and per-request metrics do not map directly to one operation.",
+    "reasoning": "The lost browser and HTTP caching for read-heavy search traffic is a material performance cost at peak load, and the gateway overhead applies to every customer-facing journey. The corpus documents neither gateway-level caching, persisted GET queries, gateway replica counts nor named per-operation metrics, so the mitigations that the sensitivity points describe as feasible are not in place as documented. The impact is therefore not a certain violation: the targets may still be met if these measures are added, and the decision's benefits (one request per journey, no overfetching) partly offset the overhead. ADR-6 reduces the mitigation burden for the cart path, since the ShoppingCart service imports variant data through events and does not need synchronous calls to the catalog to validate cart items, which limits the number of service hops behind the gateway. Nonetheless, search latency under peak load should be closely monitored against the 2s p95 target.",
+    "mitigating_decision_ids": [
+      "ADR-6"
+    ]
+  },
+  {
+    "id": "RA-2-5.1",
+    "decision_id": "ADR-2",
+    "refinement_id": "RF-5.1",
+    "sensitivity_point_ids": [
+      "SP-2-5.2"
+    ],
+    "risk_level": 1,
+    "description": "If the review service becomes unavailable, product detail pages may fail completely instead of degrading to a page without reviews. Because the GraphQL API combines product, review and other data in one request through the single gateway endpoint, an error in the review field can cause the whole product detail response to fail if the field is non-nullable or the error propagates to the parent. This would violate the requirement that no complete request failure is caused by a non-critical service outage, and it would affect browsing during a high-load promotional event.",
+    "reasoning": "GraphQL offers partial responses and nullable fields, which would isolate a review outage, but the corpus does not document whether the review field is nullable, how field-level errors are handled, or how the frontend degrades when reviews are missing. Whether the failure stays isolated therefore depends on schema and frontend design that is not documented, and the same gateway would be needed under the alternative options. Because the target is explicit and the scenario is high importance, the residual risk is some risk that should be closely monitored. No other documented decision isolates review failures on the product detail path: ADR-4 supports independent deployment and scaling of services but does not describe failure isolation at request level, and ADR-6 concerns relation validation between services rather than read-time availability. The incremental risk attributable to ADR-2 is limited, since a single gateway entry point is needed under every option.",
+    "mitigating_decision_ids": []
+  },
+  {
+    "id": "RA-2-8.1",
+    "decision_id": "ADR-2",
+    "refinement_id": "RF-8.1",
+    "sensitivity_point_ids": [
+      "SP-2-8.1",
+      "SP-2-8.3"
+    ],
+    "risk_level": 1,
+    "description": "During a flash sale with a sudden 10x surge in concurrent users, the uncached POST-based GraphQL read traffic (browsing, search and product detail) falls onto the gateway and the services behind it instead of HTTP and browser caches, and the gateway becomes a single entry point through which all surge requests pass. If the gateway or the affected services cannot be scaled out quickly, core journeys may not stay available or may not normalize within 2 minutes. During an operational search hotspot, GraphQL may also fan search requests out to other services, which would load components that should not be scaled and conflict with the requirement that only affected services are scaled.",
+    "reasoning": "ADR-4 supports the requirement that services can be deployed and scaled without coordinating with other services, and ADR-8 provides logical addressing through Dapr so that new service instances can be reached without configuration changes. These are documented routes to scale only the hotspot service and mitigate the fan-out concern in part. However, the corpus does not document how the gateway is replicated or scaled, whether any read caching or persisted queries exist, or how GraphQL resolvers fan out across services, and the Dapr sidecar and event bus are on the path of every request, which adds an operational dependency during surges. The 10x target is high difficulty in the scenario and the lost caching is a significant load factor, so the requirement should be monitored closely during surges rather than treated as met by the documentation alone.",
+    "mitigating_decision_ids": [
+      "ADR-4",
+      "ADR-8"
+    ]
+  }
+]

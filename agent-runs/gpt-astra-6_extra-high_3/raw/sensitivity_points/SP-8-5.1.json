@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.1",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.1",
+  "impact": 1,
+  "reasoning": "Compared with direct HTTP/gRPC plus broker clients, whose stated drawback is coupling callers to other services' addresses, Dapr addresses a target by application ID and performs service discovery (architecture/adr/8-use-dapr.md). This supports continuing communication when an application instance fails and healthy or replacement instances are available: callers need not themselves carry instance-specific addresses. The gateway uses this invocation path (architecture/services/gateway.md; diagrams/component.hyl). This is a small contribution to recovery, not a guarantee of the <1% error or 5-minute recovery targets: health-aware routing, restart timing and replica counts are not documented. Dapr also introduces a sidecar dependency, so a healthy target alone is insufficient if its invocation path is unavailable. For the stated application-instance failure, logical discovery is the principal positive difference; the additional platform dependency limits the rating."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-8.3",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-8.3",
+  "impact": 2,
+  "reasoning": "Compared with a shared database, independent Catalog persistence removes coupling through a common database when search becomes the hotspot. architecture/adr/4-service-autonomy.md explicitly permits scaling each service without coordination, and diagrams/component.hyl keeps Catalog separate from Order and Payment. Catalog resources can therefore grow without requiring checkout persistence or services to grow, directly supporting hotspot-only scaling. Per-stack operational complexity does not erase that capacity boundary; a two-minute scaling response still requires an undocumented scaling policy."
+}

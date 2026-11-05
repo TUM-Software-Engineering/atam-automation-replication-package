@@ -1,0 +1,65 @@
+[
+  {
+    "id": "RA-8-2.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-8-2.1",
+      "SP-8-2.2",
+      "SP-8-2.3"
+    ],
+    "risk_level": 1,
+    "description": "Search, browsing, cart and checkout responses drift past the 500-800ms and 1s averages and the 2s p95, and the error rate can pass 1%, when Black Friday load of 5-10x normal traffic makes pod capacity the binding constraint: every inter-service hop of those journeys is proxied twice, through the calling and the receiving dapr sidecar, so the extra hop and the sidecar's CPU and memory come out of the same capacity the response-time measures are judged on, and timeout and retry behaviour on that saturated path is set by the dapr component rather than by the calling service, so a platform-level retry setting can re-send slow calls instead of absorbing them. The same shared path affects recovery after a release: a sustained rise in checkout latency can originate in any per-pod sidecar or in the Redis that the Kubernetes deployment uses for both the event bus and the state store rather than in the newly deployed service, so a plain rollback of that service does not necessarily clear it and the 5-minute detection and 15-minute mitigation of the regression may be missed.",
+    "reasoning": "The impact alone is small: the sidecar is co-located in the pod, so the extra hop is a local one worth milliseconds against a 500ms-1s budget, and the measured journeys make few synchronous hops - the gateway replaces several consecutive round trips with one GraphQL request (ADR-2), checkout-step validation runs against entities imported into the calling service (ADR-6), and the buy saga is choreographed and therefore off the request path (ADR-7). Sidecar resource requests and invocation timeouts are ordinary configuration, which is why this is not a high risk. It is not a non-risk either: under 5-10x load the sidecar consumes exactly the constrained resource, retuning timeout and retry behaviour is a platform-wide change instead of a change to the hot service (a consequence ADR-8 records itself), and neither ADR-8 nor the architecture documents a metrics or distributed-tracing component that would separate a slow service from its sidecar fleet or from the shared Redis, although NFR-6.2, NFR-6.3 and NFR-6.6 require exactly that. Response times during promotional peaks and the time to localise a post-release slowdown should therefore be closely monitored.",
+    "mitigating_decision_ids": [
+      "ADR-2",
+      "ADR-4",
+      "ADR-6"
+    ]
+  },
+  {
+    "id": "RA-8-5.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-5.1",
+    "sensitivity_point_ids": [
+      "SP-8-5.2"
+    ],
+    "risk_level": 1,
+    "description": "During a high-load promotional event, an unavailable or hanging review service can turn the whole product detail request into an error instead of a page with the reviews section hidden - the complete request failure caused by a non-critical service that the refinement forbids and NFR-2.4 excludes. The gateway fetches reviews synchronously via dapr service invocation, and whether that call is bounded and absorbed falls out as a missing reviews field or fails the request depends on the timeout and retry behaviour of the call, which the configured dapr component determines rather than the gateway; the hanging call also keeps occupying the gateway's sidecar, which the browse, cart and checkout requests share during the 5-10x peak, so the degradation has to be produced by the frontend alone.",
+    "reasoning": "Not a high risk: the review service runs in its own instances with its own database and stack (ADR-4), so its outage does not exhaust shared state or slow other services directly, and the intended behaviour can be restored without a redesign, by a component-level timeout and retry setting for that call plus a partial result for the reviews field. Not a non-risk either: the corpus documents no resiliency configuration for the gateway-to-service calls and no fallback, cached data or circuit breaking for the reviews field, even though NFR-2.4 demands graceful degradation of non-critical services, so on this path the required degradation is unverified exactly when the scenario's peak load puts the shared sidecar under pressure and should be monitored during promotional events.",
+    "mitigating_decision_ids": [
+      "ADR-4"
+    ]
+  },
+  {
+    "id": "RA-8-5.2",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-8-5.4",
+      "SP-8-5.5"
+    ],
+    "risk_level": 1,
+    "description": "Under transient network faults and high latency, or when several checkouts contend for the last units of a product at peak traffic, one customer submission can be recorded as two orders or charged twice, and reserved stock can be consumed twice or reported late. The hop that turns a submission into the order aggregate and the saga events that drive the process (order/order/created, inventory/product-item/reservation-succeeded and reservation-failed, and the compensating release events) are retried and redelivered according to the configured dapr component rather than by the participating services, so a retry of the order mutation or a redelivered validation-succeeded event repeats work whose commit the retrying component cannot see, and redelivery, duplicate handling, per-item ordering of reserve against release and backpressure against a saturated Inventory service are platform-level settings rather than code the owning service controls. In the same situation the per-pod sidecars and the single Redis event bus are one common dependency for every contending checkout, which can also hold reservation and inventory updates past the 30 seconds the refinement allows.",
+    "reasoning": "Other documented decisions constrain the impact: ProductItem and its reservation stay inside one service with its own database (ADR-4), so enforcing stock limits is a local transaction that no communication choice weakens and the at-least-once setting is not made worse by a missing shared transaction; relations are validated against locally imported entities (ADR-6), so the saga does not add per-step synchronous calls that would be retried on the customer's request; and ADR-7 explicitly records that consumers can receive an event more than once and must tolerate redelivery, and the events carry the order, so an idempotent reservation and release per order is an obligation the architecture already states, while indefinite retries keep a step from being abandoned while a dependency is merely unavailable. That keeps this below a high risk. It is still a risk, because nothing in the corpus documents an idempotency key or duplicate suppression for order creation, nor the component's redelivery, ordering and retry settings, while exactly one order per checkout, no duplicate charge, no overselling and 30-second inventory freshness are strict measures in two high-importance scenarios; the delivery behaviour of these paths must be closely monitored and verified.",
+    "mitigating_decision_ids": [
+      "ADR-4",
+      "ADR-6",
+      "ADR-7"
+    ]
+  },
+  {
+    "id": "RA-8-8.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-8.1",
+    "sensitivity_point_ids": [
+      "SP-8-8.1"
+    ],
+    "risk_level": 1,
+    "description": "In a flash sale that multiplies concurrent users by 10 within minutes, added replicas may not translate into proportionally added throughput, so the core journeys can fall below the p95 floor of 2-3s and performance may not normalise within 2 minutes: each hop of a journey crosses two sidecar containers, every replica added to absorb the surge must schedule and start its sidecar before it can serve, and the surge concentrates on shared platform components, because all six asynchronous buy saga steps are published and delivered through the Redis that the Kubernetes deployment uses both as event bus and as state store, which adding service replicas does not relieve. Since retry and redelivery are determined by the component rather than the services, surge tuning has to be applied to all services at once instead of only the saturated one, which also keeps the indefinite saga retries hammering the service that is already behind.",
+    "reasoning": "Not a high risk: the independent scaling the measure depends on is established by the decomposition and service-owned databases of ADR-4, and ADR-8's application-id addressing means newly scaled replicas carry traffic without any caller being reconfigured, so capacity can be added; the per-hop overhead is bounded and addressable through sidecar resource requests and limits, an adequately sized event-bus component and scaling thresholds on the deployments, and all considered alternatives also route the saga events through a broker, so the bus dependency is not specific to this choice. It is not a non-risk either: no document specifies the autoscaling configuration, the sidecar resource settings, or the sizing and high availability of the Redis that carries both the event bus and the state store, so whether that shared path keeps up at 10x load cannot be read from the architecture, and the p95 and normalisation time during surges should be closely monitored.",
+    "mitigating_decision_ids": [
+      "ADR-4"
+    ]
+  }
+]

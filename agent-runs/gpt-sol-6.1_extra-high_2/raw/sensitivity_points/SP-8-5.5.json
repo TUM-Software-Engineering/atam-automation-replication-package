@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.5",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.5",
+  "impact": -1,
+  "reasoning": "Compared with direct HTTP or gRPC plus broker clients, Dapr adds sidecars to reservation and stock-update communication, and moves delivery/retry behavior to the platform component. Under peak contention, these additional stages can delay the order-created event reaching Inventory or inventory-related outcomes reaching consumers, making the 30-second visibility budget harder to control. Inventory remains the owner of ProductItem reservation in either alternative; its local concurrency rules are unspecified, so Dapr alone is not evidence of overselling. The event choreography and eventual consistency are existing decisions, not effects newly assigned to ADR-8. The incremental latency and delivery-configuration burden is feasible to manage, rated -1 rather than -2. Sources: architecture/adr/8-use-dapr.md; architecture/checkout.md; architecture/services/inventory.md; diagrams/services/inventoryDomainModel.hyl; diagrams/componentInteraction.hyl; requirements/atam-scenarios.md, D2."
+}

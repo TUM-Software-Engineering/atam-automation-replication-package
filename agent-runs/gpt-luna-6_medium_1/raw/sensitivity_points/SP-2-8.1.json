@@ -1,0 +1,1 @@
+{"id":"SP-2-8.1","decision_id":"ADR-2","scenario_id":"S-8.1","impact":0,"reasoning":"Compared with REST, GraphQL can reduce unnecessary data transfer, but the ADR does not specify independent scaling or capacity behavior of the gateway and services. No foreseeable effect on scaling to the stated surge can be attributed to this API decision alone."}

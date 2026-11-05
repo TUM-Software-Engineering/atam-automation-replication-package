@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-2.1",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-2.1",
+  "impact": 0,
+  "reasoning": "Compared with orchestration, choreography only coordinates the order saga. Product search and facet aggregation do not participate in that flow, so this ADR has no foreseeable impact on search response time."
+}

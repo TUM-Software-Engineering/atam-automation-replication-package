@@ -1,0 +1,48 @@
+[
+	{
+		"id": "QA-2",
+		"name": "Performance Efficiency",
+		"refinements": [
+			{
+				"id": "RF-2.1",
+				"name": "Performance",
+				"goal": "Customer-facing journeys (search, browsing, cart, checkout, product detail) respond quickly for users, including under peak load",
+				"metric": "Average response times of 500-800ms for search and browsing, at most 1s for cart and checkout operations, p95 at most 2s",
+				"source": "requirements/non-functional-requirements.md, section 1 (Performance - Responsive User Experience); requirements/atam-scenarios.md, category 1 (Performance)"
+			}
+		]
+	},
+	{
+		"id": "QA-5",
+		"name": "Reliability",
+		"refinements": [
+			{
+				"id": "RF-5.1",
+				"name": "Availability & Reliability",
+				"goal": "The system is available during business hours, tolerates partial failures of non-critical services, and recovers from temporary failures without manual intervention",
+				"metric": "99%+ uptime between 06:00 and 23:59; recovery within 2-5 minutes; no complete request failure caused by a non-critical service outage",
+				"source": "requirements/non-functional-requirements.md, section 2 (Availability & Reliability - High System Availability During Business Hours); requirements/atam-scenarios.md, category 2 (Availability & Reliability)"
+			},
+			{
+				"id": "RF-5.2",
+				"name": "Data Integrity & Consistency",
+				"goal": "Orders, payments and inventory updates are processed exactly once and consistently, with no partial order states",
+				"metric": "Exactly one valid order per checkout; no duplicate charges; 100% of affected transactions end fully confirmed or fully rolled back; inventory reflected within 30 seconds",
+				"source": "requirements/non-functional-requirements.md, section 3 (Data Integrity & Consistency - Reliable Order Processing); requirements/atam-scenarios.md, category 3 (Data Integrity & Consistency)"
+			}
+		]
+	},
+	{
+		"id": "QA-8",
+		"name": "Flexibility",
+		"refinements": [
+			{
+				"id": "RF-8.1",
+				"name": "Scalability",
+				"goal": "The system handles traffic spikes and business growth by scaling services independently and adjusting capacity to demand",
+				"metric": "Core journeys remain available at 10x concurrent users; performance normalizes within 2 minutes; no unnecessary scaling of unrelated services",
+				"source": "requirements/non-functional-requirements.md, section 5 (Scalability - Handling User Spikes and Business Growth); requirements/atam-scenarios.md, category 4 (Scalability)"
+			}
+		]
+	}
+]

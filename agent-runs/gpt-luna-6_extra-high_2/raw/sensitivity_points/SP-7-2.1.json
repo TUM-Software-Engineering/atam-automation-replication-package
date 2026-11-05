@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-2.1",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-2.1",
+  "impact": 0,
+  "reasoning": "Compared with the considered orchestration option, event choreography and retry policy concern the multi-service checkout saga, not product search, ranking, or facet computation. The decision has no foreseeable effect on this scenario’s search response-time targets."
+}

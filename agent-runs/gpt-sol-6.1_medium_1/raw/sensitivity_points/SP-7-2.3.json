@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-2.3",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-2.3",
+  "impact": -1,
+  "reasoning": "Compared with orchestration, choreography provides no complete stored process state, so diagnosing a checkout regression requires correlating participant events rather than inspecting one process record. The linear chain makes its position inferable from the last event and reduces this cost, but indefinite retries can obscure persistent failing steps (ADR-7; architecture/checkout.md). Correlated telemetry and alerts can feasibly mitigate this negative effect on starting mitigation within 15 minutes."
+}

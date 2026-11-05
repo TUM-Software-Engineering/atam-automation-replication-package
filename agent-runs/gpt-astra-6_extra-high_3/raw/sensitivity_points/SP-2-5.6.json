@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-5.6",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-5.6",
+  "impact": 0,
+  "reasoning": "Compared with the considered REST alternative, changing to GraphQL does not change how an order is compensated when payment confirmation fails. architecture/checkout.md documents local transactions, final-failure events and propagation of compensations; architecture/services/payment.md documents payment outcome events and a separate REST callback API for the provider. Those mechanisms remain behind the frontend gateway under either considered API choice. A unified GraphQL operation is not documented as a distributed transaction, and ADR-2 supplies no compensation or transaction-commit policy. The requirement that every affected order reach fully confirmed or fully rolled-back state in S-5.6 depends on the saga and participants rather than frontend representation. Impact is 0 without assuming the existing compensation paths are complete."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-2.2",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-2.2",
+  "impact": -1,
+  "reasoning": "Compared with direct HTTP or gRPC plus broker clients, sidecars are on each inter-service request path, and pub/sub adds platform processing to checkout events. This can consume some of the latency budget; imported data avoids some synchronous calls and careful capacity management can mitigate the overhead. No latency measurements are documented."
+}

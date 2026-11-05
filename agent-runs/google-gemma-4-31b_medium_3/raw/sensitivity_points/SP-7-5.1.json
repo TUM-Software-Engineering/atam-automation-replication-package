@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.1",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.1",
+  "impact": 2,
+  "reasoning": "The choice of choreography over orchestration for the checkout process coordination removes the orchestrator as a potential single point of failure. In the event of an application instance failure (Scenario S-5.1), the decentralized nature of choreography ensures that the process can continue as long as at least one instance of the required services is available to process the events. Furthermore, the policy of retrying transient errors indefinitely ensures that if a service is temporarily unavailable (e.g., during the 5-minute recovery window mentioned in the scenario), the checkout process is not abandoned but eventually completes once the service is restored. Compared to an orchestration approach, which would introduce a central coordinator whose failure could stall all active sagas, choreography fundamentally supports the system's availability and reliability goals in this scenario."
+}

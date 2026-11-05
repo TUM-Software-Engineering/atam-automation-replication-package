@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-8.3",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-8.3",
+  "impact": 0,
+  "reasoning": "Compared with orchestration or bounded retries, checkout coordination has no foreseeable effect on scaling a search hotspot while checkout stays stable. The separate Catalog service and its scaling boundary remain the same in either alternative (architecture/services/catalog.md; architecture/checkout.md)."
+}

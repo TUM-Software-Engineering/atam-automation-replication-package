@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-8.1",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-8.1",
+  "impact": -2,
+  "reasoning": "Compared with bounded retries, indefinite retries continue adding attempts against saturated services while fresh orders arrive in the tenfold surge. ADR-7 explicitly identifies this load amplification, and the linear saga can accumulate unfinished work (architecture/checkout.md). Avoiding a coordinator removes one bottleneck, but provides no bound on retry load or recovery time. No pacing, admission control or backlog policy is documented, making normalization within 2 minutes harder to achieve."
+}

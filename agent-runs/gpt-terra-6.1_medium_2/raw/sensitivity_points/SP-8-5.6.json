@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.6",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.6",
+  "impact": -1,
+  "reasoning": "Compared with direct calls and a broker client library per language, Dapr places event delivery behavior including retries and redelivery in the configured platform and adds a sidecar dependency. In the event-driven checkout failure path, unavailable sidecars or unexpected delivery behavior can delay compensation or require platform-level diagnosis. Configuring, testing and monitoring delivery and consumer handling can mitigate this, but the documentation does not establish that all transactions reach a final state."
+}

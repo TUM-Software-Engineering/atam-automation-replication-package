@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-2.1",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-2.1",
+  "impact": 1,
+  "reasoning": "Compared with the alternative of one prescribed stack, independent service databases and scaling allow search capacity and persistence to be tuned separately; this modestly supports peak search performance."
+}

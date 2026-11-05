@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-2.1",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-2.1",
+  "impact": -1,
+  "reasoning": "Compared with the considered direct HTTP or gRPC calls plus per-language broker clients, the Dapr choice adds a sidecar to every synchronous service request (architecture/adr/8-use-dapr.md). Gateway forwards requests through Dapr service invocation (architecture/services/gateway.md; diagrams/component.hyl; diagrams/componentInteraction.hyl), so even a search handled within Catalog pays an additional communication layer during the 5-10x peak. This consumes part of the 500-800ms average and 2s p95 budget and adds resource demand under contention. Logical discovery and a common API help operation but do not remove the request-path overhead. Rate -1 because sizing and tuning the sidecars can feasibly mitigate it; no measured overhead or proven threshold violation is documented."
+}

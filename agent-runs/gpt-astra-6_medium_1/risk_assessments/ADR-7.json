@@ -1,0 +1,45 @@
+[
+  {
+    "id": "RA-7-2.1",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-7-2.3"
+    ],
+    "risk_level": 1,
+    "description": "After a release increases checkout latency, identifying the delayed saga participant can take longer than the five-minute detection and fifteen-minute mitigation targets because progress is distributed across services and events rather than recorded as a complete process state.",
+    "reasoning": "S-2.3 and NFR-6.6 require rapid detection and response. The essentially linear chain in architecture/checkout.md limits the diagnostic complexity, and ADR-4 permits an affected service to be deployed independently, softening the mitigation burden. ADR-2 motivates gateway tracing metadata, but neither it nor ADR-8 documents complete correlation or monitoring of asynchronous saga progress. Logging, metrics and distributed tracing in NFR-6 are requirements, not evidence of implemented coverage. The impact is manageable and does not establish an inevitable missed target, but the response times remain a residual concern requiring close monitoring.",
+    "mitigating_decision_ids": [
+      "ADR-4"
+    ]
+  },
+  {
+    "id": "RA-7-5.2",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-7-5.4",
+      "SP-7-5.5",
+      "SP-7-5.6"
+    ],
+    "risk_level": 2,
+    "description": "An order can remain partially processed indefinitely when payment or another saga step persistently fails without emitting a recognized final-failure event. Redelivered events and retried customer submissions can also repeat effects unless each participant resolves duplicates, while contention can delay inventory state beyond thirty seconds.",
+    "reasoning": "The strongest residual threat is S-5.6/NFR-3.3: ADR-7 explicitly retries errors indefinitely when they are neither transient in practice nor published as final failures, so a fully confirmed or fully rolled-back outcome is not assured under that condition. Architecture/checkout.md documents useful inventory release on payment/discount failure and order compensation on shipment creation failure; these cover named cases, not every persistent error. Payment documentation says payment-failed is published after final failure, but provides no bound converting all persistent failures into that event. Invoice and Shipment advance before a payment-processed outcome, and their service descriptions and linked domain diagrams do not establish exhaustive reversal of all effects on payment failure. The linear process limits coordination complexity, and Inventory owns reservation state, so overselling is not inferred merely from asynchronous messaging. Nonetheless the corpus supplies no end-to-end duplicate-resolution guarantee for S-5.4 or thirty-second bound for S-5.5. ADR-4 and ADR-6 leave cross-service consistency eventual, and ADR-8 delegates retry/redelivery to the platform without documented settings that close these gaps. The documented persistent-error path is likely to violate the terminal-outcome requirement under that condition.",
+    "mitigating_decision_ids": []
+  },
+  {
+    "id": "RA-7-8.1",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-8.1",
+    "sensitivity_point_ids": [
+      "SP-7-8.1"
+    ],
+    "risk_level": 2,
+    "description": "During a tenfold flash-sale surge that saturates a checkout participant, continuing retry traffic can prolong saturation and accumulate pending saga work, preventing core-journey latency from normalizing within two minutes.",
+    "reasoning": "S-8.1 requires acceptable p95 latency and normalization within two minutes. ADR-7 explicitly states that retries add load to unavailable or saturated services, while retaining them indefinitely supplies no bound on persistent retry work. Choreography removes the coordinator as an additional capacity dependency; ADR-4 enables independent service scaling, and ADR-6 removes repeated synchronous entity-validity requests, both softening load coupling. These measures do not specify how quickly capacity becomes available or bound retries against the bottleneck. ADR-8 establishes Dapr delivery but documents neither retry pacing nor a saturation-control configuration. The assessment does not claim every flash sale fails; under sustained participant saturation, the retry feedback makes the short recovery target likely to be missed without a documented limiting mechanism.",
+    "mitigating_decision_ids": [
+      "ADR-4",
+      "ADR-6"
+    ]
+  }
+]

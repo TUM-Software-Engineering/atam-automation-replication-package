@@ -1,0 +1,62 @@
+[
+  {
+    "id": "RA-7-5.2",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-7-5.4",
+      "SP-7-5.5",
+      "SP-7-5.6"
+    ],
+    "risk_level": 2,
+    "description": "The combination of choreography (which removes central state and tracking) and indefinite retries increases the likelihood of duplicate orders or charges if any participating service fails to implement idempotency perfectly. Additionally, the decentralized nature makes it difficult to verify that all failure paths are covered, increasing the risk of partial order states.",
+    "reasoning": "The risk is level 2 because data integrity is a critical requirement. The system's correctness depends on the perfect implementation of idempotency across all services and the correct implementation of all compensation paths in a distributed environment, which is error-prone and hard to verify. No other decision centrally guarantees this.",
+    "mitigating_decision_ids": [],
+    "importance": "High"
+  },
+  {
+    "id": "RA-7-8.1",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-8.1",
+    "sensitivity_point_ids": [
+      "SP-7-8.1"
+    ],
+    "risk_level": 1,
+    "description": "During a traffic surge (e.g., flash sale), any transient failure in a downstream service can trigger a retry storm due to the indefinite retry policy, exacerbating the load and potentially leading to cascading failures that prevent the system from normalizing within the 2-minute target.",
+    "reasoning": "The risk is level 1 because the potential for system saturation is high under peak load. However, ADR-8 (Dapr) provides the mechanism to implement circuit breakers and adaptive retry limits to bound the additional load, mitigating the risk if configured correctly.",
+    "mitigating_decision_ids": [
+      "ADR-8"
+    ],
+    "importance": "High"
+  },
+  {
+    "id": "RA-7-2.1",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-7-2.3"
+    ],
+    "risk_level": 1,
+    "description": "During a performance regression, the distributed nature of the choreographed saga makes it harder to identify the specific bottleneck, while the indefinite retry policy can create a 'retry storm' that adds load to the saturated service, prolonging the violation of the 1s response time target for checkout operations.",
+    "reasoning": "The risk is level 1 because while monitoring will detect the performance drop, the time to resolve it is increased. ADR-8 (Dapr) provides observability and tracing which helps in root cause analysis, mitigating the 'harder to identify' part, but the potential for retry storms remains a concern that requires monitoring.",
+    "mitigating_decision_ids": [
+      "ADR-8"
+    ],
+    "importance": "Medium"
+  },
+  {
+    "id": "RA-7-5.1",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-5.1",
+    "sensitivity_point_ids": [
+      "SP-7-5.3"
+    ],
+    "risk_level": 1,
+    "description": "A failed deployment that leaves a service unstable can trigger a retry storm due to the indefinite retry policy, potentially escalating a partial failure into a full outage or extending the recovery time beyond the required 2-5 minute window.",
+    "reasoning": "The risk is level 1 because this behavior is typical of naive retry implementations. However, the use of Dapr (ADR-8) allows for the configuration of circuit breakers and bounded retries at the infrastructure level, which can prevent such storms. This requires careful configuration and monitoring.",
+    "mitigating_decision_ids": [
+      "ADR-8"
+    ],
+    "importance": "Medium"
+  }
+]

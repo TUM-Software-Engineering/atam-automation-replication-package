@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-2.1",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-2.1",
+  "impact": 1,
+  "reasoning": "Compared with database-per-service on one prescribed stack, independent databases and stacks let high-volume search-related services be scaled and tuned without scaling unrelated contexts; this is a modest support because runtime capacity and other decisions also govern latency."
+}

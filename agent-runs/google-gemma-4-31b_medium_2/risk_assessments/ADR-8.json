@@ -1,0 +1,15 @@
+[
+  {
+    "id": "RA-8-2.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-8-2.1",
+      "SP-8-2.2"
+    ],
+    "risk_level": 0,
+    "description": "The use of Dapr sidecars introduces additional network hops for every inter-service request, which increases cumulative latency for complex journeys.",
+    "reasoning": "While the sidecars add overhead, the individual latency per hop is small. Given the generous p95 response time target of 2 seconds, the cumulative overhead of a few sidecar hops is too small to realistically cause a violation of the performance requirement.",
+    "mitigating_decision_ids": []
+  }
+]

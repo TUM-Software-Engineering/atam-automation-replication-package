@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-2.1",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-2.1",
+  "impact": 1,
+  "reasoning": "Compared with REST, GraphQL permits the client to request only needed search fields and combine sources in one request, reducing overfetch and frontend round trips. This can help peak search latency but backend search cost and capacity still determine whether the targets are met."
+}

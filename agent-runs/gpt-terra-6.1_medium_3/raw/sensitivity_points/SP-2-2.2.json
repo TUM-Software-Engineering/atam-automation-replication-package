@@ -1,0 +1,1 @@
+{"id":"SP-2-2.2","decision_id":"ADR-2","scenario_id":"S-2.2","impact":1,"reasoning":"Compared with REST, GraphQL can combine required data in one client request and avoid overfetching, which may reduce interaction latency. Gateway resolution and checkout services still determine whether the timing target is met."}

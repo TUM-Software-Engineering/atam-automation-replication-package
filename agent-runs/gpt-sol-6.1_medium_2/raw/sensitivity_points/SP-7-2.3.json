@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-2.3",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-2.3",
+  "impact": -1,
+  "reasoning": "Compared with the considered alternative of orchestration with explicit whole-process state, choreography leaves checkout state distributed across local transactions and events. ADR-7 says identifying the position requires the last event, and architecture/checkout.md confirms the linear chain with no central driver. That makes correlating a newly slow checkout step and distinguishing delayed delivery from local execution harder during the five-minute detection/fifteen-minute mitigation window. The net effect is a feasible-to-mitigate diagnostic burden: correlated event traces and per-step latency metrics could expose progress, but requirements NFR-6.2/6.3 alone do not demonstrate they are implemented. The absence of a coordinator avoids its own possible bottleneck."
+}

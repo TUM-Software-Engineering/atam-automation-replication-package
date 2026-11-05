@@ -1,0 +1,17 @@
+[
+  {
+    "id": "RA-8-8.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-8.1",
+    "sensitivity_point_ids": [
+      "SP-8-8.2"
+    ],
+    "risk_level": 0,
+    "description": "In the 02:00-06:00 trough (S-8.2) capacity cannot be scaled in as far as the traffic would allow and a nearly idle service can keep looking busy, so cost reduction lags the requirement to scale down during low-traffic periods (NFR-5.2) and the measure that no service with more than two instances sits below 10% load for more than 30 minutes is hard to satisfy. The condition is the off-peak window: the minimum footprint per instance is the service plus its dapr sidecar, and dapr itself plus the Redis pub/sub and state components named as the Kubernetes backing are always-on infrastructure that no scale-in removes, while the sidecar's load-independent work keeps pod-level utilization above the 10% threshold that the scale-in decision uses even when the service process is idle.",
+    "reasoning": "The impact does not threaten the refinement's requirement. RF-8.1 and NFR-5.1/NFR-5.3 are about scaling services independently and absorbing 10x load, and the ability to scale per service is intact: the sidecar is per service instance, targets are addressed by application id with dapr handling discovery, and each service declares its own subscriptions, so scaling in requires no address, broker-group or infrastructure change and the bus buffers events while consumers are reduced, which is what the 'while maintaining availability' half of the response needs. ADR-4 keeps every service independently deployable and scalable, so an off-peak replica floor can still be set per service, and the shared Redis backing cannot become a per-service scaling constraint here because the checkout saga traffic is negligible overnight. What remains is a modest fixed overhead that operations can address in the implementation - right-sizing the sidecar's resource requests, driving scale-in from application request rate instead of pod utilization, and pinning low off-peak replica counts - and the corpus documents no autoscaling mechanism beyond the Kubernetes remark in ADR-8, so the scale-in signal is a free choice rather than a committed design that must be redesigned. The scenario is also rated Low importance, and NFR-2.1 explicitly gives off-peak hours lower priority, so the impact is too small to put the specified NFR at risk.",
+    "mitigating_decision_ids": [
+      "ADR-4"
+    ],
+    "importance": "Low"
+  }
+]

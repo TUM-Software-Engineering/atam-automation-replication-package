@@ -1,0 +1,7 @@
+{
+	"id": "SP-7-2.2",
+	"decision_id": "ADR-7",
+	"scenario_id": "S-2.2",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternative of orchestration (a dedicated component driving the saga steps): in this scenario the measured response is the add-to-cart and checkout-step API latency under normal load. Add-to-cart is handled by the ShoppingCart service and is not part of the buy saga (architecture/checkout.md). The checkout step that starts the saga records the order as PLACED and publishes order/order/created; the later steps (inventory reservation, discount validation, payment, shipment) run asynchronously via Dapr pub/sub and are not on the synchronous request path (architecture/checkout.md). An orchestrator would also have to be started asynchronously, so the user-facing response time would be comparable. Choreography avoids one coordinator hop, but this is negligible against the 1s average and 2s p95 targets, which are dominated by the gateway, Dapr sidecars and database access. The alternative on retries (up to n times) does not change latency under normal load; indefinite retries only add load to a saturated service, which is not the case in this scenario. Positive and negative effects are therefore both negligible and the net impact is none."
+}

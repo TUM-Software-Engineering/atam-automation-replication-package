@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-2.3",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-2.3",
+  "impact": -1,
+  "reasoning": "Compared with a service mesh plus broker clients, whose option explicitly provides telemetry for synchronous traffic, the selected ADR does not establish equivalent tracing or metrics. Sidecars add another possible bottleneck to diagnose across checkout. Common monitoring could mitigate this, but the documented choice alone does not show detection or diagnosis within the scenario deadlines."
+}

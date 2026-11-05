@@ -1,0 +1,35 @@
+[
+  {
+    "id": "RA-4-2.1",
+    "decision_id": "ADR-4",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-4-2.2",
+      "SP-4-2.3"
+    ],
+    "risk_level": 1,
+    "description": "Checkout steps that need data or updates from several service-owned stores could exceed the one-second average or two-second p95 interaction target. After a release introduces a slow participant, the different service stacks and database technologies could also delay diagnosis beyond five-minute detection and fifteen-minute mitigation-start targets, extending the customer-visible regression. ADR-4 excludes cross-context database operations and explicitly increases cross-stack operational and troubleshooting effort.",
+    "reasoning": "The residual risk is some risk rather than an established or structurally inevitable latency violation. SP-4-2.2 concerns the additional persistence boundaries on checkout, while SP-4-2.3 concerns heterogeneous tooling and expertise during regression response. requirements/non-functional-requirements.md NFR-1.2 and requirements/atam-scenarios.md P2/P3 impose short interaction and incident-response budgets. diagrams/component.hyl shows synchronous Order dependencies, and architecture/checkout.md describes subsequent local transactions linked by events; neither establishes that a checkout-step API waits for the complete saga. Adding to cart is local to ShoppingCart, and ADR-6 imports reference entities so repeated validation need not contact their owners, as confirmed by architecture/services/shoppingcart.md, architecture/services/order.md and their domain-model sources. ADR-2 supports combining selected data in one frontend request and motivates tracing metadata, while ADR-8 supplies a common communication API across the language stacks. These decisions soften network and diagnostic costs, and ADR-4 itself permits independent tuning and deployment. However, a unified frontend request does not eliminate backend work, and common communication APIs do not establish common database diagnostics, complete tracing, regression alerts or detection deadlines. The documents contain no API timing breakdown or monitoring configuration showing that the remaining overhead fits the targets. Consequently, checkout latency and post-release response times warrant close observation: the documented mitigations constrain the impact but do not prevent it from threatening RF-2.1. The absence of measured timings does not justify a level-2 prediction of likely violations.",
+    "mitigating_decision_ids": [
+      "ADR-2",
+      "ADR-6",
+      "ADR-8"
+    ]
+  },
+  {
+    "id": "RA-4-5.2",
+    "decision_id": "ADR-4",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-4-5.4",
+      "SP-4-5.5",
+      "SP-4-5.6"
+    ],
+    "risk_level": 2,
+    "description": "When payment fails after Order and other participants have committed local work, the transaction can remain partially completed instead of ending fully confirmed or fully rolled back. ADR-4 removes a common internal transaction boundary, so separately persisted order, inventory, payment, invoice and shipment outcomes depend on complete distributed recovery. Repeated customer submissions and concurrent purchases also encounter intervals in which those records disagree, threatening exactly one order, no duplicate charge and inventory convergence within thirty seconds.",
+    "reasoning": "The level-2 residual risk is driven principally by the documented partial-failure path in S-5.6, against RF-5.2 and requirements/non-functional-requirements.md NFR-3.3's requirement that every affected transaction reach a complete outcome. architecture/checkout.md records Order as PLACED before Inventory reserves items; Invoice creates its record on discount validation, and Shipment starts on payment-enabled rather than payment-processed. The order, inventory, payment, invoice and shipment service documents and their source domain diagrams confirm separately owned durable records. ADR-7 partially mitigates ADR-4's loss of atomic transactions through retries for transient failures and failure events that trigger local compensation. In particular, payment-failed releases inventory. However, the runtime failure table and subscribed-event lists do not document corresponding closure or reversal of Order, Invoice and any already initiated Shipment for that payment-failure branch. Under those conditions, the documented recovery is likely insufficient to meet the 100% complete-outcome requirement. This is a concern about the architecture's specified coverage, not an assertion about uninspected implementation behavior. The intended compensation in diagrams/bpmn/buyBPMN.bpmn does not fill the gap: requirements/business-processes.md explicitly distinguishes it from runtime coordination. The other candidate scenarios add narrower uncertainties: Inventory owns all ProductItems and publishes reservation success only after reserving them, so separate stores do not inherently imply overselling; local duplicate control is also possible. Nevertheless, no reservation concurrency contract, thirty-second propagation bound, repeated-submission identity or payment-idempotency contract is documented. ADR-6's imported reference checks and ADR-8's transport do not restore atomicity or establish these guarantees. Thus ADR-7 softens the consequences but does not adequately constrain the principal risk. A shared database would likewise not make an external payment-provider effect transactional; the assessment attributes only the additional internal consistency and recovery burden to ADR-4.",
+    "mitigating_decision_ids": [
+      "ADR-7"
+    ]
+  }
+]

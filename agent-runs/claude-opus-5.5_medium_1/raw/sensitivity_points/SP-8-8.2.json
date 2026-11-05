@@ -1,0 +1,7 @@
+{
+	"id": "SP-8-8.2",
+	"decision_id": "ADR-8",
+	"scenario_id": "S-8.2",
+	"impact": 1,
+	"reasoning": "Compared with the considered alternative of direct HTTP or gRPC calls plus a broker client library per language, which the ADR notes couples services to each other's addresses and to the concrete broker. With dapr, callers address targets by application id and dapr handles service discovery, and pub/sub subscriptions are declared by the services themselves. Instances can therefore be removed overnight without reconfiguring callers or the broker, which supports scaling down to meet the measure that no service with more than 2 instances stays below 10% load for more than 30 minutes. The effect is small: the corpus does not document the autoscaling mechanism, its thresholds, or how scale-down is triggered (only NFR-5.2 requires it, and ADR-4 makes services independently scalable), and the Kubernetes deployment platform would also provide basic discovery, so other decisions dominate whether the measure is met. On the negative side, every instance runs an additional sidecar container, which raises the per-instance resource floor and slightly reduces the cost saving of the remaining instances, and the sidecar and the Redis event bus are an operational dependency that must stay available at reduced capacity. These costs do not prevent scaling down and do not affect the load-based measure, so the net effect is slightly positive."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-8.3",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-8.3",
+  "impact": 2,
+  "reasoning": "Compared with the shared-database option, service-owned databases and independently chosen stacks allow the search/catalog service to be scaled without coordinating persistence changes or scaling unrelated checkout components. This directly supports the scenario's independent hotspot scaling goal, though autoscaling behavior and the two-minute response are not guaranteed by this ADR alone."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-5.2",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-5.2",
+  "impact": 0,
+  "reasoning": "Compared with the considered alternative of synchronous owner validation, ADR-6 does not alter the failed Review service dependency relevant to this scenario. architecture/services/review.md and diagrams/services/reviewDomainModel.hyl show Review importing User and ProductVariant; the core cart and order services do not validate references by asking Review. Thus either validation option leaves Review outside the checkout chain. Hiding unavailable reviews while rendering the remaining product page depends on frontend/gateway composition and error handling, which ADR-6 does not define; local foreign-entity imports are not evidence that review content is cached elsewhere."
+}

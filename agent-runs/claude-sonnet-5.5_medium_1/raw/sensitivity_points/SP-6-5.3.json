@@ -1,0 +1,7 @@
+{
+	"id": "SP-6-5.3",
+	"decision_id": "ADR-6",
+	"scenario_id": "S-5.3",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternative of verifying referenced entities by a synchronous request to the owning service: S-5.3 is about detecting an elevated error rate after a rollout and halting/rolling back within 10 minutes. Detection and rollback/traffic shifting are deployment and observability mechanisms, which neither ADR-6 nor the architecture documentation addresses (no rollout or rollback mechanism is documented). ADR-6 has a small positive effect: with event-imported copies, relation creation does not depend on a synchronous call to the owning service, so a faulty new version of an owning service does not directly turn into failed requests in dependent services. It also has a small negative effect: a faulty version may publish bad creation events that remain imported in consuming services after the traffic shift, and delayed deletion events add temporary inconsistencies. Both effects are minor and roughly cancel out, so there is no foreseeable net impact on the detection and rollback targets."
+}

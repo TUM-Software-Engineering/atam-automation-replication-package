@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-2.2",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-2.2",
+  "impact": 0,
+  "reasoning": "Compared with a shared database or a single prescribed stack, service autonomy does not establish faster add-to-cart or checkout calls at normal load. Local persistence may suit each bounded context, but the ADR provides no latency evidence for these operations."
+}

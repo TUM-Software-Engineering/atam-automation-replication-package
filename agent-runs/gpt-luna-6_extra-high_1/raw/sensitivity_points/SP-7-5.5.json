@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.5",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.5",
+  "impact": -1,
+  "reasoning": "Compared with orchestration and bounded retries, choreography can redeliver reservation events and indefinite retries can repeat them. Consumers are required to tolerate redelivery, but no reservation idempotency mechanism is documented; this creates a manageable risk of repeated reservation work under contention and can undermine the no-oversell target."
+}

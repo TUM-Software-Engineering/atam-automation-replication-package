@@ -1,0 +1,86 @@
+[
+  {
+    "id": "SP-4-2.1",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-2.1",
+    "impact": 2,
+    "reasoning": "Compared with the considered alternative of a shared database, ADR-4 allows the search service to use a persistence technology specifically optimized for search and high-read volume (e.g., a document store or search engine), which is critical for meeting response time targets during peak load."
+  },
+  {
+    "id": "SP-4-2.2",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-2.2",
+    "impact": 2,
+    "reasoning": "Compared with the considered alternative of a shared database, ADR-4 eliminates database-level contention between different services (e.g., search vs. checkout) and allows the use of a database technology tailored for transactional checkout operations, supporting the response time targets."
+  },
+  {
+    "id": "SP-4-2.3",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-2.3",
+    "impact": 1,
+    "reasoning": "Compared with the considered alternative of a shared database, ADR-4 improves the ability to isolate performance bottlenecks to a specific service and its private database. This supports faster identification and mitigation of regressions, although monitoring tools (mentioned in the scenario) are the primary drivers here."
+  },
+  {
+    "id": "SP-4-5.1",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-5.1",
+    "impact": 2,
+    "reasoning": "Compared with the considered alternative of a shared database, ADR-4 removes the database as a single point of failure for the entire system. A failure in one service's database only impacts that specific service, helping ensure that the rest of the system remains available."
+  },
+  {
+    "id": "SP-4-5.2",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-5.2",
+    "impact": 2,
+    "reasoning": "Compared with the considered alternative of a shared database, ADR-4 ensures that a failure in the Review service's data store does not affect the databases of critical services like Cart or Checkout, enabling the system to degrade gracefully as required."
+  },
+  {
+    "id": "SP-4-5.3",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-5.3",
+    "impact": 2,
+    "reasoning": "Compared with the considered alternative of a shared database, ADR-4 allows for independent deployment and rollback of service-specific database schemas. This significantly reduces the risk that a failed deployment in one service causes a widespread outage or makes rollback impossible without impacting other services."
+  },
+  {
+    "id": "SP-4-5.4",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-5.4",
+    "impact": 0,
+    "reasoning": "ADR-4 has no foreseeable impact on this scenario, as duplicate submission prevention (idempotency) is typically handled within the logic and private data store of the Checkout service regardless of whether other services share a database or use different stacks."
+  },
+  {
+    "id": "SP-4-5.5",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-5.5",
+    "impact": -1,
+    "reasoning": "Compared with the considered alternative of a shared database, ADR-4 makes it harder to enforce strict atomic consistency across different bounded contexts (e.g., Checkout and Inventory) because cross-service transactions are not possible. This hurts the ability to prevent overselling, but the effect is feasible to mitigate using patterns like Sagas or reservation-based workflows."
+  },
+  {
+    "id": "SP-4-5.6",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-5.6",
+    "impact": -1,
+    "reasoning": "Compared with the considered alternative of a shared database, ADR-4 precludes the use of ACID transactions across the Order and Payment services. This makes it harder to ensure no partial order states exist, requiring the implementation of compensating transactions, which is a feasible but more complex mitigation."
+  },
+  {
+    "id": "SP-4-8.1",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-8.1",
+    "impact": 2,
+    "reasoning": "Compared with the considered alternative of a shared database, ADR-4 allows the system to scale the data store of a specific service (e.g., the one handling the flash sale surge) independently of other services. This prevents the database from becoming a global bottleneck and is essential for handling a 10x traffic surge."
+  },
+  {
+    "id": "SP-4-8.2",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-8.2",
+    "impact": 1,
+    "reasoning": "Compared with the considered alternative of a shared database, ADR-4 allows for more granular resource adjustment, as each service's data store can be scaled down independently. The effect is small as scaling is often managed at the infrastructure/container level."
+  },
+  {
+    "id": "SP-4-8.3",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-8.3",
+    "impact": 2,
+    "reasoning": "Compared with the considered alternative of a shared database, ADR-4 directly enables independent scaling of services and their respective data stores. This ensures that a hotspot in the search functionality does not require the unnecessary scaling of unrelated services or the entire database infrastructure."
+  }
+]

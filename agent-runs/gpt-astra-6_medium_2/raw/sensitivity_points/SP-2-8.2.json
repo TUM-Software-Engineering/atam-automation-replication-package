@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-8.2",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-8.2",
+  "impact": 0,
+  "reasoning": "Compared with REST, choosing GraphQL does not establish instance-count controls, utilization thresholds, cooldowns or minimum replicas. The documented consequences concern API composition, data selection and implementation complexity, not resource scale-down (architecture/adr/2-use-graphql-api-gateway.md). Reduced response data may change workload size but does not prescribe whether an underutilized service loses replicas. No foreseeable directional effect on the scenario's more-than-two-instances/10%-load/30-minute measure follows from this choice."
+}

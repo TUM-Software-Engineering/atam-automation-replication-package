@@ -1,0 +1,98 @@
+[
+  {
+    "id": "RA-4-5.2",
+    "decision_id": "ADR-4",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-4-5.4",
+      "SP-4-5.5",
+      "SP-4-5.6"
+    ],
+    "risk_level": 2,
+    "description": "If a payment submission is repeated or payment finally fails after an order has been recorded, Order and Payment can commit different local states because no transaction spans their databases. A placed order can remain while the failure event releases its inventory reservation, or repeated order processing can create duplicate transaction effects; cross-service inventory state may also remain stale beyond the required 30 seconds.",
+    "reasoning": "The refinement requires exactly one valid order, no duplicate charges, all affected transactions fully confirmed or fully rolled back, and inventory reflected within 30 seconds. ADR-7 mitigates transient errors with retries and uses failure events for compensation, but the documented payment-failure reaction releases inventory and does not list an Order compensation; the checkout documentation also accepts inconsistency while compensation propagates without a time bound. No documented decision provides cross-context atomicity or specifies idempotent handling for repeated submissions. The saga therefore softens but does not prevent the negative impact, and payment failure or retries can leave a partial or duplicate outcome that violates the requirement, making this a high risk.",
+    "mitigating_decision_ids": [
+      "ADR-7"
+    ],
+    "importance": "High"
+  },
+  {
+    "id": "RA-7-5.2",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-7-5.4",
+      "SP-7-5.5",
+      "SP-7-5.6"
+    ],
+    "risk_level": 2,
+    "description": "During a duplicate checkout submission, concurrent reservations, or a final payment failure, redelivered events and independently committed saga steps can repeat order, payment, or inventory work and leave services with conflicting transaction states. In particular, the documented payment-failure compensation releases inventory but does not document an order compensation or a rollback of the payment/order state, so an affected checkout may remain partial or cause duplicate charges or reservations.",
+    "reasoning": "The refinement requires exactly one valid order, no duplicate charge, no oversell, and every affected transaction to end fully confirmed or fully rolled back. ADR-7 explicitly requires consumers to tolerate redelivery and accepts temporary inconsistency while compensation propagates. The checkout failure model names inventory release after payment failure but does not document complete rollback across order and payment; the service-owned databases in ADR-4 also rule out a transaction spanning those contexts. ADR-6 concerns imported-entity consistency and ADR-8 selects the communication platform, but neither documents idempotency or a complete compensation path that prevents these outcomes. Because the documented design leaves the critical exactly-once and all-or-nothing outcomes dependent on unspecified consumer behavior and incomplete compensation, the strict requirement is likely to be violated under the identified failures unless the risk is addressed.",
+    "mitigating_decision_ids": [],
+    "importance": "High"
+  },
+  {
+    "id": "RA-7-8.1",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-8.1",
+    "sensitivity_point_ids": [
+      "SP-7-8.1"
+    ],
+    "risk_level": 1,
+    "description": "During a sudden 10x traffic surge, if checkout participants become saturated or temporarily unavailable, their failed saga steps are retried indefinitely. The added retry load can prolong saturation and delay checkout responses or recovery, threatening the availability and performance targets during the promotional event.",
+    "reasoning": "ADR-7 states that retries against an unavailable or saturated service add load, and it does not document a retry limit or a recovery control for that condition. ADR-4 allows services to be scaled independently, which can soften the impact, but the architecture does not specify how quickly capacity is added or how retry load is bounded. The surge scenario therefore warrants close monitoring of retry rates and checkout capacity against the 2-minute normalization and p95 targets; the available scaling boundary reduces, but does not remove, the residual risk.",
+    "mitigating_decision_ids": [
+      "ADR-4"
+    ],
+    "importance": "High"
+  },
+  {
+    "id": "RA-8-2.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-8-2.1",
+      "SP-8-2.2"
+    ],
+    "risk_level": 1,
+    "description": "During peak search or cart and checkout traffic, inter-service requests that pass through a Dapr sidecar can consume enough of the response-time budget to push average or p95 latency beyond the specified targets.",
+    "reasoning": "The two negative sensitivity points cover search under 5\u201310x load and cart/checkout, with average targets of 500\u2013800 ms or at most 1 s and p95 at most 2 s. ADR-2 provides a unified GraphQL API that can avoid some frontend request round trips, and ADR-4 permits services to scale independently. Neither removes the Dapr hop from service-to-service calls, and the architecture provides no latency budget or measured load result. The documented penalty is limited, so there is not enough evidence to say that the target is likely to fail; there is enough uncertainty under the specified traffic to require close monitoring.",
+    "mitigating_decision_ids": [
+      "ADR-2",
+      "ADR-4"
+    ],
+    "importance": "High"
+  },
+  {
+    "id": "RA-8-5.2",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-8-5.4",
+      "SP-8-5.5",
+      "SP-8-5.6"
+    ],
+    "risk_level": 1,
+    "description": "If checkout pub/sub messages are redelivered or delayed while the sidecar or event bus is impaired, order, payment, and inventory consumers can repeat or postpone effects. The checkout may then record a duplicate charge or order, reflect inventory later than 30 seconds, or remain temporarily in a partial state after payment failure.",
+    "reasoning": "The requirement is strict about one order and no duplicate charge, inventory within 30 seconds, and completed or rolled-back transactions. ADR-7 is a meaningful mitigation: it calls out duplicate delivery and requires consumers to tolerate redelivery, retries transient failures, and publishes failure events that trigger compensation. However, the architecture does not document how consumers enforce idempotency or bound event delivery and compensation time. ADR-7 therefore reduces but does not eliminate the risk, especially for the 30-second inventory target and while a communication failure persists. The design anticipates recovery, so a violation is not shown to be likely in ordinary operation, but the remaining risk warrants close monitoring.",
+    "mitigating_decision_ids": [
+      "ADR-7"
+    ],
+    "importance": "High"
+  },
+  {
+    "id": "RA-8-8.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-8.1",
+    "sensitivity_point_ids": [
+      "SP-8-8.1"
+    ],
+    "risk_level": 1,
+    "description": "During a sudden 10x traffic surge, every service instance requires an additional Dapr sidecar and inter-service calls pass through it; the extra resource use and call processing can delay scaling or keep core journeys above the p95 target for longer than two minutes.",
+    "reasoning": "ADR-4 supports independent scaling of service instances, which helps address a hot service without scaling unrelated services. It does not quantify the resource needs of the accompanying sidecars or the extra inter-service work, and the architecture documents no surge capacity or two-minute normalization result. The sidecar overhead is a limited penalty and independent scaling softens it, so a breach is not established; the remaining uncertainty under a 10x spike should be monitored.",
+    "mitigating_decision_ids": [
+      "ADR-4"
+    ],
+    "importance": "High"
+  }
+]

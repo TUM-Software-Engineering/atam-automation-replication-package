@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-5.4",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-5.4",
+  "impact": 0,
+  "reasoning": "Compared with REST, GraphQL changes the client-facing API but specifies no deduplication, payment idempotency or order transaction handling; duplicate submission safety is determined elsewhere (architecture/adr/2-use-graphql-api-gateway.md; architecture/checkout.md)."
+}

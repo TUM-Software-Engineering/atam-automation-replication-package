@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.5",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.5",
+  "impact": -1,
+  "reasoning": "Compared with the considered shared-database alternative: an order commits in Order before Inventory reserves ProductItems in its own local transaction, and changes then propagate as events (architecture/checkout.md; architecture/services/inventory.md; diagrams/services/inventoryDomainModel.hyl). ADR-4 explicitly excludes cross-context transactions and accepts eventual consistency, making a thirty-second end-to-end inventory view harder to maintain than coordinating order and stock state in shared persistence. Inventory remains the authoritative owner and can potentially reject excess reservations locally; separate databases alone do not imply overselling, and the corpus does not specify its concurrency mechanism. Keeping reservations atomic in Inventory and bounding propagation can mitigate the added consistency burden, hence the limited negative impact."
+}

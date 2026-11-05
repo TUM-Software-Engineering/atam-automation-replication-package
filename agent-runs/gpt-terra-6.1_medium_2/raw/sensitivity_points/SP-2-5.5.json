@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-5.5",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-5.5",
+  "impact": 0,
+  "reasoning": "Compared with the considered REST gateway, the GraphQL API choice does not specify the concurrency control, inventory reservation, or consistency mechanism needed to prevent overselling. The outcome depends on inventory and checkout behavior rather than this choice of client-facing API."
+}

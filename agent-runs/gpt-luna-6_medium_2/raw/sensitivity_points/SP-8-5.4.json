@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.4",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.4",
+  "impact": -1,
+  "reasoning": "Compared with direct service calls and broker clients whose retry behavior teams control, Dapr determines delivery behavior, including retry and redelivery, at the platform level. Redelivery can expose order-processing consumers to duplicate messages during transient failures, which complicates the exactly-once outcome required after a retried payment submission. This negative effect is feasible to mitigate with idempotent consumers, but the ADR does not document that mitigation."
+}

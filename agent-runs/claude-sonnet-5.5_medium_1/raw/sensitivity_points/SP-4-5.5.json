@@ -1,0 +1,7 @@
+{
+	"id": "SP-4-5.5",
+	"decision_id": "ADR-4",
+	"scenario_id": "S-5.5",
+	"impact": 1,
+	"reasoning": "Compared with the considered alternative of a shared database (the alternative that makes the largest difference here; the prescribed-stack option does not change how stock is enforced). In S-5.5 the stock limit is enforced by the inventory service, which owns the ProductItems and reserves them as a local transaction when it handles order/order/created (architecture/checkout.md, architecture/services/inventory.md). Because inventory owns its database, contention on the last units is serialized inside one service and no stale copy of the stock is used in the checkout path, which supports 'no oversell'. The per-service database also lets inventory be scaled and its schema migrated independently of order traffic. Negative effect: with a shared database a single cross-context transaction could cover order creation, reservation and payment, whereas ADR-4 makes consistency between contexts eventual, so the order sits in an intermediate state until reservation-succeeded or reservation-failed arrives and excess attempts are rejected via compensation (ADR-7 saga). The domain model already requires a re-check of stock at order finish (architecture/domain-model.md) and the 30-second inventory reflection target is achievable with event propagation, so this effect is small. The oversell protection depends mainly on the atomic reservation logic in the inventory service and on ADR-7, hence the net effect is small and likely superseded by other decisions."
+}

@@ -1,0 +1,7 @@
+{
+	"id": "SP-7-5.5",
+	"decision_id": "ADR-7",
+	"scenario_id": "S-5.5",
+	"impact": -1,
+	"reasoning": "The choice of indefinite retries in ADR-7 can lead to a 'retry storm' when the inventory service is under high contention, as described in scenario S-5.5. This could exacerbate the load on the service, potentially violating the requirement that inventory reflects committed sales within 30 seconds and harming overall system stability. Furthermore, the choreographed approach results in temporary inconsistency, which in high-contention scenarios can lead to 'phantom' stock reservations. Compared with the considered alternative of 'retry failed steps up to n times', the chosen strategy is more likely to cause system saturation during peak traffic, although this can be mitigated by implementing circuit breakers or adaptive retry limits."
+}

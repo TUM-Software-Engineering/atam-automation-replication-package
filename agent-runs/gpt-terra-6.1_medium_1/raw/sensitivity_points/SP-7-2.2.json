@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-2.2",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-2.2",
+  "impact": 1,
+  "reasoning": "Compared with central orchestration, event choreography avoids a central coordinator and synchronous calls between checkout participants, which can reduce blocking dependencies. The asynchronous confirmation semantics and latency of individual steps are not specified, so the effect on the API target is limited."
+}

@@ -1,0 +1,7 @@
+{
+	"id": "SP-6-2.1",
+	"decision_id": "ADR-6",
+	"scenario_id": "S-2.1",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternative of synchronously verifying referenced entities at the owning service: ADR-6 only governs how foreign entity IDs are validated when a relation is created (a write-path concern, e.g. when products are created or edited). Peak-time product search is a read path served by the catalog service from its own PostgreSQL database through the GraphQL gateway, and neither alternative adds a synchronous cross-service call to a read query. The documented architecture contains no dedicated search service, so the response time under 5-10x load is dominated by other decisions (gateway, catalog database, query design, scaling). Imported entities may marginally reduce joins or lookups across services if search results reference them, and event handling adds a little background load, but no foreseeable net effect on search latency follows from this ADR."
+}

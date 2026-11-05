@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-2.3",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-2.3",
+  "impact": 1,
+  "reasoning": "Compared with a shared database, independently deployable services can let the team roll back or mitigate a latency regression in the affected service without coordinating a shared schema release. This is a small benefit because the ADR also records extra build and operations effort from multiple stacks, and it does not specify monitoring or rollback tooling."
+}

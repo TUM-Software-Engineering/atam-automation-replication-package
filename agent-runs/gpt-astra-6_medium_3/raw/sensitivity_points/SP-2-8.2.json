@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-8.2",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-8.2",
+  "impact": 0,
+  "reasoning": "Compared with REST, choosing GraphQL provides no scale-down policy, minimum replica count or utilization trigger. The gateway remains a component in either case, and architecture/services/gateway.md specifies no autoscaling behavior. Differences in request size alone cannot establish a difference in keeping underloaded services above two replicas for thirty minutes; no foreseeable direct effect on this scenario is supported."
+}

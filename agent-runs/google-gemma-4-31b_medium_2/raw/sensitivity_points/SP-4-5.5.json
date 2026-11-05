@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.5",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.5",
+  "impact": -1,
+  "reasoning": "Compared with the considered alternative of a shared database, ADR-4 makes it harder to enforce strict atomic consistency across different bounded contexts (e.g., Checkout and Inventory) because cross-service transactions are not possible. This hurts the ability to prevent overselling, but the effect is feasible to mitigate using patterns like Sagas or reservation-based workflows."
+}

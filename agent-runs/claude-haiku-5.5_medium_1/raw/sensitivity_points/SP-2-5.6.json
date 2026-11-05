@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-5.6",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-5.6",
+  "impact": 0,
+  "reasoning": "Compared with the considered alternatives REST and gRPC Web (ADR-2 lists no other option that changes the transaction model; the largest difference in this scenario is against REST, since its gateway routing would be equally synchronous): the scenario asks that a payment confirmation failure after the order workflow starts leaves no partial order state and triggers compensation. The corpus places this responsibility in the event-based checkout saga (architecture/checkout.md, ADR-7): each service commits locally, failures are published as events (e.g. shipment/shipment/creation-failed triggers order compensation), and there is no central orchestrator. The API technology chosen in ADR-2 only determines how the frontend reaches the gateway, which forwards requests via dapr service invocation (architecture/services/gateway.md). Neither the choice of GraphQL nor the alternatives changes the compensation or rollback behaviour, so there is no foreseeable impact (0). Positive effects: none relevant to this scenario. Negative effects: none relevant to this scenario; the ADR's noted drawback (more difficult authorization) is not part of S-5.6. The corpus is silent on how the gateway handles a failed mutation (for example whether it reports partial failures to the client or retries), and on whether a GraphQL mutation can bundle several writes into one atomic request; this analysis does not infer either behaviour."
+}

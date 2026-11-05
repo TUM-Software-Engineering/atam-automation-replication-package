@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-5.6",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-5.6",
+  "impact": 0,
+  "reasoning": "Compared with REST, GraphQL does not specify cross-service payment compensation or final transaction states; those belong to the checkout workflow (architecture/adr/2-use-graphql-api-gateway.md; architecture/checkout.md)."
+}

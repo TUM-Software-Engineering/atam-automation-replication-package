@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-2.3",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-2.3",
+  "impact": 0,
+  "reasoning": "Compared with direct HTTP or gRPC plus broker libraries, Dapr changes the communication path and moves delivery behavior to the platform, but the ADR does not specify monitoring, tracing, or rollback behavior. The scenario measures detection and mitigation time, so no foreseeable impact on that response is documented."
+}

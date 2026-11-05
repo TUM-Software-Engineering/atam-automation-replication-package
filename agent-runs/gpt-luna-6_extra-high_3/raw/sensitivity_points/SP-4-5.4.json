@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.4",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.4",
+  "impact": -1,
+  "reasoning": "Compared with a shared database, the chosen service-owned databases cannot use a cross-context transaction to keep order and payment state atomic, and the ADR explicitly accepts eventual consistency across contexts. This makes resolving a duplicate submission harder, though service-local deduplication and the documented saga can mitigate the effect."
+}

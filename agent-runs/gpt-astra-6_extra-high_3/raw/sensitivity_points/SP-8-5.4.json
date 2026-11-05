@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.4",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.4",
+  "impact": 0,
+  "reasoning": "Compared with direct HTTP/gRPC plus a broker client per language, Dapr moves retry/redelivery behavior to the platform and configured component (architecture/adr/8-use-dapr.md), but both alternatives still transport requests and domain events. S-5.4 starts with a customer resubmitting a payment attempt; transport choice alone does not establish whether both submissions have the same business operation identity or whether a consumer deduplicates them. Architecture/adr/7-saga-and-retry-policy.md already requires consumers to tolerate redelivery, and architecture/services/order.md and architecture/services/payment.md do not document a different deduplication guarantee caused by ADR-8. Direct client control does not itself provide exactly-once business processing. Consequently no foreseeable net effect on one valid order and no duplicate charge is assigned; the platform-level reasoning burden is not treated as proof of extra duplicate transactions."
+}

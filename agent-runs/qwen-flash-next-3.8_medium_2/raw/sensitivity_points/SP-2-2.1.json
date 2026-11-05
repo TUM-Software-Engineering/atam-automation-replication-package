@@ -1,0 +1,7 @@
+{
+	"id": "SP-2-2.1",
+	"decision_id": "ADR-2",
+	"scenario_id": "S-2.1",
+	"impact": 1,
+	"reasoning": "Compared with the considered alternative REST, which makes the largest difference for performance in this peak-time search scenario: GraphQL supports the performance goal because the client can request exactly the data it needs and can combine ranked results and facet counts into a single request, eliminating overfetching and the N+1 pattern of multiple consecutive client round trips (ADR-2 lists both as positive consequences). Fewer round trips and smaller payloads directly help meet the 500-800ms average and p95 <= 2s targets under 5-10x Black Friday load. However, the effect is small and partly offset: REST was noted as good for browser caching, and GraphQL queries sent as POST through the gateway are much harder to cache via standard HTTP/browser/CDN caches, which is a missed lever on this hot, read-mostly search path at peak; the GraphQL Mesh gateway (architecture/services/gateway.md) also adds per-request parsing, validation and field-resolution overhead and fans out into dapr service invocations (ADR-8), which sit on the request path anyway. Dominant contributors to the response-time targets are other decisions (ADR-8's sidecar call path, service decomposition and independent scaling, ADR-5 pagination), so this decision only modestly supports the QA rather than helping it decisively to be achieved."
+}

@@ -1,0 +1,7 @@
+{
+	"id": "SP-4-8.1",
+	"decision_id": "ADR-4",
+	"scenario_id": "S-8.1",
+	"impact": 1,
+	"reasoning": "Compared with the considered alternative of one shared database, which makes the largest difference in this scenario. With a shared database, a 10x surge in browsing, search and checkout traffic would hit one persistence tier used by all contexts, so the load of one context would degrade all the others and the database could not be scaled per context (ADR-4 names this coupling as a drawback of that option). With service-owned databases, the services under load can be scaled and migrated without coordinating with others, and a hot context does not starve unrelated ones. This supports the scenario's goal of keeping core journeys available and p95 at 2-3s. The effect is rated small because the architecture documentation does not describe how services or their databases are scaled (no autoscaling mechanism, no database scaling approach), and the 2-minute normalization target depends on those other decisions and on the infrastructure. The chosen per-service technology stacks (the other aspect of ADR-4) have no foreseeable effect on scale-out in this scenario compared with one prescribed stack. Eventual consistency between contexts (a negative of ADR-4) is not a scaling concern here; it avoids cross-context transactions that would otherwise limit throughput."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-8.2",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-8.2",
+  "impact": 0,
+  "reasoning": "Compared with direct HTTP or gRPC plus per-language broker clients, Dapr adds per-instance container overhead (architecture/adr/8-use-dapr.md). However, S-8.2 specifically measures whether services with more than two instances remain below 10% load for over thirty minutes, not container count or minimum infrastructure cost. ADR-8 defines neither scale-down policy nor a minimum service replica count, and the direct alternative supplies neither. Extra resource cost alone does not establish a foreseeable difference in this instance/load response measure; autoscaling configuration remains undocumented."
+}

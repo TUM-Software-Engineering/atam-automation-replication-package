@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.1",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.1",
+  "impact": 1,
+  "reasoning": "Compared with a dedicated orchestrator, choreography removes a single process coordinator whose failure could block all participants, while retries can recover transient failures after a service returns. This modestly supports recovery, though it does not itself route traffic away from a failed application instance and retries can add load while a dependency is down."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.2",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.2",
+  "impact": 0,
+  "reasoning": "Compared with direct calls and a separate broker client, Dapr standardizes synchronous invocation and asynchronous pub/sub, but it does not specify graceful handling of a Review service outage. The review dependency may fail under either communication option; the ADR's sidecar and event-bus operational dependency matters if those components fail, which is not the stimulus here. No net impact on keeping browse, cart, and checkout operational is established."
+}

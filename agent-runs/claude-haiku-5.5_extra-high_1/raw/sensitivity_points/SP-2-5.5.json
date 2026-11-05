@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-5.5",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-5.5",
+  "impact": 0,
+  "reasoning": "Compared with gRPC Web, the considered alternative with the largest difference in this scenario, the choice of GraphQL as the single frontend entry point has no foreseeable impact on stock-limit enforcement, so the impact is 0. Oversell protection lies in the event-driven inventory reservation: order/order/created triggers inventory to reserve the ProductItems and publish reservation-succeeded or reservation-failed (architecture/checkout.md, architecture/services/inventory.md). The gateway only routes requests and handles authentication (architecture/services/gateway.md) and holds no stock logic, so this path is the same whether the frontend uses GraphQL, REST or gRPC Web. The one difference with a plausible mechanism is gRPC Web's streaming support (architecture/adr/2-use-graphql-api-gateway.md, pros list), which could push stock changes to the client sooner than request/response queries. Its effect is small: the scenario's measure concerns the server-side commit path, which the reservation guards whatever the client displays, and the corpus documents no streaming. Any delay in reflecting committed sales within 30 seconds comes from the event-based coordination (ADR-6, ADR-7), not from the API style. The corpus does not say whether stock levels are exposed to customers through the GraphQL API or whether the gateway caches responses; this rating does not assume either."
+}

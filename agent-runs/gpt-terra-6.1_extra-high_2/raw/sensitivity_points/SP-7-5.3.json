@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.3",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.3",
+  "impact": 0,
+  "reasoning": "Compared with orchestration, the chosen checkout coordination does not prescribe monitoring a deployment, halting rollout or shifting traffic to the stable version. Recovery from a bad release in this scenario depends on release controls not specified in architecture/adr/7-saga-and-retry-policy.md."
+}

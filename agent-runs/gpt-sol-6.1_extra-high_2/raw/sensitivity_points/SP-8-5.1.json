@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.1",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.1",
+  "impact": 1,
+  "reasoning": "Compared with the direct HTTP or gRPC plus broker-client alternative, where ADR-8 explicitly says callers are coupled to service addresses, Dapr's application-id-based service discovery removes caller dependence on the particular failed instance's host and port. This modestly supports reaching a replacement or another available instance after an application failure. It does not establish the required healthy-instance routing, less-than-1% errors, or recovery within 5 minutes: health checking, routing policy, and recovery configuration are not documented. Sidecars are also an additional operational dependency. The net support is therefore small, rated 1 rather than 2, and no transparent failover guarantee is inferred from the diagram. Sources: architecture/adr/8-use-dapr.md; architecture/services/gateway.md; architecture/component-diagram.md; diagrams/componentInteraction.hyl; requirements/atam-scenarios.md, A1."
+}

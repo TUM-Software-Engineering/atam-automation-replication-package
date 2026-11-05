@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.1",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.1",
+  "impact": 1,
+  "reasoning": "Compared with the considered alternative of orchestration, choreography removes the coordinator as an additional component whose failed instance can stop every participant from progressing; affected services resume from delivered events. Indefinite retries also preserve work through transient faults instead of immediately abandoning it (ADR-7; architecture/checkout.md). This supports recovery of the checkout workflow, but the scenario specifically requires routing customer-facing traffic to healthy instances. Neither replica failover nor a 5-minute recovery bound is provided by this decision, so its availability benefit is supporting rather than sufficient."
+}

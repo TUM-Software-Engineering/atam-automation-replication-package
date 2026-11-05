@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-5.6",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-5.6",
+  "impact": 0,
+  "reasoning": "Compared with REST, GraphQL does not establish atomic order and payment processing or compensation. The gateway API selection alone has no foreseeable effect on the final state after a payment failure."
+}

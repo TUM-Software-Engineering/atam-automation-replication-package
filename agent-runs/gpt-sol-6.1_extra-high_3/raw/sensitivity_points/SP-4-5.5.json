@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.5",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.5",
+  "impact": -1,
+  "reasoning": "Compared with the considered shared-database alternative, separate persistence prevents order creation and inventory reservation from being committed in one cross-context database transaction. architecture/checkout.md records an order as PLACED before Inventory receives order/order/created and reserves ProductItems; architecture/services/inventory.md and diagrams/services/inventoryDomainModel.hyl place the authoritative item status and orderId in Inventory. The asynchronous separation creates a window before reservation results and stock changes reach the other contexts, making the 30-second consistency measure harder than with a shared transaction. Inventory's documented reservation-succeeded/reservation-failed outcomes provide a feasible place to reject excess demand, so separate databases do not inherently imply overselling. Correct atomic reservation inside Inventory and bounded event propagation would mitigate the negative effect, but neither the concurrency mechanism nor a delivery-time bound is documented."
+}

@@ -1,0 +1,86 @@
+[
+  {
+    "id": "SP-8-2.1",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-2.1",
+    "impact": -1,
+    "reasoning": "Compared with direct HTTP or gRPC and per-language broker clients, sidecars add processing and resource consumption on synchronous service calls. Under peak search load this can consume part of the response-time budget; the magnitude is undocumented and can be mitigated by capacity and tuning (architecture/adr/8-use-dapr.md)."
+  },
+  {
+    "id": "SP-8-2.2",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-2.2",
+    "impact": -1,
+    "reasoning": "Compared with direct HTTP or gRPC and per-language broker clients, sidecars add processing on synchronous calls involved in cart and checkout; order calls shopping cart and other services (diagrams/component.hyl). The overhead may be mitigated through capacity and tuning; no measurements are documented (architecture/adr/8-use-dapr.md)."
+  },
+  {
+    "id": "SP-8-2.3",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-2.3",
+    "impact": -1,
+    "reasoning": "Compared with direct HTTP or gRPC and per-language broker clients, a sidecar per instance adds a layer that could be the source of checkout latency and must be investigated. The decision does not document telemetry or automated diagnosis, so the effect is operationally manageable (architecture/adr/8-use-dapr.md)."
+  },
+  {
+    "id": "SP-8-5.1",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-5.1",
+    "impact": 0,
+    "reasoning": "Compared with direct HTTP or gRPC and per-language broker clients, Dapr resolves service identities, but the ADR does not specify health-aware routing, failover timing, or recovery of a failed application instance. Its extra sidecar is a separate failure source, but this scenario specifies application instance failure; no net effect on the stated response can be established (architecture/adr/8-use-dapr.md)."
+  },
+  {
+    "id": "SP-8-5.2",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-5.2",
+    "impact": 0,
+    "reasoning": "Compared with direct HTTP or gRPC and per-language broker clients, Dapr provides invocation and discovery but does not specify fallback or isolation for an unavailable review service. The response depends on how callers handle review failure, not established by ADR-8 (architecture/adr/8-use-dapr.md)."
+  },
+  {
+    "id": "SP-8-5.3",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-5.3",
+    "impact": -1,
+    "reasoning": "Compared with direct HTTP or gRPC and per-language broker clients, each deployment includes a sidecar platform that must be operated, adding a possible source to investigate in elevated errors. The ADR does not define rollout detection or traffic shifting; operational procedures can mitigate the added diagnostic complexity (architecture/adr/8-use-dapr.md)."
+  },
+  {
+    "id": "SP-8-5.4",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-5.4",
+    "impact": -1,
+    "reasoning": "Compared with direct HTTP or gRPC and per-language broker clients, Dapr component-level retry and redelivery behavior is less directly controlled by each service. This complicates reasoning about duplicate processing, while idempotent handling can mitigate it; Dapr alone does not ensure exactly one order or charge (architecture/adr/8-use-dapr.md, architecture/adr/7-saga-and-retry-policy.md)."
+  },
+  {
+    "id": "SP-8-5.5",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-5.5",
+    "impact": -1,
+    "reasoning": "Compared with direct HTTP or gRPC and per-language broker clients, component-controlled event delivery and redelivery complicate reasoning about timely inventory updates. This can be mitigated by robust consumer and reservation handling; ADR-8 does not itself enforce stock limits or guarantee the 30-second target (architecture/adr/8-use-dapr.md, architecture/checkout.md)."
+  },
+  {
+    "id": "SP-8-5.6",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-5.6",
+    "impact": -1,
+    "reasoning": "Compared with direct HTTP or gRPC and per-language broker clients, Dapr makes retry and redelivery behavior depend on platform and component configuration, complicating verification that payment failure and compensation events are processed correctly. Consumer safeguards can mitigate this; the documented saga and its failure paths remain decisive (architecture/adr/8-use-dapr.md, architecture/checkout.md)."
+  },
+  {
+    "id": "SP-8-8.1",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-8.1",
+    "impact": -1,
+    "reasoning": "Compared with direct HTTP or gRPC and per-language broker clients, each added service instance also needs a sidecar, and the sidecars introduce capacity demands on communication paths during the surge. Additional resources and sizing can mitigate the overhead; no throughput measurements are documented (architecture/adr/8-use-dapr.md)."
+  },
+  {
+    "id": "SP-8-8.2",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-8.2",
+    "impact": -1,
+    "reasoning": "Compared with direct HTTP or gRPC and per-language broker clients, each remaining instance carries an additional sidecar container, increasing the resource footprint after scale-down. The service scaling policy and measured load are not determined by this ADR, so the impact on the specific load target is indirect and mitigable (architecture/adr/8-use-dapr.md)."
+  },
+  {
+    "id": "SP-8-8.3",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-8.3",
+    "impact": -1,
+    "reasoning": "Compared with direct HTTP or gRPC and per-language broker clients, scaling a hot service also scales its sidecars and imposes extra resource demand on its communication path. Logical discovery supports addressing scaled instances, but the ADR does not specify scaling decisions or timing; sidecar capacity overhead is mitigable (architecture/adr/8-use-dapr.md)."
+  }
+]

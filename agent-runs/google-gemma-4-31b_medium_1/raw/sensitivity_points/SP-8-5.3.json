@@ -1,0 +1,7 @@
+{
+	"id": "SP-8-5.3",
+	"decision_id": "ADR-8",
+	"scenario_id": "S-5.3",
+	"impact": 1,
+	"reasoning": "Compared with using broker client libraries per language, Dapr decouples the services from the concrete broker. This makes it easier to swap or update the communication infrastructure without changing the service code, which supports a more flexible deployment process. The effect is small as most of the rollback/traffic shift logic is handled by the container orchestrator."
+}

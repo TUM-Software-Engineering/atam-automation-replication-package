@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-2.1",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-2.1",
+  "impact": 2,
+  "reasoning": "Compared with the alternative of sending synchronous requests to owning services to verify entity validity, importing related entities asynchronously removes the need for inter-service communication during the search process. This significantly reduces latency and prevents the search service from being bottlenecked by the response times of other services during peak load (Black Friday), directly supporting the performance goal."
+}

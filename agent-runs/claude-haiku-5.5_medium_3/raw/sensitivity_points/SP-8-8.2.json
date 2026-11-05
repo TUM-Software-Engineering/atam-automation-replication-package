@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-8.2",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-8.2",
+  "impact": 0,
+  "reasoning": "Compared with the considered alternative of direct HTTP or gRPC calls between services plus a broker client library per language (the option with no additional per-instance container), the effect of Dapr on scaling down overnight is net neutral. Supporting effect: Dapr resolves targets by application id and handles service discovery (ADR-8), so instances can be removed without callers being reconfigured, which helps keep availability while the system scales down. Hurting effect: every service instance runs a dapr sidecar (ADR-8 Consequences, neutral/bad), so each instance carries a fixed resource overhead that the scale-down response is meant to reduce, and the sidecar sits on the path of every request, which matters when instances are drained. Both effects are small in this scenario: the measure (no service with more than 2 instances below 10% load for more than 30 minutes) concerns the scaling policy and load per service, which the ADR does not change. The corpus does not document the autoscaling mechanism, the scale-down policy, or how in-flight requests are drained when a sidecar's instance is removed, so the net effect cannot be assessed more precisely from the documentation."
+}

@@ -1,0 +1,7 @@
+{
+	"id": "SP-2-5.3",
+	"decision_id": "ADR-2",
+	"scenario_id": "S-5.3",
+	"impact": 0,
+	"reasoning": "The decision to use a GraphQL API Gateway (ADR-2) primarily addresses frontend data fetching and developer efficiency. The scenario S-5.3 describes a failed deployment and the subsequent rollback of traffic to a stable version. This process is an infrastructure and orchestration concern (e.g., using Kubernetes or a service mesh for traffic shifting), which is independent of the API protocol used. Compared with the alternative of using a REST API, GraphQL does not significantly change the ability to detect elevated error rates or the speed of shifting traffic back to a stable version. While REST allows for simpler path-based routing for granular canary rollouts, it provides no substantial advantage for the general rollback scenario described."
+}

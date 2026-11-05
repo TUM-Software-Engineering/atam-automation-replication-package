@@ -1,0 +1,7 @@
+{
+	"id": "SP-2-8.2",
+	"decision_id": "ADR-2",
+	"scenario_id": "S-8.2",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternative REST (gRPC Web would be similarly neutral here): scaling down at 10% overnight load depends on how services are deployed, how instances are scaled and how load is distributed across instances (NFR-5.2, S-8.2). The architecture documentation does not describe an autoscaler or scaling policy, and the choice between GraphQL, REST and gRPC Web does not influence the ability to remove idle instances. The gateway (architecture/services/gateway.md, GraphQL Mesh) is a single entry point that forwards requests to services via dapr service invocation. As a stateless request router it can be scaled down like any other service, with either API style. Possible small differences, such as GraphQL query planning CPU cost or REST HTTP caching, would only change the load per request on the gateway, not whether instances can be released when load drops. ADR-2 lists no consequences related to scaling or cost. The decision has no foreseeable impact on this scenario."
+}

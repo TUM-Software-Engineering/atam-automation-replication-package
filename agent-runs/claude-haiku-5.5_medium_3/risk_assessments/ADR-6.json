@@ -1,0 +1,16 @@
+[
+  {
+    "id": "RA-6-5.2",
+    "decision_id": "ADR-6",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-6-5.6"
+    ],
+    "risk_level": 1,
+    "description": "When a payment confirmation fails after the order workflow has started, the compensation has to reach every service holding a copy of the affected entities. Because ADR-6 makes services hold imported copies that are updated by creation and deletion events, a delayed deletion event can leave an imported copy stale while the failure is propagated. During that window, a service can act on an entity that no longer exists or has changed, so the order can be observed in a partially processed state, for example with inventory already released while the order record still appears confirmed. This works against the requirement that 100% of affected transactions end fully confirmed or fully rolled back with no partial order state. The corpus does not document an order-level rollback for payment-failed: checkout.md lists only Inventory as the reacting service, and order.md has no subscription to payment/payment/payment-failed. That gap is not caused by ADR-6, but it means the end state of the order itself is not documented for this path.",
+    "reasoning": "The requirement covers the end state of each transaction, and ADR-7 supports convergence: transient errors are retried until they succeed, and final failures are published as explicit events that let affected services undo their local work, so a temporary inconsistency from delayed events is expected to resolve. The impact is therefore limited to a window during compensation, not to a permanent divergence, and it does not change whether the payment fails or how the saga is triggered; the synchronous alternative would not have changed the payment-failure path itself. This makes the impact a risk to be monitored rather than a high risk: the window is an accepted consequence, and the \"no partial order state\" response is high-importance and high-difficulty, so the duration of inconsistent states during payment-failure compensation should be observed. The rating is not 0 because the documented saga does not show how the payment-failed event leads to order-level rollback, so the end-state guarantee for this path is not fully covered by the documentation.",
+    "mitigating_decision_ids": [
+      "ADR-7"
+    ]
+  }
+]

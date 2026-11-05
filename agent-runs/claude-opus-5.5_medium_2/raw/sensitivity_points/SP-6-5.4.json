@@ -1,0 +1,7 @@
+{
+	"id": "SP-6-5.4",
+	"decision_id": "ADR-6",
+	"scenario_id": "S-5.4",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternative of sending a synchronous request to the owning service to verify each referenced entity: ADR-6 only decides how the order service checks that referenced foreign entities (user, addresses, product variant versions, coupons, shipment methods) exist, by validating against entities imported via dapr creation events (architecture/services/order.md, Subscribed Events). Neither option addresses what the scenario requires: detecting that a retried payment submission belongs to an already placed order and reusing or resolving that transaction. Both options validate the references of a second, duplicate submission as equally valid, so a duplicate order (and, through the event-driven buy saga in architecture/checkout.md, a duplicate payment) would be prevented or not depending on idempotency handling at order placement and in the payment step, which neither ADR-6 nor the rest of the corpus documents. A minor effect exists in both directions: local validation avoids synchronous calls during order placement, which shortens the request and makes the UI delay that triggers the retry somewhat less likely; on the other hand, the stale imported state accepted by ADR-6 concerns reference validity, not duplicate detection, so it neither helps nor hurts the 'exactly one order, no duplicate charge' measure. The net effect on reliability in this scenario is not foreseeable, so the impact is 0."
+}

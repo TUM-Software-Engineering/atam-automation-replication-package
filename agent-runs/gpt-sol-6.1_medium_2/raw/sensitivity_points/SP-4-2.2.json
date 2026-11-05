@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-2.2",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-2.2",
+  "impact": -1,
+  "reasoning": "Compared with the considered shared-database alternative: separate persistence removes cross-context queries, so checkout must assemble imported state and coordinate local work across Order, Inventory, Discount and Payment rather than obtain relevant state through one database boundary. architecture/checkout.md documents multiple event-delivered local transactions; diagrams/component.hyl also shows service calls from Order. This adds coordination and propagation to the path toward a checkout confirmation, making the one-second target harder than the shared-persistence option that permits cross-context queries and transactions. Local copies can make cart updates fast and independently tuned stores can help, so the net harm is limited and feasible to mitigate through efficient queries, payloads and communication. No precise latency or inevitable breach is inferred."
+}

@@ -1,0 +1,15 @@
+[
+  {
+    "id": "RA-2-5.1",
+    "decision_id": "ADR-2",
+    "refinement_id": "RF-5.1",
+    "sensitivity_point_ids": [
+      "SP-2-5.2"
+    ],
+    "risk_level": 0,
+    "description": "If a product detail request combines product and review data, an unavailable review service could affect the combined GraphQL response and prevent the page from degrading gracefully, contrary to the requirement that non-critical service outages not cause complete request failure.",
+    "reasoning": "The ADR explicitly permits the client to choose which fields to fetch, so isolating reviews in a separate request or omitting them from the product query is feasible within the existing API approach. Handling the review response independently is a localized implementation concern rather than an architectural obstacle. The documentation does not establish the current schema nullability or client error handling, so this is an assessment of ease of mitigation, not proof that graceful degradation is already implemented (architecture/adr/2-use-graphql-api-gateway.md; architecture/services/review.md; requirements/atam-scenarios.md, A2). None of the other evaluated decisions documents a specific mitigation for this combined response.",
+    "mitigating_decision_ids": [],
+    "importance": "High"
+  }
+]

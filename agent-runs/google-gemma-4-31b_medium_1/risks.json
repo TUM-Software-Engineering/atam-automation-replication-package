@@ -1,0 +1,58 @@
+[
+  {
+    "id": "RA-4-5.2",
+    "decision_id": "ADR-4",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-4-5.6"
+    ],
+    "description": "The absence of distributed ACID transactions across service boundaries (due to ADR-4) could lead to partial order states or inconsistent data if the compensating transactions in the Saga (ADR-7) fail or are not implemented correctly for all failure paths.",
+    "reasoning": "While the Saga pattern in ADR-7 and the reliable messaging in ADR-8 mitigate the risk, the complexity of ensuring every possible failure path is handled across multiple services increases the likelihood of an edge case leading to an inconsistent state. This is a known challenge of distributed transactions.",
+    "mitigating_decision_ids": [
+      "ADR-7",
+      "ADR-8"
+    ],
+    "risk_level": 1,
+    "importance": "High"
+  },
+  {
+    "id": "RA-7-5.2",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-7-5.4",
+      "SP-7-5.5"
+    ],
+    "description": "If idempotency is not strictly and correctly implemented in every participating service of the choreography, redelivered events (due to the indefinite retry policy) could result in duplicate order processing or charges. Additionally, temporary inconsistency during the saga could lead to order cancellations in high-contention scenarios.",
+    "reasoning": "Idempotency is critical in a choreographed saga with retries. While the decision acknowledges the need for idempotency, any single omission in any service would violate the data integrity requirement. The reservation pattern is a proposed mitigation but not a mandated architectural constraint.",
+    "mitigating_decision_ids": [],
+    "risk_level": 1,
+    "importance": "High"
+  },
+  {
+    "id": "RA-7-8.1",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-8.1",
+    "sensitivity_point_ids": [
+      "SP-7-8.1"
+    ],
+    "description": "The indefinite retry policy for transient failures could trigger 'retry storms' during traffic spikes (e.g., flash sales), where repeated attempts to call a saturated service exacerbate its load and potentially lead to a systemic collapse, violating scalability targets.",
+    "reasoning": "This is a classic risk of unbounded retries. While exponential backoff and jitter can mitigate this, they must be correctly configured across all services to be effective.",
+    "mitigating_decision_ids": [],
+    "risk_level": 1,
+    "importance": "High"
+  },
+  {
+    "id": "RA-8-5.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-5.1",
+    "sensitivity_point_ids": [
+      "SP-8-5.1"
+    ],
+    "description": "The Dapr sidecar and the underlying event bus introduce new operational dependencies. A failure in the sidecar container or the event bus infrastructure would disrupt communication between services, potentially causing partial or total system unavailability.",
+    "reasoning": "While Kubernetes provides high availability for containers and Redis can be clustered, the sidecar is an additional point of failure in the request path. Any outage of the communication substrate directly impacts the availability of the business processes it supports.",
+    "mitigating_decision_ids": [],
+    "risk_level": 1,
+    "importance": "High"
+  }
+]

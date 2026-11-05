@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.4",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.4",
+  "impact": -1,
+  "reasoning": "Compared with central orchestration with explicit overall process state, choreography distributes state and permits event redelivery, so participating consumers must tolerate duplicates to avoid repeated side effects. An orchestrator alone also would not deduplicate repeated customer submissions, and the documented design does not establish idempotency; deduplication remains feasible. See architecture/adr/7-saga-and-retry-policy.md."
+}

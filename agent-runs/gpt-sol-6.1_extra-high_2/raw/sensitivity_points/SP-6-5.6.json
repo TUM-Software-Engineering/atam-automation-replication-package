@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-5.6",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-5.6",
+  "impact": 0,
+  "reasoning": "Compared with synchronous validation of foreign entity IDs, local reference imports do not decide whether a payment confirmation failure triggers compensation, whether a transient payment error terminates, or whether every participant rolls back. Those behaviors are documented in architecture/checkout.md and chosen by ADR-7. ADR-6 can cause temporarily stale foreign references, but the given scenario is a payment-confirmation failure and does not specify a reference deletion or missing creation event. Attributing a change in full order/payment rollback to entity-existence checks would therefore go beyond the documented causal effect of this decision."
+}

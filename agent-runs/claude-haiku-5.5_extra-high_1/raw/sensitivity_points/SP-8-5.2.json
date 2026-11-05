@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.2",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.2",
+  "impact": 0,
+  "reasoning": "Compared with the considered alternative of direct HTTP or gRPC calls plus a broker client library per language, which the ADR credits with full control over client timeouts and retries in the caller. In S-5.2 the review service is unavailable, so the failing call to review is a hard failure in both options, and the degradation itself (hiding reviews while the page is composed) has to be implemented in the caller, the gateway, regardless of the communication mechanism. The corpus does not document how the product detail page composes reviews, nor whether partial failures are handled there. Failure isolation is the same in both options: the corpus shows no other service calling review synchronously (review only subscribes to user and catalog events, and checkout.md describes the checkout saga as purely event-based over pub/sub), so a review outage does not propagate to browse, cart or checkout through dapr. The ADR's documented drawbacks (the sidecar on the path of every request, and unavailability of the sidecar or event bus) concern the sidecar or the bus, not the review service, so they do not apply to this stimulus. The ADR does not document timeouts or retries for synchronous calls, which matters only if the review service stalls instead of failing; the corpus is silent on that case, but it is not a foreseeable effect of the decision for the stimulus as written. Net effect: no foreseeable impact."
+}

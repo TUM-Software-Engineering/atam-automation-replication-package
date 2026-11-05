@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.1",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.1",
+  "impact": 0,
+  "reasoning": "Compared with database-per-service on one prescribed stack, heterogeneous stacks add operational learning but do not themselves determine whether a crashed application instance has healthy replicas or how traffic is rerouted. architecture/adr/4-service-autonomy.md grants service independence; architecture/component-diagram.md and diagrams/componentInteraction.hyl describe service/database ownership rather than failover deployment. No foreseeable directional effect on the specific single-instance failure recovery target is established from this decision."
+}

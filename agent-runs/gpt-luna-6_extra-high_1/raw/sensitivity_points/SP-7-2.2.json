@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-2.2",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-2.2",
+  "impact": 1,
+  "reasoning": "Compared with orchestration that coordinates steps across services, choreography avoids synchronous calls between checkout participants, which can reduce cross-service waiting for an individual checkout step. The benefit is small because the architecture does not specify API response timing, and later saga events can still delay end-to-end order completion."
+}

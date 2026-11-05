@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-8.3",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-8.3",
+  "impact": 1,
+  "reasoning": "Compared with ADR-8's considered direct HTTP/gRPC calls plus broker client libraries, Dapr lets the gateway continue addressing the catalog by logical application ID as catalog capacity changes, reducing address coordination in unrelated callers. Service discovery and a common communication API are explicit features of the chosen option, whereas ADR-8 identifies coupling to concrete addresses as a disadvantage of direct clients (architecture/adr/8-use-dapr.md; architecture/services/gateway.md). The component documentation and source show the gateway invoking services through this communication layer (architecture/component-diagram.md; diagrams/component.hyl; diagrams/componentInteraction.hyl). This makes newly added search/catalog instances easier to use without changing checkout components, but the underlying independent scaling boundary comes primarily from service decomposition and service-owned databases. Dapr adds one sidecar per instance and an invocation hop, and provides no documented trigger, capacity estimate or two-minute rollout guarantee. Its net contribution is therefore small support for hotspot scaling, not proof that the bottleneck will clear within the required time or that the gateway itself has adequate capacity (requirements/atam-scenarios.md, SC3; requirements/non-functional-requirements.md, NFR-5.3)."
+}

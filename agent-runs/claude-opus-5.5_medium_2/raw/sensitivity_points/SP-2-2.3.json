@@ -1,0 +1,7 @@
+{
+	"id": "SP-2-2.3",
+	"decision_id": "ADR-2",
+	"scenario_id": "S-2.3",
+	"impact": -1,
+	"reasoning": "Compared with the considered alternative REST, which the ADR describes as easy to use for developers and operations. The need for a gateway that instruments requests with tracing metadata is part of the ADR context and holds for all options, so the gateway as a single entry point for detecting a checkout latency regression is not what the choice of GraphQL changes. What GraphQL changes is the shape of the traffic: the frontend sends client-defined queries through one unified API that GraphQL Mesh resolves by combining several services via dapr service invocation (architecture/services/gateway.md), instead of distinct REST routes per resource. A latency increase on the checkout path therefore has to be attributed per GraphQL operation and per resolved backend call rather than per route, which makes identifying the bottleneck within the 15-minute window somewhat harder and depends on operation-level monitoring that the corpus does not document. The effect is small and feasible to mitigate: the gateway is already intended to add tracing metadata, dapr provides telemetry for the synchronous calls behind it, and most of the checkout work runs asynchronously in the event-based saga (architecture/checkout.md), where the API technology plays no role. The corpus is silent on the monitoring and rollback tooling that would dominate detection and mitigation time (NFR-6.6), so the net effect of this ADR is a slight hindrance to diagnosis rather than a barrier."
+}

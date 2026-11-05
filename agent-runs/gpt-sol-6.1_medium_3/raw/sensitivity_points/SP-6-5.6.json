@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-5.6",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-5.6",
+  "impact": -1,
+  "reasoning": "Compared with synchronous verification of current foreign entities, event-imported references may remain stale or absent while events are delayed, so orders and subsequent local steps can refer to invalid entities and require additional failure resolution. This is the explicit inconsistency consequence in architecture/adr/6-check-entity-consistency.md, relevant to Order imports (architecture/services/order.md; diagrams/services/orderDomainModel.hyl). Feasible reconciliation and compensation can mitigate it, although no complete guarantee is documented. Saga compensation gaps and indefinite retries in architecture/checkout.md belong primarily to ADR-7 and are not attributed to this ADR."
+}

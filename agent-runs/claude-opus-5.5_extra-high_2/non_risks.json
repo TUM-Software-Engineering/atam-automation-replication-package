@@ -1,0 +1,20 @@
+[
+  {
+    "id": "RA-8-2.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-8-2.1",
+      "SP-8-2.2"
+    ],
+    "risk_level": 0,
+    "description": "Search, cart and checkout requests take longer, and their p95 can rise during Black Friday peaks, because every call from the gateway to a backend service and every synchronous call between services passes through both the caller's and the callee's dapr sidecar. A search that the gateway composes from several services, or a checkout step in which Order makes its synchronous calls to Discount, Inventory, Shipment and ShoppingCart, pays these extra hops several times. Under 5-10x load, sidecars that are not given enough resources compete with their services for CPU and memory and add queueing delay. Timeouts and retries for these calls are set at the dapr platform level rather than per call, and if they are not tuned for interactive requests they can stretch the latency tail.",
+    "reasoning": "The corpus gives no figure for the sidecar overhead, but the extra hops are in-cluster round trips. They use only a small part of the 500-800 ms average for search and the 1 s average for cart and checkout. Those budgets are dominated by the database queries, the GraphQL composition in the gateway and the number of sequential calls. The overhead does not build up in a shared component on the synchronous path: every service instance has its own sidecar, so sidecar capacity grows with the instances that ADR-4 lets each service scale independently. ADR-6 keeps validation of foreign entities off the request path, because services check imported copies instead of calling the owning service, so add-to-cart reaches only ShoppingCart. ADR-7 runs the buy saga after order placement asynchronously, so its steps add no sidecar hops to the checkout response. Giving each sidecar enough resources and setting dapr timeouts and retries for interactive calls are ordinary deployment configuration. The remaining overhead is therefore too small to threaten the latency targets and easy to keep within them in the implementation.",
+    "mitigating_decision_ids": [
+      "ADR-4",
+      "ADR-6",
+      "ADR-7"
+    ],
+    "importance": "High"
+  }
+]

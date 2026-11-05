@@ -1,0 +1,1 @@
+{"id":"SP-2-2.2","decision_id":"ADR-2","scenario_id":"S-2.2","impact":1,"reasoning":"Compared with REST, GraphQL can combine cart and checkout data in a unified request and reduce sequential frontend round trips, modestly supporting the one-second target. Service processing and the checkout workflow remain substantial contributors, so the effect is limited."}

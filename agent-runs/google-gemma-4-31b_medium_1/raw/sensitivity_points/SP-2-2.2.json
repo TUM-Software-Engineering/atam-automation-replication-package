@@ -1,0 +1,7 @@
+{
+	"id": "SP-2-2.2",
+	"decision_id": "ADR-2",
+	"scenario_id": "S-2.2",
+	"impact": 1,
+	"reasoning": "Compared with REST, GraphQL supports the performance of cart and checkout interactions by enabling the retrieval of updated cart state and checkout step confirmations in a single request. While this reduces the number of round trips, the impact is less dramatic than in complex search scenarios because checkout journeys are typically more sequential and involve fewer disparate data sources. The performance gain is positive but likely small compared to the overall system latency."
+}

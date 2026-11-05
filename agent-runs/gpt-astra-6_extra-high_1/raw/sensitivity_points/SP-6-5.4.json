@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-5.4",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-5.4",
+  "impact": 0,
+  "reasoning": "Compared with the considered alternative of synchronously checking foreign-entity validity with its owner, ADR-6 changes the freshness and dependency of reference validation, not whether repeated checkout or payment submissions denote the same business operation. Both approaches can validate the same existing user and product references for each repeated submission. The imports listed in architecture/services/order.md and architecture/services/shoppingcart.md, together with diagrams/services/orderDomainModel.hyl and diagrams/services/shoppingcartDomainModel.hyl, do not define request identity, duplicate-order detection or payment idempotency. Payment begins from discount/order/validation-succeeded, and its status events and domain model likewise do not make foreign-entity validation a duplicate-charge guard (architecture/services/payment.md; diagrams/services/paymentDomainModel.hyl). Event redelivery and checkout retries are contextual concerns of the saga, but importing a reference is not itself a documented order or charge operation. Therefore neither a duplicate-prevention benefit nor an additional duplicate-order/charge mechanism can be attributed to ADR-6 in this scenario. The exactly-one-order and no-duplicate-charge target in requirements/atam-scenarios.md D1 remains unestablished by either validation alternative."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-5.4",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-5.4",
+  "impact": 1,
+  "reasoning": "Compared with the considered alternative of sending a synchronous request to the owning service to verify each referenced entity (for example user, address, coupon or shipment method) when a relation is created, the chosen option validates references against locally imported copies built from creation events, so order creation makes no synchronous cross-service calls (ADR-6; order.md subscribed events). Under the scenario's high-latency or transient network conditions, the synchronous alternative would lengthen the in-flight order creation request and widen the window in which a customer, prompted by a UI delay, resubmits while the first request is still running. The chosen option shortens that window, which supports the QA. The support is small: ADR-6 does not decide how duplicate order creation is prevented, and the corpus does not document an idempotency key or other deduplication mechanism, although NFR-3.1 requires duplicates to be prevented or detected. A narrow negative effect is that delayed deletion events can let an order reference an entity that was already deleted, which weakens the 'valid order' part of the measure, but this does not create duplicate orders or duplicate charges. The net effect is small support, so the impact is 1."
+}

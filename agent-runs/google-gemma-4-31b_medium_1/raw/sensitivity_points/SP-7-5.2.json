@@ -1,0 +1,7 @@
+{
+	"id": "SP-7-5.2",
+	"decision_id": "ADR-7",
+	"scenario_id": "S-5.2",
+	"impact": 0,
+	"reasoning": "The review service is a non-critical service and is not part of the checkout saga coordinated by ADR-7. Therefore, the coordination strategy for the checkout process has no foreseeable impact on the system's ability to degrade gracefully when the review service fails."
+}

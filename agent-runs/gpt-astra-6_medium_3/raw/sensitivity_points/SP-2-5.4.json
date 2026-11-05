@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-5.4",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-5.4",
+  "impact": 0,
+  "reasoning": "Compared with REST, GraphQL does not supply checkout request deduplication or payment idempotency. architecture/checkout.md records local transactions and event-driven payment; choosing the public API format leaves these unchanged. Neither alternative alone prevents a customer from resubmitting the same operation. There is no foreseeable impact on exactly one order and no duplicate charge from ADR-2 itself."
+}

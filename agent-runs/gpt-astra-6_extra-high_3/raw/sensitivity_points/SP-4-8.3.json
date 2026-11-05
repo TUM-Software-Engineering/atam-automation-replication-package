@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-8.3",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-8.3",
+  "impact": 2,
+  "reasoning": "Compared with the shared-database alternative in ADR-4, service-owned databases remove shared persistence and schema coordination from independently scaling the catalog/search context. Catalog contains products, categories and their filter characteristics, while checkout data resides in separate ShoppingCart, Order, Inventory and Payment services (architecture/services/catalog.md; diagrams/services/catalogDomainModel.hyl; architecture/component-diagram.md; diagrams/component.hyl). The documented choice directly supports adding capacity to the search hotspot without scaling payment or other unrelated contexts, unlike relying on a common store whose capacity change serves all of them. This is a substantial positive impact (+2) on independent hotspot scaling. Stack diversity adds operating effort, and neither the chosen option nor its alternative specifies autoscaling or database topology, so resolving the hotspot within 2 minutes remains a requirement rather than a demonstrated capability."
+}

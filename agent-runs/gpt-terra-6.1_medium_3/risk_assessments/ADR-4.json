@@ -1,0 +1,22 @@
+[
+  {
+    "id": "RA-4-2.1",
+    "decision_id": "ADR-4",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": ["SP-4-2.2", "SP-4-2.3"],
+    "risk_level": 1,
+    "description": "Cart and checkout responses could exceed their latency targets, or a checkout regression could take longer to mitigate, when cross-context operations require coordination across separate stores and diagnosing a bottleneck requires expertise across multiple technology stacks.",
+    "reasoning": "The one-second average and two-second p95 targets leave limited room for additional coordination, while heterogeneous stacks increase diagnostic effort. ADR-6 uses imported entities to avoid synchronous verification requests, and ADR-2 permits a client to combine data in a single request, but neither establishes the actual checkout latency or guarantees diagnosis within the specified window. The impact warrants monitoring; the documents do not establish that a violation is likely.",
+    "mitigating_decision_ids": ["ADR-2", "ADR-6"]
+  },
+  {
+    "id": "RA-4-5.2",
+    "decision_id": "ADR-4",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": ["SP-4-5.4", "SP-4-5.5", "SP-4-5.6"],
+    "risk_level": 2,
+    "description": "A duplicate checkout, concurrent purchase of scarce stock, or payment failure can leave duplicate or inconsistent order, payment, or inventory outcomes because each service commits separately and cross-context transactions are unavailable. During a failure, a partially completed order can persist while compensation or retries are pending.",
+    "reasoning": "ADR-7 provides failure events and compensation, and inventory owns reservations, but compensation propagates asynchronously and transient failures are retried indefinitely; the documented payment-failure handling releases inventory without establishing a complete rollback of every participant. Neither the decision nor the supporting documentation establishes duplicate-submit protection, atomic reservation under contention, or the 30-second inventory bound. Consequently the required fully confirmed or rolled-back outcome and exactly-once effects are likely to be threatened under the stated failure conditions, despite the partial mitigation.",
+    "mitigating_decision_ids": ["ADR-7"]
+  }
+]

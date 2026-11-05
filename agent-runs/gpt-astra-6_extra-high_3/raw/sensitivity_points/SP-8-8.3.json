@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-8.3",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-8.3",
+  "impact": 1,
+  "reasoning": "Compared with direct HTTP/gRPC plus broker clients, which the ADR describes as coupling callers to concrete addresses, Dapr service discovery lets the gateway keep addressing the search-owning service by application ID as its capacity changes (architecture/adr/8-use-dapr.md; architecture/services/gateway.md). The per-instance sidecar arrangement in diagrams/componentInteraction.hyl accompanies that service's added capacity without requiring unrelated checkout services to be redeployed merely to change target addresses. This is a small positive contribution to independent hotspot scaling; the main service/database separation is already supplied by ADR-4. Extra sidecar work remains a cost, and no autoscaler or search performance data establishes that the hotspot clears in 2 minutes. The shared broker is not assumed to carry synchronous search reads or require unrelated service scaling."
+}

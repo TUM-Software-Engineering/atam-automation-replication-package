@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-5.5",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-5.5",
+  "impact": 0,
+  "reasoning": "Compared with REST, GraphQL does not determine how inventory reservations serialize competing orders or how stock updates propagate. API field selection alone has no foreseeable effect on overselling or the inventory freshness target."
+}

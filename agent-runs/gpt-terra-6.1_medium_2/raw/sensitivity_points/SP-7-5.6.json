@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.6",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.6",
+  "impact": -2,
+  "reasoning": "Compared with the considered bounded retries and failure on exhaustion, indefinite retries can leave an unanticipated persistent payment failure in progress indefinitely, and choreography leaves compensations distributed across participants. Final payment failure events can trigger inventory release, but the documented failure model does not establish complete rollback of every affected order and payment state; local commits are temporarily inconsistent while compensation propagates. Thus the decision makes the required eventual fully confirmed or fully rolled-back outcome harder to guarantee, particularly when an error is never classified as final."
+}

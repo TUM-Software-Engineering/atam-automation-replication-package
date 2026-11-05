@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-2.2",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-2.2",
+  "impact": 0,
+  "reasoning": "Compared with database-per-service on one prescribed stack, independent data stores could avoid shared persistence bottlenecks, but checkout crosses service boundaries and receives imported copies; no specific response-time effect is established for this normal-load scenario."
+}

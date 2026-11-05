@@ -1,0 +1,65 @@
+[
+  {
+    "id": "RA-8-2.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-8-2.1",
+      "SP-8-2.2",
+      "SP-8-2.3"
+    ],
+    "risk_level": 1,
+    "description": "Search, browse, cart and checkout requests that the gateway forwards to a service, and the synchronous calls between services, each pass through an extra dapr sidecar. Under the 5-10x load of Black Friday, the added hop and the extra container on every instance can push search response times past the 500-800ms average or the p95 of 2s, and cart and checkout steps past the 1s average. After a release that causes a checkout latency regression, the extra layer can also make the bottleneck harder to locate, so mitigation may not start within the 15-minute window.",
+    "reasoning": "The refinement sets tight response-time targets, including a p95 of 2s under peak load. ADR-8 names the sidecar on the path of every request between services as a bad consequence, and the corpus does not quantify the per-hop overhead or the resource use of the extra container per instance. ADR-2 requires requests to carry tracing metadata and NFR-6.3 requires distributed request tracing, but the documentation does not describe how tracing is set up with dapr. The search path is documented only as a gateway request forwarded to one service (architecture/services/gateway.md), and the corpus is silent on which service serves facet counts and filter data (FR-2.10, FR-2.11), so the search call graph is not fully documented. The synchronous paths are kept short by documented decisions: ADR-6 lets the shopping cart validate product variants from imported catalog events (architecture/services/shoppingcart.md), and ADR-7 runs checkout without synchronous calls between services. ADR-4 lets each service be scaled on its own, which gives room to absorb the per-instance overhead. These mitigations reduce the number of hops but do not show that the added latency fits the budget at peak. The requirement could therefore be violated under surge load and should be closely monitored. It is not rated 2 because the documented synchronous paths are short and scaling is possible.",
+    "mitigating_decision_ids": [
+      "ADR-4",
+      "ADR-6",
+      "ADR-7"
+    ]
+  },
+  {
+    "id": "RA-8-5.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-5.1",
+    "sensitivity_point_ids": [
+      "SP-8-5.1"
+    ],
+    "risk_level": 1,
+    "description": "When one instance of a service fails during business hours, the synchronous requests the gateway sends to it can fail until traffic moves to healthy instances. Because the gateway forwards all user requests through dapr service invocation, whether these requests fail, are retried, or reach a healthy instance depends on the dapr sidecar and its configuration, which the documentation does not specify. If failover is slow or absent, the user-visible error rate can rise above 1%, or the service may not recover within 5 minutes.",
+    "reasoning": "The requirement allows no full outage and a user-visible error rate below 1% when one instance fails. ADR-8 states that the service mesh alternative provides retries and timeouts for synchronous traffic, while the chosen option leaves retry and redelivery behaviour to dapr and its component configuration, to be reasoned about at platform level. The corpus does not document default retries, timeouts, health checks or replica counts for service invocation, so the failover behaviour cannot be confirmed from it. Some mitigation is documented: ADR-8 says dapr handles discovery by application id, so callers do not need instance addresses, and each instance has its own sidecar, so a failed instance takes down only that sidecar. ADR-4 allows services to be deployed and scaled independently, which provides the redundancy that failover needs. ADR-6 removes synchronous requests between services for relation creation, which reduces the number of call paths that depend on a failed instance. No documented decision addresses the five-minute recovery. The risk is therefore real but addressable through platform configuration, so it should be closely monitored rather than rated high.",
+    "mitigating_decision_ids": [
+      "ADR-4",
+      "ADR-6"
+    ]
+  },
+  {
+    "id": "RA-8-5.2",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-8-5.4",
+      "SP-8-5.6"
+    ],
+    "risk_level": 1,
+    "description": "Retried or redelivered requests and events that reach the order, payment or inventory services can create a second order, a second charge, or a second stock reservation. A failure event that is delivered late or lost can leave an order partly processed, so that not every affected transaction ends either fully confirmed or fully rolled back. Under the high-latency conditions of S-5.4 and the production incident conditions of S-5.6, these outcomes depend on how the platform retries and redelivers messages.",
+    "reasoning": "The requirements allow exactly one valid order per checkout, no duplicate charges, and no partial order state. ADR-8 makes delivery, retry and redelivery a platform-level concern set by dapr and its configured components, and the documentation does not specify those settings, whether synchronous invocations are retried, or how the Redis-backed event bus redelivers. Redelivery is not caused by dapr alone, and ADR-7 already documents that consumers can receive an event more than once, must tolerate redelivery, and retry transient errors until they succeed. That is a documented measure, but the corpus shows no idempotent handling or duplicate detection in the order and payment services, although NFR-3.1 requires duplicates to be prevented or detected. The documented failure path also has a gap that ADR-8 does not cause: checkout.md routes payment-failed only to inventory, and order.md lists no subscription to payment-failed, so the documentation does not show which service records the order as rolled back in that case. The sidecar and the event bus are also a shared dependency, since an unavailable sidecar or bus affects synchronous and asynchronous communication alike (ADR-8). The risk therefore depends on implementation choices that the documentation does not settle. It is not rated 2 because ADR-7 already requires consumers to tolerate redelivery, which limits the impact if that requirement is implemented, but this is not shown in the documentation. It should be closely monitored and verified.",
+    "mitigating_decision_ids": [
+      "ADR-7"
+    ]
+  },
+  {
+    "id": "RA-8-8.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-8.1",
+    "sensitivity_point_ids": [
+      "SP-8-8.1"
+    ],
+    "risk_level": 1,
+    "description": "When traffic rises to 10x within minutes, each added service instance carries an extra sidecar container, so it serves less load and more instances are needed for the same capacity. Retries configured at the dapr level can add load to services that are already saturated, and the shared Redis event bus is not sized in the documentation. Together these can keep core journeys from staying available at 10x, or stop performance from normalizing within 2 minutes.",
+    "reasoning": "ADR-8 supports scale-out: services address each other by application id, so new instances receive traffic without caller changes, each service declares its own subscriptions, and the broker can be replaced if it saturates. ADR-4 lets each service be scaled independently (NFR-5.3), so capacity can be added only where it is needed, and ADR-6 removes synchronous requests between services for relation creation. Against this, the sidecar sits on every inter-service request and consumes resources on every instance, and ADR-7 notes that retries against an unavailable or saturated service add load to it, while ADR-8 leaves retry behaviour to the dapr configuration. The corpus does not describe the autoscaling mechanism, how quickly new instances join, or how the event bus is sized, so neither the 2-minute normalization target nor the 10x availability target can be confirmed from it. The per-instance cost is a fixed overhead that the documented scaling levers can absorb, but its size is unknown. The requirement should therefore be monitored under surge load and is not rated higher.",
+    "mitigating_decision_ids": [
+      "ADR-4",
+      "ADR-6"
+    ]
+  }
+]

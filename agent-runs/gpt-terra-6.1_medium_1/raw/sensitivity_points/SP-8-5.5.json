@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.5",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.5",
+  "impact": 0,
+  "reasoning": "Compared with direct HTTP or gRPC plus broker clients, the Dapr communication choice does not specify the inventory reservation concurrency control or guarantee the 30-second consistency target. Those outcomes depend on inventory operations and workflow behavior, not the choice of communication API alone."
+}

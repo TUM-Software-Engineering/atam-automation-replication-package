@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-2.3",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-2.3",
+  "impact": 1,
+  "reasoning": "Compared with the shared-database option, service-owned databases and stacks allow a checkout service release or migration to be isolated and rolled back without coordinating schema changes across services, which modestly supports mitigation of a checkout latency regression. The ADR does not specify monitoring or rollback mechanisms, and operating multiple stacks adds overhead, so this is only a small benefit."
+}

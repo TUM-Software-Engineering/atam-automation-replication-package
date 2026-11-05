@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.5",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.5",
+  "impact": -1,
+  "reasoning": "Compared with the considered alternative of orchestration, which makes the largest difference in this scenario. Net effect: negative, feasible to mitigate. The scenario's response (rejecting or backordering excess attempts safely) is a failure path. Under the choreography, Inventory publishes inventory/product-item/reservation-failed (architecture/services/inventory.md), but no documented service subscribes to it and architecture/checkout.md defines no compensation for it, so the rejection handling is undefined in the corpus. The order is also recorded as PLACED before stock is reserved (architecture/checkout.md, steps 1 and 2), so a stock rejection reaches the customer asynchronously; orchestration would decide this outcome centrally in one place. Indefinite retries add load to Inventory under peak contention if contention errors count as transient, which the corpus does not settle. Positive: no central coordinator sits on the checkout path during peak traffic, and the no-oversell property rests on Inventory's local reservation, which this decision does not change. Redelivery is an accepted cost of choreography, and idempotent reserve and release handlers are not documented, which matters for stock accuracy. A reservation-failed consumer and idempotent handlers can be added without changing the chosen options."
+}

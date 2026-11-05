@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.6",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.6",
+  "impact": -1,
+  "reasoning": "Compared with the considered direct HTTP/gRPC calls plus broker clients alternative, Dapr adds an operational dependency to delivery of the events needed after payment confirmation fails. architecture/checkout.md requires payment/payment/payment-failed to reach Inventory for reservation release; diagrams/componentInteraction.hyl places sidecars between publishers, event bus and consumers. ADR-8 explicitly says sidecar/event-bus unavailability affects communication and that retries/redelivery are governed by Dapr and its configured component. Direct clients still depend on a broker, so Dapr is not uniquely exposed to transport failure, but the extra sidecar/platform dependency adds a failure surface and an additional layer whose recovery semantics must be established before claiming all transactions reach a terminal outcome. Uniform communication across stacks is a positive operational simplification. Reliable platform configuration, monitoring and recovery are feasible mitigations; their concrete guarantees are undocumented."
+}

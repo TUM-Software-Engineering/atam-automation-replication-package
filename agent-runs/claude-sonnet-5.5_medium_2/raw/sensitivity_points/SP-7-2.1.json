@@ -1,0 +1,7 @@
+{
+	"id": "SP-7-2.1",
+	"decision_id": "ADR-7",
+	"scenario_id": "S-2.1",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternative of orchestration (the alternative with the largest difference for checkout; for search the choice of alternative changes nothing): ADR-7 governs how the buy saga across Order, Inventory, Discount, Payment, Shipment and Invoice is coordinated and how failed steps are retried (architecture/checkout.md). A product search with filters in S-2.1 is a read request through the gateway to the product-owning service; the architecture documentation does not place the saga, its events or its retries on this path, and the documentation does not mention search internals at all. Choreography versus orchestration, or indefinite retries versus bounded retries, therefore does not change the response time of search. A second-order effect exists: ADR-7 notes that indefinite retries add load to an unavailable or saturated service, and Black Friday traffic would also produce checkout load. This could only affect search if the checkout services shared resources (for example the Redis-backed dapr event bus, see ADR-8) with the search path, which the documentation neither states nor excludes, so no foreseeable impact can be derived. Rated 0."
+}

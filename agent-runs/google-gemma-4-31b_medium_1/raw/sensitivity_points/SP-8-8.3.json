@@ -1,0 +1,7 @@
+{
+	"id": "SP-8-8.3",
+	"decision_id": "ADR-8",
+	"scenario_id": "S-8.3",
+	"impact": 2,
+	"reasoning": "Compared with the alternative of direct HTTP/gRPC calls, where services might be coupled to specific addresses or require a complex service discovery setup, Dapr's logical addressing (application IDs) strongly supports independent hotspot scaling. The operations team can scale only the affected services (S-8.3) without any need to update configuration or addresses in other services. This directly supports the flexibility and scalability goals of the system."
+}

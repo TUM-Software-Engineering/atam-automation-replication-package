@@ -1,0 +1,7 @@
+{
+	"id": "SP-2-5.5",
+	"decision_id": "ADR-2",
+	"scenario_id": "S-5.5",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternative of using REST for the API gateway: stock enforcement in this scenario does not run through the gateway at all. Concurrent checkout attempts place orders via a gateway mutation, but the order service records the order and the inventory service enforces the stock limit in its own local transaction during the event-driven buy saga (order/order/created to reservation-succeeded/reservation-failed), as documented in architecture/checkout.md and the Inventory and Order service descriptions. Whether the frontend talks GraphQL, REST or gRPC Web to the gateway (architecture/adr/2-use-graphql-api-gateway.md) neither adds nor removes any serialization, locking, or transactional guarantee on the reservation, and does not change when committed sales propagate through the saga events, so it affects neither the no-oversell outcome nor the 30-second inventory visibility. GraphQL's unified fetching could even aggregate slightly staler stock data on the product page, but REST endpoints would be equally stale for the same duration; in both cases the checkout path is guarded server-side by the reservation step, whose consistency behavior is decided by other decisions (ADR-4, ADR-6, ADR-7), not by this ADR. Hence no foreseeable impact on data integrity and consistency in this scenario."
+}

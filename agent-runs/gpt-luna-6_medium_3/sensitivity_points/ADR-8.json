@@ -1,0 +1,86 @@
+[
+  {
+    "id": "SP-8-2.1",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-2.1",
+    "impact": 1,
+    "reasoning": "Compared with direct HTTP/gRPC plus broker libraries, Dapr adds a sidecar hop to each service call, which can add latency under peak search load. The effect is small because search work and other architecture choices dominate overall response time."
+  },
+  {
+    "id": "SP-8-2.2",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-2.2",
+    "impact": 1,
+    "reasoning": "Compared with direct HTTP/gRPC plus broker libraries, Dapr standardizes inter-service calls across stacks but inserts a sidecar in the cart and checkout path. The manageable overhead is small relative to service and datastore work."
+  },
+  {
+    "id": "SP-8-2.3",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-2.3",
+    "impact": 1,
+    "reasoning": "Compared with direct HTTP/gRPC plus broker libraries, Dapr provides consistent service invocation and platform-level telemetry opportunities that can help locate regressions, though the ADR does not specify detection or alerting. This is a small support."
+  },
+  {
+    "id": "SP-8-5.1",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-5.1",
+    "impact": -1,
+    "reasoning": "Compared with direct HTTP/gRPC plus broker libraries, every service instance depends on its Dapr sidecar for communication, creating an additional failure point during instance disruption. The effect is mitigable through platform health checks and redundant instances."
+  },
+  {
+    "id": "SP-8-5.2",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-5.2",
+    "impact": -1,
+    "reasoning": "Compared with direct HTTP/gRPC plus broker libraries, the sidecar and pub/sub component add operational dependencies that could affect graceful behavior when the review service fails. The system can mitigate this with timeouts and graceful degradation, though those are not specified in this ADR."
+  },
+  {
+    "id": "SP-8-5.3",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-5.3",
+    "impact": -1,
+    "reasoning": "Compared with direct HTTP/gRPC plus broker libraries, Dapr adds a platform component that must be included in rollout and health monitoring; sidecar or component failures can compound a bad deployment. Monitoring and rollback can mitigate this."
+  },
+  {
+    "id": "SP-8-5.4",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-5.4",
+    "impact": 0,
+    "reasoning": "Compared with direct HTTP/gRPC plus broker libraries, Dapr transport does not itself establish idempotency or exactly-once order/payment behavior. The ADR does not describe duplicate submission handling, so no foreseeable net impact on this integrity scenario."
+  },
+  {
+    "id": "SP-8-5.5",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-5.5",
+    "impact": 0,
+    "reasoning": "Compared with direct HTTP/gRPC plus broker libraries, Dapr changes the communication mechanism but does not define inventory concurrency control or consistency guarantees. No foreseeable impact on preventing oversell."
+  },
+  {
+    "id": "SP-8-5.6",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-5.6",
+    "impact": 0,
+    "reasoning": "Compared with direct HTTP/gRPC plus broker libraries, Dapr can carry synchronous calls and events, but does not determine saga compensation or transaction outcomes. No foreseeable net impact on whether partial orders are resolved."
+  },
+  {
+    "id": "SP-8-8.1",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-8.1",
+    "impact": 1,
+    "reasoning": "Compared with direct HTTP/gRPC plus broker libraries, Dapr abstracts service discovery and supports swappable pub/sub components, helping operate multi-service deployments during traffic growth. It does not itself provide capacity scaling, so the support is limited."
+  },
+  {
+    "id": "SP-8-8.2",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-8.2",
+    "impact": 0,
+    "reasoning": "Compared with direct HTTP/gRPC plus broker libraries, Dapr abstracts communication but specifies no autoscaling policy or resource control. No foreseeable impact on scaling down instances."
+  },
+  {
+    "id": "SP-8-8.3",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-8.3",
+    "impact": 1,
+    "reasoning": "Compared with direct HTTP/gRPC plus broker libraries, Dapr service invocation addresses services by application ID and avoids hard-coded host/port coupling, which modestly supports independent service operation. The ADR does not specify autoscaling, so impact is limited."
+  }
+]

@@ -1,0 +1,7 @@
+{
+	"id": "SP-4-5.3",
+	"decision_id": "ADR-4",
+	"scenario_id": "S-5.3",
+	"impact": 2,
+	"reasoning": "The decision to implement service-owned databases and independent technology stacks (ADR-4) strongly supports the reliability and availability goals of scenario S-5.3. By ensuring that each service is decoupled from others at the data layer, it allows for independent deployments and, more importantly, independent rollbacks. If a new version of a service introduces errors, it can be rolled back without needing to coordinate with other services or risk breaking them through shared schema dependencies. In contrast, the 'Shared database' alternative would likely make the 10-minute rollback target unattainable in many cases, as schema changes would couple multiple services and potentially require complex, slow database restorations."
+}

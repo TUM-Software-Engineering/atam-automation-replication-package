@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.1",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.1",
+  "impact": -1,
+  "reasoning": "Compared with direct service calls and broker clients, each service instance has an additional Dapr sidecar and inter-service communication depends on that sidecar. An unhealthy sidecar can impair an otherwise running instance and increase the paths that recovery must handle. Healthy-instance routing, checks and recovery can mitigate the impact, but the documented choice does not establish the recovery time or error rate."
+}

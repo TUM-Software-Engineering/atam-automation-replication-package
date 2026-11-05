@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-2.3",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-2.3",
+  "impact": -1,
+  "reasoning": "Compared with the considered service-mesh-plus-broker-clients alternative, whose documented advantages explicitly include synchronous telemetry, ADR-8 adds a platform and sidecar layer that operators must understand without documenting an equivalent telemetry or regression-detection arrangement. A checkout regression can originate in application processing, the sidecar, or component delivery and retry behavior, making attribution within the 5-minute detection and 15-minute mitigation-start windows more demanding. The common communication API reduces variation across language stacks, but it does not supply a documented observation contract. The negative effect is feasible to mitigate through implementation and operations, hence -1. This assessment concerns the architecture as documented; it does not claim that Dapr inherently lacks telemetry or that the time limits are demonstrably missed. Sources: architecture/adr/8-use-dapr.md; architecture/checkout.md; diagrams/componentInteraction.hyl; requirements/atam-scenarios.md, P3."
+}

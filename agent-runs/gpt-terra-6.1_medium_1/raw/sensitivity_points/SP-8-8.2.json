@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-8.2",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-8.2",
+  "impact": -1,
+  "reasoning": "Compared with direct HTTP or gRPC plus broker clients, running a sidecar with every service instance consumes extra resources even at low traffic and can complicate cost reduction. The impact is likely mitigable through instance and resource sizing; the ADR does not define the autoscaling policy or prove a breach of the stated measure."
+}

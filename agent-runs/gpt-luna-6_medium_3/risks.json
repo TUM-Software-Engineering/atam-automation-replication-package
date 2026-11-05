@@ -1,0 +1,68 @@
+[
+  {
+    "id": "RA-4-5.2",
+    "decision_id": "ADR-4",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-4-5.4",
+      "SP-4-5.5",
+      "SP-4-5.6"
+    ],
+    "risk_level": 1,
+    "description": "During checkout retries, inventory, order, and payment services can temporarily disagree, so concurrent or repeated requests may expose intermediate state or delay final consistency.",
+    "reasoning": "The refinement requires exactly one valid order, no duplicate charge, and full confirmation or rollback. The saga decision supplies retries and compensating failures, which mitigates partial outcomes, but explicitly accepts temporary inconsistency and duplicate event delivery; services must therefore handle idempotency correctly and the outcome should be monitored.",
+    "mitigating_decision_ids": [
+      "ADR-6",
+      "ADR-7"
+    ],
+    "importance": "High"
+  },
+  {
+    "id": "RA-7-5.2",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-7-5.4",
+      "SP-7-5.6"
+    ],
+    "risk_level": 1,
+    "description": "A non-transient failure that is not published as a final failure can be retried indefinitely, leaving an order workflow pending and its services temporarily inconsistent; redelivered events can also repeat work if handlers are not idempotent.",
+    "reasoning": "The saga includes compensation for published final failures and is designed to tolerate event redelivery, but it explicitly notes indefinite retries for unclassified errors and temporary cross-service inconsistency. Those conditions could delay a transaction's final confirmed or rolled-back state, so workflow completion and duplicate handling need close monitoring.",
+    "mitigating_decision_ids": [
+      "ADR-6"
+    ],
+    "importance": "High"
+  },
+  {
+    "id": "RA-7-8.1",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-8.1",
+    "sensitivity_point_ids": [
+      "SP-7-8.1"
+    ],
+    "risk_level": 1,
+    "description": "Retries against unavailable or saturated dependencies add load during a traffic spike, potentially slowing recovery and keeping core journeys below their availability target.",
+    "reasoning": "The retry policy resolves transient outages without manual intervention, but the ADR acknowledges that retries against saturated services add load and does not document a bound. This creates a condition-dependent risk during high demand that should be monitored.",
+    "mitigating_decision_ids": [
+      "ADR-4"
+    ],
+    "importance": "High"
+  },
+  {
+    "id": "RA-8-5.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-5.1",
+    "sensitivity_point_ids": [
+      "SP-8-5.1",
+      "SP-8-5.2",
+      "SP-8-5.3"
+    ],
+    "risk_level": 1,
+    "description": "Using Dapr as an additional sidecar and runtime dependency can make recovery from a partial platform failure dependent on the health and restart behavior of that infrastructure, potentially extending service recovery beyond the target.",
+    "reasoning": "The platform abstraction and built-in resiliency simplify service communication, but the deployment and recovery behavior of the Dapr runtime is not specified in the ADR. A runtime or sidecar issue could therefore affect multiple services; the risk is conditional and should be monitored rather than presumed to cause an outage.",
+    "mitigating_decision_ids": [
+      "ADR-4"
+    ],
+    "importance": "High"
+  }
+]

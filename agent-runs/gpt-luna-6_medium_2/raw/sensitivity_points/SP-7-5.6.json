@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.6",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.6",
+  "impact": 1,
+  "reasoning": "Compared with orchestration, the chosen choreography explicitly publishes final failure events and lets affected services compensate their local work; the checkout documentation specifies inventory release after payment failure. This supports eventual resolution of a failed payment without a central coordinator. However, the services remain temporarily inconsistent while compensation propagates, so the ADR provides only small support for the requirement that each transaction end fully confirmed or rolled back."
+}

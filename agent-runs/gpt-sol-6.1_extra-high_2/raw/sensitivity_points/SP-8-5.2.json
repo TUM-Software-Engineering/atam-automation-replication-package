@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.2",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.2",
+  "impact": 0,
+  "reasoning": "Compared with direct HTTP or gRPC calls plus per-language broker clients, Dapr changes the communication mechanism but does not document different handling of an unavailable Review service. The service and component documentation show Review as a separate consumer of user and catalog events; it is not a participant in the buy saga. Whether product-page composition hides unavailable reviews or fails the whole request depends on error handling that ADR-8 does not specify. Neither the common Dapr API nor logical service addressing alone provides graceful degradation. A shared event-bus or sidecar outage would be a different stimulus from this scenario's Review-service outage, so it is not attributed here. No foreseeable differential effect is established, hence 0. Sources: architecture/adr/8-use-dapr.md; architecture/services/review.md; architecture/checkout.md; diagrams/component.hyl; requirements/atam-scenarios.md, A2."
+}

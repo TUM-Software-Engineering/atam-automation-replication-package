@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.1",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.1",
+  "impact": 2,
+  "reasoning": "Choreography ensures no single point of failure for the coordination; if one service instance is down, the event remains in the queue. Indefinite retries ensure that when the service recovers, it picks up where it left off without failing the entire order. Orchestration introduces a central coordinator that, if unavailable, would stop all active and new sagas."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.3",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.3",
+  "impact": 0,
+  "reasoning": "Compared with direct calls and broker clients, using Dapr sidecars does not specify deployment error detection, rollout control, or traffic shifting to a stable version. No impact on the five- and ten-minute deployment response measures is established."
+}

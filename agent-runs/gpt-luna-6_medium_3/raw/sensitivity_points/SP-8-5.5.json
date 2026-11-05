@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.5",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.5",
+  "impact": 0,
+  "reasoning": "Compared with direct HTTP/gRPC plus broker libraries, Dapr changes the communication mechanism but does not define inventory concurrency control or consistency guarantees. No foreseeable impact on preventing oversell."
+}

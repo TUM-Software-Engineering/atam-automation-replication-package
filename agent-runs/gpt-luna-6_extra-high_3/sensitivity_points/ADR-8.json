@@ -1,0 +1,86 @@
+[
+  {
+    "id": "SP-8-2.1",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-2.1",
+    "impact": -1,
+    "reasoning": "Compared with direct HTTP or gRPC plus broker clients, Dapr puts a sidecar on every inter-service request path. Under 5\u201310x search traffic this adds another hop and per-instance work, which can hurt response time; the effect is feasible to mitigate by sizing the sidecars and communication components."
+  },
+  {
+    "id": "SP-8-2.2",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-2.2",
+    "impact": -1,
+    "reasoning": "Compared with direct HTTP or gRPC plus broker clients, Dapr adds service-invocation sidecars and pub/sub infrastructure to the checkout communication path. That extra path can add latency to a one-second interaction, though capacity tuning can mitigate the effect."
+  },
+  {
+    "id": "SP-8-2.3",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-2.3",
+    "impact": -1,
+    "reasoning": "Compared with direct HTTP or gRPC plus broker clients, the Dapr sidecar is an additional component on checkout service calls and can itself contribute to a latency regression. The ADR does not provide the monitoring or tracing needed to detect and isolate such a regression within five minutes, so this is a modest negative impact."
+  },
+  {
+    "id": "SP-8-5.1",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-5.1",
+    "impact": 1,
+    "reasoning": "Compared with direct calls tied to service addresses, Dapr service invocation addresses a target by application ID and handles service discovery. This modestly supports continued communication through healthy service instances after an application instance fails, although each instance\u2019s sidecar remains an operational dependency."
+  },
+  {
+    "id": "SP-8-5.2",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-5.2",
+    "impact": 0,
+    "reasoning": "Compared with direct HTTP or gRPC, Dapr changes the communication mechanism but does not specify a fallback when the review service itself is unavailable. The scenario\u2019s graceful-degradation behavior is therefore neither enabled nor prevented by this ADR as documented."
+  },
+  {
+    "id": "SP-8-5.3",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-5.3",
+    "impact": 0,
+    "reasoning": "Compared with direct HTTP or gRPC plus broker clients, Dapr does not define rollout halting or traffic shifting for a faulty application version. Those deployment controls are outside the decision, so there is no foreseeable impact."
+  },
+  {
+    "id": "SP-8-5.4",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-5.4",
+    "impact": -1,
+    "reasoning": "Compared with direct HTTP or gRPC plus broker clients, Dapr makes delivery, retry, and redelivery behavior depend on Dapr and the configured pub/sub component. That platform-level behavior must be configured and participants must safely handle repeated events to preserve one order and one charge; this is feasible to mitigate but not guaranteed by the ADR."
+  },
+  {
+    "id": "SP-8-5.5",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-5.5",
+    "impact": -1,
+    "reasoning": "Compared with direct HTTP or gRPC plus broker clients, Dapr adds a sidecar and pub/sub component to inter-service communication during the high-contention reservation flow. This extra dependency and delivery path can delay inventory updates or add load at peak, although local inventory reservation and adequate component capacity can mitigate the effect."
+  },
+  {
+    "id": "SP-8-5.6",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-5.6",
+    "impact": -1,
+    "reasoning": "Compared with direct HTTP or gRPC plus broker clients, Dapr makes pub/sub delivery and redelivery behavior dependent on the platform and configured component. If that path is unavailable or delayed, the failure and compensation events can be delayed too, extending partial state; the event path can be operated and monitored, but the ADR does not guarantee atomic rollback."
+  },
+  {
+    "id": "SP-8-8.1",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-8.1",
+    "impact": -1,
+    "reasoning": "Compared with direct HTTP or gRPC plus broker clients, Dapr places a sidecar on inter-service calls and uses a shared pub/sub component for events. Those components may become additional capacity constraints during a 10x surge; provisioning and scaling them can mitigate the risk, but the decision adds work to the traffic path."
+  },
+  {
+    "id": "SP-8-8.2",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-8.2",
+    "impact": -1,
+    "reasoning": "Compared with direct HTTP or gRPC plus broker clients, every service instance has an additional Dapr sidecar container. That fixed per-instance overhead can make scale-down less efficient at low traffic, though reducing sidecar resources or scaling components can mitigate the effect."
+  },
+  {
+    "id": "SP-8-8.3",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-8.3",
+    "impact": 1,
+    "reasoning": "Compared with direct calls that depend on concrete service addresses, Dapr service invocation uses logical application IDs, which supports routing between independently scaled services without embedding instance addresses in callers. This is a small benefit to independent hotspot scaling; the sidecar still has to scale with each service."
+  }
+]

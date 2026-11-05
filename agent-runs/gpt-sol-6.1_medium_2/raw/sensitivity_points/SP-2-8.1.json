@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-8.1",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-8.1",
+  "impact": 1,
+  "reasoning": "Compared with the considered REST alternative: client-selected fields and combined requests can reduce overfetching and unnecessary frontend/backend exchanges during a tenfold surge, modestly reducing the amount of work that capacity must absorb (architecture/adr/2-use-graphql-api-gateway.md). REST offers browser caching, which could offset this benefit, but no caching policy is documented. GraphQL itself adds parsing and composition work at the gateway; neither per-request costs nor query limits are specified. On the documented rationale the net benefit is small; it does not implement horizontal scaling or demonstrate normalization within two minutes."
+}

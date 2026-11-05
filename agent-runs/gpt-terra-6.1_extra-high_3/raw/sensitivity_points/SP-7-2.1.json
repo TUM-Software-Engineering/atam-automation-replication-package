@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-2.1",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-2.1",
+  "impact": 0,
+  "reasoning": "Compared with central orchestration of checkout, choreography and retries govern the buy saga after an order is placed, not the search query and facet computation. No foreseeable impact on this search performance measure. See architecture/adr/7-saga-and-retry-policy.md and architecture/checkout.md."
+}

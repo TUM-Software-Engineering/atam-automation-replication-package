@@ -1,0 +1,7 @@
+{
+	"id": "SP-2-5.6",
+	"decision_id": "ADR-2",
+	"scenario_id": "S-5.6",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternative with the largest difference here, REST (gRPC Web would behave the same): S-5.6 concerns a payment failure after the order workflow has started, and the required rollback of 100% of affected transactions. Per architecture/checkout.md and ADR-7, the buy saga runs purely event-based between backend services via dapr pub/sub (payment-failed leads to Inventory releasing the product items; creation-failed leads to order compensation). The gateway (architecture/services/gateway.md) only exposes the frontend-facing API and takes no part in the saga, so the choice of GraphQL over REST or gRPC Web has no foreseeable influence on whether partial order state is avoided or compensation is executed. A minor indirect effect, such as a client retry of the placeOrder request, would be the same with any API style and is governed by ADR-6/ADR-7, not by this decision."
+}

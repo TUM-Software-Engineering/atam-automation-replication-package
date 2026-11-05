@@ -1,0 +1,7 @@
+{
+	"id": "SP-6-8.2",
+	"decision_id": "ADR-6",
+	"scenario_id": "S-8.2",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternative of sending a synchronous request to the owning service to verify a referenced entity ID: the scenario measures whether services with more than 2 instances are scaled down when overnight traffic drops to 10%. Whether that happens depends on the autoscaling mechanism and its thresholds, which the corpus does not document (NFR-5.2 only states the requirement); ADR-4 (independent scaling per service) and ADR-8 (dapr sidecars) are closer to that concern. Both options of ADR-6 create load proportional to the rate of entity creation and relation creation, so with either option this load falls with the overnight traffic and does not keep instances busy. The chosen event-based import has two minor effects in opposite directions: it removes synchronous validation calls, so an owning service scaled down to few instances does not limit the services that create relations (slightly positive), and it adds background event consumption and replicated entity data to the consuming services (slightly negative, but small at 10% load). Neither effect changes whether the scale-down target is met, so the ADR has no foreseeable impact on scalability in this scenario."
+}

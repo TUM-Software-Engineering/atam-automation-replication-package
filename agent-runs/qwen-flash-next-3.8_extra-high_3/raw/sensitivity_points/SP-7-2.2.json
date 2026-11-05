@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-2.2",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-2.2",
+  "impact": 1,
+  "reasoning": "Compared with the considered alternative that makes the largest difference here, orchestration (a dedicated component driving the steps): choreography keeps the measured operations cheap. Add-to-cart is a local transaction in the ShoppingCart service, and a checkout step confirmation completes with the owning service's local transaction plus an event publish over dapr pub/sub; the buy saga (inventory, discount, payment, shipment) then runs asynchronously, so the 1s average / 2s p95 targets do not wait on a coordination hop or on a central orchestrator that every checkout participant would depend on (architecture/checkout.md, architecture/adr/7-saga-and-retry-policy.md). Indefinite retries add a small benefit by keeping error handling off the step-processing path. On the downside, the ADR itself notes retries against a saturated service add load to it and that consumers must tolerate event redelivery, which can pressure p95 of checkout-related services during transient incidents; this is feasible to mitigate via dapr's platform-level delivery configuration (ADR-8). Net positive, but the effect is small and largely superseded by other decisions: the latency of the APIs measured in this scenario is dominated by the GraphQL gateway (ADR-2), service-owned databases with local transactions (ADR-4) and the dapr sidecar on every request (ADR-8), while the saga coordination chosen in ADR-7 mostly happens after the response is returned."
+}

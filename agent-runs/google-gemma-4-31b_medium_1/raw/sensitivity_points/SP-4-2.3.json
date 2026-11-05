@@ -1,0 +1,7 @@
+{
+	"id": "SP-4-2.3",
+	"decision_id": "ADR-4",
+	"scenario_id": "S-2.3",
+	"impact": 2,
+	"reasoning": "Compared with the alternative of a shared database: the isolation provided by per-service databases prevents a 'noisy neighbor' effect where a performance regression in one service's data access layer (e.g., due to a bad query after a release) impacts others. In a shared database scenario, a single inefficient query could saturate the shared DB's CPU or I/O, causing a system-wide regression and making it harder to isolate and mitigate the problem."
+}

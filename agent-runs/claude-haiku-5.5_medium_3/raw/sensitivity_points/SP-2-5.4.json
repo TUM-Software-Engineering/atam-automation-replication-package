@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-5.4",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-5.4",
+  "impact": 0,
+  "reasoning": "Compared with the considered alternative of REST (the option the ADR lists as easiest to implement and good for browser caching; gRPC Web was the other rejected option and does not change the picture in this scenario). The scenario asks that a duplicate payment submission produces exactly one order and no duplicate charge. The corpus does not tie this outcome to the API style: ADR-2 and architecture/services/gateway.md describe the gateway only as the single entry point for routing, tracing and authentication, and neither mentions idempotency keys, request deduplication, or mutation retry semantics. Duplicate prevention is documented, if at all, in the checkout path itself (architecture/checkout.md, ADR-7, architecture/services/order.md, architecture/services/payment.md), not in the gateway. ADR-2 therefore has no foreseeable effect on whether a duplicate submit creates a second order: GraphQL mutations and REST writes are equally unprotected by the corpus, so the difference from REST is neutral. The corpus is silent on how duplicate checkout submissions are detected, so this rating does not assume any mechanism that is not documented."
+}

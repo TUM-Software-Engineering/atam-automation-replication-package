@@ -1,0 +1,7 @@
+{
+	"id": "SP-4-8.3",
+	"decision_id": "ADR-4",
+	"scenario_id": "S-8.3",
+	"impact": 2,
+	"reasoning": "Compared with the considered alternative of sharing one database between the services, which makes the largest difference here: with a shared database, a 3x increase in search traffic can be absorbed by adding catalog/search instances only up to the capacity of the one database that checkout, orders, inventory and the others also depend on. The load would be pushed onto the shared database, so the bottleneck would not be resolved by scaling the affected service alone, and stable checkout would be exposed to the search load or would force scaling the shared database for everyone. With the chosen service-owned databases, search load lands on the catalog service's own store, which can be scaled independently while checkout and its databases stay untouched. This directly supports the 'scale only affected services, no unnecessary scaling' response and NFR-5.3. The decision's drivers explicitly include scalability without coordinating with other services. Negative effects in this scenario are minor: per-service stacks and two database technologies add operational effort, and the documentation does not describe a dedicated search service or its autoscaling mechanism (the repository is silent on this), so the actual 2 minute resolution depends on other decisions (e.g. Kubernetes autoscaling, Dapr sidecar overhead per instance per ADR-8). The prescribed-single-stack alternative would not differ for this scenario, because both options own their databases."
+}

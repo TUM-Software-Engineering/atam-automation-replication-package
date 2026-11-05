@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.1",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.1",
+  "impact": 1,
+  "reasoning": "Compared with bounded retries that can turn a temporary outage into a failed order once exhausted, indefinite retry retains transiently blocked checkout work until the failed participant returns (ADR-7; architecture/checkout.md). This modestly supports automatic recovery after an application instance failure in requirements/atam-scenarios.md A1. It does not route traffic to healthy instances, bound recovery to five minutes or prevent all user-visible errors. Retries also add load to an unavailable dependency; infrastructure failover and retry timing dominate the measured outcome."
+}

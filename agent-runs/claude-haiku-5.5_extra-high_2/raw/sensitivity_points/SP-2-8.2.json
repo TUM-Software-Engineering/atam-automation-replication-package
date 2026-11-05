@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-8.2",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-8.2",
+  "impact": 0,
+  "reasoning": "Compared with the considered alternative gRPC Web, which differs most from GraphQL in this scenario, the choice of GraphQL has no foreseeable impact on scaling down (0). The scenario measures per-service instance counts and per-instance load over 30 minutes. These are set by the autoscaling policy, the Kubernetes deployment (ADR-8) and the per-service scalability that ADR-4 requires, not by the request protocol. The GraphQL gateway (services/gateway.md, GraphQL Mesh) handles each request statelessly and verifies the bearer token per request (ADR-9), so instances can be removed without losing state. gRPC Web would differ in two ways: its binary protocol lowers serialization cost per request, and its streaming could keep connections open to instances and delay their removal during scale-in. Neither changes the outcome here, because the corpus documents no streaming use and an autoscaler that tracks utilization adjusts the instance count to the per-request cost. The gateway lies on the path of every request, so keeping it available while scaling down depends on a minimum gateway instance count, which the corpus does not specify. The corpus is silent on the autoscaling metric, thresholds and minimum instance counts, so this rating assumes a utilization-based policy exists."
+}

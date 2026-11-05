@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.3",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.3",
+  "impact": -1,
+  "reasoning": "Compared with the considered alternative of retrying failed steps up to n times, the decision to retry transient failures indefinitely (ADR-7) can lead to retry storms when a service becomes unstable due to a failed deployment (S-5.3). This increases load on the failing service and can turn a partial failure into a full outage or a cascading failure, making it harder to achieve the reliability goal of 'no prolonged outage'. This negative effect is feasible to mitigate using circuit breakers or the intended traffic shift to a stable version."
+}

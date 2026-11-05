@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-5.4",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-5.4",
+  "impact": 0,
+  "reasoning": "Compared with the considered REST alternative: changing query and mutation syntax does not make repeated checkout submissions idempotent. architecture/services/order.md records orders and publishes order/order/created, while architecture/checkout.md describes subsequent local transactions and events; ADR-2 adds no request identity, deduplication store or exactly-once order/payment contract. A GraphQL mutation can be submitted twice just as a REST request can. No differential impact on exactly one valid order and no duplicate charge follows from this ADR."
+}

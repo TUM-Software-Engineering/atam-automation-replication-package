@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-5.3",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-5.3",
+  "impact": 0,
+  "reasoning": "Compared with the considered REST alternative, the GraphQL API choice has no foreseeable effect on detecting a bad rollout within five minutes and completing traffic shifting within ten minutes. ADR-2 discusses typing, API exploration and implementation difficulty, but no deployment strategy, health gating or rollback mechanism. architecture/services/gateway.md specifies the gateway stack and forwarding role without a version-routing policy. A strongly typed API is not evidence that a runtime error-rate regression cannot occur. REST and gRPC Web could use the same deployment control, so all considered options leave the requested recovery behaviour unestablished."
+}

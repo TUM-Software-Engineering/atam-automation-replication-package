@@ -1,0 +1,7 @@
+{
+	"id": "SP-8-5.4",
+	"decision_id": "ADR-8",
+	"scenario_id": "S-5.4",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternative of direct HTTP or gRPC calls plus a broker client library per language, which gives full control over client behaviour including retries and timeouts: the scenario is a customer re-submitting the payment in the UI, so the duplicate enters at the order-placement entry point, before any inter-service communication. Preventing a duplicate order (NFR-3.1) and a duplicate charge depends on deduplication or idempotency at order creation and in the payment service, and the corpus documents none in either variant. Neither dapr nor the alternative provides this, so the ADR has no foreseeable impact on the first-order outcome. There is a minor negative side effect: ADR-8 states that retry and redelivery behaviour is determined by dapr and the configured component, and the checkout saga (ADR-7, architecture/checkout.md) relies on indefinite retries and at-least-once delivery, so a consumer such as Payment may receive an event more than once and must tolerate it. The direct-call alternative would have the same redelivery property through its broker, so the difference is negligible, and it is mitigated by idempotent consumers. The effects are not significant enough in this scenario to move the rating away from 0."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-2.1",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-2.1",
+  "impact": 0,
+  "reasoning": "Compared with the considered alternative of retrying failed steps up to n times (with exhaustion treated as an unrecoverable failure), which would be the alternative with the largest difference in this scenario, and with orchestration, which would be the next candidate, the chosen choreography with indefinite retries has no foreseeable impact on the performance of peak-time product search (S-2.1). The decision governs the buy saga: the chain of inventory reservation, discount validation, payment, invoice and shipment after an order is placed (architecture/checkout.md, 'Buy Saga'), and its compensation events. Product search, facet counts and filters are not part of that saga, and the architecture documentation does not describe a dependency of the search path on the saga services or on shared infrastructure used by them. The only conceivable effect would be the extra load that indefinite retries place on a saturated service (ADR-7, 'Indefinite Retries'), but no such shared dependency is documented for search, so this effect is not inferred. The scenario's architecture documentation is silent on search; the ADRs and architecture documents contain no search component. The rating is therefore 0."
+}

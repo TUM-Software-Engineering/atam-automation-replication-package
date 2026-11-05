@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.4",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.4",
+  "impact": -1,
+  "reasoning": "Compared with the considered orchestration alternative, the chosen choreography places progress and replay handling in multiple consumers rather than an explicit central process state; ADR-7 expressly says consumers can receive an event more than once and must tolerate redelivery (architecture/adr/7-saga-and-retry-policy.md). During S-5.4 high latency and a repeated payment submission, safely relating ongoing work and repeated effects to the existing checkout consequently spans local order/payment state and event outcomes (architecture/checkout.md; architecture/services/order.md; architecture/services/payment.md). This is a modest additional burden for exactly-one processing, rated -1, not a claim that duplication necessarily occurs. Orchestration would still need request correlation and idempotent effects, and indefinite versus bounded retries cannot deduplicate a second client submission by itself. The linear saga and order identifiers carried in events help correlate work, but no concrete duplicate-submission or payment-idempotency contract is documented."
+}

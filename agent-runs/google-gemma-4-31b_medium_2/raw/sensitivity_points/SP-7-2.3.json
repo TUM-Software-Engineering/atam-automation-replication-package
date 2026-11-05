@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-2.3",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-2.3",
+  "impact": -1,
+  "reasoning": "Choreography makes it harder to identify performance bottlenecks because the process is distributed across multiple services and event queues. There is no single orchestrator log to trace the entire saga's timing. Identifying which service is slow requires distributed tracing across all participants, whereas Orchestration would provide a central place to monitor the process state and timing."
+}

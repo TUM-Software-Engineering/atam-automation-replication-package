@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-2.1",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-2.1",
+  "impact": 0,
+  "reasoning": "Compared with the considered alternative of sending a request to the owning service to verify a referenced entity, importing entities through creation events changes validation when a relation is created (architecture/adr/6-check-entity-consistency.md). S-2.1 is a read-only product search with filters during peak traffic, not creation of a cross-service relation (requirements/atam-scenarios.md, P1; requirements/domain-requirements.md, FR-2.10 and FR-2.11). Products, variants, categories and filter characteristics are managed within Catalog; the catalog model marks the tax reference as imported, but does not describe per-search foreign-entity validation (architecture/services/catalog.md; diagrams/services/catalogDomainModel.hyl). Consequently neither avoiding synchronous existence checks during writes nor their replacement by import events has a documented causal effect on the ranked-search/facet response-time or error-rate target. The corpus specifies neither a search index implementation nor event/read workload measurements, so a search acceleration or significant background import contention cannot be assumed. The foreseeable scenario-specific net impact is therefore 0."
+}

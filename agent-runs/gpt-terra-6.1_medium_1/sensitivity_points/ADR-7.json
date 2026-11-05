@@ -1,0 +1,86 @@
+[
+  {
+    "id": "SP-7-2.1",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-2.1",
+    "impact": 0,
+    "reasoning": "Compared with a centrally orchestrated checkout saga, choreography and indefinite retries concern buy-process coordination; no impact on the product search and facets path is documented."
+  },
+  {
+    "id": "SP-7-2.2",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-2.2",
+    "impact": 1,
+    "reasoning": "Compared with central orchestration, event choreography avoids a central coordinator and synchronous calls between checkout participants, which can reduce blocking dependencies. The asynchronous confirmation semantics and latency of individual steps are not specified, so the effect on the API target is limited."
+  },
+  {
+    "id": "SP-7-2.3",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-2.3",
+    "impact": -1,
+    "reasoning": "Compared with orchestration, choreography spreads the checkout process over service events without a complete central process state, making a latency bottleneck harder to trace. Instrumentation and correlation can mitigate this, but the decision does not specify them."
+  },
+  {
+    "id": "SP-7-5.1",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-5.1",
+    "impact": 1,
+    "reasoning": "Compared with orchestration, choreography avoids a coordinator whose unavailability would affect all saga participants, and indefinite retries can recover transient participant failures. Instance routing and the five-minute recovery target remain dependent on other mechanisms."
+  },
+  {
+    "id": "SP-7-5.2",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-5.2",
+    "impact": 0,
+    "reasoning": "Compared with orchestration, the checkout choreography does not determine whether the product page can hide unavailable reviews. The review service is not a documented buy-saga participant."
+  },
+  {
+    "id": "SP-7-5.3",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-5.3",
+    "impact": 0,
+    "reasoning": "Compared with orchestration, choreography and retry handling do not specify release monitoring, rollout halt, or traffic shifting."
+  },
+  {
+    "id": "SP-7-5.4",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-5.4",
+    "impact": -1,
+    "reasoning": "Compared with orchestration, choreography exposes participants to event redelivery and distributes process state. Duplicate handling is required to prevent duplicate effects, but the decision does not establish idempotency for orders or payments; it can be mitigated by participant-level safeguards."
+  },
+  {
+    "id": "SP-7-5.5",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-5.5",
+    "impact": -1,
+    "reasoning": "Compared with orchestration, choreography permits temporary cross-service inconsistency while reservation events travel. Inventory still performs a local reservation, which can mitigate oversell, but the decision supplies no bound guaranteeing inventory reflects committed sales within 30 seconds."
+  },
+  {
+    "id": "SP-7-5.6",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-5.6",
+    "impact": -2,
+    "reasoning": "Compared with centrally orchestrated compensation, choreography leaves failure detection and compensation to each participant, while indefinite retries can leave an unclassified persistent error unresolved. Payment failure triggers inventory release, but the documented model does not establish complete order rollback or a bounded final outcome for every affected transaction."
+  },
+  {
+    "id": "SP-7-8.1",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-8.1",
+    "impact": -1,
+    "reasoning": "Compared with bounded retries, indefinite retries against unavailable or saturated participants add load during a flash sale and can prolong pressure on checkout capacity. Avoiding a central coordinator helps remove a shared dependency, but retry load remains a mitigable concern and no target is guaranteed."
+  },
+  {
+    "id": "SP-7-8.2",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-8.2",
+    "impact": 0,
+    "reasoning": "Compared with orchestration, choreography and indefinite retries do not prescribe how instances scale down or establish the specified utilization threshold."
+  },
+  {
+    "id": "SP-7-8.3",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-8.3",
+    "impact": 0,
+    "reasoning": "Compared with orchestration, checkout choreography has no documented effect on independently scaling the search service while checkout remains stable."
+  }
+]

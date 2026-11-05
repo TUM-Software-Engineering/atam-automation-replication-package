@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.2",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.2",
+  "impact": 0,
+  "reasoning": "Compared with the considered alternative of orchestration, checkout choreography and its retry policy do not change whether the product detail composition tolerates an unavailable Review service. Review is not a buy-saga participant in architecture/checkout.md, and diagrams/component.hyl does not show it driving the order/payment chain. Both coordination choices can leave shopping and checkout independent of Review, but neither prescribes hiding failed review fields. No foreseeable differential on the specified Review-outage availability target follows from ADR-7."
+}

@@ -1,0 +1,86 @@
+[
+  {
+    "id": "SP-4-2.1",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-2.1",
+    "impact": 1,
+    "reasoning": "Compared with a shared database, a catalog-owned database isolates search workload from unrelated contexts and can be sized or optimized for catalog access. That can reduce contention during a surge, but search indexing, query design, and capacity determine whether the stated latency is met; the ADR does not establish those details."
+  },
+  {
+    "id": "SP-4-2.2",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-2.2",
+    "impact": -1,
+    "reasoning": "Compared with a shared database, separate databases preclude cross-context queries and transactions; checkout must use imported copies or service interactions rather than a single cross-context database operation. Local copies can reduce read latency, but interactions and synchronization may add delay. The effect is feasible to mitigate; the documentation does not establish that the latency target will be missed."
+  },
+  {
+    "id": "SP-4-2.3",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-2.3",
+    "impact": -1,
+    "reasoning": "Compared with database per service and one prescribed stack, different languages and database technologies require monitoring and diagnostic practices to be implemented and understood across stacks. Independent deployments can limit rollback scope, but the varied tooling makes tracing a checkout regression and starting mitigation within the stated time harder; common observability practices can mitigate this."
+  },
+  {
+    "id": "SP-4-5.1",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-5.1",
+    "impact": 0,
+    "reasoning": "Compared with a shared database, service-owned databases isolate persistence between contexts, but the stimulus is failure of one application instance at a customer-facing entry point. This decision does not specify healthy-instance routing, replication, or recovery; it has no foreseeable effect on that response."
+  },
+  {
+    "id": "SP-4-5.2",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-5.2",
+    "impact": 1,
+    "reasoning": "Compared with a shared database, Review owns its persistence and its database changes or failures need not directly prevent other contexts from accessing their own data. This supports isolation, but a Review service failure can still break a composed request unless the gateway or client handles it; the decision does not establish graceful degradation."
+  },
+  {
+    "id": "SP-4-5.3",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-5.3",
+    "impact": 1,
+    "reasoning": "Compared with a shared database, service-owned schemas allow a service to deploy or migrate without coordinating with other services, helping contain a failed rollout and restore a stable service version. Multiple stacks increase operational effort, and traffic shifting and rollback mechanisms are not specified; the net benefit is limited."
+  },
+  {
+    "id": "SP-4-5.4",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-5.4",
+    "impact": -1,
+    "reasoning": "Compared with a shared database, order and payment have separate persistence and no cross-context transaction, making coordinated handling of retries and duplicate state more difficult. A shared database would not by itself prevent a duplicate external charge either; idempotent operations and coordination can mitigate the added difficulty, but are not established by this decision."
+  },
+  {
+    "id": "SP-4-5.5",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-5.5",
+    "impact": -1,
+    "reasoning": "Compared with a shared database, order and inventory state cannot be committed in one cross-context transaction and imported data may be stale. Inventory reserves items locally, which can mitigate contention if reservation is implemented safely, but the decision does not establish atomic reservation or a 30-second bound. This adds manageable consistency difficulty."
+  },
+  {
+    "id": "SP-4-5.6",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-5.6",
+    "impact": -2,
+    "reasoning": "Compared with a shared database that permits cross-context transactions, separate order and payment databases cannot atomically commit or roll back together. The documented event-based saga uses local transactions and compensations, leaving temporary inconsistency and making the required final all-or-nothing outcome harder to guarantee; the documented payment-failure reactions do not establish complete rollback of every affected state."
+  },
+  {
+    "id": "SP-4-8.1",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-8.1",
+    "impact": 2,
+    "reasoning": "Compared with a shared database, service-owned databases permit each service and its persistence to be scaled independently, reducing coupling of browsing, cart and checkout capacity during a surge. Different persistence models can be selected for each context. Scaling policies and capacity still determine whether normalization within two minutes is achieved."
+  },
+  {
+    "id": "SP-4-8.2",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-8.2",
+    "impact": 0,
+    "reasoning": "Compared with a shared database, separate databases add infrastructure to operate, but the specified measure concerns the load and number of application service instances. The decision does not define autoscaling, minimum instance counts, or the reaction to reduced traffic, so no effect on the stated response is established."
+  },
+  {
+    "id": "SP-4-8.3",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-8.3",
+    "impact": 2,
+    "reasoning": "Compared with a shared database, the catalog can scale its own persistence alongside its service without scaling unrelated checkout databases, avoiding a shared persistence scaling constraint. This supports independent hotspot scaling; actual bottlenecks and scaling automation determine whether the two-minute target is met."
+  }
+]

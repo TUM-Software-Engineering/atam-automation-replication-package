@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.4",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.4",
+  "impact": 0,
+  "reasoning": "Compared with ADR-4's considered shared-database alternative, the persistence ownership and stack choice alone do not determine whether a repeated customer submission creates a second order or charge. Order creation belongs to Order, and charging belongs to Payment; both have their own MongoDB persistence in the documented architecture (architecture/services/order.md; architecture/services/payment.md; diagrams/services/orderDomainModel.hyl; diagrams/services/paymentDomainModel.hyl). Either a shared or a service-owned database could support a local uniqueness check or durable submission identifier, but neither arrangement supplies such a mechanism merely by being chosen. A shared database permits cross-context transactions, yet a repeated submission can still start a second transaction unless its identity is recognized. Conversely, database separation does not prevent each owner from recognizing repeated submissions. The event delivery and retry policy is a separate ADR-7 concern; ADR-4 specifies no request idempotency or payment-provider deduplication (architecture/adr/4-service-autonomy.md; architecture/checkout.md). Thus no directional effect on this duplicate-submit scenario is established, and exactly one valid order with no duplicate charge remains an unverified requirement (requirements/atam-scenarios.md, D1; requirements/non-functional-requirements.md, NFR-3.1)."
+}

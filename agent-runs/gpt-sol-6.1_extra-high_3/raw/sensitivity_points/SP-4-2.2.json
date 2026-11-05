@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-2.2",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-2.2",
+  "impact": 0,
+  "reasoning": "Compared with the considered shared-database alternative, the documentation does not establish a foreseeable net latency difference for adding a cart item and advancing one checkout step under normal load. architecture/services/shoppingcart.md and diagrams/services/shoppingcartDomainModel.hyl show locally held cart state and imported references; architecture/checkout.md describes local commits and event propagation. Separate databases avoid shared workload contention but prohibit cross-context queries and introduce integration work. A shared database could retain service APIs and execute the same business steps; neither option specifies the queries or timings needed to quantify a net change to the 1s average and 2s p95 targets. Avoiding synchronous entity checks is the specific choice in ADR-6, and should not be counted again as an effect of ADR-4 alone."
+}

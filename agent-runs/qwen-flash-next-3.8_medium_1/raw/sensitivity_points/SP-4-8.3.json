@@ -1,0 +1,7 @@
+{
+	"id": "SP-4-8.3",
+	"decision_id": "ADR-4",
+	"scenario_id": "S-8.3",
+	"impact": 2,
+	"reasoning": "Compared with the considered alternative of the services sharing one database (the alternative with the largest difference in this scenario; the prescribed-stack alternative would scale nearly as well since databases stay per-service): ADR-4 makes each service own its database, so the search path (e.g. the catalog service with its own PostgreSQL instance) can be scaled out on its own while checkout and other services stay untouched. This is exactly the scenario's requirement that only the affected services scale and no unrelated component is scaled (NFR-5.3). With a shared database, a 3x search hotspot would contend on the common database, and neither scaling the search service alone (the database would remain the bottleneck within the 2-minute target) nor scaling the database (which affects all services and would trigger unnecessary scaling of unrelated components) would satisfy the response measures; schema coupling would also block independent deployment of the hotspot service. The ADR's stated decision driver that a service should be scalable without coordinating with other services, and its positive consequence that a service can be deployed and scaled without coordination, confirm this. The heterogeneous per-service stacks add operational tooling effort, but this does not hinder autoscaling because Dapr and the platform abstract the stacks, so the net effect strongly supports scalability in this scenario."
+}

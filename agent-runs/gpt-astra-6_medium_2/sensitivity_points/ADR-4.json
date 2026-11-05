@@ -1,0 +1,86 @@
+[
+  {
+    "id": "SP-4-2.1",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-2.1",
+    "impact": 1,
+    "reasoning": "Compared with the shared-database alternative, service-owned persistence separates Catalog's search workload from order/payment database activity, allowing Catalog's persistence to be tuned independently (architecture/adr/4-service-autonomy.md). Catalog uses PostgreSQL and owns products, variants and categories (architecture/services/catalog.md; diagrams/services/catalogDomainModel.hyl). This is a small supporting effect on peak search latency through reduced cross-context resource coupling, not proof of adequate search execution: ranking, facets, indexes, capacity and scaling timings are unspecified. It does not by itself establish the 500-800ms average or two-second p95."
+  },
+  {
+    "id": "SP-4-2.2",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-2.2",
+    "impact": 0,
+    "reasoning": "Compared with a shared database, private databases avoid cross-context contention but prevent direct cross-context queries and transactions (architecture/adr/4-service-autonomy.md). ShoppingCart and Order use local MongoDB data and imported references (architecture/services/shoppingcart.md; architecture/services/order.md; their domain diagrams), while checkout spans an event chain (architecture/checkout.md). Those effects point in opposing latency directions, and their costs at normal load are unspecified; the concrete import and coordination mechanisms are separate decisions. No defensible net speed effect for a cart mutation and checkout-step confirmation can be attributed to ADR-4 alone."
+  },
+  {
+    "id": "SP-4-2.3",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-2.3",
+    "impact": -1,
+    "reasoning": "Compared with the considered database-per-service, one-prescribed-stack alternative, the chosen multiple language/framework/database stacks multiply the operational knowledge and cross-cutting instrumentation work explicitly acknowledged in architecture/adr/4-service-autonomy.md. Checkout crosses Rust/MongoDB Order and TypeScript/MongoDB Inventory and Payment (architecture/services/order.md; architecture/services/inventory.md; architecture/services/payment.md; architecture/checkout.md), so diagnosing a release regression requires consistent telemetry and stack-specific expertise. Independent rollback remains possible under either option. The added diagnostic burden makes rapid detection and mitigation harder, but common observability conventions and runbooks can feasibly mitigate it; their implementation is not documented."
+  },
+  {
+    "id": "SP-4-5.1",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-5.1",
+    "impact": 0,
+    "reasoning": "Compared with the database-per-service, one-prescribed-stack alternative, both options retain independent services and persistence. Additional stack diversity increases operations effort (architecture/adr/4-service-autonomy.md), but the specific stimulus is one application instance failing, and no differing replica-routing, restart or failover policy is documented. The shared-database alternative also need not fail when only an application instance fails. Accordingly no concrete directional effect on healthy-instance routing, the 1% error bound or five-minute recovery can be established for this stimulus from ADR-4."
+  },
+  {
+    "id": "SP-4-5.2",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-5.2",
+    "impact": 0,
+    "reasoning": "Compared with a shared database, private persistence improves potential isolation from database faults and contention, but the stated stimulus is Review service unavailability, not shared persistence failure. Review is a separate application and does not participate in the buy saga (architecture/services/review.md; architecture/checkout.md; diagrams/component.hyl), which can remain true under either persistence option. ADR-4 does not define gateway partial-result or frontend fallback behavior. Therefore there is no specific supported difference in graceful degradation for this stimulus; a database-isolation advantage should not be substituted for an undocumented cause of the Review outage."
+  },
+  {
+    "id": "SP-4-5.3",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-5.3",
+    "impact": 1,
+    "reasoning": "Compared with the shared-database alternative, service-owned schemas let a failing service release be reverted or migrated without coordinating other services, and avoid another service's schema migration blocking recovery (architecture/adr/4-service-autonomy.md). This supports limiting a failed rollout's impact. Multiple stacks increase release tooling and operator effort, partly offsetting the independence benefit. The documented architecture does not define detection, stable-version traffic shifting or backward-compatible migration policies, so the net benefit is small and does not establish the five-minute detection or ten-minute rollback target."
+  },
+  {
+    "id": "SP-4-5.4",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-5.4",
+    "impact": -1,
+    "reasoning": "Compared with the shared-database alternative, separate Order and Payment stores prevent a cross-context transaction from recording one business submission and its payment state together (architecture/adr/4-service-autonomy.md; architecture/services/order.md; architecture/services/payment.md). A repeated client submission must instead be correlated across independently committed stages of the event-based checkout (architecture/checkout.md). A shared database would not automatically deduplicate requests or make an external payment atomic, but offers a simpler common transaction boundary. The extra distributed deduplication burden is feasible to mitigate with business-operation identity and idempotent handling; those mechanisms are not documented. Thus the effect is negative but mitigable, not proof that duplicates occur."
+  },
+  {
+    "id": "SP-4-5.5",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-5.5",
+    "impact": -1,
+    "reasoning": "Compared with the shared-database alternative, private stores prevent an atomic transaction spanning order creation and inventory reservation and require event propagation between them (architecture/adr/4-service-autonomy.md; architecture/checkout.md). This makes the 30-second consistency bound harder to enforce under peak contention. Inventory nevertheless owns the authoritative ProductItems and records reservation states (architecture/services/inventory.md; diagrams/services/inventoryDomainModel.hyl), so separate databases do not inherently cause overselling. Safe atomic local reservation and timely delivery can mitigate the disadvantage, but locking/conditional update behavior and a delivery-time bound are unspecified. The net effect is a mitigable consistency burden."
+  },
+  {
+    "id": "SP-4-5.6",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-5.6",
+    "impact": -2,
+    "reasoning": "Compared with the shared-database alternative, chosen private stores explicitly rule out transactions spanning contexts (architecture/adr/4-service-autonomy.md). Order placement and Payment commit separately; architecture/checkout.md documents temporary inconsistency and asynchronously propagating compensation, while architecture/services/payment.md reports final payment failure as an event. This directly makes the requirement that every affected order/payment transaction finish fully confirmed or fully rolled back harder to establish. A shared database cannot itself atomically commit an external payment provider, but would permit atomic internal order/payment state updates. With private stores, complete recovery must be demonstrated across distributed failures; the documented compensation model does not provide that guarantee."
+  },
+  {
+    "id": "SP-4-8.1",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-8.1",
+    "impact": 2,
+    "reasoning": "Compared with the shared-database alternative, service-owned databases allow browsing, cart and checkout services and their persistence to grow without one shared database coupling their capacity (architecture/adr/4-service-autonomy.md). Catalog uses PostgreSQL while ShoppingCart and Order use MongoDB (architecture/services/catalog.md; architecture/services/shoppingcart.md; architecture/services/order.md), illustrating independently operable persistence boundaries. This materially supports scaling the services stressed by a flash sale. Stack diversity adds operational complexity, but does not remove the capacity independence. Autoscaling triggers, provisioning speed and available headroom are not documented, so the decision helps achieve, but does not prove, normalization within two minutes."
+  },
+  {
+    "id": "SP-4-8.2",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-8.2",
+    "impact": 1,
+    "reasoning": "Compared with the shared-database alternative, per-service persistence and operational autonomy allow capacity to be reduced according to each context's demand instead of coordinating around one shared persistence resource (architecture/adr/4-service-autonomy.md). This provides a small benefit when workloads fall unevenly overnight. Running several stacks and databases also creates separate operational overhead and possible baseline costs, which the corpus does not quantify. ADR-4 specifies no autoscaling controller, utilization policy or minimum replica counts, so meeting the 30-minute underutilization rule depends primarily on deployment policy rather than this decision."
+  },
+  {
+    "id": "SP-4-8.3",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-8.3",
+    "impact": 2,
+    "reasoning": "Compared with the shared-database alternative, service-owned persistence directly supports increasing Catalog capacity and its database resources without coupling checkout to the same shared database load or schema (architecture/adr/4-service-autonomy.md). Products, variants and category data are grouped within Catalog (architecture/services/catalog.md; diagrams/services/catalogDomainModel.hyl), while Order and Payment are distinct services and stores (architecture/services/order.md; architecture/services/payment.md; diagrams/component.hyl). This materially helps isolate and scale a search hotspot without scaling unrelated services. It supplies the architectural boundary, not an autoscaling policy or measured evidence that the bottleneck clears within two minutes."
+  }
+]

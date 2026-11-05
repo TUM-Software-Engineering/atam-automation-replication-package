@@ -1,0 +1,7 @@
+{
+	"id": "SP-2-5.1",
+	"decision_id": "ADR-2",
+	"scenario_id": "S-5.1",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternative REST (the one that differs most in gateway behaviour; gRPC Web would behave similarly): S-5.1 is about one application instance failing and traffic being rerouted to healthy instances within 5 minutes with an error rate below 1%. Whether the failure is detected, traffic is rerouted and instances are restarted depends on deployment and orchestration (replicas, health checks, load balancing, and Dapr service invocation per ADR-8), none of which the API style determines. The gateway (architecture/services/gateway.md) is a stateless routing and authentication entry point whichever protocol is chosen, so a gateway-instance failure is handled the same way with GraphQL or REST. There are minor effects in both directions that roughly cancel out. GraphQL lets the frontend fetch data in one request, which reduces the number of in-flight requests exposed to a failing instance and reduces the retries that follow a failure. On the other hand, a unified GraphQL schema combines several services in one operation, so a failing backend instance can affect more of a composed query unless partial errors are handled; this is an inference, since the ADR does not document partial-failure handling. The ADR also notes that GraphQL is harder to implement, particularly regarding authorization, but that does not influence failover of an instance. The ADR therefore has no foreseeable impact on the QA in this scenario."
+}

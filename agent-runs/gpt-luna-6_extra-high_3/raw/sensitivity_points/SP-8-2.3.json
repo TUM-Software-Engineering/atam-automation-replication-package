@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-2.3",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-2.3",
+  "impact": -1,
+  "reasoning": "Compared with direct HTTP or gRPC plus broker clients, the Dapr sidecar is an additional component on checkout service calls and can itself contribute to a latency regression. The ADR does not provide the monitoring or tracing needed to detect and isolate such a regression within five minutes, so this is a modest negative impact."
+}

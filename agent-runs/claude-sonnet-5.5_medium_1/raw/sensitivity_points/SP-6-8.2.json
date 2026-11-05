@@ -1,0 +1,7 @@
+{
+	"id": "SP-6-8.2",
+	"decision_id": "ADR-6",
+	"scenario_id": "S-8.2",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternative of verifying referenced entities by a synchronous request to the owning service: the scenario asks that services with more than 2 instances do not stay under 10% load for more than 30 minutes during an overnight drop. Scale-down is driven by per-service autoscaling on each service's own load (NFR-5.2, ADR-4 independent scaling) and is not specified by ADR-6 in either direction. Importing entities from Dapr creation events slightly decouples a service's load from its callers (no verification calls into the owning service) and keeps services independently scalable, which marginally helps each service shrink with its own load. Against that, every instance with subscriptions keeps handling events and holding imported data, and the owning service's events add a small constant baseline load, which could keep a service marginally above the idle threshold. With the synchronous alternative, call load would instead scale down proportionally with traffic, and the owner would be coupled to callers. Both effects are small at 10% overnight traffic and are dominated by autoscaler configuration, so no foreseeable net impact."
+}

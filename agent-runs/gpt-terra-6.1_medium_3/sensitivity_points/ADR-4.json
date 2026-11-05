@@ -1,0 +1,86 @@
+[
+  {
+    "id": "SP-4-2.1",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-2.1",
+    "impact": 2,
+    "reasoning": "Compared with a shared database, service-owned persistence lets catalog capacity and its persistence model be tuned independently under search traffic. This helps meet the target, although the precise search implementation and scaling behavior are unspecified."
+  },
+  {
+    "id": "SP-4-2.2",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-2.2",
+    "impact": -1,
+    "reasoning": "Compared with a shared database, separate stores prevent cross-context queries and transactions, potentially adding communication or coordination to cart and checkout interactions. Local copies and tuning can mitigate latency; exact request paths are unspecified."
+  },
+  {
+    "id": "SP-4-2.3",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-2.3",
+    "impact": -1,
+    "reasoning": "Compared with a prescribed common stack, multiple stacks increase the tooling and expertise needed to locate a checkout bottleneck and mitigate it. Independent deployment can limit rollback scope, but does not itself provide monitoring; the net diagnostic burden is feasible to mitigate."
+  },
+  {
+    "id": "SP-4-5.1",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-5.1",
+    "impact": 1,
+    "reasoning": "Compared with a shared database, service-owned databases reduce shared persistence coupling, which can limit the reach of a persistence fault. The scenario is an application instance failure, however, and routing to healthy instances depends mainly on deployment and traffic management."
+  },
+  {
+    "id": "SP-4-5.2",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-5.2",
+    "impact": 1,
+    "reasoning": "Compared with a shared database, separate persistence reduces coupling between review and other contexts, supporting isolation. Graceful degradation still depends on how the gateway and clients handle an unavailable review service; database separation alone does not guarantee it."
+  },
+  {
+    "id": "SP-4-5.3",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-5.3",
+    "impact": 2,
+    "reasoning": "Compared with a shared database, independent schema and service deployments permit a failed service rollout to be halted or reverted without coordinating a shared schema change across services. Traffic shifting and detection remain separate concerns."
+  },
+  {
+    "id": "SP-4-5.4",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-5.4",
+    "impact": -1,
+    "reasoning": "Compared with a shared database, separate order and payment stores cannot use one cross-context transaction, complicating duplicate prevention and reconciliation. Idempotent processing can mitigate this, but the decision itself does not establish it."
+  },
+  {
+    "id": "SP-4-5.5",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-5.5",
+    "impact": -1,
+    "reasoning": "Compared with a shared database, separate inventory and order stores cannot enforce a single cross-context transaction and imported state can be stale. Inventory owns reservations, which can mitigate overselling if concurrency is enforced locally; the precise concurrency mechanism is not documented."
+  },
+  {
+    "id": "SP-4-5.6",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-5.6",
+    "impact": -2,
+    "reasoning": "Compared with a shared database supporting cross-context transactions, separate order and payment stores commit locally and cannot roll back together. The documented saga uses compensation, which introduces intermediate inconsistency and makes the all-or-nothing outcome harder to ensure, especially during failures."
+  },
+  {
+    "id": "SP-4-8.1",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-8.1",
+    "impact": 2,
+    "reasoning": "Compared with a shared database, owned databases and independently scalable services allow capacity to be targeted at affected contexts rather than a shared persistence bottleneck. Scaling mechanisms and the two-minute target are not established by this decision."
+  },
+  {
+    "id": "SP-4-8.2",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-8.2",
+    "impact": 1,
+    "reasoning": "Compared with a shared database, independent services and persistence allow resources to be adjusted by context without coordinating other services. Automatic scale-down and instance load thresholds depend on deployment policy, not this decision."
+  },
+  {
+    "id": "SP-4-8.3",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-8.3",
+    "impact": 2,
+    "reasoning": "Compared with a shared database, independent catalog persistence and service ownership allow the search hotspot to be scaled without scaling unrelated checkout services. The decision supports isolation, though it does not establish that two-minute resolution is achievable."
+  }
+]

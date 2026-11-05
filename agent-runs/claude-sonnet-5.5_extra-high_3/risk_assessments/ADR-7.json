@@ -1,0 +1,33 @@
+[
+  {
+    "id": "RA-7-2.1",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-7-2.3"
+    ],
+    "risk_level": 0,
+    "description": "After a release, a sustained increase in checkout latency may take longer to attribute to a bottleneck, because the buy saga has no component that owns its end-to-end state or duration. Steps after the synchronous order placement (inventory, discount, payment, shipment, invoice) run as separate event hops across services, so a slowdown in one of them does not show up as latency of the checkout API and has to be reconstructed from several services. Indefinite retries additionally hide a slow or intermittently failing step as growing latency instead of as a failure signal.",
+    "reasoning": "The refinement's metric (average at most 1s and p95 at most 2s for cart and checkout operations) is measured on the user-facing call. In the documented saga that call only records the order as PLACED and publishes order/order/created (architecture/checkout.md, step 1), so its latency, and a regression in it, are observable and attributable to the gateway and the Order service independent of how the later steps are coordinated; ADR-2 states that requests are instrumented with tracing metadata at the gateway. What ADR-7 makes harder is the attribution across the asynchronous steps and the detection of slow saga steps, which does not feed into the measured response times. The saga is essentially linear, so the position of an order follows from the last event published (ADR-7), which limits the reconstruction effort. The remaining gap is the observability of event hops (trace context in event metadata, per-step durations, retry counts). The corpus does not document it, but it is standard instrumentation that fits choreography and is independent of the coordination decision, so it should be easy to mitigate in the implementation. Services can be rolled back independently (ADR-4), so mitigation within 15 minutes does not depend on process-wide state. The impact is therefore too small to be a risk for this refinement.",
+    "mitigating_decision_ids": [
+      "ADR-2",
+      "ADR-4"
+    ]
+  },
+  {
+    "id": "RA-7-5.2",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-7-5.4",
+      "SP-7-5.5",
+      "SP-7-5.6"
+    ],
+    "risk_level": 2,
+    "description": "A payment failure can leave an order in a partial state instead of fully rolled back. With choreography, each participant undoes its own work only if it subscribes to the right failure event. Per the documented failure model, payment/payment/payment-failed is consumed only by Inventory, which releases the reserved items. The Order service reacts only to shipment/shipment/creation-failed, so the order stays PLACED. Shipment is triggered by payment-enabled, which is published before payment-processed or payment-failed, and Invoice is created before the payment starts, and no documented reaction undoes the shipment or the invoice. In addition, a payment provider problem that persists and is classified as transient is retried indefinitely without an event, so the order ends neither confirmed nor rolled back and no component can detect it. Related gaps: inventory/product-item/reservation-failed (the signal for excess attempts on low-stock items) has no documented subscriber, reserved units stay blocked while later steps retry, and redelivered events or retried steps (including payment capture) can cause double reservation or a duplicate charge if consumers are not idempotent, which the documentation does not show.",
+    "reasoning": "The refinement requires exactly one valid order per checkout, no duplicate charge, 100% of affected transactions fully confirmed or fully rolled back, and inventory updates within 30 seconds. ADR-7 gives no coordinator that knows the state of the whole process and states itself that verifying every failure path requires inspecting all participating services; the documented failure model (architecture/checkout.md and the service pages) shows exactly such gaps for payment failure (order, shipment and invoice not compensated), for reservation-failed and for order-compensation/created, which has no documented consumer. A failed payment is a normal production event, so the 100% target is likely to be violated whenever a payment fails for good, unless the missing subscribers and compensation are added. The unbounded retry option adds a second route to partial states, because a persistent but misclassified error never becomes a final failure, and the payment service page mentions failure only 'after its retries' without defining the bound, so the policy for payment is unclear. For duplicates, ADR-7 itself requires consumers to tolerate redelivery, and ADR-8 leaves redelivery to dapr and the configured component, but no idempotency or deduplication is documented for order placement, reservation, release or payment capture, so the no-duplicate-charge measure is not guaranteed by the documented design. Oversell protection is not at risk to the same degree, because the stock lives only in the Inventory service and is reserved in a local transaction (ADR-4), which prevents overselling regardless of the coordination style. The mitigating decisions do not close the main gap: ADR-4 only provides local atomicity and eventual consistency between contexts, ADR-6 and ADR-8 favour loose coupling and platform-level delivery behaviour without adding compensation or deduplication, and no other documented decision covers the stuck or partial orders. The overall level is determined by the payment failure path, which is high-importance and likely to be violated.",
+    "mitigating_decision_ids": [
+      "ADR-4"
+    ]
+  }
+]

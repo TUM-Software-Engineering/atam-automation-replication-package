@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-2.2",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-2.2",
+  "impact": -1,
+  "reasoning": "Compared with direct HTTP or gRPC plus broker libraries, the gateway and documented synchronous order dependencies traverse Dapr sidecars (architecture/services/gateway.md; diagrams/component.hyl). This adds processing on cart and checkout paths against the one-second budget; the impact is unquantified and can be mitigated through capacity and tuning."
+}

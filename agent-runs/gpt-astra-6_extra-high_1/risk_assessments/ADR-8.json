@@ -1,0 +1,20 @@
+[
+  {
+    "id": "RA-8-2.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-8-2.1",
+      "SP-8-2.2",
+      "SP-8-2.3"
+    ],
+    "risk_level": 1,
+    "description": "Search during 5-10x promotional traffic, or cart and checkout interactions with several service calls, could exceed their response-time budgets when Dapr's additional invocation processing and queues consume the remaining latency margin. After a checkout regression, distinguishing service time from sidecar invocation and pub/sub delivery or retry time could also delay detection or mitigation beyond the five- and fifteen-minute targets, because ADR-8 introduces another processing layer and moves delivery behavior into the platform without specifying its diagnostic coverage.",
+    "reasoning": "RF-2.1 and requirements/non-functional-requirements.md NFR-1.1/NFR-1.2 require 500-800ms average search and at most one-second cart/checkout responses; requirements/atam-scenarios.md P1/P2 add a two-second p95 bound, and P3 requires five-minute detection and mitigation started within fifteen minutes. The added path is explicit in architecture/services/gateway.md and diagrams/componentInteraction.hyl; diagrams/component.hyl also includes synchronous Order calls to ShoppingCart, Inventory, Discount and Shipment. Thus the performance concern has a documented mechanism rather than arising solely from missing measurements. It is constrained by ADR-6's local imports, which remove many synchronous entity-validation calls, and by the Catalog's local ownership of core product data (architecture/services/catalog.md and diagrams/services/catalogDomainModel.hyl). ADR-4 permits affected services to scale independently, and ADR-2 permits clients to avoid overfetching and states the gateway's tracing-metadata intention. These soften load and diagnosis concerns, but do not remove the Dapr work from the remaining calls or establish actual platform capacity or end-to-end trace coverage. The imported entities in diagrams/services/shoppingcartDomainModel.hyl and diagrams/services/orderDomainModel.hyl support the local-validation mitigation. ADR-7 and architecture/checkout.md use asynchronous saga steps; the documentation does not say that every checkout API response waits for the whole saga, so its entire duration cannot be charged to the one-second interaction budget. Conversely, indefinite retries under saturation do not bound delivery delay or diagnostic effort. Neither ADR-8 nor the other selected decisions documents sidecar latency measurements, queue bounds, resource sizing, correlated platform telemetry, or the detection and mitigation control loop. This is a limit on verification, not proof those facilities are absent or that Dapr lacks them. The finite invocation overhead and existing call reductions do not establish that violations are likely, so level 2 would overstate the evidence. However, peak-load queueing and cross-layer diagnosis could materially affect the specified budgets and are not prevented by documented measures, leaving a level-1 residual risk that warrants close performance and regression monitoring.",
+    "mitigating_decision_ids": [
+      "ADR-2",
+      "ADR-4",
+      "ADR-6"
+    ]
+  }
+]

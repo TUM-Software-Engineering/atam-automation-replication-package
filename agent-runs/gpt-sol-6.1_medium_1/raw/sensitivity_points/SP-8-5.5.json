@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.5",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.5",
+  "impact": -1,
+  "reasoning": "Compared with direct HTTP or gRPC plus broker clients, Dapr puts event retry and redelivery under platform/component control and adds sidecar delivery to the inventory reservation chain (architecture/adr/8-use-dapr.md; architecture/checkout.md). Under contention, duplicated or delayed reservation triggers require correct deduplication and timely delivery to preserve stock accounting and the thirty-second update bound. It does not replace local atomic stock enforcement, which is not specified by this ADR. The incremental delivery-control burden is feasible to mitigate through idempotent reservation handling and delivery configuration; it is not evidence that Dapr necessarily oversells."
+}

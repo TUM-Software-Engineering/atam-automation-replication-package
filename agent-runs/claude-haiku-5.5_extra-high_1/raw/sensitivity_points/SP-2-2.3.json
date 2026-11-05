@@ -1,0 +1,7 @@
+{
+	"id": "SP-2-2.3",
+	"decision_id": "ADR-2",
+	"scenario_id": "S-2.3",
+	"impact": -1,
+	"reasoning": "Compared with the considered alternative of REST, which makes the largest difference in this scenario: REST routes are typically measured per endpoint, so a rise in checkout latency maps directly to one route and the service behind it, and the ADR lists REST as easy to use for developers and operations. With GraphQL, all operations share one endpoint, and one checkout operation can combine data from several services through the gateway, so a rise in checkout latency does not show which service is the bottleneck without tracing or per-operation metrics. The corpus does not document how metrics or traces are keyed at the gateway. The unified schema that the gateway composes from the service schemas also couples a service's schema change to the gateway, which complicates a rollback, whereas ADR-4 keeps services independently deployable. These effects hurt the QA, but they are feasible to mitigate: NFR-6.3 already requires distributed tracing across services, the gateway is where tracing metadata is injected (ADR-2 context), and per-operation metrics can be added. On the positive side, GraphQL lets a checkout request fetch its data in one round trip and solves the N+1 request problem (ADR-2), which reduces the chance of a latency regression caused by chained calls. This is a steady-state benefit and a small one for responding to a regression. Net effect: negative but mitigable."
+}

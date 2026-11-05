@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-2.1",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-2.1",
+  "impact": 0,
+  "reasoning": "Compared with the considered alternative of sending a request to the owning service to validate a referenced entity, importing entities does not foreseeably change the documented search-and-filter operation. ADR-6 governs creating cross-service relations, whereas FR-2.10/FR-2.11 and diagrams/user-journeys/journey-looking-2.mmd describe reading products and filtering results. Products, variants, categories and filter values are managed within Catalog (architecture/services/catalog.md and diagrams/services/catalogDomainModel.hyl); the corpus does not document foreign-entity validation on each search request. Importing TaxRate or Media for catalog writes therefore cannot be credited with improving this read path's 500-800ms average or p95 target. No search indexing, caching or query-execution mechanism is selected by ADR-6."
+}

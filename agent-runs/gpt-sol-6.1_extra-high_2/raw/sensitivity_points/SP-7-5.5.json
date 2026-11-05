@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.5",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.5",
+  "impact": -2,
+  "reasoning": "Compared with the considered alternative of retrying failed steps only up to n times and treating exhaustion as an unrecoverable failure, indefinite retries can keep adding requests or deliveries to a saturated Inventory participant during the documented high-contention peak (ADR-7). This makes the 30-second checkout inventory-update target harder to achieve by allowing retry work to compete indefinitely with new reservations. The Inventory service still owns authoritative ProductItems and publishes reservation success/failure (architecture/services/inventory.md; diagrams/services/inventoryDomainModel.hyl), so imported stock is not assumed and overselling is not asserted as an automatic consequence. The adverse impact concerns timely convergence under contention; ADR-7 gives no retry cadence or bound that limits the extra load."
+}

@@ -1,0 +1,35 @@
+[
+  {
+    "id": "RA-8-2.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-8-2.1",
+      "SP-8-2.2"
+    ],
+    "risk_level": 0,
+    "description": "Every synchronous hop on the customer-facing paths runs through two dapr sidecars (the gateway forwards via dapr service invocation per architecture/services/gateway.md, and diagrams/component.hyl shows further synchronous calls Order ..> ShoppingCart/Inventory/Discount/Shipment), and every replica runs an additional container, so each request pays an extra proxy and serialization cost that consumes per-pod capacity and adds tail latency against the 500-800ms search/browsing and 1s cart/checkout budgets at 5-10x Black Friday load (S-2.1) and the 1s normal-load budget (S-2.2). Because retry behaviour for these calls is fixed by the dapr component rather than the caller, a platform-level retry against an already saturated catalog service could add load on the search path.",
+    "reasoning": "The requirement still holds: the sidecar is reached inside the pod, so the added cost is a few milliseconds per hop against a 500-800ms average and a 2s p95, and the synchronous chains are short by other documented decisions - the catalog service answers search, filters and counts from its own database with imported copies of foreign entities (ADR-6), so a search crosses one service boundary, and the slow buy-saga work (inventory, payment, shipment) is asynchronous choreography (ADR-7, architecture/checkout.md), so a checkout step confirmation does not wait for it. The residual per-hop overhead is therefore too small to violate NFR-1.1/NFR-1.2 and is bounded by ordinary means in the implementation and operations (sidecar resource limits, gRPC/HTTP-2 invocation, read-oriented component configuration, extra peak replicas), which matches the small -1 sensitivity rating: a mitigable loss of headroom dominated by the catalog query itself rather than by the transport.",
+    "mitigating_decision_ids": [
+      "ADR-6",
+      "ADR-7"
+    ],
+    "importance": "High"
+  },
+  {
+    "id": "RA-7-8.1",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-8.1",
+    "sensitivity_point_ids": [
+      "SP-7-8.2"
+    ],
+    "risk_level": 0,
+    "description": "If a saga dependency is unavailable during the off-peak scale-down window (02:00-06:00), failed steps are retried indefinitely instead of reaching a terminal failure, so those checkouts stay open rather than draining and the retry and redelivery traffic is background load that is not driven by user demand. That load can keep a saga participant nominally above the 10 percent load threshold of S-8.2 and delay releasing instances, so the cost reduction of NFR-5.2 is deferred while capacity is kept for phantom work.",
+    "reasoning": "The impact is small and easy to address in configuration: it only occurs when failures coincide with the low-traffic window, the scenario has Low importance and off-peak downtime explicitly has lower priority (NFR-2.1), and the measure is a cost-efficiency check rather than a user-facing target. ADR-8 places delivery behaviour, including retry and redelivery, in the dapr pub/sub component of the Kubernetes deployment rather than in the services, so capped redelivery with backoff and scaling on consumer lag instead of raw load removes the phantom work without changing service code; ADR-4 confines the effect to the affected service, because each service is scaled on its own and unrelated services are not drawn in. Against the impact, choreography also means no central process-state component has to be kept at a safe replica count overnight.",
+    "mitigating_decision_ids": [
+      "ADR-4",
+      "ADR-8"
+    ],
+    "importance": "Low"
+  }
+]

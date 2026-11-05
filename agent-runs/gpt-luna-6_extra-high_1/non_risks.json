@@ -1,0 +1,34 @@
+[
+  {
+    "id": "RA-4-2.1",
+    "decision_id": "ADR-4",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-4-2.2",
+      "SP-4-2.3"
+    ],
+    "risk_level": 0,
+    "description": "If a checkout latency regression crosses service boundaries, separate data ownership can add coordination or stale-copy handling, while the different service stacks can make bottleneck diagnosis take longer. Those effects could delay restoring a response time over the one-second checkout target after a release.",
+    "reasoning": "The requirement sets a one-second average target for cart and checkout operations. The negative points identify possible cross-context coordination and more diagnostic effort, but do not identify a synchronous cross-service path for the measured cart update or a demonstrated latency increase. The documented checkout is an event-based chain of local transactions (ADR-7), and ADR-2 provides a unified GraphQL API and identifies tracing metadata as a gateway concern. These documented choices soften the likely impact; the remaining stack-specific diagnostic effort is not shown to threaten the latency target and can be handled in implementation, so this is not a residual risk.",
+    "mitigating_decision_ids": [
+      "ADR-2",
+      "ADR-7"
+    ],
+    "importance": "High"
+  },
+  {
+    "id": "RA-7-2.1",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-7-2.3"
+    ],
+    "risk_level": 0,
+    "description": "After a production release, the team may take longer to isolate a checkout latency regression because the saga has no single process state and must be reconstructed from events across services, allowing the regression to affect checkout performance for longer than intended.",
+    "reasoning": "The scenario is steady traffic and the checkout saga is documented as a linear sequence with named events and participants. ADR-2 requires tracing metadata at the gateway, and requirement NFR-6.3 calls for distributed tracing that identifies the service responsible for slow checkout; NFR-6.6 also requires automatic detection of slow-response increases. These documented observability measures address the main diagnostic difficulty. The remaining work of following the event sequence is limited and should not threaten the performance refinement after accounting for the required 5-minute detection and 15-minute mitigation window.",
+    "mitigating_decision_ids": [
+      "ADR-2"
+    ],
+    "importance": "Medium"
+  }
+]

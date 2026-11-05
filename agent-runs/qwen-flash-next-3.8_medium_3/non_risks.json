@@ -1,0 +1,37 @@
+[
+  {
+    "id": "RA-6-5.2",
+    "decision_id": "ADR-6",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-6-5.5",
+      "SP-6-5.6"
+    ],
+    "risk_level": 0,
+    "description": "ADR-6 validates cross-service relations in the checkout path (users, addresses, coupons, product-variant versions, tax rates) against locally imported copies delivered asynchronously via dapr events, which the ADR itself notes can lag when events such as deletions are delayed. Under high contention on the last units of a low-stock item (S-5.5) or a payment-confirmation incident (S-5.6), excess checkout attempts could pass the Order service's local existence checks against a stale imported entity and only fail later in the saga, and the window in which services hold inconsistent views of the transaction widens while a compensation propagates, instead of the current state being validated synchronously at the point of relation creation.",
+    "reasoning": "The refinement's metrics cannot be violated by this staleness window under the documented architecture. Stock is not an imported entity: the hard oversell guard is the Inventory service's local reservation of its own ProductItems (step 2 of the buy saga in architecture/checkout.md), which publishes reservation-failed and triggers compensation, so excess attempts are rejected safely and no oversell results from a stale imported copy. Transactions that enter the saga on stale references still end in a complete final state, because the compensation machinery is decided in ADR-7 and works entirely on events and each service's own data (discount validation-failed, payment-failed and shipment creation-failed each trigger documented compensating actions, with indefinite retries), and dapr pub/sub delivery with platform-level retry and redelivery (ADR-8) lets imported copies catch up automatically; the 30-second inventory reflection is likewise driven by that event-based saga coordination, not by the imported reference copies. Imported copies held outside the buy saga (e.g., the Return service's imported Orders) are read models that do not change the transaction's measured outcome of fully confirmed or fully rolled back. Both sensitivity points rate the impact only -1: the residual effect is extra transactions passing through the documented compensation path and short, bounded staleness windows, which is too small to cause issues with NFR-3.1 to NFR-3.3.",
+    "mitigating_decision_ids": [
+      "ADR-7",
+      "ADR-8"
+    ],
+    "importance": "High"
+  },
+  {
+    "id": "RA-8-2.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-8-2.1",
+      "SP-8-2.2",
+      "SP-8-2.3"
+    ],
+    "risk_level": 0,
+    "description": "The dapr sidecar on the path of every inter-service request (gateway -> catalog for search under Black Friday 5-10x load, gateway -> shopping cart / order for the measured checkout APIs) adds an in-container hop and an extra container per service instance, so per-request latency and pod resource contention could push search and checkout response times toward the 500-800ms / 1s averages and the p95 2s ceiling, and each deployment also swaps sidecar versions, adding a platform layer to attribute latency regressions to.",
+    "reasoning": "The added hops run on localhost within the same pod and cost milliseconds against budgets of 500-800ms and 1s that are dominated by the gateway's query resolution (ADR-2) and the services' own database queries; the sensitivity points rate the impact as small and mitigable rather than a fundamental obstacle. The asynchronous half of checkout is off the measured request/response path because each checkout step is answered by a single local transaction and the saga continues over pub/sub (ADR-7, architecture/checkout.md), so event-bus delivery latency does not gate the measured APIs. For the regression scenario, a normal service rollback also reverts that instance's sidecar, and all traffic flows through one uniform mechanism with tracing metadata already attached at the gateway (ADR-2), so the 5/15-minute detection and mitigation targets remain reachable. The residual impact is too small to endanger the NFR-1.1/1.2 targets and is easy to keep in check in the implementation.",
+    "mitigating_decision_ids": [
+      "ADR-2",
+      "ADR-7"
+    ],
+    "importance": "High"
+  }
+]

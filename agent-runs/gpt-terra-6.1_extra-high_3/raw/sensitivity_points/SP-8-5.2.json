@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.2",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.2",
+  "impact": 0,
+  "reasoning": "Compared with direct HTTP or gRPC plus broker libraries, Dapr transports requests to the Review service but the ADR does not specify fallback, partial response, or timeout behavior for an unavailable Review service. Whether browsing and checkout continue depends on handling that failure, so no difference in graceful degradation is established (architecture/adr/8-use-dapr.md; architecture/component-diagram.md)."
+}

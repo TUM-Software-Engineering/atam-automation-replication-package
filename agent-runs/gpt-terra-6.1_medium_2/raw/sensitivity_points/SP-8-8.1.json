@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-8.1",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-8.1",
+  "impact": -1,
+  "reasoning": "Compared with direct service calls and broker clients, every service instance adds a Dapr sidecar and synchronous requests traverse it, adding resource and operational overhead as capacity grows during the tenfold surge. This can make rapid normalization harder, though sizing and horizontal capacity can mitigate it; no measured overhead or scale-up time is documented."
+}

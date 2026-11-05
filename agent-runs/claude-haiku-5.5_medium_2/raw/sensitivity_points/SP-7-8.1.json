@@ -1,0 +1,7 @@
+{
+	"id": "SP-7-8.1",
+	"decision_id": "ADR-7",
+	"scenario_id": "S-8.1",
+	"impact": -1,
+	"reasoning": "Compared with the considered alternative of retrying failed steps up to n times and treating exhaustion as an unrecoverable failure (keeping choreography). This alternative makes the largest difference in S-8.1, because the surge is what exposes the retry policy. The chosen indefinite retries hurt the scalability measure in this scenario: checkout-step services that become saturated during the 10x surge keep receiving retries, and checkout.md and ADR-7 document that retries against a saturated service add load to it. A retry storm can delay the return to normal performance within the 2-minute target, and no bound is documented that would let the backlog drain. The effect is feasible to mitigate, for example with backoff or a retry bound in the Dapr delivery configuration, but the corpus does not document such settings. The choice of choreography has a supporting effect: no central orchestrator sits on the path of every checkout and has to scale with the surge, and each step service can be scaled independently as NFR-5.3 requires, as ADR-4 and checkout.md describe. The net effect is negative, because the retry amplification outweighs this. The corpus does not say how the surge is absorbed (for example whether the event bus buffers the backlog), so the analysis rests on the documented retry behaviour only."
+}

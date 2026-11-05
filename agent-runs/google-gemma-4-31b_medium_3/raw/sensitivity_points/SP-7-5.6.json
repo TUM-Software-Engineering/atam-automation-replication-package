@@ -1,0 +1,7 @@
+{
+	"id": "SP-7-5.6",
+	"decision_id": "ADR-7",
+	"scenario_id": "S-5.6",
+	"impact": -1,
+	"reasoning": "Compared with the alternative of Orchestration, the chosen approach of Choreography makes it more difficult to verify that all possible failure paths are handled and that compensations are correctly triggered across all participating services, which increases the risk of partial states. While Choreography still enables the use of the Saga pattern to achieve the goal of avoiding partial order states, an Orchestrator would provide a centralized state machine that makes the 100% consistency guarantee easier to implement and verify. This negative effect is feasible to mitigate through comprehensive end-to-end testing and rigorous verification of the distributed event workflows."
+}

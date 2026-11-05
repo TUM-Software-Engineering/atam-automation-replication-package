@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.4",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.4",
+  "impact": -1,
+  "reasoning": "Compared with direct HTTP or gRPC plus broker clients, where the ADR explicitly gives each service full control over client retries and timeouts, Dapr delegates retry and redelivery behavior to its platform and configured components. During delayed checkout and resubmission this adds a policy boundary that must be reconciled with order and payment deduplication. Architecture/checkout.md and ADR-7 already require consumers to tolerate redelivery; the transport choice does not itself cause the customer's repeated submission or prove duplicate charges. Its incremental negative effect is the additional coordination needed to make delivery semantics agree with exactly-once business processing. Idempotent handlers and consistent platform policies can mitigate it, but are not demonstrated by the service/domain documentation."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-5.2",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-5.2",
+  "impact": 0,
+  "reasoning": "Compared with synchronously validating foreign entity IDs at their owners, the import policy does not change the failure of fetching reviews to compose a product detail page. The documented cart, order and catalog relation-creation paths do not require Review as a reference-validation owner (architecture/services/shoppingcart.md, architecture/services/order.md, architecture/services/catalog.md; diagrams/component.hyl). Both alternatives still require separate page-composition error handling when Review is unavailable. There is no foreseeable differential on keeping browse, cart and checkout operational in this particular Review-outage scenario."
+}

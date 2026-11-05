@@ -1,0 +1,58 @@
+[
+  {
+    "id": "RA-7-2.1",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-7-2.3"
+    ],
+    "risk_level": 1,
+    "description": "If a release regresses checkout latency, saga steps that fail against the regressed or saturated services are retried indefinitely, so the extra load on those services lasts as long as the failure does. Transient errors are not published as events and no component holds the state of the whole checkout (architecture/checkout.md), so the failing step can only be located by tracing across services, and the corpus describes no such tracing for the saga. The time to start a mitigation may therefore grow beyond the 15 minutes of scenario S-2.3, and the performance regression may last longer.",
+    "reasoning": "The requirement is the response-time target of RF-2.1, and scenario S-2.3 measures how quickly a regression is detected and mitigated. The rollback named in the scenario does not depend on the saga design, and ADR-4 allows the regressed service to be deployed and rolled back without coordinating with other services, so the decision does not block mitigation. The effect on checkout latency is indirect: the corpus does not show whether the checkout step waits for downstream saga steps, which architecture/checkout.md describes as triggered after the order is placed. What remains is slower diagnosis and retry load that can prolong a saturation. No documented measure addresses either: the corpus documents no retry limit or backoff and no saga-level tracing, although NFR-6.3 in requirements/non-functional-requirements.md requires distributed tracing. This is some risk rather than a likely violation, so response times during regressions should be closely monitored.",
+    "mitigating_decision_ids": [
+      "ADR-4"
+    ]
+  },
+  {
+    "id": "RA-7-5.1",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-5.1",
+    "sensitivity_point_ids": [
+      "SP-7-5.3"
+    ],
+    "risk_level": 1,
+    "description": "If a new version with an elevated error rate is rolled out during business hours, the saga steps it handles keep failing and are retried indefinitely, because its errors do not resolve by themselves and are not published as final failures (architecture/checkout.md). These retries keep loading the faulty version until the rollout is halted and the version is rolled back. Orders whose steps are still in retry after the rollback may need manual handling, because the corpus does not document how pending events are resolved once traffic moves to the stable version. The user-visible error rate is served through synchronous request paths that this decision does not govern.",
+    "reasoning": "The requirement is availability, with recovery that needs no manual intervention. The indefinite retries affect only saga steps: the user-visible error rate depends on synchronous request paths, which ADR-7 does not cover, and architecture/adr/8-use-dapr.md places retry and redelivery behaviour in the Dapr configuration rather than in the services. The rollback named in the scenario does not depend on the saga design: ADR-4 allows the faulty service to be rolled back without coordinating with other services, and choreography leaves no coordinator to roll back. The impact is therefore small but not zero. The corpus does not document how the 5-minute detection happens, what happens to events in flight on the faulty version, or whether stuck retries end when traffic is shifted to the stable version. These points decide whether recovery needs manual intervention, so this is some risk to be monitored rather than a likely violation.",
+    "mitigating_decision_ids": [
+      "ADR-4"
+    ]
+  },
+  {
+    "id": "RA-7-5.2",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-7-5.4",
+      "SP-7-5.5",
+      "SP-7-5.6"
+    ],
+    "risk_level": 2,
+    "description": "Three failure paths can leave orders, payments or stock in states the requirement does not allow. (1) When a customer resubmits during a delay, the second order runs the same chain again, so one checkout can produce two orders and two payment captures, breaking the exactly-one-order and no-duplicate-charge measures. (2) When stock is short, Inventory publishes reservation-failed (architecture/services/inventory.md), but no documented service subscribes to it, so an order that could not reserve its items has no documented rejection path and may remain PLACED. Transient errors during reservation are retried indefinitely if this step is one of the 'most processes' in architecture/checkout.md. (3) When payment fails finally after shipments were already created on payment-enabled, only Inventory releases stock. No documented service compensates the shipment, the invoice or the order, which leaves a partial order state.",
+    "reasoning": "The requirement is strict: exactly one order, no duplicate charge, and every affected transaction fully confirmed or fully rolled back, with no partial order states (NFR-3.1 to NFR-3.3). The decision produces these gaps in the documented design. Choreography leaves no component that holds the checkout state, so nothing in the documented design can match a resubmission to an existing checkout, and ADR-7 says consumers have to tolerate redelivery without describing how. Compensation is left to each subscriber, and the documented compensation for payment-failed reaches only Inventory. The indefinite retries leave the outcome of a transient reservation error unbounded. The retries do help a step that fails during a network issue complete, but they do not cover a duplicate submit or a final payment failure. None of the other documented decisions covers these points: ADR-4 accepts that consistency between contexts is eventual, ADR-6 accepts temporary inconsistencies from delayed events, and ADR-8 leaves redelivery to the Dapr configuration. The corpus does not show a deduplication key, an idempotent payment capture, or compensation for shipment, invoice or order, so it neither confirms nor rules out their absence, and silence is not a measure that prevents the impact. The scenario conditions, a repeated submit under high latency and a payment failure during a production incident, are likely to occur, so the requirement is likely to be violated unless these gaps are addressed.",
+    "mitigating_decision_ids": []
+  },
+  {
+    "id": "RA-7-8.1",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-8.1",
+    "sensitivity_point_ids": [
+      "SP-7-8.1"
+    ],
+    "risk_level": 1,
+    "description": "During a flash-sale surge, checkout volume rises with the traffic, so saga services can become saturated. Transient errors in their steps are retried indefinitely, and each retry adds load to the saturated service. This can keep the service busy after it has been scaled up and delay the normalization of performance within 2 minutes. The corpus documents no retry limit or backoff for these steps.",
+    "reasoning": "The requirement is that core journeys stay available and performance normalizes within 2 minutes. The retry load falls on the saga services, which are triggered by events (architecture/checkout.md) and do not sit in front of the browse and search requests, so core journeys are affected only indirectly, and only for as long as the saga services are saturated. ADR-4 lets the saturated services be scaled independently, which shortens that period, so it is a partial mitigation. The corpus does not show whether retry traffic reaches the event bus, which ADR-8 describes as shared infrastructure for both synchronous and asynchronous communication. If it did, the risk would be higher. Because the normalization target depends on retry and scaling settings that the documentation leaves undefined, this is some risk to be monitored rather than a likely violation.",
+    "mitigating_decision_ids": [
+      "ADR-4"
+    ]
+  }
+]

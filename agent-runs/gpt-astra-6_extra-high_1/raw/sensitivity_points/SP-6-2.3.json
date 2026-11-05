@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-2.3",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-2.3",
+  "impact": 0,
+  "reasoning": "Compared with the considered alternative of synchronously validating referenced entities at their owning services, importing entities through events changes where validation occurs but does not specify how a checkout latency regression is detected, diagnosed or mitigated after release. ADR-6 removes synchronous validation dependencies and acknowledges delayed-event inconsistencies; ShoppingCart and Order document the corresponding imports (architecture/services/shoppingcart.md, architecture/services/order.md and their domain-model sources). Neither approach defines alert thresholds, latency instrumentation, deployment rollback or a response procedure for the 5-minute detection and 15-minute mitigation-start targets in requirements/atam-scenarios.md P3. The event and invocation paths shown in diagrams/component.hyl and diagrams/componentInteraction.hyl establish communication topology, not comparative diagnostic or rollout capabilities. With steady traffic and no specified import-related fault, there is no supported causal change to this scenario response measure, so the impact is 0; a normal-request latency benefit is not treated as evidence of faster regression detection."
+}

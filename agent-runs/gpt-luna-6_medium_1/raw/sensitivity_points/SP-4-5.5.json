@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.5",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.5",
+  "impact": -1,
+  "reasoning": "Compared with a shared database, independently owned inventory data and imported copies make cross-context consistency eventual, which can complicate preventing oversell from stale data. Inventory reservation can address contention, but the ADR itself introduces this consistency burden."
+}

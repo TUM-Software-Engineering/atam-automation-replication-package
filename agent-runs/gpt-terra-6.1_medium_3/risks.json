@@ -1,0 +1,173 @@
+[
+  {
+    "id": "RA-4-5.2",
+    "decision_id": "ADR-4",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-4-5.4",
+      "SP-4-5.5",
+      "SP-4-5.6"
+    ],
+    "risk_level": 2,
+    "description": "A duplicate checkout, concurrent purchase of scarce stock, or payment failure can leave duplicate or inconsistent order, payment, or inventory outcomes because each service commits separately and cross-context transactions are unavailable. During a failure, a partially completed order can persist while compensation or retries are pending.",
+    "reasoning": "ADR-7 provides failure events and compensation, and inventory owns reservations, but compensation propagates asynchronously and transient failures are retried indefinitely; the documented payment-failure handling releases inventory without establishing a complete rollback of every participant. Neither the decision nor the supporting documentation establishes duplicate-submit protection, atomic reservation under contention, or the 30-second inventory bound. Consequently the required fully confirmed or rolled-back outcome and exactly-once effects are likely to be threatened under the stated failure conditions, despite the partial mitigation.",
+    "mitigating_decision_ids": [
+      "ADR-7"
+    ],
+    "importance": "High"
+  },
+  {
+    "id": "RA-7-5.2",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-7-5.4",
+      "SP-7-5.5",
+      "SP-7-5.6"
+    ],
+    "risk_level": 2,
+    "description": "A persistent payment error that is neither transient nor published as a final failure can leave an order and its reservation pending indefinitely, and event redelivery or repeated submissions can cause duplicate effects if not safely handled. Delayed processing can also prevent inventory updates within 30 seconds.",
+    "reasoning": "The requirement calls for exactly one order and charge and every affected transaction to end fully confirmed or rolled back. ADR-7 explicitly permits indefinite retries for unclassified persistent errors and requires consumers to tolerate redelivery without specifying how. The documented final payment failure releases inventory, but does not establish complete rollback in every case; no other evaluated decision prevents these outcomes. An unresolved error can therefore violate the terminal-outcome target under the stated conditions.",
+    "mitigating_decision_ids": [],
+    "importance": "High"
+  },
+  {
+    "id": "RA-2-5.1",
+    "decision_id": "ADR-2",
+    "refinement_id": "RF-5.1",
+    "sensitivity_point_ids": [
+      "SP-2-5.2"
+    ],
+    "risk_level": 1,
+    "description": "During a review service outage, a combined product and review query could fail to return usable product details, interrupting browsing rather than hiding unavailable reviews. The gateway's unified GraphQL API combines data from multiple services, so the result depends on how a failing review field is handled.",
+    "reasoning": "The requirement prohibits a complete request failure caused by a non-critical service. GraphQL can return partial results, but the documented decision does not establish the schema or error handling that would preserve the product data during a review failure. No other evaluated decision guarantees that behavior; the outage response needs monitoring.",
+    "mitigating_decision_ids": [],
+    "importance": "High"
+  },
+  {
+    "id": "RA-2-8.1",
+    "decision_id": "ADR-2",
+    "refinement_id": "RF-8.1",
+    "sensitivity_point_ids": [
+      "SP-2-8.1"
+    ],
+    "risk_level": 1,
+    "description": "During a sudden tenfold browsing surge, greater gateway and backend request load could prevent core journeys from remaining available or recovering performance within two minutes, because the chosen GraphQL API has less favorable browser caching than the REST option identified in the decision.",
+    "reasoning": "GraphQL's reduced overfetching and combined requests can offset some traffic, and ADR-4 allows individual services to scale independently. Neither establishes sufficient gateway or backend capacity and scaling speed for the specified surge. The net effect is uncertain and the surge response needs monitoring.",
+    "mitigating_decision_ids": [
+      "ADR-4"
+    ],
+    "importance": "High"
+  },
+  {
+    "id": "RA-4-2.1",
+    "decision_id": "ADR-4",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-4-2.2",
+      "SP-4-2.3"
+    ],
+    "risk_level": 1,
+    "description": "Cart and checkout responses could exceed their latency targets, or a checkout regression could take longer to mitigate, when cross-context operations require coordination across separate stores and diagnosing a bottleneck requires expertise across multiple technology stacks.",
+    "reasoning": "The one-second average and two-second p95 targets leave limited room for additional coordination, while heterogeneous stacks increase diagnostic effort. ADR-6 uses imported entities to avoid synchronous verification requests, and ADR-2 permits a client to combine data in a single request, but neither establishes the actual checkout latency or guarantees diagnosis within the specified window. The impact warrants monitoring; the documents do not establish that a violation is likely.",
+    "mitigating_decision_ids": [
+      "ADR-2",
+      "ADR-6"
+    ],
+    "importance": "High"
+  },
+  {
+    "id": "RA-7-8.1",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-8.1",
+    "sensitivity_point_ids": [
+      "SP-7-8.1"
+    ],
+    "risk_level": 1,
+    "description": "During a sudden tenfold surge, retries against a saturated checkout participant can add load and delay recovery, leaving checkout performance outside its target or preventing normalization within two minutes.",
+    "reasoning": "ADR-4 allows services to scale independently and can help add capacity to the affected participant, but does not guarantee capacity arrives within two minutes or constrain retry traffic. The effect depends on saturation and retry behavior, so the surge target warrants monitoring rather than assuming a breach is inevitable.",
+    "mitigating_decision_ids": [
+      "ADR-4"
+    ],
+    "importance": "High"
+  },
+  {
+    "id": "RA-8-2.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-8-2.1",
+      "SP-8-2.2",
+      "SP-8-2.3"
+    ],
+    "risk_level": 1,
+    "description": "During peak search or checkout, processing through sidecars on inter-service calls can consume response-time budget and contribute to missed latency targets; the additional layer can also complicate diagnosis of a deployment regression.",
+    "reasoning": "The 500\u2013800 ms search and one-second checkout targets leave a finite budget, but the documentation gives no measurements of sidecar overhead or assurance of timely diagnosis. ADR-6 avoids some synchronous validation calls, but does not cover all calls or establish sufficient headroom. Performance and diagnosis therefore need monitoring under the specified conditions.",
+    "mitigating_decision_ids": [
+      "ADR-6"
+    ],
+    "importance": "High"
+  },
+  {
+    "id": "RA-8-5.2",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-8-5.4",
+      "SP-8-5.5",
+      "SP-8-5.6"
+    ],
+    "risk_level": 1,
+    "description": "When events are retried or redelivered, duplicate effects, delayed inventory updates, or incomplete compensation could leave an order or payment inconsistent because delivery behavior depends on the configured platform component.",
+    "reasoning": "ADR-7 specifies retries for transient failures and compensation events for final failures, but also requires consumers to tolerate duplicate delivery and does not establish exactly-once effects or a 30-second inventory bound. ADR-8 does not establish component behavior or consumer safeguards, so the strict integrity targets remain at risk and should be monitored.",
+    "mitigating_decision_ids": [
+      "ADR-7"
+    ],
+    "importance": "High"
+  },
+  {
+    "id": "RA-8-8.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-8.1",
+    "sensitivity_point_ids": [
+      "SP-8-8.1",
+      "SP-8-8.2",
+      "SP-8-8.3"
+    ],
+    "risk_level": 1,
+    "description": "During a tenfold surge or a search hotspot, the additional sidecar for every service instance consumes capacity and could delay restoration of performance; its resource footprint also persists when scaling down.",
+    "reasoning": "ADR-4 supports independent service scaling, but neither decision documents sidecar capacity measurements or guarantees that scaling meets the two-minute target. Resource overhead can be managed by sizing, yet the required headroom under a sudden surge is unproven and should be monitored.",
+    "mitigating_decision_ids": [
+      "ADR-4"
+    ],
+    "importance": "High"
+  },
+  {
+    "id": "RA-7-2.1",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-7-2.3"
+    ],
+    "risk_level": 1,
+    "description": "A checkout latency regression after a release may persist beyond the mitigation deadline because the choreographed process distributes state and failure handling across services, making the bottleneck harder to identify.",
+    "reasoning": "The scenario calls for detection within five minutes and mitigation within 15 minutes. Distributed diagnosis can delay mitigation, although a violation is not inevitable. ADR-2 calls for request tracing metadata, but does not establish end-to-end saga tracing or timely diagnosis, so the response time should be monitored.",
+    "mitigating_decision_ids": [
+      "ADR-2"
+    ],
+    "importance": "Medium"
+  },
+  {
+    "id": "RA-8-5.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-5.1",
+    "sensitivity_point_ids": [
+      "SP-8-5.3"
+    ],
+    "risk_level": 1,
+    "description": "When a rollout raises errors during business hours, an additional sidecar platform can make the source harder to identify, potentially delaying recovery or traffic shift beyond the required window.",
+    "reasoning": "The scenario requires detection within five minutes and traffic shift within ten. The decision documents an extra operational dependency but no detection or rollout mechanism that establishes these times; the diagnostic effect is uncertain and warrants monitoring.",
+    "mitigating_decision_ids": [],
+    "importance": "Medium"
+  }
+]

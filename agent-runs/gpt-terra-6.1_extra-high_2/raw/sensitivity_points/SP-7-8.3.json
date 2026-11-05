@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-8.3",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-8.3",
+  "impact": 0,
+  "reasoning": "Compared with orchestration, this decision concerns the buy saga and retry behavior rather than how the search service and unrelated checkout components are scaled. It does not establish search bottleneck detection or service scaling policies (architecture/adr/7-saga-and-retry-policy.md)."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-8.2",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-8.2",
+  "impact": 0,
+  "reasoning": "Compared with ADR-8's considered direct HTTP/gRPC calls plus broker client libraries, Dapr does not specify a different decision about how many low-utilization service replicas remain active overnight. Logical discovery can accommodate changing instance addresses, but neither it nor the common pub/sub API supplies the utilization thresholds, downscale controller or 30-minute control policy required by this scenario (architecture/adr/8-use-dapr.md). Each service instance also runs a sidecar, which adds resource overhead relative to direct clients; that overhead alone does not imply that a service keeps more than two application instances below 10% load or that replicas cannot be removed. The component communication documentation and source describe these runtime relationships without a scale-down mechanism (architecture/component-diagram.md; diagrams/component.hyl; diagrams/componentInteraction.hyl). The service-mesh alternative would likewise need its own capacity policy. No directional impact on the scenario's measured replica condition is therefore established by ADR-8, and automatic overnight reduction remains unverified (requirements/atam-scenarios.md, SC2; requirements/non-functional-requirements.md, NFR-5.2)."
+}

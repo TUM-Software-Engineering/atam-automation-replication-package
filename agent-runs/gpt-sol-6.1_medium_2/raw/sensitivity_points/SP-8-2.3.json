@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-2.3",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-2.3",
+  "impact": -1,
+  "reasoning": "Compared with the considered service mesh plus per-language broker clients, whose synchronous retries, timeouts and telemetry are explicitly listed in ADR-8, the chosen Dapr option requires the team to reason about another platform and its configured components when locating a checkout latency regression. The synchronous and asynchronous paths both cross Dapr (architecture/component-diagram.md; diagrams/componentInteraction.hyl), and the checkout chain spans several subscribers (architecture/checkout.md). This adds a platform/component layer to inspect before the 15-minute mitigation deadline. A common API reduces language-specific communication variation, but the ADR does not document equivalent telemetry configuration or an integrated diagnostic procedure. Rate -1 for feasible diagnostic complexity; this does not assert that Dapr lacks telemetry or that the five-minute detection target necessarily fails."
+}

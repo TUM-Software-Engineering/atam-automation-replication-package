@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-8.2",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-8.2",
+  "impact": 0,
+  "reasoning": "Compared with REST or gRPC Web, GraphQL does not specify resource autoscaling or scale-down policy. Changing the gateway API format has no foreseeable effect on reducing idle service instances overnight."
+}

@@ -1,0 +1,7 @@
+{
+	"id": "SP-6-5.4",
+	"decision_id": "ADR-6",
+	"scenario_id": "S-5.4",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternative of verifying referenced entities by a synchronous request to the owning service: ADR-6 governs how a service validates references to foreign entities when a relation is created (importing replicas via Dapr creation events instead of synchronous lookups). The scenario concerns a customer re-submitting a payment during checkout under high latency, and the required outcome (exactly one order, no duplicate charge) depends on idempotent handling of the submission and on the saga and retry policy (ADR-7), not on how foreign IDs are validated. Both options would leave the duplicate-submit outcome essentially the same. A minor indirect effect exists: with imported replicas, the checkout path does not make synchronous validation calls whose timeouts could trigger extra retries under transient network issues, but this is small and dominated by ADR-7. The negative consequence of ADR-6 (delayed events causing temporary inconsistencies, see architecture/checkout.md, Consistency) concerns stale referenced data rather than duplicate orders or charges. Net effect: no foreseeable impact."
+}

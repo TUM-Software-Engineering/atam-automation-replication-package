@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-5.3",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-5.3",
+  "impact": 0,
+  "reasoning": "Compared with REST, GraphQL does not determine the rollout health checks, traffic shifting or rollback mechanism required by this scenario. The documentation identifies GraphQL Mesh as the gateway implementation but supplies no release-control behavior (architecture/services/gateway.md; architecture/adr/2-use-graphql-api-gateway.md). A strict API type system is documented, but it does not ensure detection or recovery from a runtime regression already deployed. No foreseeable effect on the five-minute detection and ten-minute rollback targets is attributable to choosing GraphQL."
+}

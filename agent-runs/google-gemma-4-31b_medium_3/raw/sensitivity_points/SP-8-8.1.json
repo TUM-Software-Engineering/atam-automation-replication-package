@@ -1,0 +1,7 @@
+{
+	"id": "SP-8-8.1",
+	"decision_id": "ADR-8",
+	"scenario_id": "S-8.1",
+	"impact": 1,
+	"reasoning": "Dapr supports scalability in the 'Flash sale traffic surge' scenario (S-8.1) by providing built-in service discovery and abstracting the event broker. Service discovery is critical for the efficient horizontal scaling of services to handle 10x traffic. Furthermore, the broker abstraction allows the platform to scale the underlying event bus (e.g., moving from Redis to Kafka) to handle the increased event load without requiring changes to the service code. This is a significant advantage over the considered alternative of using 'Direct HTTP or gRPC calls plus a broker client library per language', where the services would be tightly coupled to a specific broker's client library, making an infrastructure pivot much more difficult and risky during a surge. While the Dapr sidecar adds some resource overhead and latency to each request, this is a manageable trade-off compared to the architectural flexibility it provides."
+}

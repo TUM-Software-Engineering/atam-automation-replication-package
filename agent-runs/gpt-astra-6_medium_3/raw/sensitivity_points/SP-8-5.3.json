@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.3",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.3",
+  "impact": 0,
+  "reasoning": "Compared with direct HTTP or gRPC plus broker clients, application-id addressing avoids fixed addresses, but ADR-8 does not choose rollout health checks, error-rate detection, version-specific traffic shifting or rollback policies. architecture/services/gateway.md and diagrams/componentInteraction.hyl describe forwarding, not deployment control. Thus the choice has no foreseeable directional effect on detecting this bad application release in five minutes and shifting to a stable version in ten; these targets require deployment mechanisms not documented here."
+}

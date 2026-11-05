@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-8.3",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-8.3",
+  "impact": 2,
+  "reasoning": "Compared with a shared database, the catalog can scale its own persistence alongside its service without scaling unrelated checkout databases, avoiding a shared persistence scaling constraint. This supports independent hotspot scaling; actual bottlenecks and scaling automation determine whether the two-minute target is met."
+}

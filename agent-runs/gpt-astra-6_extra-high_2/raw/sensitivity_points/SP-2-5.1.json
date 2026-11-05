@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-5.1",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-5.1",
+  "impact": 0,
+  "reasoning": "Compared with the considered REST alternative, choosing GraphQL has no foreseeable impact on routing traffic away from a failed application instance or restoring it within five minutes. None of ADR-2's alternatives supplies a different documented redundancy or failover mechanism; REST is the closest operational comparator because its simpler implementation is explicitly listed, but that does not establish a different response to an infrastructure failure. ADR-2 already calls for a gateway independently of the protocol, so the shared entry point in architecture/services/gateway.md and diagrams/component.hyl must not be charged to GraphQL alone. Dapr service invocation and logical addressing remain the request path (architecture/adr/8-use-dapr.md; diagrams/componentInteraction.hyl). The corpus does not specify instance counts, health-based traffic routing or recovery timing, so it cannot demonstrate the below-1% error and no-full-outage measures in requirements/atam-scenarios.md A1. Those missing operational details affect every considered API choice and do not establish a differential reliability effect of this decision."
+}

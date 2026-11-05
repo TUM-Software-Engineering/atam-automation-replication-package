@@ -1,0 +1,16 @@
+[
+  {
+    "id": "RA-6-5.2",
+    "decision_id": "ADR-6",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-6-5.5"
+    ],
+    "risk_level": 0,
+    "description": "The use of eventually consistent local copies for entity verification (ADR-6) could lead to users initiating the checkout process for items that are actually out of stock, as the local inventory status may be stale.",
+    "reasoning": "The risk of actual data integrity violation (overselling) is mitigated by ADR-7, which specifies that the checkout process is a Saga where inventory reservation is a local transaction within the Inventory Service. Since the reservation is performed against the source of truth, the system will not confirm an order for an out-of-stock item, regardless of the state of any local copies used for preliminary checks.",
+    "mitigating_decision_ids": [
+      "ADR-7"
+    ]
+  }
+]

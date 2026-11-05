@@ -1,0 +1,41 @@
+[
+  {
+    "id": "RA-2-2.1",
+    "decision_id": "ADR-2",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-2-2.3"
+    ],
+    "risk_level": 0,
+    "description": "After a release, a latency regression in checkout could be detected late or be hard to localize, because all frontend traffic goes to one GraphQL endpoint and one query fans out through the GraphQL Mesh gateway to several services. Per-route HTTP latency metrics then cannot separate a slow checkout mutation from other traffic, so the 5-minute detection and the 15-minute start of mitigation could be missed and slow checkout responses could persist longer.",
+    "reasoning": "The impact concerns the visibility of a regression, not the response times themselves, and it is easy to mitigate in the implementation. ADR-2 states that the gateway already instruments every request with tracing metadata, and NFR-6.3 and NFR-6.6 require distributed tracing and automatic detection of slow responses. Recording latency per GraphQL operation name and following traces across the downstream calls is common practice at a GraphQL gateway and restores the per-operation visibility that REST routes would give. The corpus does not document the monitoring and alerting tooling, but that gap would affect any API technology and is not caused by this decision. No other documented decision specifically compensates for the single-endpoint effect.",
+    "mitigating_decision_ids": []
+  },
+  {
+    "id": "RA-2-5.1",
+    "decision_id": "ADR-2",
+    "refinement_id": "RF-5.1",
+    "sensitivity_point_ids": [
+      "SP-2-5.2",
+      "SP-2-5.3"
+    ],
+    "risk_level": 1,
+    "description": "During a high-load promotional event, an unavailable or slow review service could make whole product page requests fail or stall, because the unified GraphQL API lets the frontend combine reviews with critical product data in one query. If the review fields are non-nullable in the combined schema, or the gateway waits on the review resolver without a timeout, the error or delay propagates to the whole response, which violates the requirement that a non-critical service outage causes no complete request failure. In addition, after a faulty release, errors that come back as GraphQL error entries in otherwise successful responses on a single endpoint are harder to detect from route or status-code based monitoring, which can delay the halt of a rollout beyond the 5-minute detection target.",
+    "reasoning": "GraphQL supports partial responses in principle, and both effects can be handled in the implementation (nullable review fields, separate review queries, per-resolver error metrics). However, NFR-2.4 makes graceful degradation an explicit requirement, the scenario is of high importance, and the corpus documents nothing that ensures it: neither the nullability of cross-service fields in the GraphQL Mesh schema, nor per-field error handling or timeouts at the gateway, nor whether the frontend loads reviews in a separate query. ADR-8 routes the gateway's calls through dapr service invocation but documents no timeouts or circuit breaking for them, and ADR-7's retry policy covers the saga, not frontend queries. The deployment and rollback mechanism needed for the failed-release case is also undocumented. Because the outcome depends on schema and frontend details that are not specified, the degradation behaviour under a review outage and the error detection after releases should be closely monitored.",
+    "mitigating_decision_ids": []
+  },
+  {
+    "id": "RA-2-8.1",
+    "decision_id": "ADR-2",
+    "refinement_id": "RF-8.1",
+    "sensitivity_point_ids": [
+      "SP-2-8.1"
+    ],
+    "risk_level": 1,
+    "description": "In a flash sale with 10x concurrent users, the read-heavy browsing, search and product detail traffic cannot be absorbed by browser and HTTP caches, because GraphQL requests to the single gateway endpoint give up the browser caching that REST would offer. Every request therefore reaches the GraphQL Mesh gateway, which must parse and resolve it, verify the token (ADR-9) and fan out to the backend services. If the gateway and the catalog services cannot scale out fast enough, response times could exceed the p95 of 2-3s or not normalize within 2 minutes.",
+    "reasoning": "The decision moves the full surge onto the gateway and the backend instead of letting caches absorb part of it, and ADR-9 adds token verification to the same critical path. Client-defined queries reduce round trips and overfetching, and ADR-4 allows the services behind the gateway to be scaled independently, while ADR-3 avoids extra calls between catalog and category data when resolving browsing queries. These soften the impact but do not remove it: the corpus documents no caching layer at the gateway, no statement that the gateway is stateless, and no autoscaling configuration for the gateway or the services, so it is not shown that capacity can grow to 10x within 2 minutes. The requirement holds if the gateway scales horizontally, but the gateway's behaviour under peak load should be closely monitored.",
+    "mitigating_decision_ids": [
+      "ADR-4"
+    ]
+  }
+]

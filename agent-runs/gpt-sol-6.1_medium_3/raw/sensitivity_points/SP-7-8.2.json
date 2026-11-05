@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-8.2",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-8.2",
+  "impact": 0,
+  "reasoning": "Compared with orchestration and bounded retries, the chosen checkout policy does not specify autoscaling thresholds, minimum replicas, or idle-instance removal. At low overnight traffic the corpus gives no pending-retry workload that would prevent scale-down, nor any coordinator footprint sufficient to infer a different outcome (architecture/adr/7-saga-and-retry-policy.md; architecture/checkout.md)."
+}

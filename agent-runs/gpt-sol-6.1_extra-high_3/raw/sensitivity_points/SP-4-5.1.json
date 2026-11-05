@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.1",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.1",
+  "impact": 0,
+  "reasoning": "Compared with the considered shared-database alternative, separating database ownership does not itself change how traffic is rerouted after the specified failure of one application instance. architecture/component-diagram.md and diagrams/componentInteraction.hyl show service persistence and communication boundaries, but ADR-4 specifies no health checks, instance replacement, load balancing or recovery time. Separate databases can isolate database incidents, and heterogeneous stacks add operational effort, but the scenario identifies an application-instance failure rather than a shared persistence incident or an unfamiliar-stack repair. A shared-database deployment could also have healthy application instances. There is no documented causal difference attributable to this decision for the below-1% error rate and 5-minute recovery measures."
+}

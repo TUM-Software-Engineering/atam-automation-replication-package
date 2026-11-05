@@ -1,0 +1,47 @@
+[
+  {
+    "id": "RA-8-2.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-8-2.1",
+      "SP-8-2.2"
+    ],
+    "risk_level": 0,
+    "description": "Search, browsing, add-to-cart and checkout-step requests pass from the GraphQL gateway to the target services via dapr service invocation, so each request and each additional backend call the gateway makes to compose a response crosses two extra sidecar hops. Under Black Friday load of 5-10x, sidecars that are under-provisioned or saturated alongside the gateway and catalog instances could add latency and errors, pushing average response times beyond 500-800ms (search, browsing) or 1s (cart, checkout), or p95 beyond 2s.",
+    "reasoning": "The per-hop sidecar overhead is small relative to the 500-800ms and 1s targets, and response time is dominated by the catalog query and the gateway composition. The sidecar runs per instance, so it scales with its service, and sizing it together with the service is ordinary implementation and deployment work. Other decisions keep the synchronous path short: with ADR-6 the shopping cart validates users and product variants against imported copies instead of calling their owners synchronously, and with ADR-7 the checkout saga runs asynchronously over pub/sub, outside the measured step response. The negative impact is therefore too small to threaten the requirement and easy to mitigate in the implementation. The corpus does not quantify the sidecar overhead, which is the only uncertainty in this rating.",
+    "mitigating_decision_ids": [
+      "ADR-6",
+      "ADR-7"
+    ]
+  },
+  {
+    "id": "RA-8-5.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-5.1",
+    "sensitivity_point_ids": [
+      "SP-8-5.3"
+    ],
+    "risk_level": 1,
+    "description": "When a new service version raises the error rate after its rollout starts in business hours, detecting the faulty version within 5 minutes and shifting traffic back to the stable version within 10 minutes requires per-version telemetry and traffic control. Dapr service invocation addresses services only by application id and provides no documented version-aware routing or traffic splitting, which the rejected service mesh would have supplied for synchronous traffic. The outage could therefore last longer than the recovery target of 2-5 minutes. In addition, events that the faulty version consumed from the shared Redis event bus are redelivered or not according to platform-level dapr configuration, so after rollback some events could stay mishandled.",
+    "reasoning": "Halting a rollout and rolling back are mainly deployment concerns that the Kubernetes deployment can provide, so the impact is not likely to violate the requirement on its own. However, the corpus documents no deployment strategy, no rollback mechanism, no per-version monitoring and no dapr redelivery configuration, so nothing in the architecture shows that detection and traffic shift fit into the required time. ADR-4 confines a rollback to the one affected service, and dapr's logical addressing means callers need no change when instances are replaced, but neither provides detection or traffic shifting. Recovery times after faulty deployments should therefore be closely monitored.",
+    "mitigating_decision_ids": [
+      "ADR-4"
+    ]
+  },
+  {
+    "id": "RA-8-5.2",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-8-5.4",
+      "SP-8-5.6"
+    ],
+    "risk_level": 1,
+    "description": "All buy-saga and compensation events travel over dapr pub/sub backed by Redis, and dapr and the configured component, not the services, decide retry and redelivery. Under high latency, transient network issues or production incidents, a redelivered event that starts payment could charge the customer a second time unless Payment and Order deduplicate it. A lost or long-delayed payment/payment/payment-failed event, or an unavailable sidecar or event bus, could leave reserved inventory and the order in a partial state. Either outcome violates the requirements of exactly one valid order, no duplicate charges, and 100% of affected transactions ending fully confirmed or fully rolled back.",
+    "reasoning": "ADR-7 requires consumers to tolerate redelivery and retries transient errors indefinitely, so a temporarily unavailable sidecar or event bus delays the saga rather than abandoning it, provided the events are stored durably. This softens the impact substantially. However, the corpus does not document how the consumers deduplicate events (for example by order or payment ID), how durable the Redis pub/sub component is, or how the dapr delivery and resiliency settings are configured. Because the services cannot enforce the delivery guarantee themselves and the 100% and no-duplicate-charge measures are strict, duplicate and partial transactions should be closely monitored. The documented gap that Order does not react to payment-failed lies in the saga design, not in this decision, and is not counted here.",
+    "mitigating_decision_ids": [
+      "ADR-7"
+    ]
+  }
+]

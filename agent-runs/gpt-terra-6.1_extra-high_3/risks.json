@@ -1,0 +1,144 @@
+[
+  {
+    "id": "RA-4-5.2",
+    "decision_id": "ADR-4",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-4-5.4",
+      "SP-4-5.5",
+      "SP-4-5.6"
+    ],
+    "risk_level": 2,
+    "description": "During duplicate submissions, contested stock purchases, or a payment failure, an order may be duplicated, inventory may be stale, or order and payment may remain partially resolved because separate service-owned databases cannot commit a single transaction across contexts.",
+    "reasoning": "The requirement calls for exactly-once orders, timely inventory and fully confirmed or rolled-back payment outcomes. ADR-7 provides local transactions, retries and compensation, and inventory reserves items, but events and compensations propagate asynchronously; indefinite retries can also leave a process unresolved. These measures do not document end-to-end duplicate prevention, bounded convergence, or complete compensation for all failures. Under those conditions the required outcomes are likely to be violated unless addressed.",
+    "mitigating_decision_ids": [
+      "ADR-7"
+    ],
+    "importance": "High"
+  },
+  {
+    "id": "RA-7-5.2",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-7-5.4",
+      "SP-7-5.5",
+      "SP-7-5.6"
+    ],
+    "risk_level": 2,
+    "description": "A persistent payment or inventory error can leave a checkout pending beyond the required time or prevent it from reaching a fully confirmed or rolled-back state. Indefinite retries do not produce a final failure for an error that is neither transient nor classified as final; event redelivery also exposes consumers to repeated side effects unless handled safely.",
+    "reasoning": "ADR-7 explicitly accepts temporary inconsistency and indefinite retry, and its failure events trigger local compensation. These measures can resolve transient errors or known final failures, but do not guarantee an outcome for an unclassified persistent error or complete order rollback on payment failure. The documentation also does not establish duplicate handling or a 30-second bound on inventory effects. Under those conditions, the exactly-once and complete-outcome requirements are likely to be violated. No other evaluated decision documents a safeguard that prevents these consequences. See architecture/adr/7-saga-and-retry-policy.md, architecture/checkout.md, and requirements/non-functional-requirements.md NFR-3.1 to NFR-3.3.",
+    "mitigating_decision_ids": [],
+    "importance": "High"
+  },
+  {
+    "id": "RA-2-5.1",
+    "decision_id": "ADR-2",
+    "refinement_id": "RF-5.1",
+    "sensitivity_point_ids": [
+      "SP-2-5.2"
+    ],
+    "risk_level": 1,
+    "description": "When the review service is unavailable during peak traffic, a product request that combines review data with other product information may fail rather than leave shopping available, because the GraphQL gateway combines data from multiple backend sources.",
+    "reasoning": "The requirement explicitly calls for graceful degradation during a non-critical service outage. GraphQL can support partial responses, but the documentation does not establish the gateway resolver error handling or frontend behavior needed to preserve the page and shopping flow. This is a residual risk to monitor, not a claim that a review outage necessarily fails every request.",
+    "mitigating_decision_ids": [],
+    "importance": "High"
+  },
+  {
+    "id": "RA-4-2.1",
+    "decision_id": "ADR-4",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-4-2.2",
+      "SP-4-2.3"
+    ],
+    "risk_level": 1,
+    "description": "Cart and checkout operations may exceed their response-time target, or a checkout latency regression may take longer to diagnose, when cross-context interactions and multiple service stacks increase request and operational complexity.",
+    "reasoning": "Service-owned databases preclude cross-context queries and transactions, and different stacks increase diagnostic overhead. ADR-6 uses imported related entities to avoid synchronous checks, reducing some request overhead, and ADR-8 provides a common communication API. Neither specifies latency bounds or establishes that regression diagnosis meets its target across the different stacks. The actual impact depends on workload and implementation, so it should be monitored.",
+    "mitigating_decision_ids": [
+      "ADR-6",
+      "ADR-8"
+    ],
+    "importance": "High"
+  },
+  {
+    "id": "RA-7-8.1",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-8.1",
+    "sensitivity_point_ids": [
+      "SP-7-8.1"
+    ],
+    "risk_level": 1,
+    "description": "During a flash sale, retries against a saturated checkout dependency can add load and delay recovery, leaving core journeys slow or unavailable beyond the two-minute normalization target.",
+    "reasoning": "ADR-4 permits independent service scaling, which can add capacity where it is needed. However, neither that decision nor ADR-7 specifies a retry rate or guarantees capacity will recover within the target; indefinite retries can compound saturation. The impact depends on workload and recovery behavior and merits monitoring. See architecture/adr/7-saga-and-retry-policy.md, architecture/adr/4-service-autonomy.md, and requirements/atam-scenarios.md SC1.",
+    "mitigating_decision_ids": [
+      "ADR-4"
+    ],
+    "importance": "High"
+  },
+  {
+    "id": "RA-8-2.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-8-2.1",
+      "SP-8-2.2",
+      "SP-8-2.3"
+    ],
+    "risk_level": 1,
+    "description": "During peak search or normal cart and checkout traffic, added sidecar processing on synchronous calls may consume enough of the latency budget to breach response-time targets; the additional platform can also complicate locating a checkout regression within the scenario's time limit.",
+    "reasoning": "The gateway calls services through Dapr and every service instance has a sidecar; neither its overhead nor the operational telemetry is quantified (architecture/adr/8-use-dapr.md; architecture/services/gateway.md). ADR-2 can reduce client overfetching and ADR-6 avoids some synchronous checks through imported copies, but neither establishes the overhead on remaining calls or proves timely diagnosis. The 500\u2013800 ms search and one-second cart/checkout targets should therefore be monitored; the evidence does not establish that a breach is likely.",
+    "mitigating_decision_ids": [
+      "ADR-2",
+      "ADR-6"
+    ],
+    "importance": "High"
+  },
+  {
+    "id": "RA-8-5.2",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-8-5.5",
+      "SP-8-5.6"
+    ],
+    "risk_level": 1,
+    "description": "During concurrent purchases or a payment failure, delayed, interrupted or repeated event delivery could delay inventory updates beyond 30 seconds or leave an order and its compensation incomplete. Dapr sidecars and the configured event component determine delivery behavior on the event path.",
+    "reasoning": "The buy saga depends on events for inventory reservation and propagation of payment failures (architecture/checkout.md). ADR-7 specifies retries for transient errors and compensation for final failures, which can soften interruptions, but does not establish the configured delivery guarantees, timing, or complete handling of redelivery; indefinite retries do not ensure the 30-second limit. The documented architecture therefore warrants monitoring of consistency and completion, although it does not prove the failure is likely.",
+    "mitigating_decision_ids": [
+      "ADR-7"
+    ],
+    "importance": "High"
+  },
+  {
+    "id": "RA-8-8.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-8.1",
+    "sensitivity_point_ids": [
+      "SP-8-8.1",
+      "SP-8-8.2"
+    ],
+    "risk_level": 1,
+    "description": "During a rapid tenfold traffic increase, the extra sidecar per service instance and its request processing may consume capacity or slow expansion enough to prevent the journeys from meeting their availability and recovery targets. At low traffic, each remaining instance also carries sidecar resource overhead.",
+    "reasoning": "ADR-4 permits affected services to scale independently, but each new instance still requires a Dapr sidecar and the architecture gives no capacity measurements or evidence of scaling within two minutes (architecture/adr/4-service-autonomy.md; architecture/adr/8-use-dapr.md). The overhead's size and effect are unknown, so the peak target merits monitoring rather than an assumption of likely failure. The cost overhead at low traffic alone does not establish a violation of the stated instance-load metric.",
+    "mitigating_decision_ids": [
+      "ADR-4"
+    ],
+    "importance": "High"
+  },
+  {
+    "id": "RA-7-2.1",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-7-2.3"
+    ],
+    "risk_level": 1,
+    "description": "After a release slows checkout, the team may take too long to identify and mitigate the bottleneck because the process state and event handling are distributed among participating services rather than held centrally.",
+    "reasoning": "A prolonged regression threatens the response-time requirement and the scenario's 15-minute mitigation target. ADR-2 calls for tracing metadata at the gateway, which can help identify the entry request, but it does not document end-to-end tracing through the saga or guarantee timely diagnosis. The risk should be monitored; the difficulty depends on the available operational visibility. See architecture/adr/7-saga-and-retry-policy.md, architecture/adr/2-use-graphql-api-gateway.md, and requirements/atam-scenarios.md P3.",
+    "mitigating_decision_ids": [
+      "ADR-2"
+    ],
+    "importance": "Medium"
+  }
+]

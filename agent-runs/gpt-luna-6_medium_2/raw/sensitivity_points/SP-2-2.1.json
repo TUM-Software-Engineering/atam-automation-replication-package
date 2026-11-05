@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-2.1",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-2.1",
+  "impact": 1,
+  "reasoning": "Compared with REST, the chosen GraphQL API lets the frontend request the search results and facet data it needs through one unified API, define which fields to fetch, and avoid multiple consecutive requests. Those features can help meet the search latency target under Black Friday load. REST offers easier browser caching, which could help repeated searches, and the ADR documents GraphQL authorization as more difficult. The net benefit is modest because the ADR does not establish caching, query-cost controls, or service-side performance behavior, so other architecture decisions will also determine whether the p95 target is met."
+}

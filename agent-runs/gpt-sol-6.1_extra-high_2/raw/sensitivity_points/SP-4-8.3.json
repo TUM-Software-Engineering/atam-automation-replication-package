@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-8.3",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-8.3",
+  "impact": 2,
+  "reasoning": "Compared with the considered shared-database alternative, the chosen service-owned database and stack make the Catalog search hotspot an independent capacity boundary: Catalog can scale and tune its PostgreSQL-backed context without changing the order or payment databases (ADR-4; architecture/services/catalog.md; architecture/services/order.md; architecture/services/payment.md). diagrams/component.hyl preserves these distinct services and diagrams/componentInteraction.hyl shows the database associated with one service. This directly supports resolving threefold search traffic without unnecessarily scaling checkout. The one-prescribed-stack alternative would retain much of this benefit, but shared persistence is the documented alternative with the greatest difference for this scenario. The two-minute response still depends on operational scaling mechanisms that the corpus does not specify."
+}

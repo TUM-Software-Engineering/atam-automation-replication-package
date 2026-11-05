@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-2.3",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-2.3",
+  "impact": -1,
+  "reasoning": "Compared with the considered database-per-service, one-prescribed-stack alternative: the selected Kotlin, Rust and TypeScript stacks and PostgreSQL/MongoDB stores require teams to investigate different runtime and database behaviors for a checkout regression (architecture/adr/4-service-autonomy.md; architecture/services/order.md; architecture/services/inventory.md; architecture/services/payment.md). The ADR explicitly says cross-cutting concerns must be implemented once per stack, which complicates consistent instrumentation and diagnosis. The single-stack alternative retains independent deployment and rollback, so it removes this overhead without sacrificing that benefit. Common telemetry conventions and operational procedures can mitigate the harm, but their implementation and the five/fifteen-minute targets are not established in the corpus."
+}

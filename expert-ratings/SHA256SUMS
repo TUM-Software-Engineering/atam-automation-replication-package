@@ -1,0 +1,8 @@
+# SHA-256 of the pseudonymized expert ratings inside expert-ratings.zip (check with: sha256sum -c SHA256SUMS)
+2ab065e25e16fae4e4c3c477f5cb6f698ebd539c366728b3c11c26fd02f6bf63  round-1-survey-export.csv
+c2f4a5a151ab2efbe7dfc114c66d27629a94d564c6b4c9a327fd44d79bcfb41f  round-2/Expert R1.xlsx
+24ebfa1859faf11a0868c6c08a434fa0a63bc59e407bb3023a6851c92ef4016e  round-2/Expert R2.xlsx
+348ae1426f02bae0ced20129921880b23d35b816ba9086129bda2449baccae37  round-2/Expert R3.xlsx
+ccc5995b55e020ed324d87f02f62d8bcb23daab0ee7caa29027938ad3d38a027  round-2/Expert R4.xlsx
+8dd455a1166558b8643faddd7e3519acb54b0a8ae9e9cd72b4e5e2c3821b0296  round-2/Expert R5.xlsx
+d40afa60c3c21e9cc51f782e72e6ba65d5eea5d0ef39ce3edd2167d13e7cd5d7  round-2/Expert R6.xlsx

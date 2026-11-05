@@ -1,0 +1,86 @@
+[
+  {
+    "id": "SP-8-2.1",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-2.1",
+    "impact": -1,
+    "reasoning": "Compared with direct HTTP or gRPC calls, the chosen Dapr sidecar is an additional hop on every synchronous inter-service request. During peak-time search this adds overhead to requests that may traverse several services, which can make the response-time target harder to meet. The effect is feasible to mitigate through capacity and performance tuning, and the ADR does not establish that the sidecar is the dominant latency source."
+  },
+  {
+    "id": "SP-8-2.2",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-2.2",
+    "impact": -1,
+    "reasoning": "Compared with direct HTTP or gRPC calls, Dapr service invocation puts a sidecar on the path of each synchronous service call. This adds some overhead to cart and checkout operations with a one-second average target. The impact is limited and feasible to mitigate with capacity and tuning; the ADR does not say how much of the end-to-end latency comes from these calls."
+  },
+  {
+    "id": "SP-8-2.3",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-2.3",
+    "impact": 0,
+    "reasoning": "Compared with direct HTTP or gRPC and language-specific broker clients, Dapr adds a sidecar hop and centralizes delivery behavior at the platform level. The ADR does not specify latency monitoring, regression detection, or rollback mechanisms, so this communication choice has no foreseeable impact on detecting or mitigating a checkout performance regression."
+  },
+  {
+    "id": "SP-8-5.1",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-5.1",
+    "impact": 1,
+    "reasoning": "Compared with direct calls to service addresses, Dapr's logical application IDs and service discovery modestly support sending inter-service calls to available service instances after an instance failure. This helps the internal request path, but the scenario's routing and recovery targets also depend on ingress and deployment mechanisms not specified by this ADR, so the contribution is limited."
+  },
+  {
+    "id": "SP-8-5.2",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-5.2",
+    "impact": 0,
+    "reasoning": "Compared with direct calls and a separate broker client, Dapr standardizes synchronous invocation and asynchronous pub/sub, but it does not specify graceful handling of a Review service outage. The review dependency may fail under either communication option; the ADR's sidecar and event-bus operational dependency matters if those components fail, which is not the stimulus here. No net impact on keeping browse, cart, and checkout operational is established."
+  },
+  {
+    "id": "SP-8-5.3",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-5.3",
+    "impact": 0,
+    "reasoning": "Compared with direct calls and broker clients, Dapr adds an operational platform and a sidecar to each service instance. The ADR does not address deployment rollout, failed-version detection, or shifting traffic to a stable version, so it has no foreseeable impact on the response measures in this deployment scenario."
+  },
+  {
+    "id": "SP-8-5.4",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-5.4",
+    "impact": -1,
+    "reasoning": "Compared with direct service calls and broker clients whose retry behavior teams control, Dapr determines delivery behavior, including retry and redelivery, at the platform level. Redelivery can expose order-processing consumers to duplicate messages during transient failures, which complicates the exactly-once outcome required after a retried payment submission. This negative effect is feasible to mitigate with idempotent consumers, but the ADR does not document that mitigation."
+  },
+  {
+    "id": "SP-8-5.5",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-5.5",
+    "impact": -1,
+    "reasoning": "Compared with direct service calls and broker clients whose delivery behavior is controlled by each service, Dapr places event retry and redelivery behavior at the platform level and adds a sidecar to inter-service communication. Under high contention, these extra failure and delivery behaviors can complicate timely, consistent inventory updates and handling duplicate reservation events. The ADR does not describe the reservation concurrency controls, so the impact is limited and feasible to mitigate."
+  },
+  {
+    "id": "SP-8-5.6",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-5.6",
+    "impact": -1,
+    "reasoning": "Compared with direct service calls plus a broker client, Dapr adds an operational dependency: if its sidecar or event bus is unavailable, both synchronous and asynchronous communication are affected. A payment failure in the event-based checkout saga relies on failure events and compensating actions, so this additional dependency can delay or prevent propagation of the outcome and leave temporary partial state. The effect is mitigable through platform availability and recovery, but those measures are not specified in the ADR."
+  },
+  {
+    "id": "SP-8-8.1",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-8.1",
+    "impact": -1,
+    "reasoning": "Compared with direct service calls and language-specific broker clients, Dapr runs an additional sidecar for every service instance and places it on inter-service request paths. At a 10x traffic surge, these sidecars add resource demand and communication overhead that can make it harder to maintain latency and availability targets. This effect is feasible to mitigate with capacity planning; the ADR does not quantify it or specify autoscaling behavior."
+  },
+  {
+    "id": "SP-8-8.2",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-8.2",
+    "impact": -1,
+    "reasoning": "Compared with direct communication and broker clients, the chosen Dapr option runs an extra sidecar for every service instance. Those sidecars add resource use and operating cost during low-traffic periods, which can modestly work against the goal of scaling resources down. The ADR does not specify autoscaling thresholds or resource budgets, so this is a limited, feasible-to-mitigate impact."
+  },
+  {
+    "id": "SP-8-8.3",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-8.3",
+    "impact": 1,
+    "reasoning": "Compared with direct service calls that couple services to each other's addresses, Dapr lets callers address a target by application ID and handles service discovery. This modestly supports scaling a search or catalog service independently without changing caller addresses, while checkout remains stable. The ADR does not provide autoscaling or resource isolation, so the contribution to resolving the hotspot is limited."
+  }
+]

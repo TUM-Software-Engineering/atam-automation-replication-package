@@ -1,0 +1,7 @@
+{
+	"id": "SP-6-2.3",
+	"decision_id": "ADR-6",
+	"scenario_id": "S-2.3",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternative of sending a synchronous request to the owning service to verify the referenced entity: scenario S-2.3 is about detecting a sustained checkout latency increase within 5 minutes (NFR-6.6) and starting mitigation within 15 minutes. Detection depends on latency monitoring and on tracing or rollback tooling, which neither the ADRs nor the architecture documentation tie to how entity references are validated. The decision has two small opposite effects. Importing entities from Dapr events avoids a synchronous call from checkout-related services to the owning service, so a slow owning service cannot add latency to relation creation; this slightly narrows the set of possible bottleneck causes after a release. The event-driven import adds asynchronous consumers, so a regression there (for example, event backlog) shows up as delayed consistency and not as slow checkout responses, which is harder to attribute. These effects roughly cancel and are far outweighed by monitoring, deployment and rollback practices that are not part of this ADR. There is no foreseeable net impact on the scenario."
+}

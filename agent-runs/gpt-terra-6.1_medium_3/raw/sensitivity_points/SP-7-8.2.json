@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-8.2",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-8.2",
+  "impact": 0,
+  "reasoning": "Compared with orchestration, choreography removes a coordinator but does not specify scaling policies or utilization thresholds for the remaining services. No direct effect on the overnight scale-down measure is established."
+}

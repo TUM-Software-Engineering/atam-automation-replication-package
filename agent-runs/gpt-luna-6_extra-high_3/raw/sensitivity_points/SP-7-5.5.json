@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.5",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.5",
+  "impact": -1,
+  "reasoning": "Compared with orchestration, choreography commits each service step locally and propagates outcomes and compensation asynchronously. During a peak contention event, inventory and the broader order flow can therefore be temporarily inconsistent; local inventory reservation can mitigate overselling, but the ADR does not make cross-service consistency immediate."
+}

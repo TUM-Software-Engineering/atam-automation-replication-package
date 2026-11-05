@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-2.3",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-2.3",
+  "impact": -1,
+  "reasoning": "Compared with orchestration, choreography has no centrally stored whole-process state, so tracing a checkout latency bottleneck may require examining events and participating services (architecture/adr/7-saga-and-retry-policy.md; architecture/checkout.md). The linear chain helps reconstruction, and monitoring and distributed tracing can mitigate the difficulty; the detection and mitigation deadlines are not established."
+}

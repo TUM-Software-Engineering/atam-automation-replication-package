@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-8.2",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-8.2",
+  "impact": 1,
+  "reasoning": "Compared with the considered shared-database alternative, service-owned persistence allows capacity decisions for low-demand contexts without a common database workload determining every context's persistence capacity. Independent scaling is an explicit ADR-4 consequence and the service/database separation is shown in architecture/component-diagram.md and diagrams/componentInteraction.hyl. This provides modest flexibility to right-size individual services after the overnight demand drop. Application replicas could also be reduced with a shared database, however, and operating many databases and heterogeneous stacks creates a resource and operational baseline. No autoscaling policy, minimum instance count or load-evaluation window is documented. The net benefit is therefore small and does not establish the requirement that underused services drop to at most two instances within 30 minutes."
+}

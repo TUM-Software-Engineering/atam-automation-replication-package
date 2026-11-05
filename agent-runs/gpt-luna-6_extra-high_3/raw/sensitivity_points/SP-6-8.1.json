@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-8.1",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-8.1",
+  "impact": 1,
+  "reasoning": "Compared with synchronous requests to owning services, local imported copies avoid repeated cross-service calls and reduce communication load during a flash-sale spike. This modestly helps the architecture absorb traffic, though the decision does not itself scale services or guarantee event-consumer capacity."
+}

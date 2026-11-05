@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-8.3",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-8.3",
+  "impact": 1,
+  "reasoning": "Compared with the considered alternative of verifying the referenced entity with a synchronous request to the owning service: S-8.3 requires that a 3x surge in search traffic is resolved by scaling only the affected services, without scaling unrelated ones. ADR-6 decouples relation creation from the owning service, so creating a relation needs no synchronous call and a service under load does not drag the owner of the referenced entity into the request path. Under the alternative, every relation creation would call the owning service, so load on one service could propagate to others and force scaling of unrelated components, which the scenario forbids. The effect supports the QA, but it is small: the scenario concerns search reads, and ADR-6 only governs relation creation, so the search surge itself does not create relations. The benefit is also partly superseded by ADR-4 (service-owned databases) and ADR-8 (dapr pub/sub), which determine how the search hotspot is scaled. The decision is therefore rated 1 (supports, small effect) rather than 2. The cost of importing entities (storage duplication and extra event traffic per imported entity) does not affect the scenario's measure."
+}

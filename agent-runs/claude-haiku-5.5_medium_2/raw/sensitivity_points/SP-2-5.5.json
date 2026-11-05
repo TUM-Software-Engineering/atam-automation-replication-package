@@ -1,0 +1,7 @@
+{
+	"id": "SP-2-5.5",
+	"decision_id": "ADR-2",
+	"scenario_id": "S-5.5",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternatives REST and gRPC Web (the ADR names no single alternative that would change the outcome here, so REST, the option the ADR rates as easiest, serves as the reference): the GraphQL gateway has no foreseeable effect on preventing oversell of a low-stock item. Per architecture/checkout.md and architecture/services/inventory.md, stock is enforced by the Inventory service, which reserves ProductItems on order/order/created and publishes reservation-succeeded or reservation-failed; the gateway is only the entry point that forwards the request to Order via dapr. The stock-reservation path and its consistency are therefore unaffected by the choice of API technology. The ADR's consequences (unified API, type system, reduced overfetching, N+1 avoidance, harder authorization) concern client-facing data retrieval and do not touch the concurrency of inventory reservation. The one indirect point is that architecture/services/gateway.md and ADR-9 place the gateway on the critical path of every authenticated request, which bears on availability (QA-5 RF-5.1) rather than on the stock limit in S-5.5. The corpus is silent on how concurrent reservations of the same ProductItem are serialized inside Inventory, so this rating does not depend on that mechanism and does not judge it."
+}

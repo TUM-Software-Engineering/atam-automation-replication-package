@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.5",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.5",
+  "impact": -1,
+  "reasoning": "Compared with a shared database, separate Order and Inventory persistence cannot atomically couple order placement with stock reservation and visibility across contexts (architecture/adr/4-service-autonomy.md). architecture/checkout.md reserves inventory after order/order/created, so propagation and intermediate state complicate the thirty-second consistency target. Inventory remains the single reservation owner (architecture/services/inventory.md; diagrams/services/inventoryDomainModel.hyl), allowing local atomic reservation to prevent overselling if implemented. This makes the net negative effect feasibly mitigable, rather than proving overselling."
+}

@@ -1,0 +1,7 @@
+{
+	"id": "SP-6-5.5",
+	"decision_id": "ADR-6",
+	"scenario_id": "S-5.5",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternative of verifying the referenced entity with a synchronous request to the owning service. ADR-6 governs how services validate references to entities owned by other services (imported copies via dapr creation events). The stock-limit enforcement in this scenario does not use that mechanism: the Inventory service owns the ProductItems and reserves them in a local transaction when it consumes order/order/created, and publishes reservation-succeeded or reservation-failed (architecture/checkout.md, architecture/services/inventory.md). The shopping cart does not reserve stock and the check happens at order finalization (architecture/domain-model.md), so no imported, possibly stale inventory copy is used on the checkout path. Inventory only imports ProductVariant from Catalog (catalog/product-variant/created), and a delayed variant creation or deletion event would not change how contention on the last units is resolved. Whether excess attempts are rejected safely, and whether committed sales are reflected within 30 seconds, depends on Inventory's ownership of the stock, the saga and retry policy (ADR-7) and the event delivery (ADR-8), not on ADR-6. The documented downside of ADR-6 (temporary inconsistencies from delayed events, such as deletions) and its upside (no synchronous coupling) therefore have no foreseeable effect on this scenario. The impact is 0."
+}

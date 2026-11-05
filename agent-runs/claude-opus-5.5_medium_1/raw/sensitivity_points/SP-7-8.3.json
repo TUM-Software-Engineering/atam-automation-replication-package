@@ -1,0 +1,7 @@
+{
+	"id": "SP-7-8.3",
+	"decision_id": "ADR-7",
+	"scenario_id": "S-8.3",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternative of orchestration (a dedicated component that drives the checkout steps), the alternative that would differ most here because it adds a central component to the checkout path. ADR-7 governs only how the buy saga is coordinated among Order, Inventory, Discount, Payment, Invoice and Shipment (architecture/checkout.md) and how failed saga steps are retried. In S-8.3 the hotspot is search traffic while checkout stays stable, so none of the saga participants, their events or their retries are under extra load, and the search path does not take part in the saga. Whether the scaling of the search-serving service stays independent and resolves the bottleneck within 2 minutes depends on service autonomy and per-service deployment (ADR-4) and on the runtime platform (ADR-8), not on saga coordination. Choreography avoids an orchestrator that might otherwise have to scale with load, and indefinite retries can add load to a saturated participant, but neither effect comes into play when checkout load is unchanged. The corpus does not document a scaling mechanism, so ADR-7 has no foreseeable impact on scalability in this scenario."
+}

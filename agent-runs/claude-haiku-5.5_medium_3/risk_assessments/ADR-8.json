@@ -1,0 +1,67 @@
+[
+  {
+    "id": "RA-8-2.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-8-2.1",
+      "SP-8-2.2",
+      "SP-8-2.3"
+    ],
+    "risk_level": 1,
+    "description": "Search, browsing, cart and checkout requests between services each pass through an additional Dapr sidecar hop. Under Black Friday load of 5-10x normal traffic, the added per-hop latency and the sidecar's CPU cost on every replica can push average response times above the 500-800ms band and p95 towards the 2s limit. Checkout regressions after a release also become harder to attribute to application code rather than to the platform layer, which lengthens bottleneck identification.",
+    "reasoning": "The per-hop overhead is small relative to the 1s average and 2s p95 targets, and the corpus gives no latency figures for the sidecar, so a violation is not expected in normal operation. The overhead does, however, compound under peak load on every replica, and the corpus does not document sidecar resource limits or tracing for this hop. ADR-6 and ADR-7 soften the impact because relation creation and the buy saga avoid synchronous calls between participating services, which keeps the number of synchronous sidecar hops on the cart and checkout path low. The remaining effect has to be monitored during peak load, so the risk is rated 1 rather than 0.",
+    "mitigating_decision_ids": [
+      "ADR-6",
+      "ADR-7"
+    ]
+  },
+  {
+    "id": "RA-8-5.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-5.1",
+    "sensitivity_point_ids": [
+      "SP-8-5.1",
+      "SP-8-5.2",
+      "SP-8-5.3"
+    ],
+    "risk_level": 1,
+    "description": "The Dapr sidecar and the Redis-backed event bus sit on the path of both synchronous and asynchronous communication. If either fails, several services are affected at once, which can turn a single instance failure or a non-critical service outage (such as reviews) into user-visible request failures during business hours. Failed deployments are also harder to isolate, because the sidecar layer must be diagnosed in addition to the application. Together this can break the 99% business-hours uptime target and the 1% error-rate limit.",
+    "reasoning": "ADR-8 routes service discovery and invocation by application id, which lets traffic move to remaining instances, and the shared sidecar is a documented shared dependency rather than a demonstrated failure. The corpus, however, does not document health checks, timeout or retry policies for synchronous invocation, or a fallback when the review service is unavailable, so the graceful degradation required by NFR-2.4 is not shown to be guaranteed by the platform. ADR-7 softens part of the impact: transient errors in the asynchronous saga steps are retried until the affected service recovers, and ADR-6 means that relation creation does not depend on a synchronous request to another service. These do not cover the synchronous review path, so the requirement should be monitored closely and the resiliency configuration verified, which justifies a rating of 1.",
+    "mitigating_decision_ids": [
+      "ADR-6",
+      "ADR-7"
+    ]
+  },
+  {
+    "id": "RA-8-5.2",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-8-5.4",
+      "SP-8-5.6"
+    ],
+    "risk_level": 1,
+    "description": "Dapr controls retry and redelivery of service invocations and pub/sub events, not the individual services. A retried order-creating request or a redelivered order or payment event can therefore reach the order or payment service more than once, which could create duplicate orders or duplicate charges. In a partial failure across order and payment, the compensating failure events must also reach their subscribers, and their delivery depends on the platform configuration rather than on the services.",
+    "reasoning": "Dapr delivery semantics and retry configuration are not documented in the corpus, and the order and payment services are not documented as idempotent, so the duplicate-prevention requirement cannot be confirmed from the documentation. ADR-7 softens the impact because it states that consumers must tolerate redelivery, which is the documented basis for idempotent handling, and because the buy saga is linear and event-based, so each step has a single documented outcome. The duplicate submission from the customer is a client-side retry that Dapr does not deduplicate, so service-level handling is needed regardless of ADR-8. As the requirement tolerates no duplicate charges, the residual risk is rated 1 and the idempotency of order and payment handling should be closely monitored.",
+    "mitigating_decision_ids": [
+      "ADR-7"
+    ]
+  },
+  {
+    "id": "RA-8-8.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-8.1",
+    "sensitivity_point_ids": [
+      "SP-8-8.1"
+    ],
+    "risk_level": 0,
+    "description": "Every service replica runs an additional sidecar container that consumes CPU and memory. For a fixed resource budget during a flash-sale surge of 10x concurrent users, fewer application replicas fit, and each scale-out step adds sidecar overhead on top of the application's own footprint.",
+    "reasoning": "The overhead is a constant per-replica cost that can be bounded by sizing sidecar resource limits in the deployment, which is easy to address in the implementation and does not change the horizontal scaling model required by NFR-5.1. ADR-4 lets each service be scaled without coordinating with others, so only the affected services need additional replicas. ADR-6 and ADR-7 also avoid synchronous coordination between participating services, so scaling one service does not force scaling of others. Dapr's service invocation by application id lets new replicas be reached without configuration changes. The corpus does not document capacity planning for the shared Redis event bus, but the decision does not change how it is scaled, so the residual risk for the scalability requirement is 0.",
+    "mitigating_decision_ids": [
+      "ADR-4",
+      "ADR-6",
+      "ADR-7"
+    ]
+  }
+]

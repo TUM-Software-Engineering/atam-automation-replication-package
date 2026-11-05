@@ -1,0 +1,181 @@
+[
+  {
+    "id": "RA-4-5.2",
+    "decision_id": "ADR-4",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-4-5.4",
+      "SP-4-5.5",
+      "SP-4-5.6"
+    ],
+    "risk_level": 2,
+    "description": "When payment fails after order creation, independently committed service state can remain partially completed rather than fully rolled back; repeated submissions and concurrent last-unit purchases also require consistency checks that cannot rely on a shared transaction.",
+    "reasoning": "ADR-4 explicitly prohibits transactions across contexts. ADR-7 provides local compensation and retry handling, and architecture/checkout.md places Inventory reservation before payment, reducing the risk of fulfilling unavailable stock. However, that document explicitly accepts temporary inconsistency and lists payment-failed compensation as releasing Inventory, without documenting restoration of every affected Order, Invoice or other participant state. Indefinite retries also do not establish eventual termination for misclassified persistent errors. ADR-6 validates imported references but does not enforce exactly-once submission or cross-context atomicity; ADR-8 provides delivery rather than an atomic distributed commit. Duplicate handling, concurrent reservation safeguards and bounded inventory propagation are unspecified. The strongest threat is S-5.6's requirement that every affected transaction finish fully confirmed or fully rolled back: the documented local-commit structure and incomplete convergence evidence leave a high residual risk under partial failures, rather than merely a performance monitoring concern. This does not assert that undocumented implementation necessarily lacks compensation.",
+    "mitigating_decision_ids": [
+      "ADR-7"
+    ],
+    "importance": "High"
+  },
+  {
+    "id": "RA-7-5.2",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-7-5.4",
+      "SP-7-5.5",
+      "SP-7-5.6"
+    ],
+    "risk_level": 2,
+    "description": "A persistent payment error that is neither transient nor emitted as a final failure can keep an order pending indefinitely instead of fully confirming or rolling it back. Redelivered work also burdens exactly-once order and payment processing, and stalled steps can retain inventory reservations beyond the required convergence interval.",
+    "reasoning": "The decisive high risk is the explicit indefinite-retry behavior for an unclassified persistent error: it provides no terminal transition, conflicting with the 100% confirmed-or-rolled-back outcome. The linear saga and documented final-failure events constrain ordinary failures, and Inventory owns and reserves ProductItems locally; these facts do not establish overselling. Payment failure releases inventory, but architecture/checkout.md and architecture/services/order.md do not document complete payment/order rollback or duplicate-submission deduplication. ADR-4's local databases do not supply a cross-service transaction, ADR-6 checks identity rather than transaction state, ADR-2 does not define idempotency, and ADR-8 explicitly leaves redelivery behavior to the platform. None of the other evaluated decisions prevents the terminal-state failure under the stated persistent-error condition.",
+    "mitigating_decision_ids": [],
+    "importance": "High"
+  },
+  {
+    "id": "RA-7-8.1",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-8.1",
+    "sensitivity_point_ids": [
+      "SP-7-8.1"
+    ],
+    "risk_level": 2,
+    "description": "When a tenfold traffic surge saturates a checkout participant, continuing retry attempts can compete with new work and grow the backlog, preventing performance from returning to the required level within two minutes.",
+    "reasoning": "ADR-7 explicitly acknowledges extra load from retries against saturated services and sets no exhaustion bound. ADR-4 enables independent scaling and ADR-6 removes repeated synchronous entity-validation calls, which reduce coupling and some load. They do not constrain retry demand or demonstrate enough capacity arriving within two minutes. ADR-8 specifies Redis-backed pub/sub but no backoff, retry budget, or capacity guarantee. Choreography removes a coordinator bottleneck, yet persistent saturation remains a circumstance in which the specified recovery target is likely to fail. This is a conditional architectural risk, not a measured capacity result (architecture/adr/7-saga-and-retry-policy.md; architecture/adr/8-use-dapr.md; requirements/atam-scenarios.md SC1).",
+    "mitigating_decision_ids": [
+      "ADR-4",
+      "ADR-6"
+    ],
+    "importance": "High"
+  },
+  {
+    "id": "RA-2-5.1",
+    "decision_id": "ADR-2",
+    "refinement_id": "RF-5.1",
+    "sensitivity_point_ids": [
+      "SP-2-5.2"
+    ],
+    "risk_level": 1,
+    "description": "During a review-service outage, a combined GraphQL product request could propagate the optional review failure into the core page response, preventing browsing despite healthy shopping services.",
+    "reasoning": "NFR-2.4 and S-5.2 explicitly require no complete request failure from a review outage. ADR-4 isolates service persistence, and ADR-6 removes many synchronous foreign-entity checks, reducing backend coupling. Neither establishes failure isolation in the GraphQL aggregate response. architecture/services/gateway.md documents forwarding through Dapr but no field nullability, timeout or partial-response behavior; diagrams/component.hyl confirms a shared gateway. The negative effect is not inevitable and remains an implementation concern, but the explicit no-failure target warrants monitoring rather than assuming that unspecified response handling prevents it. ADR-7 concerns checkout coordination and ADR-8 supplies transport, neither proves gateway-level degradation.",
+    "mitigating_decision_ids": [
+      "ADR-4",
+      "ADR-6"
+    ],
+    "importance": "High"
+  },
+  {
+    "id": "RA-2-8.1",
+    "decision_id": "ADR-2",
+    "refinement_id": "RF-8.1",
+    "sensitivity_point_ids": [
+      "SP-2-8.1"
+    ],
+    "risk_level": 1,
+    "description": "During an unexpected tenfold surge, variable client-selected GraphQL aggregation may overload the gateway or its downstream services before capacity adapts, missing the two-minute normalization and 2-3s p95 targets.",
+    "reasoning": "ADR-2 reduces overfetching and round trips, but also contrasts GraphQL with REST's browser-caching advantage. ADR-4 permits independent service and database scaling, while ADR-8 supplies logical service discovery; these soften capacity-management constraints without bounding query work or establishing scaling speed. architecture/services/gateway.md specifies GraphQL Mesh forwarding, not query-cost policy, caching or capacity controls. ADR-6's local imports reduce some backend calls, but do not bound GraphQL aggregation. This is a conditional load risk warranting close monitoring, not evidence that a tenfold surge necessarily causes failure or proof of an implemented unbounded query interface.",
+    "mitigating_decision_ids": [
+      "ADR-4",
+      "ADR-6",
+      "ADR-8"
+    ],
+    "importance": "High"
+  },
+  {
+    "id": "RA-8-2.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-8-2.1",
+      "SP-8-2.2",
+      "SP-8-2.3"
+    ],
+    "risk_level": 1,
+    "description": "Under promotional load, processing and queuing in Dapr sidecars on service-call paths could push search or checkout beyond their response-time budgets. A regression in this additional layer could also take longer than the required detection and mitigation windows to locate when platform telemetry is incomplete.",
+    "reasoning": "The search average target is 500-800ms and checkout interaction target is 1s, with 2s p95 in the scenarios. ADR-6 avoids some synchronous entity-validation calls, ADR-4 enables independent service capacity, and ADR-2 reduces overfetching and establishes a gateway context for tracing metadata. These soften transport work or diagnostic effort but do not remove sidecars from gateway forwarding (architecture/services/gateway.md; diagrams/componentInteraction.hyl), establish sidecar latency headroom, or document monitoring across those components. The corpus contains no measured evidence that overhead is large enough to make violation likely, so level 2 is unwarranted. Nevertheless, peak-load latency and timely diagnosis require close monitoring; routine overhead cannot be declared harmless against these budgets solely from the documented design.",
+    "mitigating_decision_ids": [
+      "ADR-2",
+      "ADR-4",
+      "ADR-6"
+    ],
+    "importance": "High"
+  },
+  {
+    "id": "RA-8-5.2",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-8-5.4",
+      "SP-8-5.5",
+      "SP-8-5.6"
+    ],
+    "risk_level": 1,
+    "description": "During delayed checkout, contention, or a payment failure, platform-controlled redelivery and stalled event delivery could repeat business effects or delay inventory and compensation updates. If delivery behavior and consumer handling do not agree, the exactly-once order and charge requirements, 30-second inventory bound, or complete compensation outcome could be missed.",
+    "reasoning": "ADR-8 explicitly delegates delivery behavior to Dapr and its component configuration; production Redis and local in-memory pub/sub are different documented components. ADR-7 retries transient failures and defines explicit final-failure compensation, and architecture/checkout.md documents inventory reservation and release reactions. These support eventual progress but do not establish deduplication, atomic event publication, a delivery-time bound, or safe compensation under redelivery. The transport choice introduces an extra platform contract to verify, rather than itself proving duplicates or overselling: local inventory concurrency and missing business compensation paths belong to other decisions. Consequently its incremental residual risk is level 1, requiring close attention to delivery and business outcomes, rather than a claim that Dapr necessarily violates integrity.",
+    "mitigating_decision_ids": [
+      "ADR-7"
+    ],
+    "importance": "High"
+  },
+  {
+    "id": "RA-8-8.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-8.1",
+    "sensitivity_point_ids": [
+      "SP-8-8.1"
+    ],
+    "risk_level": 1,
+    "description": "During an unexpected tenfold traffic increase, new service replicas and their mandatory Dapr sidecars may not provide enough usable capacity within two minutes, or the shared event component may constrain their progress, leaving core journeys above the 2-3s p95 target.",
+    "reasoning": "ADR-4 permits independent service and database scaling, while ADR-8 itself provides logical discovery and per-instance transport capacity; these materially limit coupling during expansion. However, every replica needs an additional container and asynchronous work still depends on the configured Redis event component (architecture/adr/8-use-dapr.md; diagrams/componentInteraction.hyl). Neither ADR-4 nor the documented deployment specifies startup timing or event-component capacity under a tenfold surge. Capacity is not shown to be intrinsically inadequate, so high risk is unsupported; the stringent two-minute recovery target nonetheless leaves a residual level-1 scaling risk that requires monitoring. No new scaling mechanism is assumed to be present.",
+    "mitigating_decision_ids": [
+      "ADR-4"
+    ],
+    "importance": "High"
+  },
+  {
+    "id": "RA-4-2.1",
+    "decision_id": "ADR-4",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-4-2.3"
+    ],
+    "risk_level": 1,
+    "description": "After a checkout latency regression, investigation across Rust, Kotlin and TypeScript services and different databases may delay bottleneck identification beyond the fifteen-minute mitigation-start target.",
+    "reasoning": "ADR-4 explicitly multiplies operational effort and limits developer mobility between stacks. ADR-8 standardizes communication APIs and removes separate broker clients, and ADR-2 places a gateway in the request path where tracing metadata is intended. These reduce some heterogeneity but do not establish end-to-end latency alerts, correlated application diagnostics or database investigation procedures. Independent service deployment helps act once the fault is found, but is also available in the prescribed-stack alternative. Against S-2.3 and NFR-6.6 the residual burden warrants monitoring; documentation does not justify predicting an inevitable deadline violation.",
+    "mitigating_decision_ids": [
+      "ADR-2",
+      "ADR-8"
+    ],
+    "importance": "Medium"
+  },
+  {
+    "id": "RA-7-2.1",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-7-2.3"
+    ],
+    "risk_level": 1,
+    "description": "After a checkout latency regression, reconstructing progress from distributed participant events can delay bottleneck identification and the start of mitigation beyond fifteen minutes because no component holds the complete saga state.",
+    "reasoning": "The essentially linear saga in architecture/checkout.md constrains diagnosis complexity and ADR-2 establishes tracing metadata as a gateway concern. Neither establishes correlated asynchronous tracing, regression alert timing, or visibility of stalled retries. ADR-8 provides a common communication API but does not document operational telemetry that closes this gap. A violation is plausible rather than inevitable, so the detection and mitigation-start times need close monitoring; the five-minute and fifteen-minute targets are not demonstrated by the documented architecture.",
+    "mitigating_decision_ids": [
+      "ADR-2"
+    ],
+    "importance": "Medium"
+  },
+  {
+    "id": "RA-7-5.1",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-5.1",
+    "sensitivity_point_ids": [
+      "SP-7-5.3"
+    ],
+    "risk_level": 1,
+    "description": "During a defective production rollout, indefinitely retried checkout work can continue loading the failing participant and leave a backlog after rollback, prolonging user-visible degradation beyond the scenario's ten-minute recovery target.",
+    "reasoning": "ADR-4 allows an affected service to be deployed independently, and ADR-6 limits synchronous validation dependencies on other services. These soften the scope of the incident; the saga also resumes when a transient fault clears. They do not bound accumulated retry work or establish traffic-shift timing. ADR-8 delegates delivery behavior to platform configuration without documenting retry pacing. The residual risk depends on defect behavior and backlog size, so it is level 1 rather than a claim that every failed deployment violates the target (architecture/adr/7-saga-and-retry-policy.md; architecture/checkout.md).",
+    "mitigating_decision_ids": [
+      "ADR-4",
+      "ADR-6"
+    ],
+    "importance": "Medium"
+  }
+]

@@ -1,0 +1,27 @@
+[
+	{
+		"id": "ADR-2",
+		"title": "Use GraphQL API Gateway",
+		"source": "architecture/adr/2-use-graphql-api-gateway.md"
+	},
+	{
+		"id": "ADR-4",
+		"title": "Service-Owned Databases and Per-Service Technology Stacks",
+		"source": "architecture/adr/4-service-autonomy.md"
+	},
+	{
+		"id": "ADR-6",
+		"title": "Check Entity Consistency",
+		"source": "architecture/adr/6-check-entity-consistency.md"
+	},
+	{
+		"id": "ADR-7",
+		"title": "Checkout Process Coordination and Retry Handling",
+		"source": "architecture/adr/7-saga-and-retry-policy.md"
+	},
+	{
+		"id": "ADR-8",
+		"title": "Use Dapr for Inter-Service Communication",
+		"source": "architecture/adr/8-use-dapr.md"
+	}
+]

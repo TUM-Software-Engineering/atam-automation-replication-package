@@ -1,0 +1,7 @@
+{
+	"id": "SP-2-8.1",
+	"decision_id": "ADR-2",
+	"scenario_id": "S-8.1",
+	"impact": -1,
+	"reasoning": "Compared with the considered alternative REST, which makes the largest difference in this scenario. ADR-2 itself lists 'good for browser caching' as a REST advantage that GraphQL gives up: in a flash sale the 10x surge hits mostly read-heavy, cacheable journeys (browsing, product detail, search), and with REST these responses could be absorbed by browser and HTTP caches before reaching the gateway and the catalog services; with the GraphQL gateway (GraphQL Mesh, architecture/services/gateway.md) every such request reaches the gateway and is resolved against the backend, so more of the surge must be met by scaling out. The gateway is also the single entry point that composes the unified schema and, per ADR-9, verifies tokens on every authenticated request, so it is on the critical path and has to scale with the full 10x load. On the positive side, client-defined queries reduce overfetching and avoid N+1 round trips, which lowers the number of requests per page and the payload per request. The net effect is a mild disadvantage that is feasible to mitigate: the gateway can be scaled horizontally like any other service (ADR-4, NFR-5.1), and response caching or persisted queries at the gateway could recover much of the lost cacheability. The corpus does not document whether the gateway is stateless, how it is autoscaled, or whether any caching layer exists, so the rating rests on the ADR's own trade-offs."
+}

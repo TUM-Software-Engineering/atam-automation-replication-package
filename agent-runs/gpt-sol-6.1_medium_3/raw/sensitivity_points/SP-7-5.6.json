@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.6",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.6",
+  "impact": -2,
+  "reasoning": "Compared with bounded retries that produce a defined final outcome after exhaustion, indefinite retries can leave a payment step stuck forever when its error is persistent but not published as a final failure. Compared with orchestration, compensation is dispersed and depends on every affected service subscribing correctly (architecture/adr/7-saga-and-retry-policy.md). architecture/checkout.md documents payment-failed releasing Inventory, but only shipment creation failure triggering Order compensation; a full order/payment rollback is not established. Eventual compensation helps recognized final failures, yet the chosen policy makes the requirement that every affected transaction reach confirmed or rolled-back state substantially harder to achieve."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-2.1",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-2.1",
+  "impact": 1,
+  "reasoning": "Compared with the considered REST alternative, which offers the largest documented contrast for assembling the search response, GraphQL lets the client request only the result and category fields it needs through one unified API. ADR-2 explicitly identifies reduced overfetching and avoidance of consecutive client requests as benefits; these can reduce transferred data and client round trips during the 5-10x load in S-2.1. The support is modest: product, category and characteristic data already reside together in Catalog (architecture/services/catalog.md and diagrams/services/catalogDomainModel.hyl; architecture/adr/3-merge-category-and-product-service.md), so much of this search path's backend work is unaffected by the gateway protocol. The gateway still forwards requests through Dapr (architecture/services/gateway.md; diagrams/component.hyl and diagrams/componentInteraction.hyl). REST's documented browser-caching advantage is a countervailing benefit, while no cache policy, concrete search query, resolver batching, query cost controls or measurements are documented. GraphQL's unified request must therefore not be equated with elimination of backend N+1 queries or guaranteed attainment of the 500-800ms average and 2s p95 targets in requirements/atam-scenarios.md P1. The decision provides a small positive contribution; Catalog query execution and capacity remain decisive and unquantified."
+}

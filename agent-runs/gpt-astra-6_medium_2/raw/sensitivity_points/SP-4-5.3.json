@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.3",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.3",
+  "impact": 1,
+  "reasoning": "Compared with the shared-database alternative, service-owned schemas let a failing service release be reverted or migrated without coordinating other services, and avoid another service's schema migration blocking recovery (architecture/adr/4-service-autonomy.md). This supports limiting a failed rollout's impact. Multiple stacks increase release tooling and operator effort, partly offsetting the independence benefit. The documented architecture does not define detection, stable-version traffic shifting or backward-compatible migration policies, so the net benefit is small and does not establish the five-minute detection or ten-minute rollback target."
+}

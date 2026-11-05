@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.2",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.2",
+  "impact": 0,
+  "reasoning": "Compared with orchestration and bounded retries, the chosen policy governs checkout participants and does not alter optional Review page composition. Review is absent from the documented buy-saga chain (architecture/checkout.md), and the component diagram separates it from the checkout participants (diagrams/component.hyl). Neither coordination alternative provides the required partial-page failure handling for a Review outage."
+}

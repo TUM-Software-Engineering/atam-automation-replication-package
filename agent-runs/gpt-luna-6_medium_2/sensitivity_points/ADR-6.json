@@ -1,0 +1,86 @@
+[
+  {
+    "id": "SP-6-2.1",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-2.1",
+    "impact": 0,
+    "reasoning": "Compared with synchronously asking the owning service to validate each referenced entity, importing entities through creation events avoids those calls when a relation is created. The peak-time search scenario is about returning ranked results and facets, and the architecture does not state that this validation occurs on the search path. Thus the ADR has no foreseeable impact on the search response-time target."
+  },
+  {
+    "id": "SP-6-2.2",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-2.2",
+    "impact": 1,
+    "reasoning": "Compared with synchronously asking the Catalog service to validate a product variant when a cart relation is created, importing ProductVariant entities from Catalog creation events lets ShoppingCart validate the reference locally. This can avoid a cross-service request on add-to-cart and modestly support the one-second response target. The benefit is limited to relation validation and does not establish the latency of the rest of cart or checkout processing."
+  },
+  {
+    "id": "SP-6-2.3",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-2.3",
+    "impact": 0,
+    "reasoning": "Compared with synchronous validation at the owning service, the event-import choice removes a cross-service request when a relation is created. The scenario concerns detecting and mitigating a checkout latency regression after deployment; the ADR specifies neither performance monitoring nor release rollback behavior, and the documented checkout latency path does not connect this choice to regression detection. No foreseeable impact follows."
+  },
+  {
+    "id": "SP-6-5.1",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-5.1",
+    "impact": 1,
+    "reasoning": "Compared with synchronous validation against the owning service, locally imported entities allow a service to validate a relation without depending on an immediate response from that service. This modestly supports continued operation during a partial service failure. The scenario is a generic application-instance outage, however, and the ADR does not specify instance failover or recovery behavior, so its contribution is limited."
+  },
+  {
+    "id": "SP-6-5.2",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-5.2",
+    "impact": 0,
+    "reasoning": "Compared with synchronous validation against an owning service, event imports reduce synchronous dependencies when creating relations. The failing service here is Review, and the architecture describes Review as importing User and ProductVariant entities; it does not show other services depending on Review-owned entities to keep browse, cart, or checkout operating. The ADR does not specify hiding or recovering review data, so it has no foreseeable impact on this degradation scenario."
+  },
+  {
+    "id": "SP-6-5.3",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-5.3",
+    "impact": 0,
+    "reasoning": "Compared with synchronous validation at the owning service, importing entities changes how a relation is validated, but the ADR does not address deployment rollout, health checks, or rollback. The scenario's detection and traffic-shift measures are therefore unaffected by this decision."
+  },
+  {
+    "id": "SP-6-5.4",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-5.4",
+    "impact": 0,
+    "reasoning": "Compared with synchronously validating a referenced entity, importing it from creation events removes that validation request when an order relation is formed. The scenario requires preventing duplicate orders and charges after a retried payment submission; the ADR defines no idempotency, deduplication, or payment behavior. Neither validation option is documented to ensure exactly-once processing, so the ADR has no foreseeable impact on this outcome."
+  },
+  {
+    "id": "SP-6-5.5",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-5.5",
+    "impact": 0,
+    "reasoning": "Compared with a synchronous Catalog validation, importing ProductVariant references into Inventory avoids a cross-service check when the relation is created, but the low-stock outcome depends on reserving ProductItems and reflecting committed sales. The ADR addresses validity of referenced entities, not stock reservation, concurrency control, or inventory update timing. It therefore has no foreseeable impact on overselling in this scenario."
+  },
+  {
+    "id": "SP-6-5.6",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-5.6",
+    "impact": 0,
+    "reasoning": "Compared with synchronously asking an owning service to validate a reference, importing entities avoids that request when a relation is created. The documented order and payment failure path uses saga events and compensating actions; ADR-6 does not determine those actions or the final order state after payment failure. The choice therefore has no foreseeable impact on whether the transaction is fully confirmed or rolled back."
+  },
+  {
+    "id": "SP-6-8.1",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-8.1",
+    "impact": 1,
+    "reasoning": "Compared with synchronous validation at the owning service, importing entities lets services validate relations locally and avoids a synchronous cross-service request at relation creation. Under a flash-sale surge this removes some potential inter-service load and dependency, modestly supporting scaling. The ADR does not describe autoscaling or the scale behavior of event consumers, so its contribution to capacity and recovery targets is limited."
+  },
+  {
+    "id": "SP-6-8.2",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-8.2",
+    "impact": 0,
+    "reasoning": "Compared with synchronous validation against the owning service, importing entities shifts relation validation to event-fed local copies. The ADR does not specify instance counts, autoscaling policies, or resource use of event consumers, so it does not establish whether services can scale down to the scenario's target during low traffic. No foreseeable impact can be assigned."
+  },
+  {
+    "id": "SP-6-8.3",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-8.3",
+    "impact": 1,
+    "reasoning": "Compared with synchronous validation by the owning service, locally imported entities reduce synchronous dependencies when a service creates relations. This modestly supports scaling a search or catalog hotspot independently because relation validation need not call another service on that path. The ADR does not define autoscaling or resource isolation, so it only provides limited support for the scenario's independent-scaling goal."
+  }
+]

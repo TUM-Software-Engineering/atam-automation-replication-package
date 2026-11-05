@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-8.2",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-8.2",
+  "impact": 0,
+  "reasoning": "Compared with the considered direct HTTP/gRPC calls plus broker clients alternative, Dapr does not decide how many application instances remain active when load falls to 10%. ADR-8 attaches one sidecar to every service instance, and architecture/component-diagram.md with diagrams/componentInteraction.hyl describes communications rather than an autoscaling controller. Removing application instances could remove their associated sidecars, while the direct alternative avoids their resource baseline; logical discovery can accommodate changing service addresses. These differences do not determine the specified count/load threshold or 30-minute window. No scale-down rule, minimum replica count or utilization signal is documented for either option, so a net effect on this particular scenario measure cannot be established from the communication decision."
+}

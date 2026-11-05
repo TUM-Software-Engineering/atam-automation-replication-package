@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-2.1",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-2.1",
+  "impact": 0,
+  "reasoning": "Compared with sending a synchronous request to the owning service, importing related entities through events does not change this search scenario: the search query and facet response do not create cross-service entity relationships. The decision therefore has no foreseeable effect on the search response-time measure."
+}

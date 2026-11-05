@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-8.2",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-8.2",
+  "impact": 0,
+  "reasoning": "Compared with direct HTTP or gRPC plus broker clients, Dapr increases resource cost per instance but does not prescribe a minimum application replica count or prevent removal of an instance together with its sidecar. ADR-8 provides discovery but no autoscaler, utilization threshold, draining policy or scale-down delay. Both options require deployment logic to meet the scenario's precise condition that services with more than two instances do not remain below 10% load for over 30 minutes. The documented sidecar cost alone does not establish a difference in that instance-count and utilization response, so no foreseeable impact is assigned to this scenario."
+}

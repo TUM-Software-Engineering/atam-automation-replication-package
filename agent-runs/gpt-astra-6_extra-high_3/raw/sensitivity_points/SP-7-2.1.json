@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-2.1",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-2.1",
+  "impact": 0,
+  "reasoning": "Compared with the considered orchestration alternative, the chosen checkout choreography does not change the product-search or facet computation path in S-2.1. architecture/checkout.md limits the saga to order, inventory, discount, payment, shipment and ancillary participants; Catalog provides products, categories and characteristics (architecture/services/catalog.md; diagrams/services/catalogDomainModel.hyl), and diagrams/component.hyl shows the separate gateway/catalog path. The alternative of bounded retries changes failed checkout-step handling, not successful search execution. Campaign traffic alone does not establish failing checkout steps or a shared saturated resource, so retry-induced interference with search is not assumed. No foreseeable direct change to the 500-800ms average, p95 2s or search error rate follows from ADR-7: impact 0."
+}

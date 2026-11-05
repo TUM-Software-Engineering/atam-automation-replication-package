@@ -1,0 +1,34 @@
+[
+  {
+    "id": "RA-4-2.1",
+    "decision_id": "ADR-4",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-4-2.2",
+      "SP-4-2.3"
+    ],
+    "risk_level": 1,
+    "description": "Cart and checkout requests may exceed their response-time targets, or a checkout regression may take longer to diagnose and mitigate, when interactions span service-owned databases and operators must investigate different technology stacks.",
+    "reasoning": "Separate persistence prevents cross-context transactions and the varied stacks increase operational complexity. ADR-6 imports related entities, avoiding some synchronous verification requests, and ADR-8 supplies a common communication API; neither establishes end-to-end latency or a five-minute detection and fifteen-minute mitigation capability across stacks. The actual overhead is not quantified, so the targets need monitoring rather than a conclusion that they will be missed.",
+    "mitigating_decision_ids": [
+      "ADR-6",
+      "ADR-8"
+    ]
+  },
+  {
+    "id": "RA-4-5.2",
+    "decision_id": "ADR-4",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-4-5.4",
+      "SP-4-5.5",
+      "SP-4-5.6"
+    ],
+    "risk_level": 2,
+    "description": "During duplicate submissions, concurrent low-stock purchases, or a payment failure, orders, charges and inventory may not reach the required consistent final state because separate service databases cannot commit one cross-context transaction and imported data may lag.",
+    "reasoning": "ADR-7 provides local transactions, inventory reservation, failure events, compensation and retries, which soften the loss of a shared transaction. However the documented saga is temporarily inconsistent, retries can continue indefinitely, event consumers must tolerate redelivery, and the documented payment failure compensation releases inventory without establishing that every affected order and charge is fully rolled back. ADR-6 imports related entities asynchronously and admits stale data. Thus the 100% final-state and exactly-once requirements are not assured and can be violated under these failure conditions.",
+    "mitigating_decision_ids": [
+      "ADR-7"
+    ]
+  }
+]

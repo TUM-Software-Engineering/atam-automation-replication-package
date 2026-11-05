@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-2.2",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-2.2",
+  "impact": 1,
+  "reasoning": "Compared with the considered REST gateway, GraphQL allows the frontend to request only the cart or checkout confirmation fields it needs and combine data from backend sources in one frontend request, potentially reducing overfetching and client round trips. This can modestly support the one-second average and two-second p95 targets. The gain for these particular mutations is uncertain: the documentation does not specify their response shapes or request counts, and gateway resolution and backend operations still contribute latency; a single GraphQL request does not guarantee fewer backend calls. The checkout workflow is event-based, so the gateway choice does not itself make its service work faster. Sources: architecture/adr/2-use-graphql-api-gateway.md; architecture/services/frontend.md; architecture/services/gateway.md; architecture/checkout.md; requirements/atam-scenarios.md (P2)."
+}

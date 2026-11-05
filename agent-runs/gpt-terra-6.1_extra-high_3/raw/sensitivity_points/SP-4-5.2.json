@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.2",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.2",
+  "impact": 1,
+  "reasoning": "Compared with a shared database, separate stores isolate review persistence from other bounded contexts, reducing one route by which a review database issue could affect shopping. A review service outage can still affect a combined request, so graceful degradation depends on separate handling."
+}

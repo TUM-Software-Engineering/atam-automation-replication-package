@@ -1,0 +1,7 @@
+{
+	"id": "SP-6-2.3",
+	"decision_id": "ADR-6",
+	"scenario_id": "S-2.3",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternative of sending a synchronous request to the owning service to verify the referenced entity: scenario S-2.3 is about detecting a sustained checkout-latency increase after a release within 5 minutes and starting mitigation (rollback) within 15 minutes. Both outcomes depend on monitoring/alerting and the release and rollback process, none of which ADR-6 influences, and the corpus documents no observability facts that differ between the two options. ADR-6 only governs how relations to foreign entities are validated when they are created. The checkout saga (architecture/checkout.md) is coordinated through events and is not part of that validation, so the decision does not change checkout latency or the ability to detect and mitigate a regression. A faint positive effect is conceivable, because importing entities avoids synchronous inter-service calls that could propagate a slow service into other services and make bottleneck attribution harder. This is undocumented and negligible compared with the monitoring and rollback tooling, so the net effect is no foreseeable impact."
+}

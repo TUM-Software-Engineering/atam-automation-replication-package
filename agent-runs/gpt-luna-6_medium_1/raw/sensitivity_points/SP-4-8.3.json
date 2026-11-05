@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-8.3",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-8.3",
+  "impact": 2,
+  "reasoning": "Compared with database-per-service on one prescribed stack, independent service ownership and scaling directly allow the search hotspot to gain capacity without scaling stable checkout services, supporting the stated measure."
+}

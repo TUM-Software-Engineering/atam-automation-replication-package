@@ -1,0 +1,30 @@
+[
+  {
+    "id": "RA-8-2.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-8-2.1",
+      "SP-8-2.2",
+      "SP-8-2.3"
+    ],
+    "description": "Each inter-service request incurs additional latency due to the Dapr sidecar network hops. In complex call chains, these cumulative overheads could increase response times, potentially threatening the 1s target for cart and checkout operations or the p95 target of 2s.",
+    "reasoning": "The risk level is 0 because the individual latency added by a Dapr sidecar is typically very low (low milliseconds). Furthermore, ADR-6 mitigates this by replacing some synchronous verification calls with local entity lookups, reducing the overall number of hops. The specified response time targets are generous enough that this architectural overhead is easy to mitigate through infrastructure tuning and avoids violating the NFR.",
+    "risk_level": 0,
+    "mitigating_decision_ids": [
+      "ADR-6"
+    ]
+  },
+  {
+    "id": "RA-8-8.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-8.1",
+    "sensitivity_point_ids": [
+      "SP-8-8.2"
+    ],
+    "description": "The requirement for a Dapr sidecar container for every service instance increases the aggregate resource consumption (CPU and memory) of the system. This higher baseline resource footprint could potentially limit the maximum number of instances that can be deployed on the available hardware during a massive traffic surge (10x concurrent users).",
+    "reasoning": "The risk level is 0 because the resource overhead of a Dapr sidecar is minimal compared to the service instances themselves. The ability to scale services independently is maintained, and the overall resource consumption is unlikely to reach the cluster's physical limits before the services' own resource needs do. The impact on the ability to handle traffic spikes is thus too small to cause a violation of the scalability goal.",
+    "risk_level": 0,
+    "mitigating_decision_ids": []
+  }
+]

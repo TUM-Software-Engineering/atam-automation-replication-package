@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.5",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.5",
+  "impact": -2,
+  "reasoning": "Choreography leads to temporary inconsistency between services while the saga runs. In high-contention scenarios for low-stock items, the window between reserving inventory and completing the saga can lead to a perception of availability that is later revoked by compensation. This hurts the immediate consistency of the checkout process compared to a more tightly coordinated Orchestration approach."
+}

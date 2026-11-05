@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-8.1",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-8.1",
+  "impact": 2,
+  "reasoning": "Compared with the considered shared-database alternative: service-owned persistence enables Catalog, ShoppingCart, Order and their data stores to be scaled independently without coordinating another service's schema or capacity boundary, as expressly stated by ADR-4. The service stacks and stores are documented in architecture/services/, and diagrams/componentInteraction.hyl shows an owned service/database relation. This directly supports horizontal response to a tenfold surge and avoids coupling all service capacity through one database. Multiple stacks increase provisioning and operational effort, but do not remove the chosen scaling independence. No autoscaler, storage replication strategy or measured two-minute provisioning time is specified, so the decision enables the requirement rather than proving the target."
+}

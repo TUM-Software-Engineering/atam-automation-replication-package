@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.4",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.4",
+  "impact": -1,
+  "reasoning": "Compared with the considered shared database, separate service databases prevent a single transaction spanning order and payment state, so repeated submissions need coordinated deduplication and safe handling across independently committed steps. A shared database would permit cross-context transactions, although it would not by itself prevent duplicate external payment charges. Local idempotency and coordination can mitigate the added difficulty, but the corpus does not establish that they are implemented. Sources: architecture/adr/4-service-autonomy.md; architecture/checkout.md; requirements/atam-scenarios.md (D1)."
+}

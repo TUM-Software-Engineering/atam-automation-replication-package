@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.6",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.6",
+  "impact": -1,
+  "reasoning": "Compared with direct HTTP or gRPC plus broker clients, Dapr adds a sidecar dependency to delivery of payment outcomes and compensation events and puts delivery/retry behavior under platform-component control (architecture/adr/8-use-dapr.md; diagrams/componentInteraction.hyl). Architecture/checkout.md depends on those events reaching participants after a payment failure. The broker dependency exists in both alternatives, but the extra layer and policy boundary add a recoverable way for compensation to be delayed or retried unexpectedly. The common API helps integration, yet does not establish reliable publication, idempotent compensation or eventual termination. Platform delivery configuration and resilient handlers can mitigate the incremental negative effect; incomplete saga compensation paths and indefinite business retry policy belong to other decisions and are not attributed to ADR-8 here."
+}

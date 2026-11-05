@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.2",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.2",
+  "impact": 1,
+  "reasoning": "Compared with a shared database, Review owns its persistence and its database changes or failures need not directly prevent other contexts from accessing their own data. This supports isolation, but a Review service failure can still break a composed request unless the gateway or client handles it; the decision does not establish graceful degradation."
+}

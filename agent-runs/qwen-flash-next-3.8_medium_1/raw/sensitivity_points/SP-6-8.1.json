@@ -1,0 +1,7 @@
+{
+	"id": "SP-6-8.1",
+	"decision_id": "ADR-6",
+	"scenario_id": "S-8.1",
+	"impact": 1,
+	"reasoning": "Compared with the considered alternative of sending a synchronous verification request to the owning service when creating a cross-service relation: by importing related entities via Dapr creation events (e.g. Inventory importing ProductVariant, Shipment importing UserAddress, Return importing Order), all relation validation during order placement reads local copies. This keeps the hot checkout path free of synchronous calls to the owning services, so a 10x spike in checkout traffic does not amplify load onto Catalog, User or Address, and those services scale with their own traffic rather than being dragged along as bottlenecks or failure sources. The import traffic itself is driven by entity creation (administrative), not by user request volume, so it stays negligible during the surge, and the shorter write path helps hold the p95 target. The effect is real but modest for scalability: the primary elasticity mechanisms come from other decisions (ADR-4's service-owned databases and independent deployability, ADR-8's asynchronous Dapr communication, Kubernetes autoscaling), and even under the alternative the owning services' autoscalers would absorb the verification load, so this decision supports the QA but is largely superseded. The admitted downside of the chosen option (delayed events causing temporary inconsistencies) is a consistency concern, not a scalability one, and does not degrade the scaling response in this scenario."
+}

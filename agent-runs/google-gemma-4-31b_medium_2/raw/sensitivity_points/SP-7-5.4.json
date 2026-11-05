@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.4",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.4",
+  "impact": -1,
+  "reasoning": "As noted in the consequences of ADR-7, choreography requires consumers to tolerate redelivery of events. While it doesn't cause the duplicate UI submission, it increases the internal risk of duplicate processing within the saga. Orchestration can mitigate some of these internal duplicate triggers by managing the state of each step more tightly."
+}

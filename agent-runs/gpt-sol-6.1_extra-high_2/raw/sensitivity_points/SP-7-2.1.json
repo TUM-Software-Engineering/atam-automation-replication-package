@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-2.1",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-2.1",
+  "impact": 0,
+  "reasoning": "Compared with the considered alternative of orchestration, the chosen checkout choreography does not change the catalog-owned search and filtering path (architecture/services/catalog.md; diagrams/services/catalogDomainModel.hyl). Catalog is not a processing participant in the buy-saga chain described in architecture/checkout.md, and no shared search/checkout worker pool is documented. Indefinite retries concern failed saga steps, not product search. There is therefore no foreseeable direct differential in ranked-result latency or search error rate for this decision in the specified scenario."
+}

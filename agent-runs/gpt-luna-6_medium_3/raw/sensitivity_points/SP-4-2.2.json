@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-2.2",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-2.2",
+  "impact": 0,
+  "reasoning": "Compared with one prescribed stack or a shared database, service ownership does not establish lower latency for cart and checkout; request latency is governed by cross-service calls and implementation details not specified here."
+}

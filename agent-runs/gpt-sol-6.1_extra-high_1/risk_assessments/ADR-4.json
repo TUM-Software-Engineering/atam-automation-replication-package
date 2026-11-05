@@ -1,0 +1,32 @@
+[
+  {
+    "id": "RA-4-2.1",
+    "decision_id": "ADR-4",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-4-2.3"
+    ],
+    "risk_level": 1,
+    "description": "A checkout latency regression spanning different service stacks could remain undetected for more than five minutes or take more than fifteen minutes before mitigation starts, because diagnostics and operational knowledge must cover several languages, frameworks and database technologies rather than one prescribed stack.",
+    "reasoning": "S-2.3 makes timely detection and mitigation part of the performance requirement. ADR-4 explicitly increases operations effort, requires cross-cutting concerns to be implemented per stack and limits developers' ability to move between stacks (architecture/adr/4-service-autonomy.md). The actual gateway, order/cart and catalog stacks are TypeScript, Rust/MongoDB and Kotlin/PostgreSQL respectively (architecture/services/gateway.md; architecture/services/order.md; architecture/services/shoppingcart.md; architecture/services/catalog.md). ADR-8 softens the cross-language communication burden through one Dapr API and discovery; ADR-2 supplies a common API entry point and identifies tracing metadata as a gateway purpose. Neither establishes common implemented alerting, distributed trace collection, dashboards or cross-stack rollback procedures, and the communication sources specify paths rather than detection guarantees (architecture/adr/2-use-graphql-api-gateway.md; architecture/adr/8-use-dapr.md; architecture/component-diagram.md; diagrams/component.hyl; diagrams/componentInteraction.hyl). Independent deployment helps local intervention, but does not eliminate the diagnostic differences. This is some residual risk requiring attention to the scenario's measured response times, rather than evidence that heterogeneous stacks necessarily or currently violate the deadlines (requirements/atam-scenarios.md, P3; requirements/non-functional-requirements.md, NFR-6.1 through NFR-6.6).",
+    "mitigating_decision_ids": [
+      "ADR-2",
+      "ADR-8"
+    ]
+  },
+  {
+    "id": "RA-4-5.2",
+    "decision_id": "ADR-4",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-4-5.5",
+      "SP-4-5.6"
+    ],
+    "risk_level": 2,
+    "description": "An order recorded before inventory reservation or payment completion can remain inconsistent with stock and payment state when delivery is delayed or payment fails without a complete terminal recovery path. Separate service databases prevent a shared rollback, so a committed order can outlive the failure of a later local transaction; under contention, stock-state propagation can also miss the thirty-second target.",
+    "reasoning": "RF-5.2 requires stock consistency within thirty seconds at checkout and every affected order/payment transaction to end fully confirmed or fully rolled back (requirements/non-functional-requirements.md, NFR-3.2 and NFR-3.3; requirements/atam-scenarios.md, D2 and D3). ADR-4 explicitly removes cross-context transactions and accepts eventual consistency. ADR-7 substantially mitigates this through a linear event saga, reservation success/failure and compensating actions: Inventory owns ProductItems, reserves them after order creation, and releases them on payment or discount failure (architecture/adr/7-saga-and-retry-policy.md; architecture/checkout.md; architecture/services/inventory.md; diagrams/services/inventoryDomainModel.hyl). These measures prevent treating database separation alone as proof of overselling. However, Order is already PLACED before later steps, the documented payment-failure reaction releases inventory without documenting the corresponding terminal Order rollback, and errors not recognized as transient or final can retry indefinitely. The service descriptions and models provide no complete recovery protocol for ambiguous provider outcomes or a thirty-second event-delivery bound (architecture/services/order.md; architecture/services/payment.md; diagrams/services/orderDomainModel.hyl; diagrams/services/paymentDomainModel.hyl). ADR-6's imported entity references and ADR-8's transport abstraction supply neither shared atomicity nor that missing terminal protocol. The business BPMN contains intended compensation behavior, but requirements/business-processes.md explicitly distinguishes it from runtime coordination, so diagrams/bpmn/buyBPMN.bpmn cannot establish an implemented central rollback. Given a persistent or incompletely classified payment failure, the documented local-commit model is likely to leave a transaction without the required terminal result; this supports high residual risk, while making no claim about undocumented implementation or observed production failures.",
+    "mitigating_decision_ids": [
+      "ADR-7"
+    ]
+  }
+]

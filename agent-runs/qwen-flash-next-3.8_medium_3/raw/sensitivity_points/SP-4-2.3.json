@@ -1,0 +1,7 @@
+{
+	"id": "SP-4-2.3",
+	"decision_id": "ADR-4",
+	"scenario_id": "S-2.3",
+	"impact": 1,
+	"reasoning": "Compared with the considered alternative of a shared database (the alternative that makes the largest difference in this scenario): because each service owns its database and can be deployed independently, the service whose checkout latency regressed can be rolled back or mitigated on its own, without schema coupling to other services and without waiting on a coordinated schema migration, so the 'mitigation started within 15 minutes' measure (NFR-6.6) is directly supported; a regression confined to a service-owned database also cannot propagate as latency to other services. Against the other alternative (database per service but one prescribed stack), the per-stack half of the decision slightly hurts the detect-and-identify half of the scenario: the ADR itself notes that cross-cutting concerns must be implemented once per stack and rest on convention, so uniform metrics and distributed tracing (NFR-6.2, NFR-6.3) across the event-based checkout saga require per-stack instrumentation and may delay bottleneck identification. Net effect is positive but modest: the rollback benefit relies on independently deployable services that the microservice decomposition itself provides, and the detection path is largely carried by other decisions (tracing metadata at the GraphQL gateway in ADR-2, Dapr sidecars on every request path in ADR-8), so this ADR supports the performance QA, but the effect is small and likely superseded by those decisions."
+}

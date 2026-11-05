@@ -1,0 +1,86 @@
+[
+  {
+    "id": "SP-6-2.1",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-2.1",
+    "impact": 2,
+    "reasoning": "Compared with the alternative of sending a synchronous request to the owning service to verify entity validity, the decision to import related entities via events (ADR-6) directly supports the performance efficiency goals of S-2.1. By maintaining a local copy of the entity's existence/validity, the search service avoids inter-service network calls during the critical path of a product search. Under the extreme load of a Black Friday campaign (5-10x normal load), such synchronous dependencies would likely create severe bottlenecks and risk exceeding the p95 response time limit of 2s."
+  },
+  {
+    "id": "SP-6-2.2",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-2.2",
+    "impact": 2,
+    "reasoning": "Compared with the considered alternative of sending synchronous requests to the owning service to verify entity validity, ADR-6's decision to import related entities asynchronously via events enables the Cart service to perform consistency checks locally. This eliminates inter-service network latency and removes a synchronous dependency on other services (e.g., Product Service) during the add-to-cart and checkout processes. This significantly reduces the response time for these critical operations, directly supporting the performance efficiency (QA-2) and helping to achieve the target response time of 1s in scenario S-2.2."
+  },
+  {
+    "id": "SP-6-2.3",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-2.3",
+    "impact": 1,
+    "reasoning": "Compared with the alternative of sending a synchronous request to the owning service to verify entity validity, the chosen approach of importing entities via events eliminates synchronous network dependencies for these checks. In the context of a performance regression (S-2.3), this isolation simplifies root cause analysis by ensuring that entity verification latency is not affected by the performance of other services, thereby helping the team identify bottlenecks more quickly. The effect is small because the primary ability to detect and mitigate regressions depends more on the observability stack and deployment pipeline."
+  },
+  {
+    "id": "SP-6-5.1",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-5.1",
+    "impact": 1,
+    "reasoning": "ADR-6 chooses to import related entities by listening to events rather than making synchronous requests to the owning service. Compared with the alternative of sending a synchronous request to verify entity validity, the chosen approach reduces tight coupling between services. In the context of scenario S-5.1, this supports the goal of high availability: if the owning service is experiencing an outage or performance issues, the dependent service can still verify entities using its local copy, preventing a failure in one service from directly causing a failure in another and thereby keeping the user-visible error rate low."
+  },
+  {
+    "id": "SP-6-5.2",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-5.2",
+    "impact": 1,
+    "reasoning": "Compared with the alternative of sending synchronous requests to the owning service for entity verification, the chosen approach of importing entities asynchronously reduces runtime dependencies between services. In the context of scenario S-5.2, where the Review service becomes unavailable, this pattern ensures that any service referencing Review entities can continue to operate without being blocked by the Review service's outage. While this supports the reliability and availability goal, the impact is small as critical journeys like checkout are unlikely to have a hard dependency on the Review service for entity consistency checks."
+  },
+  {
+    "id": "SP-6-5.3",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-5.3",
+    "impact": 0,
+    "reasoning": "The decision to use an event-driven approach for entity consistency (ADR-6) by importing related entities locally, rather than using synchronous verification requests, primarily affects the coupling and runtime dependency between services. Scenario S-5.3 focuses on the ability to detect a failed deployment and roll back traffic to a stable version within a strict timeframe (10 minutes). This process is primarily handled by the deployment orchestration and traffic management layer, which is independent of the internal mechanism used for entity consistency. While the use of a local cache introduces a theoretical risk that a buggy version could corrupt local data\u2014potentially complicating the recovery after a rollback\u2014this is a secondary effect compared to the infrastructure-level traffic shift. Compared to the alternative of using synchronous requests to verify entities, ADR-6 does not significantly hinder or help the specific goal of rapid traffic rollback in this scenario."
+  },
+  {
+    "id": "SP-6-5.4",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-5.4",
+    "impact": 0,
+    "reasoning": "The decision in ADR-6 concerns how to verify the existence of related entities in other services (importing via events vs. synchronous requests). Scenario S-5.4 focuses on preventing duplicate orders and charges during a checkout process, which is typically handled by idempotency keys and uniqueness constraints within the respective services. Verifying whether a related entity exists (the focus of ADR-6) does not provide the mechanism to detect or prevent duplicate submissions of the same transaction. Therefore, neither the chosen option of importing entities nor the alternative of sending a synchronous request has a foreseeable impact on the ability to achieve the quality goal of preventing duplicate charges in this scenario."
+  },
+  {
+    "id": "SP-6-5.5",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-5.5",
+    "impact": -2,
+    "reasoning": "Compared with the considered alternative of sending a request to the owning service to verify that the entity with a given ID is valid, the chosen approach of importing related entities via events introduces eventual consistency. For scenario S-5.5, which requires strict consistency to prevent overselling low-stock items, relying on potentially stale imported inventory data hurts the reliability (data integrity) and makes it harder to ensure that stock limits are strictly enforced. This increases the risk of overselling during high-contention peak traffic."
+  },
+  {
+    "id": "SP-6-5.6",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-5.6",
+    "impact": 0,
+    "reasoning": "The decision in ADR-6 concerns whether to verify the validity of related entities via asynchronous imports or synchronous requests. Scenario S-5.6 focuses on the system's ability to recover from a partial failure when payment confirmation fails after an order workflow has started. The mechanism for ensuring no partial order state (such as the compensating transactions managed by the Sagas described in ADR-7) operates independently of how the initial referential integrity checks were performed. Consequently, compared with the alternative of sending a synchronous request to the owning service, the chosen asynchronous import approach in ADR-6 has no foreseeable impact on the ability to achieve the goals of scenario S-5.6."
+  },
+  {
+    "id": "SP-6-8.1",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-8.1",
+    "impact": 2,
+    "reasoning": "Compared with the considered alternative of sending a synchronous request to the owning service to verify entity validity, the chosen approach of importing related entities via events removes synchronous dependencies between services during the creation of relations. In the context of a flash sale traffic surge (S-8.1), where load increases 10x, removing these synchronous calls prevents bottlenecks and potential cascading failures in owning services, significantly supporting the scalability (QA-8) and availability of the system."
+  },
+  {
+    "id": "SP-6-8.2",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-8.2",
+    "impact": 1,
+    "reasoning": "Compared with the alternative of sending synchronous requests to the owning service, the chosen approach of importing related entities via events increases service autonomy. This supports the goal of scaling down resources to reduce costs (S-8.2) because the owning service can be scaled down more aggressively without creating a synchronous bottleneck for other services that need to verify entity consistency. However, the effect is small as the primary drivers of scaling are overall traffic levels rather than these specific verification requests."
+  },
+  {
+    "id": "SP-6-8.3",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-8.3",
+    "impact": 2,
+    "reasoning": "Compared with the alternative of sending synchronous requests to the owning service to verify entity validity: ADR-6's decision to import related entities via events (as seen in the Catalog service importing TaxRate and Media entities) removes synchronous inter-service dependencies during request processing. In scenario S-8.3, where search traffic spikes, services can resolve entity references using local data without putting additional load on the owning services. This prevents cascading bottlenecks and directly supports the goal of independent hotspot scaling, making it easier to achieve the desired outcome."
+  }
+]

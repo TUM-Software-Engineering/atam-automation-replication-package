@@ -1,0 +1,1 @@
+{"id":"SP-2-5.1","decision_id":"ADR-2","scenario_id":"S-5.1","impact":0,"reasoning":"Compared with REST at the gateway, GraphQL does not specify instance replication, health checks, routing, or recovery. Both alternatives use an API gateway; the protocol choice does not establish the outage response."}

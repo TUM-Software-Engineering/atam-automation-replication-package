@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-8.1",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-8.1",
+  "impact": -2,
+  "reasoning": "Compared with the considered bounded-retry alternative, indefinite retries do not cap repeated work against a service that remains saturated during the sudden 10x surge. architecture/adr/7-saga-and-retry-policy.md explicitly identifies extra retry load on unavailable or saturated services; architecture/checkout.md places these steps on the order-to-inventory-to-discount-to-payment chain. When arrivals exceed processing capacity, retried work competes with new checkouts and can prolong the backlog even as capacity grows, making S-8.1 two-minute normalization and p95 2-3s materially harder to achieve. Choreography has a positive effect compared with orchestration by avoiding a central workflow capacity dependency, and the services retain independent boundaries under ADR-4. However, no retry pacing, overload limit or capacity bound is documented to constrain the indefinite retry downside during this scenario. The net impact is -2; this identifies the architectural load-amplification mechanism without assuming a specific retry interval or claiming measured throughput."
+}

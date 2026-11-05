@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-2.2",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-2.2",
+  "impact": -1,
+  "reasoning": "The decision to use a Dapr sidecar for inter-service communication introduces an additional network hop for every synchronous request between services. In scenario S-2.2, which involves interactions like adding items to a cart and proceeding through checkout steps, these cumulative overheads increase the overall response time. Compared with the considered alternative of using direct HTTP or gRPC calls, this decision negatively impacts the performance efficiency. However, since the sidecar latency is typically low and the scenario target is a relatively generous 1s average response time, the negative effect is likely feasible to mitigate or accept without failing the quality attribute goal."
+}

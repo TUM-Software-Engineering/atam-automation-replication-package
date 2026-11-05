@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.3",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.3",
+  "impact": 0,
+  "reasoning": "The decision to use Dapr for inter-service communication (ADR-8) focuses on providing a consistent API across language stacks and decoupling services from the broker. Scenario S-5.3 describes a failed deployment where traffic must be shifted to a stable version. Traffic shifting and rollouts are primarily handled by the deployment orchestration (e.g., Kubernetes) and ingress controllers, not by the service-to-service communication API. While a service mesh (a considered alternative) would provide more advanced traffic management capabilities that could potentially refine the traffic shift, the use of Dapr does not hinder the ability to perform a standard rollback. Therefore, compared with the service mesh alternative, the impact on the quality attribute in this scenario is negligible."
+}

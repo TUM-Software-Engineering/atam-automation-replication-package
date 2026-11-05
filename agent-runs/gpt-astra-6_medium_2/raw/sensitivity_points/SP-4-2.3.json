@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-2.3",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-2.3",
+  "impact": -1,
+  "reasoning": "Compared with the considered database-per-service, one-prescribed-stack alternative, the chosen multiple language/framework/database stacks multiply the operational knowledge and cross-cutting instrumentation work explicitly acknowledged in architecture/adr/4-service-autonomy.md. Checkout crosses Rust/MongoDB Order and TypeScript/MongoDB Inventory and Payment (architecture/services/order.md; architecture/services/inventory.md; architecture/services/payment.md; architecture/checkout.md), so diagnosing a release regression requires consistent telemetry and stack-specific expertise. Independent rollback remains possible under either option. The added diagnostic burden makes rapid detection and mitigation harder, but common observability conventions and runbooks can feasibly mitigate it; their implementation is not documented."
+}

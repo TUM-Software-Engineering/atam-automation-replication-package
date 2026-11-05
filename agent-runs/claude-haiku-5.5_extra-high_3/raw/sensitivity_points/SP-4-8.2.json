@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-8.2",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-8.2",
+  "impact": 1,
+  "reasoning": "Compared with the considered alternative of a shared database: ADR-4 says a service can be scaled without coordinating with other services, because each service owns its data. The scenario measures per-service instance counts (no service with more than 2 active instances below 10% load for more than 30 minutes), so this independence helps each service be scaled down on its own. A shared schema would couple the services, which ADR-4 lists as the drawback of that option. The support is small: the measure concerns instance counts, and the corpus does not document the autoscaling mechanism, so whether scale-down happens depends on deployment configuration rather than on this decision. The negative side is that the chosen option runs one database per service with two database technologies, and ADR-4 records that multiple stacks multiply operations effort, which may complicate one uniform scale-down policy. The corpus does not say whether the per-service databases, which SC2 includes in its artifact (all services and infrastructure), shrink overnight, so the cost part of the response is not assessed. Net effect: small positive, +1."
+}

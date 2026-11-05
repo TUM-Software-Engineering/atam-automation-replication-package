@@ -1,0 +1,7 @@
+{
+	"id": "SP-2-5.1",
+	"decision_id": "ADR-2",
+	"scenario_id": "S-5.1",
+	"impact": 0,
+	"reasoning": "Compared with REST, the considered alternative that makes the largest difference in this scenario (browser caching), the choice of GraphQL for the API gateway has no foreseeable impact on reliability here. The scenario's response and measures - rerouting traffic to healthy instances after an instance failure, keeping the user-visible error rate below 1% and recovering within 5 minutes - depend on horizontal redundancy and load balancing at the entry point, which apply identically to a GraphQL, REST or gRPC Web gateway: in all three cases the gateway is the single entry point (architecture/services/gateway.md), and instance failover is handled by the deployment and by dapr service invocation with service discovery (ADR-8), not by the API technology. The technology-specific effects roughly cancel out and are dominated by these other mechanisms: REST would offer browser-caching of GET endpoints that could absorb some transient backend failures (a slight benefit the chosen option forgoes, relevant more to NFR-2.4's cached-data degradation than to this scenario's measures), while GraphQL's error semantics with nullable fields permit per-field partial responses when a resolved backend call fails, which supports graceful handling of an instance outage behind the gateway. Neither effect measurably changes whether traffic is rerouted to healthy instances or how quickly the service recovers, so the impact on reliability in this scenario is nil."
+}

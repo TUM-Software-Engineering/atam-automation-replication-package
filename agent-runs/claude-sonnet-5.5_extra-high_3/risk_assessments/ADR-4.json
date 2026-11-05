@@ -1,0 +1,19 @@
+[
+  {
+    "id": "RA-4-5.2",
+    "decision_id": "ADR-4",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-4-5.4",
+      "SP-4-5.5",
+      "SP-4-5.6"
+    ],
+    "risk_level": 1,
+    "description": "Because order, inventory and payment state live in separate service-owned databases and are only eventually consistent, no single store can atomically answer whether a checkout already exists, whether the last units are still available, or whether the order and its payment are confirmed or rolled back together. Under high latency, a customer who resubmits while the saga is still running (S-5.4) could create a second order or a second payment attempt, and the duplicate would be noticed only if each of the Order and Payment services, built on different stacks (Rust and TypeScript), deduplicates on its own. Under peak contention on the last units (S-5.5), several orders can be recorded as PLACED before the Inventory service has decided which of them can be reserved, so the excess orders exist for a while and are only rejected afterwards through a reservation-failed event. When payment fails after the order workflow has started (S-5.6), the order, the reservation and the payment are undone only through compensation events, so a missing or late compensation (for example a failure event that no service reacts to) leaves an order in a partial state, which the 100% rollback measure and the NFR against partial order states do not allow.",
+    "reasoning": "The negative impact is real: ADR-4 rules out transactions across contexts, and the three scenarios are of high importance with strict measures (exactly one order, no duplicate charge, 100% fully confirmed or fully rolled back). It is, however, not a high risk, because the central parts are local to one service and the coordination style documents a way to reach a defined outcome. Order creation is a single-service local transaction and the stock decision is made in one place by the Inventory service, so a duplicate check and an atomic reservation are decisions inside one service and do not need cross-service coordination. ADR-7 documents a saga with a defined set of final-failure events, compensating actions (release of product items on discount and payment failure, order compensation on shipment failure), indefinite retries for transient errors, and the explicit requirement that consumers tolerate redelivery. ADR-8 moves retry and redelivery of events to dapr, so events are not silently lost. These measures do not fully remove the impact, though. The documentation shows no idempotency key, unique constraint or duplicate detection for order placement or payment, so exactly-once recording rests on per-stack implementation conventions that ADR-4 itself names as a weak point. The checkout failure table lists no reacting service for inventory/product-item/reservation-failed and no service that moves the order to a rolled-back state after payment-failed or discount validation-failed (Order subscribes only to shipment/creation-failed), and no whole-process state exists to detect stuck transactions; whether the order ends fully rolled back is therefore not shown in the corpus. Whether the impact stays harmless depends on how consumers and the Order and Inventory services are implemented, and the documentation neither confirms nor contradicts that. Duplicate orders or charges, orders left in PLACED after a failed reservation or payment, and the time between order placement and reservation failure under contention should be monitored closely, so the level is 1 and not 0. It is not 2 because the documented saga covers the main failure paths and nothing in the corpus shows that these gaps will be violated; the gaps are in the documentation of mostly service-local behavior.",
+    "mitigating_decision_ids": [
+      "ADR-7",
+      "ADR-8"
+    ]
+  }
+]

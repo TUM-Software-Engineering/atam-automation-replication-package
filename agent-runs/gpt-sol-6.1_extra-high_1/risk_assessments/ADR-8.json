@@ -1,0 +1,34 @@
+[
+  {
+    "id": "RA-8-2.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-8-2.1",
+      "SP-8-2.2",
+      "SP-8-2.3"
+    ],
+    "risk_level": 1,
+    "description": "Search or cart/checkout responses could exceed their latency budgets when Dapr sidecar processing becomes a capacity bottleneck, especially during campaign load. A post-release regression involving sidecar or delivery behavior could also take longer than five minutes to detect or fifteen minutes before mitigation starts if the added platform layer is not visible in the documented diagnostic path.",
+    "reasoning": "The gateway forwards synchronous calls through Dapr and every service instance has a sidecar, so the added processing boundary is on the assessed request paths (architecture/adr/8-use-dapr.md; architecture/services/gateway.md; architecture/component-diagram.md; diagrams/component.hyl; diagrams/componentInteraction.hyl). This matters to the 500-800ms search average, one-second cart/checkout average and p95 limits, but no measured sidecar overhead or saturation point establishes an existing or likely violation. ADR-2 reduces frontend overfetching and multiple consecutive requests through a unified GraphQL API; ADR-6 avoids synchronous foreign-entity validation for the imported references used by ShoppingCart; ADR-4 provides independent service and persistence capacity boundaries (architecture/adr/2-use-graphql-api-gateway.md; architecture/adr/6-check-entity-consistency.md; architecture/adr/4-service-autonomy.md; architecture/services/shoppingcart.md; diagrams/services/shoppingcartDomainModel.hyl). These soften total request work and capacity coupling, yet do not establish sidecar capacity or a common end-to-end diagnostic configuration. The common Dapr API simplifies cross-language reasoning, and ADR-2 identifies tracing metadata as a gateway purpose, but the corpus documents no complete collection, alerting or event-correlation arrangement covering sidecars and broker-mediated checkout progress. The residual is some risk to the measured performance and regression-response requirements, rather than a high-risk claim based solely on an extra hop or absence of measurements (requirements/atam-scenarios.md, P1-P3; requirements/non-functional-requirements.md, NFR-1.1, NFR-1.2, NFR-6.2, NFR-6.3 and NFR-6.6).",
+    "mitigating_decision_ids": [
+      "ADR-2",
+      "ADR-4",
+      "ADR-6"
+    ]
+  },
+  {
+    "id": "RA-8-5.2",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-8-5.5"
+    ],
+    "risk_level": 1,
+    "description": "Inventory may receive and process an order too late to reflect checkout stock changes within thirty seconds when peak contention also delays the additional Dapr delivery stage. Retry and redelivery behavior is controlled by the platform component, so the service-level reservation path alone does not establish the required freshness deadline.",
+    "reasoning": "S-5.5 requires no overselling from stale checkout stock and inventory consistency within thirty seconds. ADR-8 adds sidecar mediation between the order event and Inventory's reservation handler and places delivery/retry behavior in Dapr and component configuration (architecture/adr/8-use-dapr.md; architecture/component-diagram.md; diagrams/componentInteraction.hyl). ADR-7 mitigates correctness concerns by reserving actual ProductItems in Inventory before the success event continues checkout; Inventory publishes a reservation failure when items cannot be obtained, and its model carries reservation status and orderId (architecture/adr/7-saga-and-retry-policy.md; architecture/checkout.md; architecture/services/inventory.md; diagrams/services/inventoryDomainModel.hyl). Thus the additional transport stage is not itself evidence of overselling: the authoritative reservation remains local rather than relying on copied stock counts. However, the documented platform arrangement and indefinite transient retries supply no bound on event age, sidecar queueing or reservation completion during peak traffic. The mitigations constrain stock correctness but do not establish the thirty-second deadline. This supports some residual timing risk, with no basis to claim that normal sidecar overhead alone exhausts that budget or that a deadline breach has been observed (requirements/atam-scenarios.md, D2; requirements/non-functional-requirements.md, NFR-3.2).",
+    "mitigating_decision_ids": [
+      "ADR-7"
+    ]
+  }
+]

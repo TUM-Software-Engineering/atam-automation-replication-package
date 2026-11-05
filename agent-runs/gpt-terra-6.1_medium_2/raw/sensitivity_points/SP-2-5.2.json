@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-5.2",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-5.2",
+  "impact": -1,
+  "reasoning": "Compared with the considered REST gateway, GraphQL can combine product and review data into one client query, so the way resolver errors and nullability are handled can propagate a review failure into the combined response. GraphQL can also return partial data and errors, which can support graceful degradation if the schema and client handle it appropriately. The documentation does not specify these details, so the potential negative effect is feasible to mitigate but the required behavior is not assured."
+}

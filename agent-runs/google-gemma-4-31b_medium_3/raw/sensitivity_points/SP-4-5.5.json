@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.5",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.5",
+  "impact": -1,
+  "reasoning": "ADR-4 mandates service-owned databases, which precludes the use of ACID transactions across different bounded contexts. For scenario S-5.5 (concurrent purchase of low-stock items), this means the system cannot use a single database transaction to atomically check inventory and create an order across the Inventory and Order services. This increases the complexity of ensuring that no overselling occurs. In contrast, the 'Shared Database' alternative would allow for simple cross-context transactions, making strict consistency much easier to achieve. The negative impact is mitigatable through distributed coordination patterns like the Saga pattern (as seen in ADR-7), but the architectural choice fundamentally complicates the achievement of strict data consistency in this scenario."
+}

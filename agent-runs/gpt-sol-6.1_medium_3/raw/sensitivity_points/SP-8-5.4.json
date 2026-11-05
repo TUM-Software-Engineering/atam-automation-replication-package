@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.4",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.4",
+  "impact": -1,
+  "reasoning": "Compared with direct HTTP or gRPC plus language-specific broker clients, which ADR-8 describes as giving services full control of retries and timeouts, Dapr places retry and redelivery behaviour in the platform and configured component (architecture/adr/8-use-dapr.md). In an already retried checkout, this makes reasoning about repeated downstream effects span both service handlers and platform delivery, increasing the work to ensure one order and no duplicate charge. Redelivery tolerance is explicitly required by ADR-7; architecture/services/order.md and architecture/services/payment.md do not document deduplication. This is a mitigable cross-layer control issue, not a claim that direct broker clients guarantee exactly-once effects or that duplicate charging is observed."
+}

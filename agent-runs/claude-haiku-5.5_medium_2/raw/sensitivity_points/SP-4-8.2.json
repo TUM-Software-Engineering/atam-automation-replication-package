@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-8.2",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-8.2",
+  "impact": 1,
+  "reasoning": "Compared with the considered alternative of the services sharing one database (the option that differs most from the chosen one in this scenario): S-8.2 requires that no service with more than 2 active instances stays below 10% load for more than 30 minutes overnight, and that resources are scaled down while availability is maintained. With service-owned databases, each service can be scaled down without coordinating with others (ADR-4 driver: 'deployable and scalable without coordinating with other services'). With a shared database, services would be coupled through one schema and one database that must remain sized for the combined load, which would make per-service scale-down harder. The chosen option therefore supports the scenario, but the effect is small: the ADR says nothing about instance counts, autoscaling or cost, and the scale-down mechanism itself is not documented in the corpus, so it is likely superseded by other decisions (e.g. ADR-8 Dapr-based invocation). The per-service stacks add operational overhead (ADR-4 consequences), which does not materially affect overnight scale-down in this scenario and is not counted against the rating. Net effect: small positive, rated 1."
+}

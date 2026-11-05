@@ -1,0 +1,32 @@
+[
+  {
+    "id": "RA-4-2.1",
+    "decision_id": "ADR-4",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-4-2.3"
+    ],
+    "risk_level": 1,
+    "description": "After a release increases checkout latency, differences in service instrumentation and stack-specific diagnosis could delay detection beyond five minutes or the start of mitigation beyond fifteen minutes. The checkout crosses Rust/axum/MongoDB, TypeScript/NestJS/MongoDB and Kotlin/Spring Boot/PostgreSQL services, while ADR-4 requires cross-cutting concerns to be implemented separately for each stack and acknowledges the resulting operational and learning effort.",
+    "reasoning": "The negative impact is a credible timing risk in scenario S-2.3, rather than evidence that heterogeneous stacks necessarily miss latency targets. NFR-6.2, NFR-6.3 and NFR-6.6 require metrics, distributed tracing and automatic detection, but these requirements are not evidence of a completed implementation. ADR-2 explicitly identifies tracing metadata at the gateway, which provides a common entry point for instrumentation. ADR-8 also reduces stack-specific communication integration by providing one API and removing per-language broker clients. These soften the cross-cutting burden, but neither documents complete service-level instrumentation, correlated operational evidence, alert timing or preparation for diagnosing all three stacks within the scenario's windows. The service descriptions and domain-model sources establish the distinct stacks and ownership boundaries, not those operational capabilities. Independent deployment is available under ADR-4, but is also available in its one-prescribed-stack alternative and does not remove the diagnosis burden. Some residual risk remains and the detection/mitigation measures warrant close monitoring; the corpus does not establish a likely timing violation sufficient for level 2.",
+    "mitigating_decision_ids": [
+      "ADR-2",
+      "ADR-8"
+    ]
+  },
+  {
+    "id": "RA-4-5.2",
+    "decision_id": "ADR-4",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-4-5.5",
+      "SP-4-5.6"
+    ],
+    "risk_level": 2,
+    "description": "During payment failure after order placement, independently committed order, inventory and payment records can remain only partly resolved because the services cannot commit or roll back their internal records in one cross-context database transaction. Under delayed event propagation, the same separation can also postpone checkout-visible inventory updates beyond thirty seconds. The requirements demand that all affected transactions finish fully confirmed or fully rolled back and that checkout stock updates respect that deadline.",
+    "reasoning": "ADR-4 explicitly excludes cross-context transactions and accepts eventual consistency. architecture/checkout.md records the Order as PLACED before Inventory reservation and later payment work, and explicitly accepts inconsistent participant states during saga execution and compensation. ADR-7 partly compensates for separate persistence with local transactions, retries for transient failures and failure events that trigger local undoing. The documented Inventory reservation-succeeded/reservation-failed outcomes and its ownership of ProductItem status and orderId (architecture/services/inventory.md and diagrams/services/inventoryDomainModel.hyl) also constrain the overselling concern: separate databases alone do not imply that two orders reserve the same item. Nevertheless, no reservation concurrency mechanism or event-delivery deadline establishes the thirty-second measure. The stronger residual concern is NFR-3.3 and S-5.6: the failure table documents releasing Inventory on payment-failed, while Order compensation is documented for shipment creation failure, without a corresponding final Order rollback transition for payment failure. The Order and Payment descriptions and domain-model sources do not fill that completion gap. Indefinite retries in ADR-7 also do not establish a terminal outcome for every persistent unclassified error. The documentation therefore does not demonstrate complete convergence for all affected transactions; during the specified payment-failure conditions a violation of the absolute fully-confirmed-or-fully-rolled-back requirement is likely unless the gap is resolved. This supports level 2 for the combined refinement, even though the inventory timing/concurrency evidence alone supports a more limited concern. A shared database would not make the external payment provider transactional automatically, but it would permit atomic internal state changes that ADR-4 rules out. ADR-6's reference imports and ADR-8's communication abstraction do not restore that atomicity or establish the missing terminal behavior.",
+    "mitigating_decision_ids": [
+      "ADR-7"
+    ]
+  }
+]

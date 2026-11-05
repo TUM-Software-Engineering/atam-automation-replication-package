@@ -1,0 +1,16 @@
+[
+  {
+    "id": "RA-2-8.1",
+    "decision_id": "ADR-2",
+    "refinement_id": "RF-8.1",
+    "sensitivity_point_ids": [
+      "SP-2-8.1"
+    ],
+    "risk_level": 1,
+    "description": "During an unexpected tenfold browse-heavy surge, repeated reads may reach the gateway and catalog instead of benefiting from the REST browser-caching advantage. Extra backend demand could delay normalization beyond two minutes or exceed the flash-sale response-time target.",
+    "reasoning": "The caching disadvantage is explicitly identified in architecture/adr/2-use-graphql-api-gateway.md; it is a relative disadvantage rather than a statement that GraphQL cannot be cached. The same ADR reduces overfetching and client round trips. ADR-4 permits independent service capacity increases, softening backend pressure, but architecture/services/gateway.md documents no caching or scaling response that bounds the extra load during the abrupt surge. This supports some residual risk needing close attention under peak traffic, rather than evidence of inevitable failure. ADR-8 provides logical service addressing but does not document an autoscaler or remove the read load.",
+    "mitigating_decision_ids": [
+      "ADR-4"
+    ]
+  }
+]

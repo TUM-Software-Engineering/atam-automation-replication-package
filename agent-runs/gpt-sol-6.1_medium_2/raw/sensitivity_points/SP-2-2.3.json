@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-2.3",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-2.3",
+  "impact": 0,
+  "reasoning": "Compared with the considered REST alternative, GraphQL does not itself change the detection or mitigation of a checkout latency regression. ADR-2 motivates a gateway partly by tracing metadata, but a REST gateway would also instrument and route requests. architecture/services/gateway.md documents GraphQL Mesh forwarding through Dapr, without protocol-specific latency alerts, tracing dashboards, rollout controls or rollback timing. GraphiQL and the type system help API exploration, but do not establish five-minute detection or fifteen-minute mitigation. No scenario-specific performance-recovery benefit or harm is supported by the corpus."
+}

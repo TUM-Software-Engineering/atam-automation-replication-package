@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.1",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.1",
+  "impact": -1,
+  "reasoning": "Compared with the considered direct HTTP or gRPC calls plus per-language broker clients, Dapr adds a sidecar operational dependency for every application instance. ADR-8 explicitly says its unavailability affects communication; architecture/services/gateway.md and diagrams/componentInteraction.hyl place it on customer-facing backend request paths. During an instance failure the recovery path must have healthy communication components as well as a healthy service, adding a failure and recovery condition to the below-1% error and five-minute recovery goals. Logical application-id discovery is a positive countervailing effect, but healthy-instance failover, sidecar health handling and recovery timing are undocumented. Rate -1 because replication and health-aware routing can feasibly mitigate the extra dependency, rather than assuming a full outage or automatic failover."
+}

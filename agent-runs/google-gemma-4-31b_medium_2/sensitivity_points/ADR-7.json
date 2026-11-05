@@ -1,0 +1,86 @@
+[
+  {
+    "id": "SP-7-2.1",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-2.1",
+    "impact": 0,
+    "reasoning": "ADR-7 focuses on coordinating the checkout saga (reserving inventory, payment, etc.). Product search is a read-heavy operation that does not involve the checkout saga. Comparing with Orchestration or Bounded Retries, there is no change in the outcome for search."
+  },
+  {
+    "id": "SP-7-2.2",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-2.2",
+    "impact": 2,
+    "reasoning": "Choreography avoids synchronous calls between services. The checkout step API only needs to publish an event and return a response, rather than waiting for a coordinator or the next service to respond synchronously. This supports lower response times for individual checkout steps compared to a potentially synchronous Orchestration approach."
+  },
+  {
+    "id": "SP-7-2.3",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-2.3",
+    "impact": -1,
+    "reasoning": "Choreography makes it harder to identify performance bottlenecks because the process is distributed across multiple services and event queues. There is no single orchestrator log to trace the entire saga's timing. Identifying which service is slow requires distributed tracing across all participants, whereas Orchestration would provide a central place to monitor the process state and timing."
+  },
+  {
+    "id": "SP-7-5.1",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-5.1",
+    "impact": 2,
+    "reasoning": "Choreography ensures no single point of failure for the coordination; if one service instance is down, the event remains in the queue. Indefinite retries ensure that when the service recovers, it picks up where it left off without failing the entire order. Orchestration introduces a central coordinator that, if unavailable, would stop all active and new sagas."
+  },
+  {
+    "id": "SP-7-5.2",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-5.2",
+    "impact": 0,
+    "reasoning": "The review service is not part of the checkout saga defined in ADR-7. Therefore, the choice of coordination pattern for the checkout process has no foreseeable impact on the availability of the review service or the graceful degradation of the product page."
+  },
+  {
+    "id": "SP-7-5.3",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-5.3",
+    "impact": -1,
+    "reasoning": "Indefinite retries for transient errors might mask a deployment failure if the error is treated as transient but is actually a bug introduced in the new version. Moreover, choreography makes it harder to \"stop\" or \"pause\" the process centrally during a rollback compared to orchestration, which could have a central kill-switch for the saga."
+  },
+  {
+    "id": "SP-7-5.4",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-5.4",
+    "impact": -1,
+    "reasoning": "As noted in the consequences of ADR-7, choreography requires consumers to tolerate redelivery of events. While it doesn't cause the duplicate UI submission, it increases the internal risk of duplicate processing within the saga. Orchestration can mitigate some of these internal duplicate triggers by managing the state of each step more tightly."
+  },
+  {
+    "id": "SP-7-5.5",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-5.5",
+    "impact": -2,
+    "reasoning": "Choreography leads to temporary inconsistency between services while the saga runs. In high-contention scenarios for low-stock items, the window between reserving inventory and completing the saga can lead to a perception of availability that is later revoked by compensation. This hurts the immediate consistency of the checkout process compared to a more tightly coordinated Orchestration approach."
+  },
+  {
+    "id": "SP-7-5.6",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-5.6",
+    "impact": 2,
+    "reasoning": "The combination of choreography (distributed compensation) and indefinite retries for transient errors ensures that the system eventually reaches a consistent state (either fully confirmed or fully rolled back) without manual intervention. Comparing with Bounded Retries, the latter would risk abandoning a step if an outage exceeded the bound, potentially leaving the system in a partial order state."
+  },
+  {
+    "id": "SP-7-8.1",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-8.1",
+    "impact": 2,
+    "reasoning": "Choreography is highly scalable because it is asynchronous and decoupled. Services can scale independently to handle the event load without being blocked by a central orchestrator. This prevents the coordinator from becoming a performance bottleneck during a massive traffic surge (10x load), which is a significant risk with Orchestration."
+  },
+  {
+    "id": "SP-7-8.2",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-8.2",
+    "impact": 0,
+    "reasoning": "The coordination pattern (choreography vs orchestration) does not significantly impact the ability to scale down resources. Both patterns allow for scaling instances based on load, CPU, or queue depth."
+  },
+  {
+    "id": "SP-7-8.3",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-8.3",
+    "impact": 1,
+    "reasoning": "Because the checkout process is choreographed, the participating services are decoupled. We can scale specific participants in the saga without having to scale a central orchestrator. While the effect is small since the orchestrator might be lightweight, it removes one unnecessary scaling dependency compared to the Orchestration alternative."
+  }
+]

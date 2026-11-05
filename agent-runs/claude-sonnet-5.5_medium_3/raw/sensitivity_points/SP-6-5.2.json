@@ -1,0 +1,7 @@
+{
+	"id": "SP-6-5.2",
+	"decision_id": "ADR-6",
+	"scenario_id": "S-5.2",
+	"impact": 1,
+	"reasoning": "Compared with the considered alternative of verifying referenced entities by a synchronous request to the owning service: the scenario is a Review service outage during a promotional peak, where browse, cart and checkout must keep working. The documented review service (architecture/services/review.md) only subscribes to user and catalog events and no other service is documented as subscribing to review events or calling it, so with ADR-6 an outage of the Review service does not propagate to other services' relation creation. Under the alternative, any service that references review entities would need a synchronous call to the Review service, which would couple its operations to the Review service's availability. ADR-6 therefore removes that failure path and also keeps review creation working if the user or catalog services are degraded. The effect is small: the corpus documents no service that references reviews, so the alternative would hardly add a dependency here, and graceful degradation on the product detail page (hiding reviews) depends on other decisions (the gateway, GraphQL API and frontend error handling, NFR-2.4), which the ADR does not address. A minor negative is that imported data can be stale (delayed events), but this does not affect the scenario's measure."
+}

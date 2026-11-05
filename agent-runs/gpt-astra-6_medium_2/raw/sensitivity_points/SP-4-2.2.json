@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-2.2",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-2.2",
+  "impact": 0,
+  "reasoning": "Compared with a shared database, private databases avoid cross-context contention but prevent direct cross-context queries and transactions (architecture/adr/4-service-autonomy.md). ShoppingCart and Order use local MongoDB data and imported references (architecture/services/shoppingcart.md; architecture/services/order.md; their domain diagrams), while checkout spans an event chain (architecture/checkout.md). Those effects point in opposing latency directions, and their costs at normal load are unspecified; the concrete import and coordination mechanisms are separate decisions. No defensible net speed effect for a cart mutation and checkout-step confirmation can be attributed to ADR-4 alone."
+}

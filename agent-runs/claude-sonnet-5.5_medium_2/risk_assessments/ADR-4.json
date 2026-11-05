@@ -1,0 +1,22 @@
+[
+  {
+    "id": "RA-4-2.1",
+    "decision_id": "ADR-4",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": ["SP-4-2.3"],
+    "risk_level": 0,
+    "description": "After a release, a sustained rise in checkout latency may be detected or diagnosed late, because latency metrics, trace-context propagation and slow-response detection have to be implemented once per language stack and database technology. A gap or inconsistency in one service's instrumentation can hide the bottleneck and push detection or mitigation beyond the 5 and 15 minute targets.",
+    "reasoning": "ADR-4 itself names the per-stack cost of cross-cutting concerns as a drawback, but the impact on the refinement is small and indirect. Detection and tracing are only needed in the few checkout-related services, and every service runs a dapr sidecar on its request path (ADR-8), which gives a uniform communication layer for metrics and tracing independent of the language stack. The independent deployment and rollback of ADR-4 also supports the mitigation step. The documentation does not describe the instrumentation, so this cannot be confirmed, but a per-service instrumentation convention is easy to establish and verify in the implementation. The effect is too small to threaten the response time targets of normal operation.",
+    "mitigating_decision_ids": ["ADR-8", "ADR-2"]
+  },
+  {
+    "id": "RA-4-5.2",
+    "decision_id": "ADR-4",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": ["SP-4-5.6"],
+    "risk_level": 2,
+    "description": "When a payment fails after the order has been placed, the order and inventory databases are not changed atomically, so the affected transaction stays in an intermediate state (for example order PLACED with reserved inventory) until compensating events are processed. If a compensation is missing, lost or not tolerant of redelivery, the transaction never reaches a fully confirmed or fully rolled back state, which violates the target of 100% consistent end states and leaves partial order states.",
+    "reasoning": "ADR-4 removes cross-context transactions, so consistency between order, inventory and payment can only be eventual (ADR-4, architecture/checkout.md). ADR-7 provides the saga with compensating events and retries and therefore mitigates the problem in principle, and ADR-8 delivers the events. The documented failure model is incomplete for this scenario, however: payment-failed triggers only the release of inventory, and no compensation of the Order service is listed for it (only for shipment creation-failed), so the order seems to remain PLACED. In addition, ADR-7 states that consumers receive events more than once, that verifying all failure paths requires inspecting every service, and that no component holds the overall process state, while the documentation describes no idempotency mechanism. Because the target is 100% and a payment failure is a normal production event, the requirement is likely to be violated unless this gap is addressed.",
+    "mitigating_decision_ids": ["ADR-7", "ADR-8"]
+  }
+]

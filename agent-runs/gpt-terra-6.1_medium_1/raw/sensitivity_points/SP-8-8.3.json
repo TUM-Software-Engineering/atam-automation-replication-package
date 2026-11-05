@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-8.3",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-8.3",
+  "impact": 1,
+  "reasoning": "Compared with direct HTTP or gRPC plus broker clients coupled to service addresses, Dapr application-ID addressing and service discovery reduce the need for callers to track changing instance addresses when a hotspot scales. This supports independent scaling, but autoscaling and bottleneck resolution depend on other mechanisms not specified in the ADR."
+}

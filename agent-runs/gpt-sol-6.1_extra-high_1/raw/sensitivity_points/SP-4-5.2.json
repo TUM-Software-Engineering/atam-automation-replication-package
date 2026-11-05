@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.2",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.2",
+  "impact": 1,
+  "reasoning": "Compared with ADR-4's considered shared-database alternative, giving Review its own persistence boundary provides limited support for keeping browsing, cart and checkout available while Review is unavailable. Review data and the catalog/cart/order data are owned separately, so a Review persistence failure or Review-specific database contention need not make those other services' databases unavailable. The Review description and domain model show imported catalog/user references, while the component source shows Review consuming events rather than a Review step in checkout (architecture/services/review.md; diagrams/services/reviewDomainModel.hyl; architecture/component-diagram.md; diagrams/component.hyl; architecture/checkout.md). This benefit is conditional on the outage involving the isolated persistence boundary; an application-only Review outage can also be isolated with a shared database. More importantly, database ownership does not specify gateway field-error handling, timeouts, cached results or frontend review suppression. Those mechanisms determine whether a composed product page actually degrades gracefully, so the contribution is small and the scenario's no-complete-request-failure target is not established by ADR-4 (architecture/adr/4-service-autonomy.md; architecture/services/gateway.md; requirements/atam-scenarios.md, A2; requirements/non-functional-requirements.md, NFR-2.4)."
+}

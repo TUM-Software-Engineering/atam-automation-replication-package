@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.2",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.2",
+  "impact": 0,
+  "reasoning": "Compared with the considered service mesh plus broker clients, Dapr also intermediates synchronous service calls, but the corpus does not specify a Review-specific timeout, circuit breaker, partial-result policy or fallback for either choice. The mesh alternative mentions generic retries and timeouts, while the Dapr decision delegates delivery behavior to platform configuration; neither description determines whether a composed product-detail response fails completely. Architecture/services/gateway.md and diagrams/component.hyl document the routing, and architecture/services/review.md documents Review's imported User/Catalog references, not a critical checkout dependency. Therefore no foreseeable net change to graceful review omission while browse/cart/checkout continue can be assigned to ADR-8 alone. A generic additional dependency or retry capability is not evidence that the particular Review outage propagates to all requests."
+}

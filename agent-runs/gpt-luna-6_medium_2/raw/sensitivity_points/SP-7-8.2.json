@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-8.2",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-8.2",
+  "impact": 0,
+  "reasoning": "Compared with bounded retries, the ADR's indefinite retries could continue consuming resources when failures persist, but the documentation does not connect such retries to overnight scale-down behavior or the scenario's instance-load thresholds. Choreography also removes a central coordinator but does not specify autoscaling. No foreseeable net impact on scaling resources down is established."
+}

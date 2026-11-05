@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-5.2",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-5.2",
+  "impact": 1,
+  "reasoning": "Compared with the considered alternative REST, where the frontend would fetch product data and reviews from separate endpoints. Supporting effect: with GraphQL the product detail page can request reviews as one field of its product query, so a review outage can return the product data with only the reviews field missing and an error entry, while browse, cart and checkout queries do not request reviews at all. This supports the measure that no complete request fails because of the review outage. Hurting effect: the same combined query ties the product detail response to a synchronous review call that the gateway makes within that request (components: Frontend ..> Gateway ..> Services, dotted = synchronous), so a review service that hangs rather than failing fast can delay the whole page, and a client that discards data when any error occurs would lose the partial result. The corpus is silent on nullable review fields, partial-response handling, client error policy and gateway timeouts: gateway.md only states that GraphQL Mesh forwards requests via Dapr, and ADR-2 does not address failures. REST with separate calls would isolate the review failure about as well, so the difference to this alternative is small and depends on frontend and gateway error handling decided elsewhere (ADR-8 and frontend.md). Net effect: a small supporting effect, rated 1."
+}

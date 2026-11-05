@@ -1,0 +1,7 @@
+{
+	"id": "SP-7-2.1",
+	"decision_id": "ADR-7",
+	"scenario_id": "S-2.1",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternative that differs most from the chosen design, orchestration combined with bounded retries (up to n times): ADR-7 only governs how the asynchronous, event-driven buy process (order, inventory, discount, payment, invoice, shipment) is coordinated and how its failed steps are retried (architecture/adr/7-saga-and-retry-policy.md, architecture/checkout.md). Product search with filters is a synchronous read served by the frontend, the GraphQL gateway and the catalog service, and the catalog service does not participate in the order saga (architecture/services/catalog.md). Neither choreography versus orchestration nor indefinite versus bounded retries changes the request path, the work done per search request, or the load on the catalog service. The ADR notes that indefinite retries add load to an unavailable or saturated service, but that load falls on the saga participants, not on the search path; the corpus does not document shared infrastructure through which checkout retries during Black Friday traffic would slow down search, so no such effect is assumed. The decision has no foreseeable impact on search response time, p95 latency or error rate in this scenario."
+}

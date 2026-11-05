@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-5.4",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-5.4",
+  "impact": 0,
+  "reasoning": "Compared with the considered alternative of sending a synchronous request to the owning service to verify each referenced ID, which makes the largest difference in this scenario. ADR-6 does not change how a repeated submit is detected. The corpus documents no idempotency key or duplicate check for order creation or payment, although NFR-3.1 requires duplicates to be prevented or detected; the corpus is silent on how the frontend or gateway handles a resubmitted request, so the duplicate-order and duplicate-charge response is absent under both options. The effect is confined to the submit path. Under the chosen option, creating a relation requires no synchronous request to the owning service (ADR-6), so an unreachable User, Address, Discount or Shipment service does not reject the submit. Under the alternative, such a failure would reject the submit and could prompt the customer to resubmit, which supports the chosen option in the high-latency environment of this scenario. Against this, validation runs on imported copies that can lag behind deletion or archival events (ADR-6 consequences; architecture/services/order.md), so a resubmitted order could be recorded against an entity that has already been removed, which hurts the 'exactly one valid order' measure. The alternative would reject such references at creation time. The two effects are small and roughly balance, so the net impact is 0."
+}

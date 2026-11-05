@@ -1,0 +1,17 @@
+---
+title: Adding a new product that only has one variant
+---
+flowchart LR
+    subgraph Add new product
+        direction LR
+        C["Click\n'Add Product'"]
+        D[Provide\nname]
+        E[Set\nvisibility]
+        F[Write\ndescription]
+        G[Set\nretail price]
+        H["Set current\nprice (optional)"]
+        I[Add\nimages]
+        J[Add product\nto categories]
+        K["Click\n'Submit'"]
+    end
+    C --> D --> E --> F --> G --> H --> I --> J --> K

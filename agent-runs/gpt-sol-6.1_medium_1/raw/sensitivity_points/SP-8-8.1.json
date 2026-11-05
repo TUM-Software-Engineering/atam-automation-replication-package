@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-8.1",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-8.1",
+  "impact": -1,
+  "reasoning": "Compared with direct HTTP or gRPC plus broker clients, Dapr requires an additional sidecar container for every newly scaled application instance and routes communication through those containers (architecture/adr/8-use-dapr.md). A sudden tenfold surge therefore needs extra capacity and communication-layer startup/readiness work within the two-minute normalization window. Application-id addressing supports elastic endpoints, but no autoscaling or readiness timing is documented and the alternative can also discover replicas. Reserving capacity and configuring startup/scaling can feasibly mitigate the added burden."
+}

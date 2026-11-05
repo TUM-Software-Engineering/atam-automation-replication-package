@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-5.1",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-5.1",
+  "impact": 0,
+  "reasoning": "Compared with REST, the alternative with the largest difference for this scenario, GraphQL's unified typed API and ability to combine backend data do not foreseeably change how traffic is routed away from a failed application instance or how quickly that instance recovers. The extra authorization and implementation complexity could add operational burden, but the ADR does not indicate it affects instance failover in this scenario. Availability here depends on deployment and routing behavior not specified by this decision."
+}

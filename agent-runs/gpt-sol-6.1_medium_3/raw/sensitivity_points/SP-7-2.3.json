@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-2.3",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-2.3",
+  "impact": -1,
+  "reasoning": "Compared with orchestration, no component retains the whole checkout process state; identifying the slow step requires correlating events and local service state. The decision explicitly distributes the workflow and notes the inspection burden (architecture/adr/7-saga-and-retry-policy.md; architecture/checkout.md). This can delay checkout regression diagnosis within fifteen minutes. Distributed tracing and correlated metrics could feasibly mitigate the burden, but their implementation is not documented; the decision itself supplies no five-minute detector."
+}

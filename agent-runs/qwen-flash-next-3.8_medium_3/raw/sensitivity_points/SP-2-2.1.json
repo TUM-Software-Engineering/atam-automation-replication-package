@@ -1,0 +1,7 @@
+{
+	"id": "SP-2-2.1",
+	"decision_id": "ADR-2",
+	"scenario_id": "S-2.1",
+	"impact": 1,
+	"reasoning": "Compared with the considered alternative of a REST API gateway (the alternative with the largest difference in this scenario; gRPC-Web's binary efficiency is marginal in a web environment and it lacks client-defined fetching): choosing GraphQL supports performance efficiency for peak-time product search. The frontend can fetch ranked results plus all displayed per-product data (e.g., media from the media service, which would otherwise cause N+1 consecutive browser requests in REST) and facet counts in a single request, and the client-selected fields reduce overfetching and payload size, which helps meet the 500-800ms average and p95 <= 2s targets at 5-10x Black Friday load. There is also a negative side: the ADR notes REST is good for browser caching, and peak-time searches are highly cacheable, so a REST gateway could have absorbed part of the repeated campaign traffic via HTTP caching, which the POST-based GraphQL gateway gives up; this is feasible to mitigate (e.g., persisted queries or gateway-side caching). Overall the effect is positive but small and largely superseded by other decisions that dominate the search path: ADR-3 merges category and product services so search and filters are answered by one catalog service query, ADR-5's offset pagination with totalCount bounds result sizes, and ADR-4/ADR-8 determine whether the catalog path can scale out during the spike. Net impact: +1."
+}

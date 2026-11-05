@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-8.2",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-8.2",
+  "impact": 0,
+  "reasoning": "Compared with ADR-7's considered orchestration alternative, event choreography avoids a coordinator component but does not determine how many replicas of existing services are retained when overnight traffic drops to 10%. The scenario measures whether any service keeps more than two active instances below 10% load for over 30 minutes; neither coordination style supplies utilization thresholds or a downscale controller (architecture/adr/7-saga-and-retry-policy.md; architecture/checkout.md). Likewise, choosing bounded rather than indefinite retries matters when work is failing, but this scenario specifies falling traffic without a persistent fault or retry backlog, so assuming retries sustain capacity would add an unstated condition. The documented component and interaction sources show saga communication paths rather than replica-control policies (architecture/component-diagram.md; diagrams/component.hyl; diagrams/componentInteraction.hyl). No directional effect on the measured low-load instance condition is therefore established by ADR-7, and automatic overnight scale-down remains an unverified requirement (requirements/atam-scenarios.md, SC2; requirements/non-functional-requirements.md, NFR-5.2)."
+}

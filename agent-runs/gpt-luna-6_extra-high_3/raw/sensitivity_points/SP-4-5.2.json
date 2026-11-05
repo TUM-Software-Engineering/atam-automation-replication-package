@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.2",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.2",
+  "impact": 1,
+  "reasoning": "Compared with a shared database, independently owned service data reduces schema and persistence coupling between Review and core shopping services, supporting isolation when Review is unavailable. The ADR does not specify gateway fallback behavior, so it only modestly supports the required graceful degradation."
+}

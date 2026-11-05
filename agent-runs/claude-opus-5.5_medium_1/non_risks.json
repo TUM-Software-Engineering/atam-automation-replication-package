@@ -1,0 +1,32 @@
+[
+  {
+    "id": "RA-8-2.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-8-2.1",
+      "SP-8-2.2"
+    ],
+    "risk_level": 0,
+    "description": "Every search, cart and checkout request passes through the gateway's dapr sidecar and the target service's sidecar, and placing an order adds further sidecar hops for the Order service's synchronous calls to ShoppingCart, Discount, Inventory and Shipment (diagrams/component.hyl). Under Black Friday load (5-10x), under-provisioned sidecars could add queueing delay on each hop and push average response times above 500-800ms for search or 1s for checkout, or p95 above 2s.",
+    "reasoning": "The overhead per sidecar hop is small compared with the response time budgets of 500-800ms average, 1s average and 2s p95, and the response times are dominated by the gateway composition (ADR-2), the services and their databases. The sidecar runs per instance and scales with each service instance, so its capacity grows with the services under peak load, and sidecar resources can be sized in the deployment. The longest synchronous chain (checkout) still has only a handful of hops. The asynchronous saga steps that follow order creation run over pub/sub and are not part of the measured checkout response (ADR-7, architecture/checkout.md), and ADR-6 avoids synchronous verification calls when relations are created, which keeps the number of synchronous hops on customer-facing paths low. The corpus documents no measured sidecar overhead, but nothing indicates that it could consume a relevant share of the budget, so the impact is too small to threaten the requirement and easy to address through deployment sizing.",
+    "mitigating_decision_ids": [
+      "ADR-6",
+      "ADR-7"
+    ],
+    "importance": "High"
+  },
+  {
+    "id": "RA-2-2.1",
+    "decision_id": "ADR-2",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-2-2.3"
+    ],
+    "risk_level": 0,
+    "description": "After a release, a latency regression in checkout could be detected late or be hard to localize, because all frontend traffic goes to one GraphQL endpoint and one query fans out through the GraphQL Mesh gateway to several services. Per-route HTTP latency metrics then cannot separate a slow checkout mutation from other traffic, so the 5-minute detection and the 15-minute start of mitigation could be missed and slow checkout responses could persist longer.",
+    "reasoning": "The impact concerns the visibility of a regression, not the response times themselves, and it is easy to mitigate in the implementation. ADR-2 states that the gateway already instruments every request with tracing metadata, and NFR-6.3 and NFR-6.6 require distributed tracing and automatic detection of slow responses. Recording latency per GraphQL operation name and following traces across the downstream calls is common practice at a GraphQL gateway and restores the per-operation visibility that REST routes would give. The corpus does not document the monitoring and alerting tooling, but that gap would affect any API technology and is not caused by this decision. No other documented decision specifically compensates for the single-endpoint effect.",
+    "mitigating_decision_ids": [],
+    "importance": "Medium"
+  }
+]

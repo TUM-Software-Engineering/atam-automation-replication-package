@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-5.5",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-5.5",
+  "impact": 0,
+  "reasoning": "Compared with the considered REST alternative, GraphQL changes how the frontend requests data but not who reserves the last ProductItems. Inventory performs reservation following order/order/created and publishes reservation-succeeded or reservation-failed (architecture/checkout.md; architecture/services/inventory.md; diagrams/services/inventoryDomainModel.hyl). Neither API alternative changes that local stock authority or specifies event-delivery timing. Thus the no-oversell outcome and thirty-second inventory measure cannot be attributed differently to the GraphQL decision."
+}

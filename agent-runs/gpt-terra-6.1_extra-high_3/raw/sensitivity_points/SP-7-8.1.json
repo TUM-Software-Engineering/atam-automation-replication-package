@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-8.1",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-8.1",
+  "impact": -1,
+  "reasoning": "Compared with bounded retries, indefinite retries against a saturated service add load and can worsen recovery during a 10x surge, even though they can eventually recover transient errors without abandoning a step. Retry pacing and capacity management can mitigate the risk; no particular policy is documented. See architecture/adr/7-saga-and-retry-policy.md."
+}

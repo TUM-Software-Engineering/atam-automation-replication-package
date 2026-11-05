@@ -1,0 +1,7 @@
+{
+	"id": "SP-4-8.1",
+	"decision_id": "ADR-4",
+	"scenario_id": "S-8.1",
+	"impact": 2,
+	"reasoning": "Compared with the considered alternative of a shared database for all services, which makes the largest difference in this scenario. In a 10x flash-sale surge, the hot journeys (search/browsing, cart, checkout) put load on the catalog, shopping cart, inventory, order and payment services. With service-owned databases (ADR-4), each of these services and its database can be scaled independently, as the ADR states ('deployed, scaled and migrated without coordinating'), which matches the scenario's measure of no unnecessary scaling of unrelated services and normalizing within 2 minutes. A shared database would be a single contention point: the surge on catalog reads and checkout writes would compete for the same connections, locks and I/O, and scaling stateless service instances would not help, so p95 targets of 2-3s would be hard to keep and unrelated services (e.g. user, review, invoice) would be degraded by the load. The independent per-context persistence models also let each context use a store that fits its access pattern. Negative effects are minor in this scenario: no cross-context queries means data is read from imported copies (eventual consistency), and the multiple stacks/two database technologies add operational effort, but these do not hinder scaling during the surge and can be mitigated. The net effect strongly supports the scalability scenario."
+}

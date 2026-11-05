@@ -1,0 +1,7 @@
+{
+	"id": "SP-2-5.6",
+	"decision_id": "ADR-2",
+	"scenario_id": "S-5.6",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternative REST (the one that differs most from GraphQL for client-facing calls; gRPC Web would not change the outcome either): the API style of the gateway has no foreseeable effect on whether a payment failure leaves a partial order state. The checkout saga (architecture/checkout.md, ADR-7) is purely event-based between services via dapr pub/sub: Order, Inventory, Discount, Payment and Shipment each commit locally and react to published events, and compensation is triggered by failure events such as payment/payment/payment-failed (Inventory releases the product items) and shipment/shipment/creation-failed (Order compensation). None of this passes through the gateway, so the choice of GraphQL over REST neither supports nor weakens the rollback behavior or the 100% confirmed-or-rolled-back measure. The gateway only carries the customer's initial request that places the order and returns its result (forwarded via dapr service invocation, architecture/services/gateway.md). A minor indirect effect is conceivable: with GraphQL a single mutation can combine steps and the client may receive an error response that does not reflect the asynchronous saga outcome, but REST would show the same issue, and the documents do not describe such behavior. Outcome is determined by ADR-6, ADR-7 and the idempotency and compensation handling in the services, not by ADR-2."
+}

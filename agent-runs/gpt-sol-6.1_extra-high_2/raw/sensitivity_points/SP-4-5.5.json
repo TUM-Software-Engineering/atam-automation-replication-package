@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.5",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.5",
+  "impact": -1,
+  "reasoning": "Compared with the considered shared-database alternative, an accepted order and its stock reservation cannot be committed in one transaction across contexts under ADR-4. architecture/checkout.md records PLACED in Order first, then delivers an event to Inventory to reserve ProductItems; diagrams/services/inventoryDomainModel.hyl identifies Inventory as the owner of reservation status. This creates a propagation interval and additional coordination work against the thirty-second inventory requirement during high contention. Inventory does reserve authoritative items and can publish reservation-failed, so eventual consistency alone does not establish that overselling must occur. Those local checks mitigate the effect, but the corpus documents no propagation bound. The net negative is modest rather than an assumed failure of local concurrency control."
+}

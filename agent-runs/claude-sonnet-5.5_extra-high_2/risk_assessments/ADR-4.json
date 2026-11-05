@@ -1,0 +1,34 @@
+[
+	{
+		"id": "RA-4-2.1",
+		"decision_id": "ADR-4",
+		"refinement_id": "RF-2.1",
+		"sensitivity_point_ids": [
+			"SP-4-2.3"
+		],
+		"risk_level": 0,
+		"description": "After a release that slows down checkout, the regression may be detected later than 5 minutes or the bottleneck attributed later than the 15-minute mitigation target, because the services on the checkout path run on three languages and two database technologies. Latency metrics, trace propagation and error context have to be instrumented once per stack, so a service may expose missing, differently named or differently sampled metrics, and diagnosing a slow query or deciding on a rollback may need stack-specific expertise that is not available at that moment.",
+		"reasoning": "The negative impact only concerns how uniformly the services are instrumented and how quickly the cause is diagnosed, not whether a release can be rolled back. The per-service databases keep a regression local to the released service and avoid contention through a shared schema. The gateway already instruments requests with tracing metadata (ADR-2), and every synchronous call and event between services passes through a dapr sidecar with one communication mechanism for all stacks (ADR-8), which offers a language-independent place to collect latency and trace data along the checkout path. Per-stack instrumentation is a one-time, routine implementation task for each of the few stacks, and the scenario has medium importance. The documentation is silent on the monitoring and alerting tooling, but that gap is not caused by this decision. The impact is therefore small and easy to mitigate in the implementation.",
+		"mitigating_decision_ids": [
+			"ADR-2",
+			"ADR-8"
+		]
+	},
+	{
+		"id": "RA-4-5.2",
+		"decision_id": "ADR-4",
+		"refinement_id": "RF-5.2",
+		"sensitivity_point_ids": [
+			"SP-4-5.4",
+			"SP-4-5.5",
+			"SP-4-5.6"
+		],
+		"risk_level": 1,
+		"description": "Orders, payments and stock updates can end up in a state that violates exactly-once processing, no oversell or all-or-nothing outcomes, because the order, inventory, payment, discount, shipment and invoice data live in separate databases without cross-context transactions or constraints. A retried payment submission under network delay can create a second order that the downstream services each process, with a possible second charge, since no service can check the checkout state across contexts. Concurrent purchases of the last units are rejected only after the order exists, via the event chain. When payment confirmation fails, the rollback is a series of local undo steps in several services, so the order, inventory, payment and invoice states differ until compensation has propagated, and a missing or faulty undo step in one stack leaves a partial order state.",
+		"reasoning": "ADR-4 states that there are no transactions or queries spanning contexts and that consistency is eventual, so exactly-once order creation, safe stock rejection and full rollback depend entirely on local checks and event-based compensation. The documented mitigations help but do not remove the dependency. The choreographed saga with final-failure events and compensating actions (ADR-7) replaces the missing transaction, and dapr pub/sub provides one communication mechanism for all stacks with delivery behaviour fixed at the platform level (ADR-8), so event propagation within the 30-second target is plausible. Stock is owned by the Inventory service alone, so contention is concentrated in one authoritative store. The corpus does not document an idempotency or duplicate-submit mechanism for order creation or payment. The idempotent-consumer logic, which ADR-7 requires because of redelivery, and the compensation logic have to be implemented separately for each stack and rely on convention, because ADR-4 rules out shared code. The documented compensation is also not complete: for example, the Order service reacts only to shipment creation failures, and only the Inventory service reacts to discount and payment failures. Those gaps stem from the saga design and are assessed under ADR-7, but they leave the loss of cross-context atomicity uncompensated for several failure paths. The impact is moderate and can be mitigated in the implementation by a uniqueness key in the Order service's own database, processed-event markers in each consumer and a convention across the stacks, and ADR-4 is not the only cause of the gaps. Because the requirement is strict (exactly one order, no duplicate charge, 100% of transactions fully confirmed or fully rolled back) and all three scenarios have high importance and difficulty, the duplicate-order rate, oversell incidents and orders stuck in an intermediate state should be closely monitored.",
+		"mitigating_decision_ids": [
+			"ADR-7",
+			"ADR-8"
+		]
+	}
+]

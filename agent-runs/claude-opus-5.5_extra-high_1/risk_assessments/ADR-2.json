@@ -1,0 +1,49 @@
+[
+	{
+		"id": "RA-2-2.1",
+		"decision_id": "ADR-2",
+		"refinement_id": "RF-2.1",
+		"sensitivity_point_ids": [
+			"SP-2-2.1",
+			"SP-2-2.3"
+		],
+		"risk_level": 1,
+		"description": "During Black Friday traffic of 5-10x normal load, product searches with filters may exceed the 500-800ms average, the 2s p95 or the 1% error rate. Every search request, including repeated identical ones, goes to the single GraphQL endpoint of the GraphQL Mesh gateway, which parses, plans and resolves each query and fans it out via dapr service invocation (architecture/services/gateway.md). On a single GraphQL endpoint, the HTTP and browser caching that ADR-2 lists as an advantage of REST cannot absorb repeated read requests, so the full peak load reaches the gateway and the catalog service. In addition, a sustained rise in checkout latency after a release may not be detected within 5 minutes, or its bottleneck found within 15 minutes. Latency metrics per HTTP route combine checkout mutations with the much more frequent browsing and search queries on the same endpoint, and one client-defined query can fan out to several services, so a slow request is harder to attribute to one service.",
+		"reasoning": "The impact threatens the refinement under peak load and during regression detection. In normal operation, the GraphQL-specific processing is unlikely to dominate a 500-800ms target. ADR-4 softens the peak-load part: the catalog service, which holds the products, categories and characteristics that search operates on (architecture/services/catalog.md), can be scaled without coordinating with other services, and a regressed service can be redeployed on its own. These mitigations do not reach the gateway, which is not one of the bounded-context services that ADR-4 covers. The documentation describes no gateway replication or autoscaling, no response caching, no persisted or cacheable GET queries and no query cost limits, and the gateway also verifies tokens on the critical path (architecture/adr/9-authentication-at-the-gateway.md). ADR-8 does not soften the impact, because it adds a sidecar hop to every call that the gateway fans out. The caching loss is partly limited by the media service, which generates a new pre-signed URL for every request of a media path (architecture/services/media.md), and by the high cardinality of filtered text searches, both of which reduce cacheability with any API style. For regression detection, the corpus documents no monitoring stack and no metric labelling, so it is open whether checkout latency is visible per GraphQL operation. The risk is not rated 2: the documentation describes no session state in the gateway that would prevent adding instances, and the main search work happens in the catalog service, which ADR-4 lets scale independently. Because none of the measures that would close the gap is documented, peak-time search latency at the gateway and checkout latency per operation should be closely monitored to avoid violating the targets.",
+		"mitigating_decision_ids": [
+			"ADR-4"
+		]
+	},
+	{
+		"id": "RA-2-5.1",
+		"decision_id": "ADR-2",
+		"refinement_id": "RF-5.1",
+		"sensitivity_point_ids": [
+			"SP-2-5.2",
+			"SP-2-5.3"
+		],
+		"risk_level": 2,
+		"description": "When the review service becomes unavailable during a high-load promotional event, product detail page requests may fail completely instead of degrading gracefully. ADR-2 lets the frontend fetch the product details, variants and reviews (FR-2.13) in one GraphQL operation that the gateway composes from the catalog and review services. If the reviews field is declared non-null, as the documented schema convention does for connections ('EntityConnection!' in architecture/adr/5-pagination.md), the failed review resolver nulls the product or the whole response, so the browsing journey breaks at the product page. Even with a nullable field, the composed response waits for the call to the unavailable review service, including the retries that dapr applies at the platform level, so every product page is delayed for the duration of the outage. In addition, a faulty service version may not be detected within 5 minutes after its rollout starts, because its resolver failures appear as entries in the GraphQL errors array of HTTP 200 responses on a single endpoint, which error-rate checks per HTTP route do not count.",
+		"reasoning": "The refinement explicitly requires that a non-critical service outage causes no complete request failure, and the review scenario has high importance. ADR-6 confines the outage at the service level: services import foreign entities through events instead of validating them by synchronous requests, and in the component diagram (diagrams/component.hyl) the review service only receives events and is called synchronously by no service except the gateway, so the catalog, cart and checkout services keep working. ADR-4 lets a faulty service version be redeployed or rolled back without coordinating with other services. Neither decision addresses the composition layer, which is where ADR-2 ties the non-critical review data to the critical product data. The documentation is silent on the nullability of cross-service fields, on gateway timeouts, resilience policies or fallbacks, on cached data for degradation (NFR-2.4 names it as one option, and the single GraphQL endpoint gives up HTTP caching), and on how the frontend's GraphQL client handles partial results. ADR-8 places retry behaviour at the platform level, which lengthens the wait for an unavailable service rather than shortening it. The only documented schema convention, non-null connections, leads directly to the failure mode. For failed rollouts, the corpus documents no monitoring stack, no GraphQL-aware error metrics and no release control mechanism, so meeting the detection measure depends on undocumented measures. A review outage during peak is therefore likely to make the product detail page fail completely, which violates the refinement unless the risk is addressed.",
+		"mitigating_decision_ids": [
+			"ADR-4",
+			"ADR-6"
+		]
+	},
+	{
+		"id": "RA-2-8.1",
+		"decision_id": "ADR-2",
+		"refinement_id": "RF-8.1",
+		"sensitivity_point_ids": [
+			"SP-2-8.1",
+			"SP-2-8.3"
+		],
+		"risk_level": 1,
+		"description": "During a flash sale that brings 10x concurrent users within minutes, the core browsing journey may stay above a p95 of 2-3s for longer than 2 minutes, and a threefold increase in search traffic may not be resolved within 2 minutes. ADR-2 sends every read request to the single GraphQL endpoint, so HTTP and browser caching, which ADR-2 lists as an advantage of REST, cannot absorb the repeated browsing of the promoted products, and the whole surge reaches the gateway and the catalog service. The GraphQL Mesh gateway also does more work per request than plain routing: it parses, validates and resolves client-defined queries, combines the schemas of the services and fans out each query via dapr service invocation (architecture/services/gateway.md). The gateway therefore has to scale out together with the catalog service before the bottleneck is resolved, and because all operations share one endpoint, search traffic cannot be separated from checkout traffic per route in front of the gateway (architecture/adr/9-authentication-at-the-gateway.md).",
+		"reasoning": "ADR-4 lets the catalog service be scaled without coordinating with other services, and with ADR-8 the gateway addresses the services by application id via dapr service invocation, so added catalog instances are reachable without reconfiguring the gateway. This keeps the scaling boundaries behind the gateway intact, and the fewer round trips and smaller payloads per page view that ADR-2 brings reduce the load per user. These factors do not cover the gateway itself, which is not one of the bounded-context services that ADR-4 covers. The documentation describes no gateway replication, autoscaling, response caching or query cost limits, so it is open whether the gateway scales out within the 2-minute target during a sudden surge. The risk is not rated 2: the gateway is the entry point under every considered API option, the documentation describes no session state in the gateway that would hinder adding instances, scaling the gateway together with catalog is a necessary step rather than unnecessary scaling of unrelated services, and the caching loss is limited because responses with media contain pre-signed URLs that the media service generates anew for every request (architecture/services/media.md). The remaining risk is that the gateway becomes the bottleneck of the surge, so gateway load and scale-out time should be closely monitored to avoid violating the scalability targets.",
+		"mitigating_decision_ids": [
+			"ADR-4",
+			"ADR-8"
+		]
+	}
+]

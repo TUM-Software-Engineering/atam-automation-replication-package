@@ -1,0 +1,3 @@
+[
+{"id":"RA-6-5.2","decision_id":"ADR-6","refinement_id":"RF-5.2","sensitivity_point_ids":["SP-6-5.5"],"risk_level":0,"description":"An event-fed copy of entity data may briefly be stale after deletion, potentially affecting a concurrent inventory decision.","reasoning":"The sensitivity point characterizes the effect as temporary and feasibly mitigated in implementation. ADR-7's checkout saga also provides workflow coordination and recovery; available evidence does not show this decision alone threatens the inventory consistency target.","mitigating_decision_ids":["ADR-7"]}
+]

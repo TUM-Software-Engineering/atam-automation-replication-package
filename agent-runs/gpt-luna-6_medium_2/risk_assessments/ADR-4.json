@@ -1,0 +1,18 @@
+[
+  {
+    "id": "RA-4-5.2",
+    "decision_id": "ADR-4",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-4-5.4",
+      "SP-4-5.5",
+      "SP-4-5.6"
+    ],
+    "risk_level": 1,
+    "description": "During duplicate submissions, simultaneous purchases of the last units, or a payment failure after order creation, order, payment, and inventory may temporarily disagree or expose stale cross-context data because each service commits only to its own database. This can result in a duplicate order or charge, stale stock during checkout, or a partial order state while a failure is being resolved.",
+    "reasoning": "The requirement calls for exactly-once orders and payments, inventory reflected within 30 seconds, and no partial transaction states. ADR-4 explicitly rules out transactions across service contexts and accepts eventual consistency, so the requirement can be threatened in the stated retry, contention, and payment-failure conditions. ADR-7's event-based saga and compensating actions provide a documented path to resolve final failures, including releasing inventory after payment failure, which lowers the residual risk. However, the checkout documentation confirms that services remain temporarily inconsistent during the saga or compensation, and no decision guarantees exactly-once event handling or a 30-second bound; these consistency outcomes should be closely monitored.",
+    "mitigating_decision_ids": [
+      "ADR-7"
+    ]
+  }
+]

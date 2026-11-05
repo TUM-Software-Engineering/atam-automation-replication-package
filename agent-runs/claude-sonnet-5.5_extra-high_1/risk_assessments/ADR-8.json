@@ -1,0 +1,33 @@
+[
+  {
+    "id": "RA-8-2.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-8-2.1",
+      "SP-8-2.2"
+    ],
+    "risk_level": 0,
+    "description": "Every synchronous request between services, such as the gateway forwarding a search, cart or checkout request or the Order service calling Shipment, Inventory, Discount and ShoppingCart, passes through two dapr sidecars instead of one direct connection. Under 5-10x Black Friday load the sidecars compete with the service instances for CPU and connections, and a platform-level retry inside a sidecar can lengthen an individual call. Together this could push search and browsing above the 500-800ms average, or cart and checkout above 1s, and inflate the tail beyond the p95 of 2s.",
+    "reasoning": "The added cost per call is a local proxy hop and serialization step, which is small compared with the 500-800ms and 1s average budgets and the 2s p95 budget. Those budgets are dominated by the catalog query and the cart or order logic. Each service instance brings its own sidecar, so the proxy capacity grows with the number of instances (ADR-4 allows each service to be scaled independently). Sidecar resources, timeouts and resilience settings are deployment configuration that can be sized and load-tested, so this is easy to mitigate in the implementation. Documented decisions also keep the synchronous path short: add-to-cart validates against imported copies delivered by events (ADR-6), and the follow-up work of a placed order runs asynchronously through the saga (ADR-7), so neither adds sidecar hops to the response the customer waits for. The corpus gives no sidecar latency figures and does not state how many services a search fans out to, but nothing documented suggests the overhead is large enough to threaten the requirement.",
+    "mitigating_decision_ids": [
+      "ADR-4",
+      "ADR-6",
+      "ADR-7"
+    ]
+  },
+  {
+    "id": "RA-8-5.2",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-8-5.4"
+    ],
+    "risk_level": 1,
+    "description": "When a customer resubmits the order under high latency or transient network faults, the request or the events of the buy saga may be repeated by dapr. The gateway reaches the Order service through dapr service invocation, and the saga events travel through dapr pub/sub, where retry and redelivery are determined by dapr and the configured component. A redelivered order or validation event reaches Inventory, Payment and Invoice, and Payment captures money. If any of these consumers does not tolerate repeated delivery, or order creation has no deduplication, a duplicate order or a duplicate charge can result, violating the exactly-once requirement.",
+    "reasoning": "The outcome is decided mainly at the application level: order creation must be idempotent and the saga consumers must tolerate repeated events, and this holds with any communication mechanism. ADR-8 adds to the exposure because redelivery and retry behaviour is set at platform level, so the delivery guarantee cannot be read from the service documentation, and the sidecar adds latency and another place where a timeout or retry can repeat a call. ADR-7 acknowledges that consumers can receive an event more than once and have to tolerate redelivery, which constrains the impact. It states this as an obligation, however, and the documentation describes no idempotency key at order creation, no deduplication in Payment or Inventory, and no dapr delivery or retry settings. The impact is therefore not prevented by a documented measure. It is also not severe on its own: the contribution of ADR-8 is small, and idempotent consumers are standard practice. Since the requirement involves money and allows no duplicate charges, the number of duplicate orders, duplicate captures and redelivered events should be closely monitored.",
+    "mitigating_decision_ids": [
+      "ADR-7"
+    ]
+  }
+]

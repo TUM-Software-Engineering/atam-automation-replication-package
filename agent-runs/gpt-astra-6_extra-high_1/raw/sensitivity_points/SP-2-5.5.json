@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-5.5",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-5.5",
+  "impact": 0,
+  "reasoning": "Compared with the considered REST alternative, choosing GraphQL does not change who enforces stock limits or the atomicity of competing reservations. architecture/services/inventory.md and diagrams/services/inventoryDomainModel.hyl put ProductItems, their reservation status and their order association in Inventory; architecture/checkout.md makes reservation follow order/order/created and defines reservation success and failure events. These local transactions and event propagation remain necessary regardless of the gateway API. architecture/adr/2-use-graphql-api-gateway.md selects response fields and combines backend data, but a single composed response is not a cross-service snapshot or an atomic reservation, and the ADR does not define concurrency control or a freshness guarantee. diagrams/component.hyl distinguishes gateway/service calls from Order-to-Inventory events; it does not make the gateway the stock authority. Neither the selected GraphQL option nor the REST alternative supplies the no-oversell and thirty-second inventory-update outcomes in requirements/atam-scenarios.md (D2) and NFR-3.2. No differential integrity effect is foreseeable from ADR-2 itself; zero leaves the undocumented reservation-concurrency and delivery-time properties unresolved."
+}

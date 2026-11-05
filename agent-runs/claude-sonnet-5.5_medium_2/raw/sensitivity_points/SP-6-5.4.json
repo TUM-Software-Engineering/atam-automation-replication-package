@@ -1,0 +1,7 @@
+{
+	"id": "SP-6-5.4",
+	"decision_id": "ADR-6",
+	"scenario_id": "S-5.4",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternative of verifying referenced entities by a synchronous request to the owning service: ADR-6 only concerns how the existence of related entities (user, addresses, coupons, shipment methods, tax rates, product variant versions) is validated when a relation is created. Preventing duplicate orders and duplicate charges on a resubmitted payment depends on something else: how the Order service identifies a repeated submission, and how the consumers of order/order/created and the payment step tolerate redelivery (ADR-7 notes that consumers must tolerate redelivery; the corpus documents no idempotency key or deduplication mechanism, and that gap is independent of ADR-6). The only indirect effect is positive and small: with imported entities, order creation needs no synchronous calls to other services, which removes some latency and transient failure sources that could trigger the UI delay causing the retry. Checking against the owning service would add such a dependency, but that would only change how often the retry occurs, not whether a duplicate is prevented. A stale imported entity (the negative consequence of ADR-6) causes temporary inconsistency about validity of references, not duplicate orders or charges. Net effect on the exactly-one-order, no-duplicate-charge measure: no foreseeable impact."
+}

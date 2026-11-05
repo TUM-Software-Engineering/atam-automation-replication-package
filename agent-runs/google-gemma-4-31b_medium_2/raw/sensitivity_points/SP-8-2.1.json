@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-2.1",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-2.1",
+  "impact": -1,
+  "reasoning": "Compared with direct HTTP/gRPC calls, the Dapr sidecar adds an additional network hop for every inter-service request. Under peak load (5-10x normal), this cumulative latency can increase the response time and make it harder to meet the p95 target of 2s, although the individual overhead per hop is small and can be mitigated by efficient sidecar configuration."
+}

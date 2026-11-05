@@ -1,0 +1,7 @@
+{
+	"id": "SP-4-5.2",
+	"decision_id": "ADR-4",
+	"scenario_id": "S-5.2",
+	"impact": 2,
+	"reasoning": "Compared with the considered alternative of a shared database (the alternative that makes the largest difference in this scenario). The review service owns its own MongoDB (architecture/services/review.md) and has no schema or transaction coupling to the services on the browse, cart and checkout path. When the review service becomes unavailable during a high-load promotional event, its data store is also isolated, so the failure and the peak load on it cannot degrade the databases of catalog, shopping cart, order or inventory. With a shared database, review load or a review-related database problem could exhaust shared connections or resources or lock shared schema, so an outage of a non-critical context could spread to checkout and cause the request failures the scenario forbids. The per-service technology stack adds only a small, neutral effect on this scenario (more operational effort, but no effect on isolation). Actually rendering the page with reviews hidden also depends on other decisions (gateway behavior, frontend handling, Dapr invocation), so ADR-4 enables the failure isolation but does not by itself guarantee graceful degradation. Since the isolation is the structural precondition for the required response, the decision helps to achieve the scenario."
+}

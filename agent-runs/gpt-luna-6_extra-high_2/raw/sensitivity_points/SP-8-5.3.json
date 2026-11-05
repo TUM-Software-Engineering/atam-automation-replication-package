@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.3",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.3",
+  "impact": 0,
+  "reasoning": "Compared with direct calls or a service mesh, Dapr service invocation uses logical application IDs, but the ADR does not describe version routing, rollout control, or traffic shifting. It therefore has no foreseeable effect on halting a failed deployment and restoring the stable version."
+}

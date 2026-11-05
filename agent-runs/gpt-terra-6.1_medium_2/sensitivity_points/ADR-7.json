@@ -1,0 +1,86 @@
+[
+  {
+    "id": "SP-7-2.1",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-2.1",
+    "impact": 0,
+    "reasoning": "Compared with the considered orchestrated checkout saga, the decision on checkout coordination and retries has no documented role in product search, ranking, or facet calculation. There is no foreseeable effect on the search response-time and error targets in this scenario."
+  },
+  {
+    "id": "SP-7-2.2",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-2.2",
+    "impact": 0,
+    "reasoning": "Compared with the considered orchestrated saga, choreography changes coordination after an order is placed, but the scenario measures the cart update and a checkout-step confirmation without identifying that step as a saga outcome. The documentation does not establish an effect on the measured interaction latency."
+  },
+  {
+    "id": "SP-7-2.3",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-2.3",
+    "impact": -1,
+    "reasoning": "Compared with the considered dedicated orchestrator, choreography distributes the checkout process state and failure handling across events and services. This can make identifying the source of a sustained checkout regression harder because there is no central process state to inspect; distributed monitoring and tracing can mitigate the effect. The ADR does not establish that detection or mitigation will meet the stated deadlines."
+  },
+  {
+    "id": "SP-7-5.1",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-5.1",
+    "impact": 0,
+    "reasoning": "Compared with the considered orchestrated saga, choreography avoids a coordinator dependency for the checkout workflow, and indefinite retry can help a checkout step recover from a temporary outage. This scenario, however, specifically measures routing traffic to healthy application instances at customer-facing entry points; neither choice specifies instance routing or recovery, so no foreseeable effect on that measured response is established."
+  },
+  {
+    "id": "SP-7-5.2",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-5.2",
+    "impact": 0,
+    "reasoning": "Compared with the considered orchestrated checkout saga, this decision governs order fulfillment coordination and retry behavior, not the product-detail composition or handling a failed review service. The documentation establishes no foreseeable effect on hiding reviews while shopping and checkout continue."
+  },
+  {
+    "id": "SP-7-5.3",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-5.3",
+    "impact": 0,
+    "reasoning": "Compared with the considered orchestrated saga, choreography does not prescribe detecting a failed deployment, halting rollout, or shifting traffic to a stable version. The documentation does not establish a foreseeable effect on the scenario\u2019s rollout and rollback measures."
+  },
+  {
+    "id": "SP-7-5.4",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-5.4",
+    "impact": -1,
+    "reasoning": "Compared with the considered orchestrated saga, choreography distributes actions among event consumers, and ADR-7 explicitly notes that events can be redelivered and consumers must tolerate duplicates. This adds distributed deduplication work to achieving one valid order and no duplicate charge; idempotent handling can mitigate it. The decision does not document a complete duplicate-submit protection mechanism, and even an orchestrator would require duplicate-safe processing."
+  },
+  {
+    "id": "SP-7-5.5",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-5.5",
+    "impact": -1,
+    "reasoning": "Compared with the considered bounded retries, indefinitely retrying a checkout step can leave a transaction waiting during a persistent inventory dependency failure, without a guaranteed completion or failure time. This makes the 30-second committed-sales reflection target harder to ensure; the reservation step can still enforce stock limits and transient recovery may avoid failed orders. Retry classification, monitoring, and handling persistent failures could mitigate the delay, but the ADR provides no deadline."
+  },
+  {
+    "id": "SP-7-5.6",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-5.6",
+    "impact": -2,
+    "reasoning": "Compared with the considered bounded retries and failure on exhaustion, indefinite retries can leave an unanticipated persistent payment failure in progress indefinitely, and choreography leaves compensations distributed across participants. Final payment failure events can trigger inventory release, but the documented failure model does not establish complete rollback of every affected order and payment state; local commits are temporarily inconsistent while compensation propagates. Thus the decision makes the required eventual fully confirmed or fully rolled-back outcome harder to guarantee, particularly when an error is never classified as final."
+  },
+  {
+    "id": "SP-7-8.1",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-8.1",
+    "impact": -1,
+    "reasoning": "Compared with the considered bounded retries, indefinite retries against a saturated or unavailable checkout service can add load during a 10x surge and delay recovery of the affected journey. Choreography avoids a single coordinator dependency, but the ADR itself identifies retry load; backoff and other operational controls could mitigate it. No capacity or retry timing is documented to show the two-minute target will be met."
+  },
+  {
+    "id": "SP-7-8.2",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-8.2",
+    "impact": 0,
+    "reasoning": "Compared with the considered orchestrated saga, this decision does not define autoscaling thresholds, minimum instance counts, or scale-down policy. Its checkout event processing is not documented to cause a specific difference in the overnight utilization measure."
+  },
+  {
+    "id": "SP-7-8.3",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-8.3",
+    "impact": 0,
+    "reasoning": "Compared with the considered orchestrated checkout saga, ADR-7 concerns coordination of an order after placement. The scenario\u2019s hotspot is search while checkout is stable, and the decision does not determine search-service scaling boundaries or the time to scale them."
+  }
+]

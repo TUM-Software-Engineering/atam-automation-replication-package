@@ -1,0 +1,48 @@
+[
+  {
+    "id": "RA-8-2.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-8-2.1",
+      "SP-8-2.2"
+    ],
+    "risk_level": 1,
+    "description": "During peak search or cart and checkout traffic, inter-service requests that pass through a Dapr sidecar can consume enough of the response-time budget to push average or p95 latency beyond the specified targets.",
+    "reasoning": "The two negative sensitivity points cover search under 5–10x load and cart/checkout, with average targets of 500–800 ms or at most 1 s and p95 at most 2 s. ADR-2 provides a unified GraphQL API that can avoid some frontend request round trips, and ADR-4 permits services to scale independently. Neither removes the Dapr hop from service-to-service calls, and the architecture provides no latency budget or measured load result. The documented penalty is limited, so there is not enough evidence to say that the target is likely to fail; there is enough uncertainty under the specified traffic to require close monitoring.",
+    "mitigating_decision_ids": [
+      "ADR-2",
+      "ADR-4"
+    ]
+  },
+  {
+    "id": "RA-8-5.2",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-8-5.4",
+      "SP-8-5.5",
+      "SP-8-5.6"
+    ],
+    "risk_level": 1,
+    "description": "If checkout pub/sub messages are redelivered or delayed while the sidecar or event bus is impaired, order, payment, and inventory consumers can repeat or postpone effects. The checkout may then record a duplicate charge or order, reflect inventory later than 30 seconds, or remain temporarily in a partial state after payment failure.",
+    "reasoning": "The requirement is strict about one order and no duplicate charge, inventory within 30 seconds, and completed or rolled-back transactions. ADR-7 is a meaningful mitigation: it calls out duplicate delivery and requires consumers to tolerate redelivery, retries transient failures, and publishes failure events that trigger compensation. However, the architecture does not document how consumers enforce idempotency or bound event delivery and compensation time. ADR-7 therefore reduces but does not eliminate the risk, especially for the 30-second inventory target and while a communication failure persists. The design anticipates recovery, so a violation is not shown to be likely in ordinary operation, but the remaining risk warrants close monitoring.",
+    "mitigating_decision_ids": [
+      "ADR-7"
+    ]
+  },
+  {
+    "id": "RA-8-8.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-8.1",
+    "sensitivity_point_ids": [
+      "SP-8-8.1"
+    ],
+    "risk_level": 1,
+    "description": "During a sudden 10x traffic surge, every service instance requires an additional Dapr sidecar and inter-service calls pass through it; the extra resource use and call processing can delay scaling or keep core journeys above the p95 target for longer than two minutes.",
+    "reasoning": "ADR-4 supports independent scaling of service instances, which helps address a hot service without scaling unrelated services. It does not quantify the resource needs of the accompanying sidecars or the extra inter-service work, and the architecture documents no surge capacity or two-minute normalization result. The sidecar overhead is a limited penalty and independent scaling softens it, so a breach is not established; the remaining uncertainty under a 10x spike should be monitored.",
+    "mitigating_decision_ids": [
+      "ADR-4"
+    ]
+  }
+]

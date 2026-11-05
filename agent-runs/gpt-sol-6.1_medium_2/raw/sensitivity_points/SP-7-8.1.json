@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-8.1",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-8.1",
+  "impact": -2,
+  "reasoning": "Compared with the considered alternative of bounded retries with an explicit exhausted outcome, indefinite retries continue adding requests against an unavailable or saturated checkout participant during an unexpected tenfold surge. ADR-7 identifies this added load and gives no limit on retry duration; architecture/checkout.md retains intermediate work while retrying. Choreography removes a central coordinator capacity dependency, which supports scaling, but does not remove a saturated participant or the accumulating retry work. The resulting feedback between saturation and retries makes maintaining core journeys and normalizing performance within two minutes harder. No retry pacing, admission control or capacity evidence in the corpus establishes that this effect is contained."
+}

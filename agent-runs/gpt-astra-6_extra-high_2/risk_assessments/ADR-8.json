@@ -1,0 +1,34 @@
+[
+  {
+    "id": "RA-8-2.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-8-2.1",
+      "SP-8-2.2",
+      "SP-8-2.3"
+    ],
+    "risk_level": 1,
+    "description": "At five-to-tenfold search load, extra processing or queueing in the Dapr invocation path could push search beyond the 500-800 ms average or 2-second p95 target. The same intermediary work consumes part of the 1-second cart/checkout-step budget. After a checkout performance regression, separating service delay from sidecar or delivery-component behavior could also postpone identifying the bottleneck and starting mitigation beyond 15 minutes.",
+    "reasoning": "The residual assessment is some risk rather than a predicted violation. The gateway explicitly uses Dapr invocation, and architecture/component-diagram.md, diagrams/component.hyl and diagrams/componentInteraction.hyl place sidecars on the synchronous path, so the additional processing identified by SP-8-2.1 and SP-8-2.2 is concrete. However, no measured overhead demonstrates that normal-load cart operations exceed NFR-1.2; a negative relative impact alone is insufficient for that conclusion. The stronger concern is additional queueing under S-2.1's peak load, combined with SP-8-2.3's extra diagnostic boundary against the five-minute detection and 15-minute mitigation-start targets in requirements/atam-scenarios.md P3. Several documented decisions constrain the exposure. ADR-2 permits selected fields and fewer consecutive frontend requests, although it does not guarantee less backend resolver work. ADR-6 makes reference validation local, illustrated by the imported User and ProductVariant in architecture/services/shoppingcart.md and diagrams/services/shoppingcartDomainModel.hyl, reducing synchronous calls that would otherwise traverse Dapr. ADR-4 permits services to scale and deploy independently; ADR-8 itself assigns a sidecar per instance rather than imposing one system-wide proxy. Catalog keeps products and categories together (architecture/services/catalog.md and diagrams/services/catalogDomainModel.hyl), further limiting obligatory distributed work for search. These measures reduce demand or confine changes but establish neither peak sidecar headroom nor end-to-end timing. ADR-8's common communication API reduces implementation variety, yet component-controlled delivery still adds a distinct diagnostic responsibility. NFR-6.2, NFR-6.3 and NFR-6.6 and ADR-2's tracing-metadata context do not document an operating detection and diagnostic facility. The remaining workload-sensitive latency and diagnosis concerns justify level 1 and close observation of the specified targets. Level 2 would be unsupported without capacity, timing or incident evidence. The assessment does not put Redis on the synchronous path or assume a checkout-step API waits for the complete event-based saga in architecture/checkout.md.",
+    "mitigating_decision_ids": [
+      "ADR-2",
+      "ADR-4",
+      "ADR-6"
+    ]
+  },
+  {
+    "id": "RA-8-5.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-5.1",
+    "sensitivity_point_ids": [
+      "SP-8-5.3"
+    ],
+    "risk_level": 1,
+    "description": "When a release raises the error rate during business hours, detecting and attributing failures across application and Dapr communication boundaries could take longer than five minutes, prolonging traffic to the faulty version beyond the ten-minute recovery window. ADR-8 places a separately configured operational dependency on the request path without documenting the error-rate visibility or version-selection behavior needed for this response.",
+    "reasoning": "S-5.3 and requirements/atam-scenarios.md A3 require detection within five minutes, rollback or traffic shift within ten minutes, and no prolonged outage; NFR-6.5 requires deployments without downtime or customer impact. SP-8-5.3 identifies a relative disadvantage against ADR-8's considered service-mesh option, which explicitly includes synchronous telemetry. The selected Dapr design documents logical addressing, invocation and pub/sub, but no equivalent deployed error-rate monitoring or release controls. architecture/services/gateway.md and diagrams/componentInteraction.hyl confirm that diagnosing entry-path errors involves the communication platform as well as the target application. ADR-4 softens the impact because services and their databases can be deployed independently, limiting the need for a system-wide coordinated change. ADR-8's logical application IDs also decouple callers from replacement instance addresses, and its unified API limits communication-platform variety. Neither mechanism detects an unhealthy release, discriminates its version, or specifies the traffic shift. The event-based checkout described in architecture/checkout.md also lies partly beyond synchronous request telemetry, so even the considered mesh alternative would not itself guarantee recovery. ADR-2 mentions tracing metadata as gateway context, while the NFRs request metrics and tracing, but these are not evidence of implemented alerts, rollout gates or rollback timing. ADR-6's local reference checks and ADR-7's transient retries do not establish the required release detection or traffic-selection behavior. The documented mitigations therefore constrain exposure without eliminating the residual concern. Level 1 fits the need to closely monitor this operational outcome; level 2 would incorrectly imply that Dapr inherently lacks telemetry or that every faulty deployment necessarily exceeds the target. This assessment does not infer such limitations, a simultaneous platform outage, or an existing rollback facility.",
+    "mitigating_decision_ids": [
+      "ADR-4"
+    ]
+  }
+]

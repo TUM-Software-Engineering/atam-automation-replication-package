@@ -1,0 +1,7 @@
+{
+	"id": "SP-4-5.4",
+	"decision_id": "ADR-4",
+	"scenario_id": "S-5.4",
+	"impact": 0,
+	"reasoning": "Compared with the alternative of a shared database: the decision to have per-service databases doesn't directly enable or disable the implementation of idempotency. The checkout service can still use a strongly consistent relational database in both architectural options to prevent duplicate orders. While per-service databases avoid general resource contention, they do not fundamentally change the approach to solving this specific data integrity issue."
+}

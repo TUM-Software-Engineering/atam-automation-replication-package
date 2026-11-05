@@ -1,0 +1,26 @@
+[
+  {
+    "id": "RA-2-2.1",
+    "decision_id": "ADR-2",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-2-2.3"
+    ],
+    "risk_level": 1,
+    "description": "A checkout latency regression may persist long enough to degrade customer response times if the team cannot promptly isolate a slow downstream operation within a client-selected GraphQL query composed across services.",
+    "reasoning": "Varying query shapes and gateway composition can complicate attribution within the scenario’s five-minute detection and fifteen-minute mitigation windows. The gateway provides a common entry point, but the documentation does not establish operation-aware instrumentation or demonstrated detection and diagnosis times. No evaluated decision documents a measure that resolves this attribution issue; the impact warrants monitoring, though the documentation does not establish that a violation is likely.",
+    "mitigating_decision_ids": []
+  },
+  {
+    "id": "RA-2-5.1",
+    "decision_id": "ADR-2",
+    "refinement_id": "RF-5.1",
+    "sensitivity_point_ids": [
+      "SP-2-5.2"
+    ],
+    "risk_level": 1,
+    "description": "During a review-service outage, a product detail request combining reviews and product data could fail as a whole instead of showing the rest of the page, undermining graceful degradation during peak shopping.",
+    "reasoning": "GraphQL supports partial results, but error propagation depends on the schema, resolver behavior, and client handling; the architecture does not specify these details or prove that a review failure is isolated. The requirement rules out a complete request failure caused by this non-critical service. No evaluated decision documents a measure that ensures the needed isolation, so the behavior needs close verification rather than being treated as assured.",
+    "mitigating_decision_ids": []
+  }
+]

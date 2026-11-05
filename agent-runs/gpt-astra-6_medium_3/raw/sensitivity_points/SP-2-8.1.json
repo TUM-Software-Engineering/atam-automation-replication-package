@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-8.1",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-8.1",
+  "impact": -1,
+  "reasoning": "Compared with REST, whose browser caching is explicitly an advantage, GraphQL client-defined aggregation places more variable work behind the unified gateway (architecture/adr/2-use-graphql-api-gateway.md; architecture/services/gateway.md). Reduced overfetching and round trips help, but absent documented query-cost controls and caching, variable aggregate work complicates capacity management during an unexpected tenfold surge. This is a mitigable capacity concern rather than evidence of measured failure: bounded queries and suitable caching can address it, and no scaling timing is established."
+}

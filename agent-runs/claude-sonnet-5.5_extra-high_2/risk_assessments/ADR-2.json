@@ -1,0 +1,48 @@
+[
+	{
+		"id": "RA-2-2.1",
+		"decision_id": "ADR-2",
+		"refinement_id": "RF-2.1",
+		"sensitivity_point_ids": [
+			"SP-2-2.3"
+		],
+		"risk_level": 0,
+		"description": "After a release, a sustained increase in checkout latency may be detected later than the 5-minute target, or be harder to attribute to the responsible service, because every customer-facing operation (search, browsing, cart, checkout) reaches the backend through the single GraphQL endpoint of the gateway. Latency series taken at the gateway without a split per operation are dominated by the far more frequent browse and search queries, so a checkout-specific regression is diluted in the aggregate. Because clients define the shape of each query and one request can fan out to several services, a slow request does not by itself point to the service that caused it.",
+		"reasoning": "The impact concerns only how well latency can be separated by operation for detection and first attribution; it does not make the customer-facing operations slower. The gateway already attaches tracing metadata to requests (ADR-2 context), and NFR-6.2, NFR-6.3 and NFR-6.6 require per-operation metrics, distributed tracing and automatic detection of slow responses, so recording latency per GraphQL operation and resolver at the gateway is a configuration task that is easy to mitigate in the implementation. A checkout interaction is also one gateway request and one trace instead of several consecutive requests (ADR-2 consequences), which keeps the trace of a slow checkout easy to follow. Service-owned deployment (ADR-4) lets each service be released and rolled back on its own, so after detection only a small set of changed components has to be examined and the 15-minute mitigation window is not threatened by the API style. The architecture documentation is silent on the monitoring and alerting tooling, so nothing documented guarantees the per-operation metrics, but the negative effect is too small and too easy to address in the implementation to threaten the detection and mitigation targets.",
+		"mitigating_decision_ids": [
+			"ADR-4"
+		]
+	},
+	{
+		"id": "RA-2-5.1",
+		"decision_id": "ADR-2",
+		"refinement_id": "RF-5.1",
+		"sensitivity_point_ids": [
+			"SP-2-5.2",
+			"SP-2-5.3"
+		],
+		"risk_level": 1,
+		"description": "Two things can go wrong for the availability requirement. First, when the Review service is unavailable during a high-load promotion, the product detail request fails entirely or slows down, instead of showing the page without reviews, because the unified API resolves the product data and its reviews in one GraphQL operation at the gateway. This happens if the review fields are not nullable in the composed schema, if the frontend does not handle partial data-plus-errors responses, or if a hung review call is not cut off by a timeout. The product detail page is then lost although only a non-critical service failed. Second, after a rollout with an elevated error rate, detection and rollback can take longer than the 5 and 10 minute targets, because GraphQL reports many failures inside the response body of a single endpoint rather than as HTTP errors per route, and because a rolled-back service version has to fit the composed schema that the frontend queries are generated against, since a missing field fails a whole operation instead of one call.",
+		"reasoning": "The decision deliberately couples data of several services into one request, so a non-critical service becomes part of the product detail query, and graceful degradation (NFR-2.4) depends on schema and gateway behaviour that the documentation does not describe. The documented typical schema pattern of ADR-5 declares connection fields as non-null, which, unless review fields are explicitly made nullable, would propagate a review failure to the parent object. The documentation also contains no timeout, caching or fallback rule for the gateway, and the browser caching that ADR-2 names as an advantage of REST is given up. For deployments, the rollout and rollback mechanism and the gateway metrics are undocumented, so no measure demonstrably meets the detection and rollback targets. The effect is limited, though: browse, cart and checkout operations never touch the Review service, so the overall outage the requirement prohibits does not follow. Service-owned databases and independent deployment (ADR-4) isolate a Review failure to that service and allow a single service version to be rolled back, and the import of entities through events (ADR-6) means no other service calls Review or depends on it synchronously, so the failure cannot cascade inside the backend. Nullable review fields, a separate reviews query and GraphQL-aware error metrics are ordinary measures within the chosen option. Since none of these measures is documented, the availability of the product detail page during a review outage and the error-rate detection after a rollout should be closely monitored, but a violation is not likely.",
+		"mitigating_decision_ids": [
+			"ADR-4",
+			"ADR-6"
+		]
+	},
+	{
+		"id": "RA-2-8.1",
+		"decision_id": "ADR-2",
+		"refinement_id": "RF-8.1",
+		"sensitivity_point_ids": [
+			"SP-2-8.1",
+			"SP-2-8.3"
+		],
+		"risk_level": 1,
+		"description": "During a flash sale with 10x concurrent users, or a 3x surge in search traffic, the gateway can become the bottleneck for all customer-facing journeys. It has to parse, validate, plan, fan out and merge every client-defined GraphQL query on top of authentication, and clients decide how much work a request causes, so the load per request is harder to predict. All journeys share the one endpoint, so a replica pool sized for the search surge also serves checkout, and it cannot be split along the search/checkout boundary by routing. The gateway has to scale up with the total traffic, which works against the goal of scaling only the affected services, and until it has scaled, a search surge is also visible to checkout. A search query that selects data owned by other services can additionally spread the surge to services that are not hotspots. Public read traffic also gets no standard HTTP caching to relieve the gateway. As a result, the p95 of 2-3s and the 2-minute normalization can be missed.",
+		"reasoning": "The gateway is the one component on the critical path of every request (ADR-2 context, ADR-9), and ADR-2 raises its per-request cost compared with a thin routing gateway, while the documentation names no query cost limit, rate limit, response cache or replication and autoscaling rule for it. ADR-9 also adds token verification to the same component, and ADR-8 puts a dapr sidecar on every hop from the gateway to the services, so the shared entry point carries much of the 10x load. Several effects soften this: service-owned deployment and scaling (ADR-4) let the services behind the gateway, such as the catalog service, scale independently of Order and Payment, so a search surge does not require scaling unrelated domain services. The import of related entities (ADR-6, catalog.md) lets search data come mostly from the catalog service's own copies, which limits the fan-out of a query to other services. A single GraphQL request also replaces several consecutive requests and lets clients fetch only the fields they need (ADR-2 consequences), which reduces the request count and payload at the edge. A gateway is required whichever API technology is chosen, so its scaling with total traffic is not caused by GraphQL alone. The remaining effect is a moderate extra cost at one shared component, and the documentation does not show that the gateway scales out fast enough, so gateway capacity and latency under load should be closely monitored. It is not likely to violate the requirement, as the gateway can in principle be replicated horizontally like the other components (NFR-5.1).",
+		"mitigating_decision_ids": [
+			"ADR-4",
+			"ADR-6"
+		]
+	}
+]

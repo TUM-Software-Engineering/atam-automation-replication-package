@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-8.1",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-8.1",
+  "impact": -1,
+  "reasoning": "Compared with bounded retries, indefinite retries against an unavailable or saturated checkout participant add load precisely while the system must absorb a tenfold surge; ADR-7 expressly acknowledges this consequence (architecture/adr/7-saga-and-retry-policy.md). Choreography avoids a central coordinator bottleneck, but the short two-minute normalization target remains vulnerable to persistent retry work in the linear saga (architecture/checkout.md). Backoff, admission control and capacity limits could feasibly mitigate the effect, but their configuration is undocumented."
+}

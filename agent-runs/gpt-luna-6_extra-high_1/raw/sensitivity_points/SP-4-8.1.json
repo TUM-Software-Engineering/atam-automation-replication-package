@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-8.1",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-8.1",
+  "impact": 1,
+  "reasoning": "Compared with a shared database, per-service databases and the explicit goal of independent service scaling let capacity be added where a journey is under pressure without coordinating every service. This supports the surge response, but the ADR does not specify autoscaling, provisioning speed, or redundancy, so it cannot ensure normalization within two minutes."
+}

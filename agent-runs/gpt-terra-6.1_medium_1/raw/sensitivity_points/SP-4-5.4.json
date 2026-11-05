@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.4",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.4",
+  "impact": -1,
+  "reasoning": "Compared with a shared database, separate databases cannot use a transaction spanning order and payment contexts, making exactly-once order and charge coordination harder. Idempotent operations and coordination can mitigate this; the decision does not itself establish them (architecture/adr/4-service-autonomy.md; architecture/checkout.md)."
+}

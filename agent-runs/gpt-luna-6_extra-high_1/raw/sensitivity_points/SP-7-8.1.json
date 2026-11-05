@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-8.1",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-8.1",
+  "impact": -1,
+  "reasoning": "Compared with orchestration and bounded retries, choreography avoids a central coordinator bottleneck and synchronous calls, but ADR-7 says retries against an unavailable or saturated service add load and are retried indefinitely. During a 10x surge, that retry load can worsen saturation and threaten core-journey availability; the effect is mitigated if services remain available."
+}

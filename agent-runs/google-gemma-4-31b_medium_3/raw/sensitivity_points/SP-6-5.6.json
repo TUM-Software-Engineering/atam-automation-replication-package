@@ -1,0 +1,7 @@
+{
+	"id": "SP-6-5.6",
+	"decision_id": "ADR-6",
+	"scenario_id": "S-5.6",
+	"impact": 0,
+	"reasoning": "The decision in ADR-6 concerns whether to verify the validity of related entities via asynchronous imports or synchronous requests. Scenario S-5.6 focuses on the system's ability to recover from a partial failure when payment confirmation fails after an order workflow has started. The mechanism for ensuring no partial order state (such as the compensating transactions managed by the Sagas described in ADR-7) operates independently of how the initial referential integrity checks were performed. Consequently, compared with the alternative of sending a synchronous request to the owning service, the chosen asynchronous import approach in ADR-6 has no foreseeable impact on the ability to achieve the goals of scenario S-5.6."
+}

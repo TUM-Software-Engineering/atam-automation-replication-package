@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-2.3",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-2.3",
+  "impact": -1,
+  "reasoning": "Compared with orchestration, choreography leaves the checkout process state distributed across events and services, so locating a latency bottleneck after a release requires following the event-driven flow rather than inspecting one process state. That can make the required diagnosis and mitigation slower, although request tracing is a stated system requirement."
+}

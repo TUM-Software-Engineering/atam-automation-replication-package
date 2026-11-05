@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-2.3",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-2.3",
+  "impact": -1,
+  "reasoning": "Compared with the considered REST gateway, GraphQL combines client-selected data from multiple backend services in a unified API. Varying query shapes and composition can make it harder to identify which checkout operation or downstream call caused a latency regression within the five-minute detection and fifteen-minute mitigation windows; ADR-2 describes REST as easier for operations. The common gateway can still provide a single place to observe requests, and operation-aware metrics and distributed traces could mitigate the diagnostic difficulty. The documentation does not establish that such instrumentation or the target timings are achieved."
+}

@@ -1,0 +1,7 @@
+{
+	"id": "SP-8-5.5",
+	"decision_id": "ADR-8",
+	"scenario_id": "S-5.5",
+	"impact": 0,
+	"reasoning": "The use of Dapr for communication does not directly affect how the system enforces stock limits or handles concurrent purchases (S-5.5). These are concerns of the inventory and order services' internal logic and their interaction with the database."
+}

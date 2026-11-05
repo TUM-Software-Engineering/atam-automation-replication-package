@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-2.1",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-2.1",
+  "impact": 0,
+  "reasoning": "Compared with the considered orchestration alternative, checkout choreography changes order processing rather than product search and facet computation. The buy chain in architecture/checkout.md begins when an order is placed; Catalog search is not a saga step. Neither choreography nor orchestration specifies a search execution strategy. Shared-resource contention is possible in general but is not characterized here, so ADR-7 has no foreseeable attributable effect on the peak-search measures of requirements/atam-scenarios.md P1."
+}

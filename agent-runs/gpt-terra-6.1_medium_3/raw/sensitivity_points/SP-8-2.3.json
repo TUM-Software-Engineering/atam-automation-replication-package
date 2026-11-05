@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-2.3",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-2.3",
+  "impact": -1,
+  "reasoning": "Compared with direct HTTP or gRPC and per-language broker clients, a sidecar per instance adds a layer that could be the source of checkout latency and must be investigated. The decision does not document telemetry or automated diagnosis, so the effect is operationally manageable (architecture/adr/8-use-dapr.md)."
+}

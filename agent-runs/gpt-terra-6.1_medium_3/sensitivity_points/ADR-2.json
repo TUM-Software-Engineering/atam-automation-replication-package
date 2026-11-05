@@ -1,0 +1,86 @@
+[
+  {
+    "id": "SP-2-2.1",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-2.1",
+    "impact": 1,
+    "reasoning": "Compared with REST, GraphQL lets the client request only needed fields and combine data, potentially reducing payload and round trips in search results. Search execution and capacity still dominate peak latency, and the documentation does not establish that the target is met."
+  },
+  {
+    "id": "SP-2-2.2",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-2.2",
+    "impact": 1,
+    "reasoning": "Compared with REST, GraphQL can combine required data in one client request and avoid overfetching, which may reduce interaction latency. Gateway resolution and checkout services still determine whether the timing target is met."
+  },
+  {
+    "id": "SP-2-2.3",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-2.3",
+    "impact": 0,
+    "reasoning": "Compared with REST, the choice of GraphQL does not itself specify latency monitoring, tracing analysis, rollback, or mitigation. The gateway is required for tracing under either choice; no difference in detection or response time is established."
+  },
+  {
+    "id": "SP-2-5.1",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-5.1",
+    "impact": 0,
+    "reasoning": "Compared with REST at the gateway, GraphQL does not specify instance replication, health checks, routing, or recovery. Both alternatives use an API gateway; the protocol choice does not establish the outage response."
+  },
+  {
+    "id": "SP-2-5.2",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-5.2",
+    "impact": -1,
+    "reasoning": "Compared with REST, combining product and review data in a GraphQL request can couple page composition to a failing review resolver. Partial errors and independent fields can make graceful degradation feasible, but the documents do not establish the necessary schema and error handling."
+  },
+  {
+    "id": "SP-2-5.3",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-5.3",
+    "impact": 0,
+    "reasoning": "Compared with REST, GraphQL does not prescribe rollout monitoring, traffic shifting or rollback. The gateway is present under either alternative, so the choice alone does not determine recovery from a failed deployment."
+  },
+  {
+    "id": "SP-2-5.4",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-5.4",
+    "impact": 0,
+    "reasoning": "Compared with REST, GraphQL does not establish payment submission deduplication or transaction identity. Those guarantees depend on order and payment handling, not the selected gateway API technology."
+  },
+  {
+    "id": "SP-2-5.5",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-5.5",
+    "impact": 0,
+    "reasoning": "Compared with REST, GraphQL does not define inventory reservation atomicity or stock synchronization. The inventory and checkout services determine whether concurrent purchases oversell."
+  },
+  {
+    "id": "SP-2-5.6",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-5.6",
+    "impact": 0,
+    "reasoning": "Compared with REST, GraphQL does not control the event-based checkout saga or its compensations. The gateway protocol does not establish the final state after payment failure."
+  },
+  {
+    "id": "SP-2-8.1",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-8.1",
+    "impact": -1,
+    "reasoning": "Compared with REST, GraphQL's reduced overfetching and combined requests may reduce traffic, but REST offers better browser caching as documented in ADR-2. Under a 10x browse surge weaker caching can increase gateway and backend work; caching and scaling could mitigate it, but no capacity evidence establishes the net result."
+  },
+  {
+    "id": "SP-2-8.2",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-8.2",
+    "impact": 0,
+    "reasoning": "Compared with REST, GraphQL does not prescribe autoscaling or the thresholds and minimum instances needed to scale down. Its different request behavior alone does not establish the stated overnight utilization outcome."
+  },
+  {
+    "id": "SP-2-8.3",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-8.3",
+    "impact": 0,
+    "reasoning": "Compared with REST, the GraphQL gateway still routes to separate backend services; API technology alone does not define service scaling boundaries or scaling policies. The ability to scale search independently is not established by this choice."
+  }
+]

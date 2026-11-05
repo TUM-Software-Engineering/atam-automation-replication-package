@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.1",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.1",
+  "impact": 0,
+  "reasoning": "Compared with direct HTTP or gRPC plus broker libraries, Dapr resolves services by application ID, but the ADR does not specify how calls are routed after an application instance fails or how quickly healthy instances receive traffic. Sidecar availability is an additional dependency, but the stimulus is failure of an application instance, and no difference in this scenario's recovery is established (architecture/adr/8-use-dapr.md)."
+}

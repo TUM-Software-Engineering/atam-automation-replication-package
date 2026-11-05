@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-8.2",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-8.2",
+  "impact": 1,
+  "reasoning": "Compared with shared persistence, per-service ownership enables reducing each service and associated resources according to its own overnight demand rather than a common database workload (architecture/adr/4-service-autonomy.md; diagrams/componentInteraction.hyl). This is a small enabling benefit: application replicas could also scale down with shared persistence, and heterogeneous stacks add operational effort. The decision specifies no utilization controller or replica minimum, so the thirty-minute threshold is not demonstrated."
+}

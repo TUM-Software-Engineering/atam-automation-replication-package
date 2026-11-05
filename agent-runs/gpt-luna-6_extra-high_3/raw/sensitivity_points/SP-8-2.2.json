@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-2.2",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-2.2",
+  "impact": -1,
+  "reasoning": "Compared with direct HTTP or gRPC plus broker clients, Dapr adds service-invocation sidecars and pub/sub infrastructure to the checkout communication path. That extra path can add latency to a one-second interaction, though capacity tuning can mitigate the effect."
+}

@@ -1,0 +1,7 @@
+{
+	"id": "SP-2-8.2",
+	"decision_id": "ADR-2",
+	"scenario_id": "S-8.2",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternative REST, which makes the largest difference in this scenario because the ADR credits REST with good browser caching: under either option an API gateway exists as the single entry point, and the scale-down response in this scenario is achieved by horizontally scaling independently deployable services (NFR-5.2/5.3, enabled by ADR-4), a mechanism orthogonal to the gateway's API technology. The REST alternative's HTTP/browser caching could absorb a small share of off-peak load outside the backend, slightly easing the reduction of the nighttime capacity floor; conversely, the chosen GraphQL approach reduces overfetching and solves the N+1 fan-out, lowering per-request load on backend services during off-peak hours. These second-order effects on the load floor are small, pull in opposite directions, and neither affects whether the autoscaler sheds idle instances within the scenario's measure (no service with more than 2 instances below 10% load for more than 30 minutes), which is dominated by the service-autonomy decision and the autoscaling platform rather than by the gateway protocol. Hence no foreseeable impact on the scalability quality attribute in this scenario."
+}

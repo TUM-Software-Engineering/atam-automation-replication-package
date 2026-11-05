@@ -1,0 +1,16 @@
+---
+title: Returning an ordered item
+---
+flowchart LR
+    subgraph Initiate return
+        direction LR
+        C["Go to \nmy orders"]
+        D["Go to \norder in question"]
+        E["Select items \nto return"]
+        F["Create \nreturn request"]
+        G["Wait for \nconfirmation"]
+        H["Check \nreturn instructions"]
+        I["Print \nshipping label"]
+        J["Receive \nrefund"]
+    end
+    C --> D --> E --> F --> G --> H --> I --> J

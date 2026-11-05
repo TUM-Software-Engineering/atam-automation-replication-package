@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-2.1",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-2.1",
+  "impact": 1,
+  "reasoning": "Compared with the considered REST alternative, GraphQL lets the client request just the product, variant and category fields needed by a filtered search and combine data without consecutive client requests (architecture/adr/2-use-graphql-api-gateway.md). Catalog owns these related entities (architecture/services/catalog.md; diagrams/services/catalogDomainModel.hyl), so the benefit is mainly response shaping rather than removal of many service calls. REST has the documented advantage of easier browser caching; actual cacheability, query execution and resolver batching are unspecified. The net expected benefit is small, and neither ranked search/facet implementation nor evidence for the 500-800ms and p95 targets is documented."
+}

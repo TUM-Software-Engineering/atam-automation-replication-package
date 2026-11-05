@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-5.2",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-5.2",
+  "impact": 0,
+  "reasoning": "Compared with the considered alternative of synchronously validating foreign entities at their owners, importing those entities does not remove a documented dependency of critical shopping operations on Review. architecture/services/review.md and diagrams/services/reviewDomainModel.hyl show Review consuming User and Catalog entities, rather than cart, checkout or Catalog importing Review entities to create their relations. This direction is also shown in diagrams/component.hyl. A failed Review service therefore is not an owner needed by the documented cart/order reference checks under either option. Product-detail composition still needs an explicit response to a failed review fetch, as NFR-2.4 requires; ADR-6 does not choose that gateway/frontend fallback. It has no foreseeable net effect on hiding reviews while the rest of shopping remains operational."
+}

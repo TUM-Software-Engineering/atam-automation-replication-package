@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-8.3",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-8.3",
+  "impact": 1,
+  "reasoning": "Compared with a central orchestrator, the chosen choreography avoids a shared coordinator dependency and lets participating services react to events independently, which modestly supports scaling only the affected service. The ADR does not define autoscaling or resource placement, so the effect is small."
+}

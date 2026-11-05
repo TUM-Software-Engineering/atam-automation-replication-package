@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-2.1",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-2.1",
+  "impact": 2,
+  "reasoning": "Compared with a shared database, service-owned persistence lets catalog capacity and its persistence model be tuned independently under search traffic. This helps meet the target, although the precise search implementation and scaling behavior are unspecified."
+}

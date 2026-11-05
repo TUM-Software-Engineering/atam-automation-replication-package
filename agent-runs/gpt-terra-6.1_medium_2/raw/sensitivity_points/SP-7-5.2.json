@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.2",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.2",
+  "impact": 0,
+  "reasoning": "Compared with the considered orchestrated checkout saga, this decision governs order fulfillment coordination and retry behavior, not the product-detail composition or handling a failed review service. The documentation establishes no foreseeable effect on hiding reviews while shopping and checkout continue."
+}

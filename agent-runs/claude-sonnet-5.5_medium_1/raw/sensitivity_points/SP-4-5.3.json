@@ -1,0 +1,7 @@
+{
+	"id": "SP-4-5.3",
+	"decision_id": "ADR-4",
+	"scenario_id": "S-5.3",
+	"impact": 1,
+	"reasoning": "Compared with the considered alternative of a shared database (the alternative that makes the largest difference here): with service-owned databases a faulty release is confined to one service and its own schema, so halting the rollout and shifting traffic back to the stable version does not require coordinating with other services or reverting a schema that others depend on (ADR-4: services are deployable and migrated without coordination and are not blocked by another's schema migration). With a shared database, a new version that changes the schema couples all services, which makes a rollback within 10 minutes harder and widens the blast radius. This supports the 'no prolonged outage' and rollback measures, but the effect is small and likely superseded by other decisions: the detection within 5 minutes and the actual traffic shifting depend on release tooling (e.g. gradual rollouts or blue-green, NFR-6.5, NFR-6.6), which the ADR does not define. The per-service technology stacks (versus the second alternative, one prescribed stack) have a mildly negative effect, since the build, deployment and rollback tooling and the monitoring for error-rate detection must be provided once per stack (ADR-4: multiplied build, upgrade and operations effort), which is feasible to mitigate with uniform container-based deployment. Net effect: small positive."
+}

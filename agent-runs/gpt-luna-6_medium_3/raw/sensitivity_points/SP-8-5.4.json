@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.4",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.4",
+  "impact": 0,
+  "reasoning": "Compared with direct HTTP/gRPC plus broker libraries, Dapr transport does not itself establish idempotency or exactly-once order/payment behavior. The ADR does not describe duplicate submission handling, so no foreseeable net impact on this integrity scenario."
+}

@@ -1,0 +1,17 @@
+[
+  {
+    "id": "RA-2-5.1",
+    "decision_id": "ADR-2",
+    "refinement_id": "RF-5.1",
+    "sensitivity_point_ids": [
+      "SP-2-5.2"
+    ],
+    "risk_level": 1,
+    "description": "During a promotional peak when Review is unavailable, a product-detail request combining catalog data and reviews through the unified GraphQL API could become unusable if the review failure propagates through the composed response or causes the frontend to discard otherwise usable product data. Product browsing would then fail because of a non-critical service outage, contrary to S-5.2 and NFR-2.4, even while the underlying shopping services remain available.",
+    "reasoning": "RF-5.1 specifically requires no complete request failure caused by a non-critical service outage; requirements/atam-scenarios.md A2 requires browsing, cart and checkout to remain operational, and requirements/domain-requirements.md FR-2.13 puts reviews on the product-detail page. SP-2-5.2 identifies a conditional request-composition concern introduced by ADR-2, not an established outage or a mandatory dependency of every request. ADR-4 softens the impact by keeping Review, Catalog and ShoppingCart in separate services with their own databases. Their documented responsibilities and diagrams/services/reviewDomainModel.hyl, diagrams/services/catalogDomainModel.hyl and diagrams/services/shoppingcartDomainModel.hyl do not establish a live Review dependency for cart operations. ADR-7 and architecture/checkout.md further constrain the exposure: the buy saga contains no Review participant, so a Review outage does not itself block the documented checkout chain. These boundaries are consistent with diagrams/component.hyl; diagrams/componentInteraction.hyl shows the separate request and event paths. However, backend independence does not by itself preserve a composed product response. architecture/services/gateway.md describes GraphQL Mesh routing, and architecture/services/frontend.md describes the GraphQL client, but neither defines the product-detail operation, partial-response behavior or review-failure presentation. ADR-2 allows client-selected data, yet no documented choice shows that the affected page continues when requested review data fails. ADR-6's imported entity checks and ADR-8's communication abstraction do not supply that presentation guarantee. Residual risk is therefore 1: the consequence directly threatens the specified graceful-degradation outcome and merits close attention, while level 2 would overstate the evidence because neither full-response failure nor an inseparable Review dependency is documented. The assessment does not infer an implemented fallback or claim that all browsing, cart and checkout requests fail.",
+    "mitigating_decision_ids": [
+      "ADR-4",
+      "ADR-7"
+    ]
+  }
+]

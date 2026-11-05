@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-8.2",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-8.2",
+  "impact": 0,
+  "reasoning": "Compared with direct HTTP or gRPC calls plus per-language broker clients, Dapr adds a sidecar to each service instance, which consumes some resources. The ADR describes the sidecar as per-instance, so it scales with the service rather than requiring an extra instance for every unrelated service. It documents no mechanism that prevents scaling down or achieving the stated load threshold, so the effect on this scenario is not foreseeable."
+}

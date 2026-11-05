@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-8.1",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-8.1",
+  "impact": 2,
+  "reasoning": "Compared with a shared database, service-owned stores and stacks support independent deployment and scaling of service contexts, allowing capacity to be directed toward components under surge load. They do not establish autoscaling speed or prove that the two-minute target and service-level performance will be met."
+}

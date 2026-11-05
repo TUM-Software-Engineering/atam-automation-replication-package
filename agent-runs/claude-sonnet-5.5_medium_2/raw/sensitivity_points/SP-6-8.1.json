@@ -1,0 +1,7 @@
+{
+	"id": "SP-6-8.1",
+	"decision_id": "ADR-6",
+	"scenario_id": "S-8.1",
+	"impact": 1,
+	"reasoning": "Compared with the considered alternative of sending a synchronous request to the owning service to verify each referenced entity: with the chosen import of related entities via dapr creation events, creating a relation (e.g. adding an item to a cart or placing an order) is validated against a local copy. Under a 10x surge, the load of relation-creating journeys therefore does not propagate one-to-one to the owning services (e.g. Catalog), no synchronous call chain forms between services, and each service can be scaled on its own, as ADR-4 demands. This supports keeping core journeys available and p95 within 2-3s. The effect is small and likely superseded by other decisions: the scenario outcome is dominated by the capacity scaling mechanism of the deployment, the gateway, and the Dapr/Redis event bus (ADR-2, ADR-8), none of which this ADR determines. There are minor negative effects: every importing service stores copies and must process creation events, and delayed events can cause temporary inconsistencies (stated in the ADR), but event volume depends on entity creation, not on user traffic, so a traffic surge does not amplify it. The ADR also notes exceptions where the approach is not applicable, which would reintroduce synchronous calls in those paths. Net effect: small positive."
+}

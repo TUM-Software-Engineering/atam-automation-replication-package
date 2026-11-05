@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-8.2",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-8.2",
+  "impact": 0,
+  "reasoning": "Compared with the considered alternative of direct HTTP or gRPC calls plus a broker client library per language (the service mesh option is similar for this scenario): the scenario measure is that no service with more than 2 active instances keeps less than 10% load for more than 30 minutes. The Dapr sidecar is one extra container per service instance, so its overhead scales with the instance count and does not prevent instances from being removed when traffic drops to 10%. The ADR's negative consequences (sidecar on the request path, shared dependency on the sidecar and event bus) concern availability and latency, not the ability to scale down, and the ADR's positive consequences (one communication API, service discovery by application id) do not change the scale-down behaviour either. The corpus is silent on the autoscaling mechanism, the load metric, and whether a sidecar's baseline resource use would distort the per-instance load figure, so a larger effect cannot be established from the documentation. NFR-5.2 and SC2 (atam-scenarios.md) are not addressed by any decision in the corpus beyond general service autonomy in ADR-4, which is not part of this analysis."
+}

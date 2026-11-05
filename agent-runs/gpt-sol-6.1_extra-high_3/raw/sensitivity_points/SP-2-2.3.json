@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-2.3",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-2.3",
+  "impact": 0,
+  "reasoning": "Compared with the considered REST alternative, no foreseeable change in the five-minute regression-detection and fifteen-minute mitigation targets follows from choosing GraphQL. ADR-2 motivates providing a gateway partly by the need for tracing metadata, but a gateway would also be present with REST or gRPC Web. architecture/services/gateway.md documents GraphQL Mesh routing through Dapr; it does not document per-operation latency metrics, alert thresholds, tracing coverage or rollback control. The existence of a unified schema and GraphiQL is not evidence of production regression detection, and REST being easier for operations is not enough to infer a concrete timing disadvantage. All considered API options leave this scenario dependent on the same unspecified observability and release mechanisms."
+}

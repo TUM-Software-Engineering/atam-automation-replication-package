@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-2.3",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-2.3",
+  "impact": 0,
+  "reasoning": "While the Dapr sidecar adds a layer of overhead, it also provides standardized telemetry and observability for all inter-service communication regardless of the language stack. This offsets the latency penalty by making it easier for the team to detect and locate bottlenecks during a performance regression compared to using disparate client libraries."
+}

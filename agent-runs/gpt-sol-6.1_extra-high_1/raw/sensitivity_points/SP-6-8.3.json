@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-8.3",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-8.3",
+  "impact": 0,
+  "reasoning": "Compared with the considered alternative of synchronously validating referenced IDs with their owning services, ADR-6 changes cross-service relation creation, whereas S-8.3 is a threefold increase in search reads while checkout remains stable (architecture/adr/6-check-entity-consistency.md; requirements/atam-scenarios.md, SC3). Catalog owns products, variants, categories and filter characteristics; its model shows imported tax references but no relation-creation or owner-existence check on each search (architecture/services/catalog.md; diagrams/services/catalogDomainModel.hyl; requirements/domain-requirements.md, FR-2.10 and FR-2.11). There is consequently no documented extra validation workload on checkout or another owner that this decision would remove from the specified search surge. It neither changes the Catalog deployment boundary nor provides a scaling mechanism, and no read-index or replica initialization behavior is specified. Independent service capacity is addressed by the separate service-autonomy decision, which must not be attributed to ADR-6 (architecture/adr/4-service-autonomy.md). Thus changing this validation option has no foreseeable effect on resolving this search-only hotspot within two minutes without scaling unrelated components (requirements/non-functional-requirements.md, NFR-5.3): impact 0."
+}

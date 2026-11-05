@@ -1,0 +1,1 @@
+{"id":"SP-2-5.5","decision_id":"ADR-2","scenario_id":"S-5.5","impact":0,"reasoning":"Compared with REST, GraphQL's client-selected fields and unified API do not foreseeably change inventory reservation consistency under contention. That outcome is determined by inventory and checkout processing rather than the gateway API choice."}

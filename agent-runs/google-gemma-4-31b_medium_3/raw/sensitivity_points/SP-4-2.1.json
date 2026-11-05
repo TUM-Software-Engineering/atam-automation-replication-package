@@ -1,0 +1,7 @@
+{
+	"id": "SP-4-2.1",
+	"decision_id": "ADR-4",
+	"scenario_id": "S-2.1",
+	"impact": 2,
+	"reasoning": "Compared with the alternative of a shared database, which would create a massive performance bottleneck and coupling during peak traffic (e.g., Black Friday), the decision to use per-service databases and technology stacks (ADR-4) directly supports the performance targets of S-2.1. It allows the search service to use a specialized search engine (e.g., Elasticsearch) optimized for the specific workload of ranked results and facet counts, and ensures that the search persistence layer can be scaled independently to handle the 5-10x load without impacting other services."
+}

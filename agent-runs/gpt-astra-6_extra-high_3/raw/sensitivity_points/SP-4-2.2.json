@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-2.2",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-2.2",
+  "impact": -1,
+  "reasoning": "Compared with the shared-database alternative considered in architecture/adr/4-service-autonomy.md, separate databases remove cross-context queries and transactions from the checkout path. Cart, order, inventory and payment state must be combined across service boundaries or imported and updated asynchronously, rather than being read or changed in one database operation. This adds coordination work to checkout confirmation against the 1s average target. The documented imported User and ProductVariant data in ShoppingCart and the imported order references limit synchronous reads (architecture/services/shoppingcart.md; architecture/services/order.md; diagrams/services/shoppingcartDomainModel.hyl; diagrams/services/orderDomainModel.hyl), and the event-based saga permits local commits (architecture/checkout.md). These benefits soften the cost, particularly for add-to-cart itself. Net impact is a feasible-to-mitigate performance disadvantage (-1); the documents do not state whether the API confirmation waits for the whole saga or provide timings, so no measured latency violation is asserted."
+}

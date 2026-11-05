@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-8.2",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-8.2",
+  "impact": 0,
+  "reasoning": "Compared with direct HTTP/gRPC plus broker clients, Dapr adds a sidecar to each service instance and uses logical discovery, but does not impose a documented minimum instance count or implement the scale-down decision. A sidecar's resource footprint is not evidence that more than two underutilized service instances must remain running. Likewise logical addressing alone does not document draining of in-flight work or the controller that removes excess replicas. Architecture/adr/4-service-autonomy.md provides independent service boundaries, and diagrams/componentInteraction.hyl shows per-service communication components, but neither establishes a Dapr-specific change to the 30-minute low-utilization measure in S-8.2. Therefore no foreseeable net impact on this scale-down scenario is assigned rather than converting generic platform cost into a claim about instance retention."
+}

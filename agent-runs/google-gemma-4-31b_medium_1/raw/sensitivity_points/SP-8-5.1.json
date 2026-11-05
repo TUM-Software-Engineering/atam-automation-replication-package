@@ -1,0 +1,7 @@
+{
+	"id": "SP-8-5.1",
+	"decision_id": "ADR-8",
+	"scenario_id": "S-5.1",
+	"impact": -1,
+	"reasoning": "Compared with the alternative of direct communication, the dapr sidecar introduces an additional operational dependency (as mentioned in ADR-8). If the sidecar fails or the underlying event bus is unavailable, communication between services is disrupted. This hurts availability, but the effect is feasible to mitigate by ensuring the sidecar is managed as a high-availability component within the Kubernetes cluster."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-5.5",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-5.5",
+  "impact": 0,
+  "reasoning": "Compared with REST, GraphQL does not determine how concurrent inventory reservations are serialized or committed. The inventory participant reserves product items in the buy saga (architecture/checkout.md); the API choice does not establish stock enforcement or the 30-second propagation target."
+}

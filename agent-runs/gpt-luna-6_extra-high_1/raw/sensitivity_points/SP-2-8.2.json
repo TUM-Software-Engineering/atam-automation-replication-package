@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-8.2",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-8.2",
+  "impact": 0,
+  "reasoning": "Compared with REST, GraphQL changes payload selection and API composition but does not specify resource scaling or scale-down policy. It has no foreseeable effect on the utilization threshold or the timing of automatic scale-down."
+}

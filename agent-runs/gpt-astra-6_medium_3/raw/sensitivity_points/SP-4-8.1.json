@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-8.1",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-8.1",
+  "impact": 2,
+  "reasoning": "Compared with a shared database, independently owned persistence allows individual services and their databases to gain capacity without coordinating unrelated services (architecture/adr/4-service-autonomy.md; architecture/component-diagram.md; diagrams/componentInteraction.hyl). This reduces a shared persistence bottleneck during a tenfold surge and directly supports horizontal adaptation. Multiple stacks increase provisioning complexity, and no autoscaler, spare capacity or startup-time evidence establishes normalization within two minutes; the structural support is nevertheless substantial."
+}

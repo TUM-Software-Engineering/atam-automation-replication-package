@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-5.4",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-5.4",
+  "impact": 0,
+  "reasoning": "Compared with REST, GraphQL mutation requests do not establish checkout idempotency or payment deduplication. The ADR selects an API query technology, while architecture/checkout.md describes local order and payment steps and redeliverable events. Neither protocol alternative changes the documented absence of a client submission deduplication contract, so the exactly-one-order and no-duplicate-charge outcome has no foreseeable impact from this ADR."
+}

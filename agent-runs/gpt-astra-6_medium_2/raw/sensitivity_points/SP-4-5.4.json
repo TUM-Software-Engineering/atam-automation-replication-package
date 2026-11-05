@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.4",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.4",
+  "impact": -1,
+  "reasoning": "Compared with the shared-database alternative, separate Order and Payment stores prevent a cross-context transaction from recording one business submission and its payment state together (architecture/adr/4-service-autonomy.md; architecture/services/order.md; architecture/services/payment.md). A repeated client submission must instead be correlated across independently committed stages of the event-based checkout (architecture/checkout.md). A shared database would not automatically deduplicate requests or make an external payment atomic, but offers a simpler common transaction boundary. The extra distributed deduplication burden is feasible to mitigate with business-operation identity and idempotent handling; those mechanisms are not documented. Thus the effect is negative but mitigable, not proof that duplicates occur."
+}

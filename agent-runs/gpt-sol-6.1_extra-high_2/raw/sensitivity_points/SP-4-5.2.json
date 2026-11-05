@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.2",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.2",
+  "impact": 1,
+  "reasoning": "Compared with the considered shared-database alternative, Review has its own persistence and its failure domain does not include the database used by Catalog, ShoppingCart or Order. ADR-4 establishes this isolation, while architecture/services/review.md, architecture/services/catalog.md and diagrams/component.hyl keep review work separate from the core shopping chain. This supports continued operation when the review outage includes its persistence, instead of exposing core services to that shared storage fault. The benefit is limited: the gateway still composes requests, and no documented review-error fallback establishes that the product page will always degrade gracefully. Isolation therefore provides a small positive contribution rather than guaranteeing the complete availability measure."
+}

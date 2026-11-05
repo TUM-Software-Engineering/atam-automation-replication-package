@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-8.1",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-8.1",
+  "impact": -1,
+  "reasoning": "Compared with ADR-7's considered policy of retrying a failed step up to n times and treating exhaustion as a final failure, indefinite retries can keep adding checkout work to a saturated dependency during the sudden 10x surge. ADR-7 explicitly identifies retry load against saturated services as a consequence, and the documented saga routes successive inventory, discount and payment steps through event delivery (architecture/adr/7-saga-and-retry-policy.md; architecture/checkout.md; architecture/component-diagram.md; diagrams/component.hyl; diagrams/componentInteraction.hyl). This makes it harder for newly added capacity to drain outstanding work and restore normal performance within two minutes. Indefinite retries also preserve transactions through temporary overload rather than abandoning them merely because a retry count was exhausted, which supports eventual completion; choreography avoids a central coordinator, but that advantage can also be retained with the bounded-retry alternative. The net negative capacity effect is feasible to mitigate with retry spacing, backoff and concurrency/admission limits, so -1; the corpus specifies neither such controls nor measured queue growth. The rating does not claim that the p95 2-3s or two-minute normalization target is already violated (requirements/atam-scenarios.md, SC1; requirements/non-functional-requirements.md, NFR-2.2 and NFR-5.1)."
+}

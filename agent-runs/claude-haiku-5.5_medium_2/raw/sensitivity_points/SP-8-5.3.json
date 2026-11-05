@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.3",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.3",
+  "impact": -1,
+  "reasoning": "Compared with the considered alternative of a service mesh for the synchronous traffic plus a broker client library per language, which the ADR describes as giving synchronous traffic retries, timeouts and telemetry without touching the services. Scenario S-5.3 requires detecting an elevated error rate within 5 minutes and shifting traffic to the stable version within 10 minutes. The chosen Dapr sidecar option documents no telemetry, traffic-shifting or rollout capability for synchronous calls; it only documents service invocation by application id, and the corpus does not say how that would be used for rollback. The mesh alternative would have offered the telemetry and traffic control this scenario depends on, so Dapr hurts the scenario's response measure. The sidecar also adds a component to every request path and a platform dependency, which does not itself cause a faulty release, so the effect is not severe. It is feasible to mitigate, because the deployment and observability mechanisms (NFR-6.2 metrics, NFR-6.5 gradual rollouts) are not defined in the corpus and could cover detection and traffic shifting outside this ADR. The corpus is silent on the rollout mechanism, so this rating is a judgement with limited documentary support."
+}

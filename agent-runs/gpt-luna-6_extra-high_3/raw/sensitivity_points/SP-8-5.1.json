@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.1",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.1",
+  "impact": 1,
+  "reasoning": "Compared with direct calls tied to service addresses, Dapr service invocation addresses a target by application ID and handles service discovery. This modestly supports continued communication through healthy service instances after an application instance fails, although each instance’s sidecar remains an operational dependency."
+}

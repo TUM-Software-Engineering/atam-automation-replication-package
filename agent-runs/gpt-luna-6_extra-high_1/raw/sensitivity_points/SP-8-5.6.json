@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.6",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.6",
+  "impact": -1,
+  "reasoning": "Compared with direct HTTP or gRPC calls plus per-language broker clients, the Dapr choice adds an operational dependency: an unavailable sidecar or event bus affects both synchronous and asynchronous communication. In the event-based order and payment flow, this can delay failure and compensation events and leave services temporarily inconsistent after a payment failure. The documented retry behavior assumes temporary failures eventually clear, and the event bus is still needed with the alternative, so the impact is adverse but limited."
+}

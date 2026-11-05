@@ -1,0 +1,34 @@
+[
+  {
+    "id": "RA-2-2.1",
+    "decision_id": "ADR-2",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-2-2.1"
+    ],
+    "risk_level": 1,
+    "description": "During a Black Friday campaign (5-10x normal load) the search and product listing path consists of highly repetitive read-only queries. Because these reads go through one GraphQL endpoint that browser, HTTP and CDN caches do not serve (ADR-2 records browser caching as the REST advantage given up), the amplified load reaches the gateway and the catalog service in full, and every request additionally pays for query parsing, validation, authentication at the gateway and resolver fan-out via dapr service invocation; since the client chooses the fetched data and no query depth or complexity limit is documented, a single composed query can also fan out per result row and reintroduce the N+1 pattern at the backend. Under these conditions the average 500-800ms and p95 <= 2s targets and the error rate below 1% for peak-time product search (S-2.1) can be missed even though the catalog query execution itself is fast.",
+    "reasoning": "The impact is negative but not dominant: field selection and one request per page view lower the offered load, and the response time budget is largely spent inside the catalog service, which answers listing and detail data from its own imported Media and TaxRate copies, so composition needs fewer cross-service calls than the unified schema suggests. Mitigating decisions also bound the consequence rather than remove it: ADR-6 keeps related entities as locally imported copies, which shortens the resolver fan-out on read paths, and ADR-4 lets the stateless gateway and the catalog tier be scaled out horizontally without coordinating other services (NFR-5.1, NFR-5.3). ADR-8 does not help here, since its sidecar sits on the path of every request. At the same time the architecture documents no response caching, no query depth or complexity limits and no persisted queries, so nothing documented bounds the per-request cost exactly when the load is amplified 5-10x (NFR-1.1, NFR-2.2). The requirement is therefore not likely to be violated, but search p95 and error rate under promotional load depend on how expensive composed queries turn out to be and must be closely monitored.",
+    "mitigating_decision_ids": [
+      "ADR-4",
+      "ADR-6"
+    ]
+  },
+  {
+    "id": "RA-2-5.1",
+    "decision_id": "ADR-2",
+    "refinement_id": "RF-5.1",
+    "sensitivity_point_ids": [
+      "SP-2-5.1",
+      "SP-2-5.2",
+      "SP-2-5.3"
+    ],
+    "risk_level": 1,
+    "description": "A product detail page is fetched as one composed GraphQL request, so the critical product data and the non-critical review data travel in the same request/response boundary (FR-2.13 and NFR-1.3 require them together). When the review resolver fails during a promotional event, the error can propagate to the enclosing product object and turn a non-critical outage into a complete request failure, which the response measure of S-5.2 forbids, and the cached-data degradation NFR-2.4 names as an alternative is largely unavailable while the failed instance is replaced, because the composed read is not served from browser, HTTP or CDN caches. The same coupling applies to releases: the services' APIs are merged into one unified schema that the generated frontend queries, so an incompatible API shape from one service hits the whole single endpoint instead of that service's routes, and halting the rollout inside the 10-minute window of NFR-6.5 may require rolling the service and the gateway back together.",
+    "reasoning": "RF-5.1 states explicitly that a non-critical service outage must not cause a complete request failure and that recovery takes 2-5 minutes, and the decision removes the per-service request boundary that would otherwise isolate the failing part by default. The corpus documents no nullability rules, per-field error handling, gateway timeouts, circuit breaking or caching for this path, and ADR-8 deliberately leaves retry and timeout behaviour to the platform instead of the services, while ADR-4 leaves the GraphQL API contract to convention rather than shared code; the degradation behaviour in S-5.2 and the blast radius of a bad release in S-5.3 are therefore not fixed by the documented architecture and must be watched to avoid violating NFR-2.4 and NFR-6.5. The level is not 2, because the instance failover the scenario depends on is decided below the gateway: dapr performs service discovery and routes synchronous invocation to healthy instances (ADR-8), so the 5-minute recovery is independent of the API technology, and ADR-6 keeps most read-side data as locally imported copies, so a composed read depends on fewer services than the unified schema implies. Browse, cart and checkout are separate operations through a gateway that stays up, and GraphQL returns partial data plus an errors array for nullable fields, so a violation is possible rather than likely.",
+    "mitigating_decision_ids": [
+      "ADR-6",
+      "ADR-8"
+    ]
+  }
+]

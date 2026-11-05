@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-2.1",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-2.1",
+  "impact": 0,
+  "reasoning": "Compared with the considered orchestrated checkout saga, the decision on checkout coordination and retries has no documented role in product search, ranking, or facet calculation. There is no foreseeable effect on the search response-time and error targets in this scenario."
+}

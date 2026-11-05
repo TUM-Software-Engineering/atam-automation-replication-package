@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-8.3",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-8.3",
+  "impact": 0,
+  "reasoning": "Compared with the considered alternative of orchestration (a dedicated coordinator that drives the checkout steps and decides compensation centrally): S-8.3 is about scaling a search hotspot while checkout is stable and no unrelated component is scaled. The checkout saga (architecture/checkout.md) runs only from order placement through inventory, discount, payment, shipment and invoice, and the architecture corpus does not document search as a participant in that saga, so the choice between choreography and orchestration has no foreseeable effect on how the search services scale. Choreography does avoid a central coordinator that would have to be scaled and that all participants depend on, which would be a minor advantage if checkout load also rose, but this does not affect the scenario. The indefinite-retry policy could add load to a saturated service, but the scenario concerns search, which is not documented as a saga step. The corpus is silent on whether search calls any saga participant, so the net impact is rated 0."
+}

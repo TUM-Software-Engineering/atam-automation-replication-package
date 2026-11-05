@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-5.4",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-5.4",
+  "impact": 0,
+  "reasoning": "Compared with the considered alternative of sending synchronous requests to validate referenced entities, checking local imported copies does not determine whether two customer submissions identify the same order or payment attempt. Both options can validate the same existing user, product or address twice; current existence validation is not duplicate-submission detection. architecture/services/order.md documents order creation and imported references, and architecture/services/payment.md documents payment outcomes, but ADR-6 selects no idempotency key, deduplication constraint or transaction-identity rule. Its acknowledged temporary referential inconsistencies differ from the duplicate-order/no-duplicate-charge measure in NFR-3.1 and scenario D1. Event redelivery in the buy saga is discussed by ADR-7/ADR-8 and cannot by itself be attributed to this relation-validation choice. There is no foreseeable differential effect on this scenario."
+}

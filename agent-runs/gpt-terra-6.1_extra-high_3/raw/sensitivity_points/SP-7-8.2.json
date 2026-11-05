@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-8.2",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-8.2",
+  "impact": 0,
+  "reasoning": "Compared with bounded retry exhaustion or central orchestration, the decision does not prescribe the number of instances, utilization thresholds or scale-down control. No foreseeable impact on this scale-down measure. See architecture/adr/7-saga-and-retry-policy.md."
+}

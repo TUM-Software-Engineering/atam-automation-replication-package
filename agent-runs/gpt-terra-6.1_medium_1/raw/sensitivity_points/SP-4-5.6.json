@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.6",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.6",
+  "impact": -2,
+  "reasoning": "Compared with a shared database, the chosen separate databases cannot atomically transact across order and payment contexts. Local commits and events leave temporary inconsistency and require compensations, making the fully confirmed or rolled-back target harder to achieve (architecture/adr/4-service-autonomy.md; architecture/checkout.md)."
+}

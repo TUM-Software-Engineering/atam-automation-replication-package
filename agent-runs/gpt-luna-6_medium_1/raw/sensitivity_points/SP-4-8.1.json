@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-8.1",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-8.1",
+  "impact": 2,
+  "reasoning": "Compared with a shared database, independently owned databases and stacks let hot services scale without scaling unrelated services, directly supporting independent capacity adjustment during the 10x surge."
+}

@@ -1,0 +1,7 @@
+{
+	"id": "SP-4-2.2",
+	"decision_id": "ADR-4",
+	"scenario_id": "S-2.2",
+	"impact": -1,
+	"reasoning": "Compared with the considered alternative of a shared database, ADR-4's decision to use service-owned databases increases latency for the cart and checkout interaction (S-2.2) by requiring multiple inter-service network calls and prohibiting cross-context database joins. This hurts the performance efficiency (QA-2) of the journey, but the effect is feasible to mitigate through the use of caching and optimized API communication, as the response time target of 1s is still highly achievable in a microservices architecture."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.2",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.2",
+  "impact": 0,
+  "reasoning": "Compared with direct HTTP or gRPC plus broker clients, Dapr changes how the unavailable review service is addressed, not how the gateway converts its failure into a partial page. architecture/services/gateway.md and architecture/adr/8-use-dapr.md do not prescribe fallback, caching or review-specific isolation. diagrams/component.hyl shows review as a separate service but no degradation policy. Neither transport choice supplies the response required by NFR-2.4; no specific net effect on graceful degradation from this review-only outage is evidenced."
+}

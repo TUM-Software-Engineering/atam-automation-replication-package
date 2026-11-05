@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.1",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.1",
+  "impact": 0,
+  "reasoning": "Compared with the considered shared-database alternative, ADR-4 does not change the documented response to the failure of one application instance. The stimulus is an application-instance crash, not a database outage, failed schema migration or exhausted shared persistence resource. Either persistence arrangement can leave a database accessible to surviving application instances; ADR-4 supplies no replica count, health checking, load-balancing, instance restart policy or failover deadline. Its independent deployment and database boundaries therefore do not themselves route traffic to healthy instances or establish recovery within five minutes (architecture/adr/4-service-autonomy.md; architecture/component-diagram.md; diagrams/component.hyl; diagrams/componentInteraction.hyl). The alternative of service-owned databases with one prescribed stack likewise changes operational uniformity rather than specifying failover. No directional effect on this narrowly defined crash-and-rerouting scenario is established, and the below-1% error rate and five-minute recovery targets remain unverified (requirements/atam-scenarios.md, A1; requirements/non-functional-requirements.md, NFR-2.1 and NFR-2.3)."
+}

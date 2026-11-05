@@ -1,0 +1,86 @@
+[
+  {
+    "id": "SP-6-2.1",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-2.1",
+    "impact": 0,
+    "reasoning": "Compared with sending a synchronous request to the owning service, importing related entities through creation events can reduce calls when a relation is reused. The search scenario concerns finding and ranking products, and the documented decision does not establish that these relation checks lie on that read path, so no foreseeable performance change is attributable to this ADR."
+  },
+  {
+    "id": "SP-6-2.2",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-2.2",
+    "impact": 1,
+    "reasoning": "Compared with a synchronous request to the owning service, locally imported related entities avoid a network validation call when referenced during cart or checkout work. Reuse can reduce latency for the measured interaction, though the benefit depends on how often an entity is referenced and event delivery keeps copies current."
+  },
+  {
+    "id": "SP-6-2.3",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-2.3",
+    "impact": 0,
+    "reasoning": "Compared with synchronous validation requests, event imports change coupling and communication load but do not define monitoring, latency measurement, or rollback behavior. The decision therefore has no foreseeable effect on detecting this regression within five minutes."
+  },
+  {
+    "id": "SP-6-5.1",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-5.1",
+    "impact": 1,
+    "reasoning": "Compared with synchronous requests to the owning service, services can use already imported entities when their owner is temporarily unavailable, avoiding a dependency that could turn an instance failure into a failed request. This is a modest resilience benefit; newly created entities may not yet have arrived by event."
+  },
+  {
+    "id": "SP-6-5.2",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-5.2",
+    "impact": 1,
+    "reasoning": "Compared with synchronous validation against the owning service, imported local copies avoid making a page or checkout depend on a live call to a non-critical service. This supports graceful degradation during an outage, although the decision does not itself specify hiding or fallback behavior for reviews."
+  },
+  {
+    "id": "SP-6-5.3",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-5.3",
+    "impact": 1,
+    "reasoning": "Compared with synchronous verification, event-based imports let a service create relations without requiring the owning service to be available during its rollout. That reduces deployment-time coupling and modestly supports recovery from a bad deployment; delayed events can still leave temporary inconsistencies."
+  },
+  {
+    "id": "SP-6-5.4",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-5.4",
+    "impact": 0,
+    "reasoning": "Compared with synchronously asking the owner to validate an entity, importing it asynchronously changes entity freshness and call overhead, but neither option provides idempotency or duplicate-submit handling. The decision has no foreseeable impact on exactly-one order creation or duplicate charges in this scenario."
+  },
+  {
+    "id": "SP-6-5.5",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-5.5",
+    "impact": 0,
+    "reasoning": "Compared with synchronous owner verification, imported product-variant data can avoid communication overhead, but this ADR does not specify inventory reservation or stock synchronization. It therefore has no direct foreseeable effect on enforcing stock limits or preventing oversell in the checkout path."
+  },
+  {
+    "id": "SP-6-5.6",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-5.6",
+    "impact": -1,
+    "reasoning": "Compared with synchronous validation by the owning service, event imports can leave a referenced entity temporarily inconsistent when events are delayed. That can complicate cross-service order/payment state during a partial failure; the impact is feasible to mitigate through the workflow's failure handling, but the ADR itself does not ensure atomic completion."
+  },
+  {
+    "id": "SP-6-8.1",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-8.1",
+    "impact": 1,
+    "reasoning": "Compared with synchronous requests to owning services, local imported copies avoid repeated cross-service calls and reduce communication load during a flash-sale spike. This modestly helps the architecture absorb traffic, though the decision does not itself scale services or guarantee event-consumer capacity."
+  },
+  {
+    "id": "SP-6-8.2",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-8.2",
+    "impact": 1,
+    "reasoning": "Compared with synchronous validation, local imports let a service satisfy repeated relation checks without keeping another service active for each request. This can modestly reduce inter-service demand during scale-down; event consumers and their storage still have operating costs."
+  },
+  {
+    "id": "SP-6-8.3",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-8.3",
+    "impact": 1,
+    "reasoning": "Compared with synchronous owner checks, imported entities reduce runtime calls from a hotspot service to its dependencies, helping the busy service scale with less pressure on unrelated services. The benefit is modest because this ADR does not define service scaling policy."
+  }
+]

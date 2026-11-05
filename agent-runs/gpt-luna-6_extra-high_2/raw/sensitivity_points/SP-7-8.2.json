@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-8.2",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-8.2",
+  "impact": 0,
+  "reasoning": "Compared with the considered orchestration alternative, the selected event choreography and retry policy do not define instance counts, scale-down thresholds, or resource allocation. The scenario concerns off-peak capacity policy, so no foreseeable impact follows from this ADR."
+}

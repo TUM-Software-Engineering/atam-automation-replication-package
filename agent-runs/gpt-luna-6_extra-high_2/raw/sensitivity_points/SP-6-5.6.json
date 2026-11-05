@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-5.6",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-5.6",
+  "impact": 0,
+  "reasoning": "Compared with synchronously validating referenced entities, importing them via events can allow temporary stale local copies, but the documented order/payment failure and compensation flow is governed by the checkout saga. ADR-6 does not change payment-failure handling or compensation, so it has no foreseeable impact on this scenario’s final transaction state."
+}

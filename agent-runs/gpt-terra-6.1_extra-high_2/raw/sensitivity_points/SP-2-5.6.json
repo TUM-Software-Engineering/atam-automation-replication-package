@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-5.6",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-5.6",
+  "impact": 0,
+  "reasoning": "Compared with REST, GraphQL does not determine how payment failure is handled after the order workflow starts. The event-based saga and compensations in architecture/checkout.md determine the consistency outcome; the API technology does not itself provide rollback."
+}

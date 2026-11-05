@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-5.1",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-5.1",
+  "impact": 0,
+  "reasoning": "Compared with REST or gRPC Web, GraphQL changes the client-facing API but documents no instance redundancy, health checking, or traffic failover. Those mechanisms determine whether a failed application instance is bypassed, so the API choice has no foreseeable effect on this scenario."
+}

@@ -1,0 +1,7 @@
+{
+	"id": "SP-8-5.6",
+	"decision_id": "ADR-8",
+	"scenario_id": "S-5.6",
+	"impact": 1,
+	"reasoning": "Compared with the alternative of using direct broker client libraries per language, the use of Dapr provides a unified and consistent communication API across the heterogeneous language stacks (Kotlin, Rust, TypeScript). This reduces the risk of language-specific implementation bugs or inconsistent retry/delivery behaviors in the messaging layer, which could otherwise lead to missed compensation events and result in partial order states. While the core logic for ensuring data integrity is handled by the Saga implementation (ADR-7), Dapr provides the reliable and consistent transport necessary for those compensating transactions to be executed reliably, thus supporting the quality attribute in this scenario."
+}

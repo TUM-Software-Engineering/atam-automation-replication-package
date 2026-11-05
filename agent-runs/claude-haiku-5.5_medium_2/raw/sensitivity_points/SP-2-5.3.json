@@ -1,0 +1,7 @@
+{
+	"id": "SP-2-5.3",
+	"decision_id": "ADR-2",
+	"scenario_id": "S-5.3",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternative of REST, where the services' routes are exposed through the gateway individually: ADR-2 chooses one unified GraphQL endpoint that combines the services' APIs (architecture/adr/2-use-graphql-api-gateway.md), and architecture/services/gateway.md describes the gateway as the entry point that forwards requests to services via dapr. Neither document describes how new versions are rolled out, how traffic is shifted to a stable version, or how error rates are detected, so the decision has no documented effect on the rollout halt and traffic shift measured in S-5.3 (requirements/atam-scenarios.md, A3). A possible coupling effect (a breaking change in one service's part of the unified schema affecting queries that span services, which could make a rollback require a matching gateway state) is not described in the corpus and is not counted here. The gateway is on the request path of all frontend traffic (architecture/adr/9-authentication-at-the-gateway.md), but that follows from having a gateway, which is ADR-9 and the gateway decision, not from the choice of GraphQL over REST. The result is 0, and the corpus is silent on deployment and rollback details for the gateway."
+}

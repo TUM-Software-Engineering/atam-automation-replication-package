@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-5.6",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-5.6",
+  "impact": 0,
+  "reasoning": "Compared with REST, the GraphQL gateway does not change the local commits or compensation events of the order/payment saga described in architecture/checkout.md. Type checking and unified fetching cannot make these commits atomic or ensure every payment failure is compensated. The decision has no foreseeable differential effect on the fully-confirmed-or-rolled-back requirement."
+}

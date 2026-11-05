@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-5.3",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-5.3",
+  "impact": 0,
+  "reasoning": "Compared with the considered alternative of verifying entity IDs with a synchronous request to the owning service: S-5.3 concerns detecting an elevated error rate in a new version after rollout starts, halting the rollout, and shifting traffic back to the stable version within 5 and 10 minutes during business hours. ADR-6 only determines how a service validates references to entities owned by other services (imported entities from Dapr creation events versus synchronous ID checks). Neither option affects how quickly a faulty rollout is detected, halted, or rolled back, and the corpus (requirements/atam-scenarios.md scenario A3, requirements/non-functional-requirements.md NFR-6.5, architecture/adr/4-service-autonomy.md) does not describe any rollout or rollback mechanism that interacts with entity validation. The only plausible link is speculative: with event-based import, events emitted by a faulty version could leave imported entities that persist after rollback, whereas the synchronous alternative would have rejected invalid references at creation time. ADR-6 itself notes that delayed events can cause temporary inconsistencies, but the corpus does not state whether this matters for rollback, so I rate the foreseeable impact as 0."
+}

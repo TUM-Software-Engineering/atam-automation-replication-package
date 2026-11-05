@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.2",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.2",
+  "impact": 0,
+  "reasoning": "Compared with a shared database, a separate Review database could limit a database fault to that service, but this scenario says the Review service is unavailable and the ADR does not define dependency timeouts or partial page responses. Service ownership alone does not establish that browsing and checkout continue, so the net impact is not foreseeable."
+}

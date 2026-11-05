@@ -1,0 +1,7 @@
+{
+	"id": "SP-2-5.5",
+	"decision_id": "ADR-2",
+	"scenario_id": "S-5.5",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternative REST, which makes the largest difference here because the ADR names browser caching as a REST advantage: stock limits are enforced in the backend, not at the API boundary. Per architecture/checkout.md and architecture/services/inventory.md, the Inventory service reserves ProductItems asynchronously in reaction to order/order/created and publishes reservation-succeeded or reservation-failed, so contention on the last units is decided by the Inventory service behind the gateway. The gateway (architecture/services/gateway.md) only routes requests, handles authentication, and forwards calls via Dapr service invocation; whether the frontend speaks GraphQL, REST, or gRPC Web does not change how reservations are serialized, nor how quickly inventory reflects committed sales (the 30-second measure). A REST gateway with browser caching could show stale stock levels in the UI, but the scenario measure concerns oversell in the checkout path, which the server-side reservation prevents regardless of the API technology. The corpus does not document any stock check performed at the gateway. The decision therefore has no foreseeable impact on data integrity in this scenario."
+}

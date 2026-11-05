@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-5.2",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-5.2",
+  "impact": 0,
+  "reasoning": "Compared with the considered alternative of synchronously querying entity owners for reference validation, ADR-6 imports entities into the service that creates the reference (architecture/adr/6-check-entity-consistency.md). Review imports User and Catalog product variants to validate reviews; the documented dependencies therefore run into Review, rather than making browsing, cart or checkout depend on Review for entity validation (architecture/services/review.md; diagrams/services/reviewDomainModel.hyl; architecture/component-diagram.md; diagrams/component.hyl). When Review itself is unavailable as in S-5.2, importing its user/product references does not make its review data available, and choosing synchronous reference checks inside Review would not by itself introduce Review as a required dependency of the critical shopping services. The decision specifies neither a replicated review read model nor gateway/frontend handling that hides an unavailable review section. Those composition and graceful-degradation mechanisms determine the response required by requirements/atam-scenarios.md, A2, and requirements/non-functional-requirements.md, NFR-2.4. Hence no foreseeable scenario-specific change in the requested availability outcome follows from this reference-validation choice: impact 0."
+}

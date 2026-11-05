@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-8.2",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-8.2",
+  "impact": 0,
+  "reasoning": "Compared with the considered alternative gRPC Web, which ADR-2 describes as more efficient per request (binary protocol), the choice of GraphQL has no foreseeable impact on scaling down at off-peak times. The scenario's measure is a relative load threshold per service (no service with more than 2 active instances below 10% load for more than 30 minutes), and the response is capacity reduction. Both depend on how load is distributed and measured, not on the API style: when traffic falls to 10%, each service's load falls roughly proportionally whatever the protocol. GraphQL's request consolidation (fewer round trips, ADR-2) reduces request count but does not change this proportional drop, so it gives no scale-down benefit here. The lower per-request efficiency compared with gRPC Web would at most slightly raise the resources needed at normal load and does not change the load-to-capacity ratio that the measure checks. The gateway is a single entry point under every option (ADR-2 states an API gateway is needed for tracing and authentication), so its scalability is not affected by the choice. The corpus does not document autoscaling configuration, instance counts, or the gateway's resource footprint, so this rating rests on the absence of a documented effect. Net impact: 0."
+}

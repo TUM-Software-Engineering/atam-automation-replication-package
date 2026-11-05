@@ -1,0 +1,86 @@
+[
+  {
+    "id": "SP-6-2.1",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-2.1",
+    "impact": 0,
+    "reasoning": "Compared with the considered alternative of synchronously verifying referenced entities at the owning service: ADR-6 only governs how foreign entity IDs are validated when a relation is created (a write-path concern, e.g. when products are created or edited). Peak-time product search is a read path served by the catalog service from its own PostgreSQL database through the GraphQL gateway, and neither alternative adds a synchronous cross-service call to a read query. The documented architecture contains no dedicated search service, so the response time under 5-10x load is dominated by other decisions (gateway, catalog database, query design, scaling). Imported entities may marginally reduce joins or lookups across services if search results reference them, and event handling adds a little background load, but no foreseeable net effect on search latency follows from this ADR."
+  },
+  {
+    "id": "SP-6-2.2",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-2.2",
+    "impact": 2,
+    "reasoning": "Compared with the considered alternative of sending a synchronous request to the owning service to verify each referenced entity: in the add-to-cart path the shopping cart must validate that the product variant (catalog) and the user exist (architecture/services/shoppingcart.md lists subscriptions to catalog/product-variant/created and user/user/created for exactly this purpose). With the chosen event-based import, validation is a local lookup in the cart service's own database, so add-to-cart adds no network hop to catalog or user and its latency does not depend on the availability or load of those services. With the synchronous alternative, every add-to-cart would add at least one inter-service round trip (through Dapr) and inherit the tail latency of the catalog service, which makes the 1s average / 2s p95 target harder to meet. The negative effect (delayed or missed events can cause temporary inconsistencies, e.g. a not-yet-imported or already-deleted variant) concerns correctness rather than response time in this scenario, and the extra storage and event handling happen off the request path. Under normal business hours load the latency benefit is direct and helps achieve the response time target, although other decisions (gateway, Dapr, databases) also contribute to the overall response time."
+  },
+  {
+    "id": "SP-6-2.3",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-2.3",
+    "impact": 0,
+    "reasoning": "Compared with the considered alternative of sending a synchronous request to the owning service to verify the referenced entity: scenario S-2.3 is about detecting a sustained checkout-latency increase after a release within 5 minutes and starting mitigation (rollback) within 15 minutes. Both outcomes depend on monitoring/alerting and the release and rollback process, none of which ADR-6 influences, and the corpus documents no observability facts that differ between the two options. ADR-6 only governs how relations to foreign entities are validated when they are created. The checkout saga (architecture/checkout.md) is coordinated through events and is not part of that validation, so the decision does not change checkout latency or the ability to detect and mitigate a regression. A faint positive effect is conceivable, because importing entities avoids synchronous inter-service calls that could propagate a slow service into other services and make bottleneck attribution harder. This is undocumented and negligible compared with the monitoring and rollback tooling, so the net effect is no foreseeable impact."
+  },
+  {
+    "id": "SP-6-5.1",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-5.1",
+    "impact": 1,
+    "reasoning": "Compared with the considered alternative of sending a synchronous request to the owning service to verify the referenced entity: ADR-6 imports related entities via Dapr creation events, so creating a relation needs no synchronous call to another service and does not fail if the owning service is degraded or restarting. In S-5.1 (one application instance fails at 10:00 on a weekday), this slightly supports availability, because a failing instance of an owning service cannot propagate as relation-creation errors in dependent services and the user-visible error rate stays lower. The effect is small and likely superseded by other decisions: recovery within 5 minutes and rerouting to healthy instances are determined by replication, load balancing and orchestration, not by this ADR, and with several healthy instances of the owning service a synchronous check would usually succeed after retry anyway. The ADR also has a minor negative side effect, temporary inconsistencies from delayed events such as deletions, but this does not affect availability in this scenario. Net effect: small positive."
+  },
+  {
+    "id": "SP-6-5.2",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-5.2",
+    "impact": 0,
+    "reasoning": "Compared with the considered alternative of sending a synchronous request to the owning service to validate a referenced entity: in S-5.2 the review service fails during a promotional peak and browse, cart and checkout must continue. The review service is only a consumer of the user/user/created and catalog/product-variant/created events (architecture/services/review.md); it is not the owning service of any entity that other services reference when creating relations. With either option, no other service would need to call the review service to validate an entity, so its outage cannot propagate into checkout via consistency checks. Event import would only matter if the failing service were an owner of referenced entities. The degradation of the product detail page (hiding reviews) depends on the gateway and client handling of the failed review query, not on this decision. A minor indirect benefit exists (the review service itself would not synchronously depend on user or catalog services when creating reviews, so those outages would not block review writes), but this does not affect the scenario's measure. The effect on the scenario is therefore not foreseeable."
+  },
+  {
+    "id": "SP-6-5.3",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-5.3",
+    "impact": 0,
+    "reasoning": "Compared with the considered alternative of verifying referenced entities by a synchronous request to the owning service: S-5.3 is about detecting an elevated error rate after a rollout and halting/rolling back within 10 minutes. Detection and rollback/traffic shifting are deployment and observability mechanisms, which neither ADR-6 nor the architecture documentation addresses (no rollout or rollback mechanism is documented). ADR-6 has a small positive effect: with event-imported copies, relation creation does not depend on a synchronous call to the owning service, so a faulty new version of an owning service does not directly turn into failed requests in dependent services. It also has a small negative effect: a faulty version may publish bad creation events that remain imported in consuming services after the traffic shift, and delayed deletion events add temporary inconsistencies. Both effects are minor and roughly cancel out, so there is no foreseeable net impact on the detection and rollback targets."
+  },
+  {
+    "id": "SP-6-5.4",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-5.4",
+    "impact": 0,
+    "reasoning": "Compared with the considered alternative of verifying referenced entities by a synchronous request to the owning service: ADR-6 governs how a service validates references to foreign entities when a relation is created (importing replicas via Dapr creation events instead of synchronous lookups). The scenario concerns a customer re-submitting a payment during checkout under high latency, and the required outcome (exactly one order, no duplicate charge) depends on idempotent handling of the submission and on the saga and retry policy (ADR-7), not on how foreign IDs are validated. Both options would leave the duplicate-submit outcome essentially the same. A minor indirect effect exists: with imported replicas, the checkout path does not make synchronous validation calls whose timeouts could trigger extra retries under transient network issues, but this is small and dominated by ADR-7. The negative consequence of ADR-6 (delayed events causing temporary inconsistencies, see architecture/checkout.md, Consistency) concerns stale referenced data rather than duplicate orders or charges. Net effect: no foreseeable impact."
+  },
+  {
+    "id": "SP-6-5.5",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-5.5",
+    "impact": 0,
+    "reasoning": "Compared with the considered alternative of synchronously requesting the owning service to verify a referenced entity ID: ADR-6 only governs how relations between entities of different services are validated (import via dapr creation events instead of a synchronous check). The scenario's outcome depends on the stock count itself, which is owned by the Inventory service and updated by its local reservation step, triggered by order/order/created in the buy saga (architecture/checkout.md); the reservation outcome and the release on failure are governed by the saga and retry decision (ADR-7), not by entity-existence checks. Neither option changes how the last units are reserved or how quickly committed sales are reflected in inventory (30-second target). The only effect is a minor theoretical one: delayed creation/deletion events can leave Inventory with a briefly stale imported reference (e.g., a deleted variant), which the ADR lists as a downside, but this does not cause overselling of stock. No foreseeable impact on the QA in this scenario."
+  },
+  {
+    "id": "SP-6-5.6",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-5.6",
+    "impact": 0,
+    "reasoning": "Compared with the considered alternative of sending a synchronous request to the owning service to verify the referenced entity: the scenario (payment confirmation fails after the order workflow started, leaving no partial order state) is determined by the buy saga's failure model (architecture/checkout.md, ADR-7): the payment-failed event triggers Inventory to release items, shipment creation-failed triggers order compensation, and the transient/final failure distinction decides whether the saga rolls back. ADR-6 only governs how entity references (e.g. IDs of related entities) are validated when relations are created, by importing entities via dapr creation events instead of synchronous verification calls. It does not change the compensation events, the retry policy or the local transactions of Order, Inventory and Payment, so the 100% confirmed-or-rolled-back measure is achieved or missed independently of it. Minor indirect effects exist in both directions and cancel out: the event-based import means imported data may be stale (e.g. delayed deletion events, listed as a Bad consequence in the ADR), which could occasionally cause a later step to fail and require compensation, but compensation itself still works; the alternative would add synchronous calls at order creation that could fail earlier and reduce partial states, but that is not a foreseeable effect on the rollback behavior in this scenario. Net: no foreseeable impact on the reliability (data integrity and consistency) outcome of this scenario."
+  },
+  {
+    "id": "SP-6-8.1",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-8.1",
+    "impact": 1,
+    "reasoning": "Compared with the considered alternative of sending a synchronous request to the owning service to verify each referenced entity: ADR-6 imports related entities via Dapr creation events, so creating a relation needs no synchronous call to the owning service. In a 10x flash-sale surge this removes a cross-service request path, so a load spike on one service does not cascade into the owning services and each service scales more independently (consistent with ADR-4's autonomy goal). It also avoids the owning service (e.g. catalog) having to scale just to answer validation lookups. The effect is small, though: the surge is dominated by read-heavy journeys (browsing, search, cart, checkout), where capacity is set by the gateway, the checkout saga (ADR-7), the Dapr infrastructure (ADR-8) and autoscaling. Relation creation is only a minor part of that load. The documented drawbacks are temporary inconsistencies from delayed events, plus extra event traffic and storage for imported copies if entities are referenced less than once on average. The event bus load grows during the surge, and delayed events could lag behind, but these concerns are minor for the 2-minute normalization target. Net effect is a small positive."
+  },
+  {
+    "id": "SP-6-8.2",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-8.2",
+    "impact": 0,
+    "reasoning": "Compared with the considered alternative of verifying referenced entities by a synchronous request to the owning service: the scenario asks that services with more than 2 instances do not stay under 10% load for more than 30 minutes during an overnight drop. Scale-down is driven by per-service autoscaling on each service's own load (NFR-5.2, ADR-4 independent scaling) and is not specified by ADR-6 in either direction. Importing entities from Dapr creation events slightly decouples a service's load from its callers (no verification calls into the owning service) and keeps services independently scalable, which marginally helps each service shrink with its own load. Against that, every instance with subscriptions keeps handling events and holding imported data, and the owning service's events add a small constant baseline load, which could keep a service marginally above the idle threshold. With the synchronous alternative, call load would instead scale down proportionally with traffic, and the owner would be coupled to callers. Both effects are small at 10% overnight traffic and are dominated by autoscaler configuration, so no foreseeable net impact."
+  },
+  {
+    "id": "SP-6-8.3",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-8.3",
+    "impact": 0,
+    "reasoning": "Compared with the considered alternative of sending a synchronous request to the owning service to verify a referenced entity: ADR-6 only governs how relations between entities of different services are validated when they are created (import via Dapr creation events instead of synchronous lookups). In S-8.3 the stimulus is a 3x increase in search traffic (a read path) while checkout is stable, and the response is to scale only the affected services within 2 minutes. Search and browsing reads do not create cross-service relations, so neither option adds load to or couples the scaling of the services on this path. A small positive effect exists in principle: because relation creation needs no synchronous call, scaling one service does not force capacity changes in the owning services of referenced entities, which avoids unnecessary scaling of other components. The alternative's synchronous verification would only matter for write traffic, which is stable in this scenario. The documented consequences (delayed deletion events causing temporary inconsistencies, import overhead depending on reference frequency) are not relevant to scaling the search path. The decision has no foreseeable impact on independent hotspot scaling here; the outcome is dominated by other decisions such as service autonomy and the deployment and autoscaling setup."
+  }
+]

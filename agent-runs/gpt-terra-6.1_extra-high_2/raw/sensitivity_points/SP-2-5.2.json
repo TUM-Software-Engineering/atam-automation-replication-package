@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-5.2",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-5.2",
+  "impact": 1,
+  "reasoning": "Compared with REST, a GraphQL client can request product information and reviews as separate fields in a combined query, offering a route to display available data when a review field fails (architecture/adr/2-use-graphql-api-gateway.md; architecture/services/review.md). This support is limited: the documentation does not specify field nullability, error handling, timeouts or frontend fallback, so graceful degradation and continued checkout are not assured."
+}

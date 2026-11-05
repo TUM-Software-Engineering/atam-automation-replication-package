@@ -1,0 +1,114 @@
+[
+  {
+    "id": "RA-4-5.2",
+    "decision_id": "ADR-4",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-4-5.4",
+      "SP-4-5.5",
+      "SP-4-5.6"
+    ],
+    "risk_level": 2,
+    "description": "During a checkout retry, concurrent low-stock purchases, or a payment failure after order creation, the order, payment, and inventory services can commit locally without one transaction spanning them. Their states may therefore diverge; the documented payment-failure path releases inventory but does not document an order rollback, and the architecture does not document duplicate-submit protection.",
+    "reasoning": "The refinement requires exactly one order and no duplicate charge, and requires every affected transaction to end fully confirmed or fully rolled back. Service-owned databases rule out a cross-context transaction and explicitly accept eventual consistency. ADR-7 provides choreography and compensation for some final failures, but its documented payment-failure reaction releases inventory without documenting order compensation, and it does not define idempotency for repeated checkout submissions or event redelivery. Those gaps leave credible paths to duplicate or partial states under the specified scenarios, so the requirement is likely to be violated unless addressed. ADR-7 softens the impact through local compensation, but does not prevent it.",
+    "mitigating_decision_ids": [
+      "ADR-7"
+    ],
+    "importance": "High"
+  },
+  {
+    "id": "RA-7-5.2",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-7-5.4",
+      "SP-7-5.5",
+      "SP-7-5.6"
+    ],
+    "risk_level": 2,
+    "description": "When payment confirmation fails after checkout has created the order and reserved inventory, the order can remain in a partial state while failure events and compensation propagate. The documented payment-failed path releases inventory, but the order service is documented to compensate only on shipment-creation failure; customers or operators may therefore see an order that is neither fully confirmed nor fully rolled back, contrary to the exactly-once and atomic-order requirement.",
+    "reasoning": "The requirement is strict: each checkout must produce one valid order with payment and inventory consistent, or be fully rolled back. ADR-7 chooses local transactions coordinated by events, explicitly accepts inconsistency during the saga and compensation, and leaves process state distributed. The checkout failure model documents inventory release after payment failure but does not document order compensation for that event; the order service subscribes to shipment-creation failure for compensation. ADR-6 relies on imported event copies and ADR-8 supplies pub/sub transport, but neither establishes a cross-service transaction or guarantees the missing order-state compensation. The documented design therefore leaves a plausible path to violate the atomic outcome, so this is a high residual risk.",
+    "mitigating_decision_ids": [],
+    "importance": "High"
+  },
+  {
+    "id": "RA-6-5.2",
+    "decision_id": "ADR-6",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-6-5.6"
+    ],
+    "risk_level": 1,
+    "description": "If creation or deletion events are delayed while a payment failure is being resolved, a service may validate a relation against an outdated imported entity copy. That can leave a temporarily invalid or missing cross-service reference in the order workflow and complicate its completion or rollback.",
+    "reasoning": "ADR-6 explicitly allows temporary inconsistencies when events are delayed, while the refinement requires affected transactions to end fully confirmed or fully rolled back. ADR-7 handles documented payment failures with a failure event and local compensation, which reduces the chance that an outdated reference leaves lasting transaction state. However, it does not document how stale imported references are reconciled or guarantee that the order, payment, and inventory states are atomic while events and compensations propagate. The impact is plausible but indirect, so the residual risk warrants monitoring rather than a high rating.",
+    "mitigating_decision_ids": [
+      "ADR-7"
+    ],
+    "importance": "High"
+  },
+  {
+    "id": "RA-7-8.1",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-8.1",
+    "sensitivity_point_ids": [
+      "SP-7-8.1"
+    ],
+    "risk_level": 1,
+    "description": "During a 10x flash-sale surge, if a participating checkout service is unavailable or saturated, indefinitely retrying failed steps can add work to that service and extend the overload, delaying recovery and degrading core journeys beyond the scenario\u2019s performance and availability targets.",
+    "reasoning": "ADR-7 explicitly identifies added load from retries against unavailable or saturated services. This can undermine surge handling and recovery, but ADR-4 permits services to be scaled independently, which can soften the impact on the affected participant. The documentation does not specify automatic scaling or retry back-pressure that would ensure the two-minute normalization target, so the effect should be monitored during surges rather than treated as prevented.",
+    "mitigating_decision_ids": [
+      "ADR-4"
+    ],
+    "importance": "High"
+  },
+  {
+    "id": "RA-8-2.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-8-2.1",
+      "SP-8-2.2",
+      "SP-8-2.3"
+    ],
+    "risk_level": 1,
+    "description": "During 5\u201310x search traffic or checkout interactions with a one-second target, the per-instance Dapr sidecar on each inter-service request can consume part of the latency budget; if that overhead pushes responses past the stated targets, users see slower journeys. A Dapr-related latency regression could also take longer to isolate because the ADR does not specify monitoring of the sidecar path.",
+    "reasoning": "The performance targets are tight, and ADR-8 explicitly places a sidecar on every service-to-service request. The GraphQL gateway decision (ADR-2) can combine frontend data requests and reduce some request fan-out, but it does not remove the Dapr hop between backend services. The expected overhead is a concern to monitor rather than a likely failure by itself, since the architecture does not quantify the overhead or show that it exceeds the targets.",
+    "mitigating_decision_ids": [
+      "ADR-2"
+    ],
+    "importance": "High"
+  },
+  {
+    "id": "RA-8-5.2",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-8-5.4",
+      "SP-8-5.5",
+      "SP-8-5.6"
+    ],
+    "risk_level": 1,
+    "description": "If a Dapr sidecar or the Redis pub/sub component is unavailable or delayed during checkout, reservation, payment, or compensation events can be delayed, leaving order, payment, and inventory records temporarily inconsistent or preventing a transaction from reaching its confirmed or rolled-back state.",
+    "reasoning": "The requirement demands exactly one order, no duplicate charge, and a fully confirmed or fully rolled-back result. ADR-7 provides retries for transient errors and compensation events for final failures, and it requires consumers to tolerate redelivery; these measures mitigate ordinary transient failures and duplicate delivery. They still rely on the Dapr event path, whose retry and redelivery behavior is platform-configured, and the architecture does not document delivery guarantees or availability behavior for the Kubernetes Redis component. The residual concern merits monitoring, but the documented saga flow reduces the likelihood of a lasting inconsistent transaction.",
+    "mitigating_decision_ids": [
+      "ADR-7"
+    ],
+    "importance": "High"
+  },
+  {
+    "id": "RA-8-8.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-8.1",
+    "sensitivity_point_ids": [
+      "SP-8-8.1",
+      "SP-8-8.2"
+    ],
+    "risk_level": 1,
+    "description": "During a sudden 10x traffic surge, per-instance Dapr sidecars and the shared pub/sub component can become additional capacity constraints, slowing core journeys or delaying recovery of performance. At low overnight traffic, sidecar resource overhead on every active service instance can also reduce the efficiency of scaling down.",
+    "reasoning": "ADR-4 enables services to scale independently, which helps add capacity to a hot service, and the sidecar scales with that service instance. However, ADR-4 does not address the capacity or scaling of the shared Dapr components, and ADR-8 records the extra container overhead without sizing or scaling details. These concerns could affect the two-minute normalization and cost-oriented scale-down targets, but the architecture does not establish that the components will be saturated; this warrants monitoring rather than a high-risk rating.",
+    "mitigating_decision_ids": [
+      "ADR-4"
+    ],
+    "importance": "High"
+  }
+]

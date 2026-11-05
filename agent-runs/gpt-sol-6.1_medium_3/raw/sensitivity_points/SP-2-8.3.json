@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-8.3",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-8.3",
+  "impact": 0,
+  "reasoning": "Compared with REST, GraphQL changes client data composition but does not change Catalog versus Payment deployment boundaries. The gateway forwards to services (architecture/services/gateway.md; diagrams/component.hyl), and ADR-2 does not require unrelated services to scale together. Nor does it supply autoscaling. Therefore no differential effect on independent search hotspot scaling or the two-minute measure is established."
+}

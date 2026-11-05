@@ -1,0 +1,18 @@
+[
+  {
+    "id": "RA-4-5.1",
+    "decision_id": "ADR-4",
+    "refinement_id": "RF-5.1",
+    "sensitivity_point_ids": [
+      "SP-4-5.1"
+    ],
+    "risk_level": 0,
+    "description": "Different service runtimes could complicate recovery from an application-instance failure and delay restoration beyond five minutes if instance recovery depends on stack-specific diagnosis.",
+    "reasoning": "For S-5.1 the stimulus is loss of one application instance, not an unknown application defect or database corruption requiring specialized repair. Routing away from a failed instance and replacing its process are ordinary deployment mechanisms whose implementation need not understand each service's business logic. ADR-8 provides common logical service invocation across stacks and ADR-6 reduces synchronous dependency on unavailable entity owners. Although actual replica, readiness and recovery configuration is not documented and compliance cannot be certified, ADR-4's incremental stack-diversity burden for this narrow failure is easy to mitigate in implementation. This non-risk classification applies to the assessed negative impact, not to overall deployment availability.",
+    "mitigating_decision_ids": [
+      "ADR-6",
+      "ADR-8"
+    ],
+    "importance": "High"
+  }
+]

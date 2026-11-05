@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-2.1",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-2.1",
+  "impact": 0,
+  "reasoning": "ADR-7 focuses on coordinating the checkout saga (reserving inventory, payment, etc.). Product search is a read-heavy operation that does not involve the checkout saga. Comparing with Orchestration or Bounded Retries, there is no change in the outcome for search."
+}

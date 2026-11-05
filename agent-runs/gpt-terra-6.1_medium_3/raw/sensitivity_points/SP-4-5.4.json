@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.4",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.4",
+  "impact": -1,
+  "reasoning": "Compared with a shared database, separate order and payment stores cannot use one cross-context transaction, complicating duplicate prevention and reconciliation. Idempotent processing can mitigate this, but the decision itself does not establish it."
+}

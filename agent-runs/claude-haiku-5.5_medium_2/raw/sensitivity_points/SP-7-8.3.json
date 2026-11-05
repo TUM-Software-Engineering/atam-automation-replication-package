@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-8.3",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-8.3",
+  "impact": 0,
+  "reasoning": "Compared with the considered alternative of orchestration, which has the largest difference in principle: a central orchestrator that all checkout participants depend on, and that would have to be scaled or kept available alongside them. The scenario concerns a 3x surge in search traffic while checkout is stable, and the search path is not part of the buy saga (architecture/checkout.md lists the saga steps: order, inventory, discount, payment, shipment, invoice). The chosen choreography therefore neither helps nor hinders scaling the search service in this scenario: no coordinator is involved in the search path under either option. The loose coupling of choreography (no coordinator, no synchronous calls between saga participants, per architecture/adr/7-saga-and-retry-policy.md and ADR-4's independent scaling goal) would support NFR-5.3 for checkout-side hotspots, but that is not the hotspot in this scenario. The indefinite-retry part of the decision, which adds load to saturated services, is also not exercised, because no saga participant is saturated in S-8.3. The architecture documentation is silent on how search itself is implemented or scaled, so the rating rests on the absence of a saga dependency in the search path rather than on a documented search design."
+}

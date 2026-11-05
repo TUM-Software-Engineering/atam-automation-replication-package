@@ -1,0 +1,44 @@
+[
+  {
+    "id": "RA-2-2.1",
+    "decision_id": "ADR-2",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-2-2.3"
+    ],
+    "risk_level": 1,
+    "description": "When checkout latency rises after a release, the entry-point figure the team sees is the aggregate response time of the single composed endpoint, because the checkout view is resolved by GraphQL Mesh from the cart, catalog, discount, tax, address, shipment and payment services (architecture/services/gateway.md, architecture/checkout.md) instead of one route mapping to one service. The cause then has to be localized somewhere in the gateway's fan-out, in the gateway itself, or in one dependency, so the regression can persist past the 5-minute detection and 15-minute mitigation targets of S-2.3 and the average at most 1s and p95 at most 2s checkout targets of RF-2.1 stay violated for that whole window. Because the client defines which data is fetched, a frontend-only release of the single Vue SPA can also change query shape and multiply the gateway's fan-out, producing the same aggregate latency rise with no backend service redeployed and pointing the search for the bottleneck at the wrong component.",
+    "reasoning": "The impact does not slow the journeys in normal operation; it slows the diagnosis of a slowdown, so RF-2.1 is threatened only for the duration of an incident, which keeps this at some risk rather than high risk. It is not negligible either: architecture/ documents no monitoring or tracing component at all (only NFR-6.1, NFR-6.2, NFR-6.3 and NFR-6.6 demand centralized logs, detailed metrics, distributed tracing and automatic detection of slow responses), and no per-operation or per-resolver metrics, query depth or complexity limits, or persisted queries are documented, so nothing in the architecture as written turns the aggregate endpoint figure into a per-service breakdown. ADR-4 is the only listed decision that helps here: because a service can be deployed, scaled and migrated without coordinating with others, rolling back the regressed service remains a single action once it is identified, but that does not shorten the localization step where the window is lost. Since NFR-6.2 and NFR-6.3 already require metrics and distributed tracing, per-operation gateway metrics and request traces would shrink the residual drag, so the checkout latency trend and the gateway's per-operation metrics should be closely monitored rather than the decision revisited.",
+    "mitigating_decision_ids": [
+      "ADR-4"
+    ]
+  },
+  {
+    "id": "RA-2-5.1",
+    "decision_id": "ADR-2",
+    "refinement_id": "RF-5.1",
+    "sensitivity_point_ids": [
+      "SP-2-5.2",
+      "SP-2-5.3"
+    ],
+    "risk_level": 1,
+    "description": "The product detail page is served as one composed client operation that reads browse data from the catalog service and customer reviews from the review service within the same request (FR-2.13, architecture/services/gateway.md), so fault isolation between the critical and the non-critical part of the page is given up in favour of request consolidation. If the review service is unavailable, or merely slow during a promotional event, its resolver sits in the same request as the critical browse data: an error in a non-nullable composed field can remove the whole response body, and the page render waits on the slowest dependency, so gateway requests stay open behind it. S-5.2's measure, no complete request failure caused by the review outage while browse, cart and checkout keep working, is then missed on the browse path. The same shared composition also concentrates the blast radius of a defective new version: a fault inside a composite query that serves several journeys at once lifts the user-visible error rate above the 1% threshold sooner than a single broken endpoint would, and the unit that has to be reverted becomes the gateway and the codegen-generated frontend client rather than one route, which pressures the 10-minute rollback and traffic-shift window of S-5.3.",
+    "reasoning": "RF-5.1 requires the system to tolerate partial failures of non-critical services and states no complete request failure caused by a non-critical service outage, and NFR-2.4 names reviews explicitly as something to degrade or disable rather than fail over. The documented decisions bound the damage but do not decide the case that matters here: ADR-6 keeps cart and checkout free of synchronous calls to the review service, because relations to foreign entities are validated against imported copies, so the outage cannot spread to the order path, and ADR-4 lets the review service and any regressed service be redeployed, restarted and scaled on its own behind a stable gateway schema. Neither states what happens to the composed read that does include reviews: the corpus documents no timeout, retry budget, circuit breaker, nullable-field or fallback policy for the gateway, and ADR-2 itself lists how to combine the services' APIs into one unified schema as an open consequence, so the degradation NFR-2.4 demands depends on gateway behaviour that is currently unspecified. Because a violation is plausible under a review outage or a bad rollout but is not the ordinary outcome of the decision, and standard practice such as nullable fields, per-subgraph timeouts and backward-compatible schema evolution can restore the required behaviour, the risk is some rather than high; the browse path during a non-critical outage and the error rate during rollouts should be closely monitored against the RF-5.1 measure.",
+    "mitigating_decision_ids": [
+      "ADR-4",
+      "ADR-6"
+    ]
+  },
+  {
+    "id": "RA-2-5.2",
+    "decision_id": "ADR-2",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-2-5.4"
+    ],
+    "risk_level": 0,
+    "description": "A customer who submits the checkout again after a UI delay or on a lossy connection can end up with two orders and two charges. The order mutation travels as a non-idempotent POST to the single endpoint, so nothing at the protocol level distinguishes a first submission from a retry, and a mutation that failed on the server side is still delivered as a normal response carrying an errors entry, which leaves the client unable to tell 'definitely not recorded' from 'outcome unknown' - the state in which customers submit again. Each accepted submission then records an order with status PLACED and publishes order/order/created, starting a second saga and a second payment run (architecture/checkout.md, architecture/services/order.md), against the exactly-one-valid-order and no-duplicate-charge measure of RF-5.2.",
+    "reasoning": "The duplicate is only prevented or created where the order is recorded, and the gateway merely forwards the mutation via dapr service invocation, so the API technology does not decide the outcome. What the decision gives up is the protocol-level idempotency the rejected REST option could have provided for this particular call, while the corpus documents no idempotency key, deduplication or client request id for any option, so the impact is a missing implementation measure rather than a structural exposure: a client-generated request key carried in the mutation payload and enforced by a uniqueness constraint in the order service's own store closes it within the chosen technology, which is easy to add in the implementation and is the same pattern a REST client would need; the typed mutation response additionally returns the authoritative order state in the same round trip, which supports the 'reuses or safely resolves existing transaction state' half of the required response. The other listed decisions do not soften this impact and are not needed for the rating: ADR-7's indefinite retries and requirement that consumers tolerate event redelivery, and ADR-8's platform-determined delivery behaviour, govern duplication on the asynchronous leg after an order already exists, not the client's resubmission on the synchronous path. The residual impact of the API technology is therefore too small to threaten RF-5.2 by itself, independently of whether a deduplication key is provided at all.",
+    "mitigating_decision_ids": []
+  }
+]

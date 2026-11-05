@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.4",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.4",
+  "impact": -1,
+  "reasoning": "Compared with the considered orchestrated saga, choreography distributes actions among event consumers, and ADR-7 explicitly notes that events can be redelivered and consumers must tolerate duplicates. This adds distributed deduplication work to achieving one valid order and no duplicate charge; idempotent handling can mitigate it. The decision does not document a complete duplicate-submit protection mechanism, and even an orchestrator would require duplicate-safe processing."
+}

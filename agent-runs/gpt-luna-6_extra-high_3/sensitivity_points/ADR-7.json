@@ -1,0 +1,86 @@
+[
+  {
+    "id": "SP-7-2.1",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-2.1",
+    "impact": 0,
+    "reasoning": "Compared with orchestration, choreography only coordinates the order saga. Product search and facet aggregation do not participate in that flow, so this ADR has no foreseeable impact on search response time."
+  },
+  {
+    "id": "SP-7-2.2",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-2.2",
+    "impact": 1,
+    "reasoning": "Compared with orchestration, choreography avoids a central coordinator driving the checkout steps and keeps service interactions event based. This can reduce coordination waits in the checkout path, though the benefit is small because this scenario measures a single API interaction and service work still dominates."
+  },
+  {
+    "id": "SP-7-2.3",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-2.3",
+    "impact": 0,
+    "reasoning": "Compared with orchestration, choreography does not add a mechanism for detecting checkout latency regressions or rolling back releases. Those actions are outside the documented saga decision, so the ADR has no foreseeable impact on this scenario."
+  },
+  {
+    "id": "SP-7-5.1",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-5.1",
+    "impact": 1,
+    "reasoning": "Compared with orchestration, choreography avoids making one coordinator a dependency of the saga, and indefinite retries allow transient participant failures to recover without manual intervention. This modestly supports recovery, although it does not itself route traffic between healthy application instances."
+  },
+  {
+    "id": "SP-7-5.2",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-5.2",
+    "impact": 0,
+    "reasoning": "Compared with orchestration, this ADR changes coordination of the buy saga, while the scenario concerns an unavailable review service and graceful product-page degradation. The review service is not a buy-saga participant, so there is no foreseeable impact."
+  },
+  {
+    "id": "SP-7-5.3",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-5.3",
+    "impact": 0,
+    "reasoning": "Compared with orchestration, this ADR does not define deployment rollout, health detection, or traffic shifting. The failed-deployment response is outside the documented saga coordination, so there is no foreseeable impact."
+  },
+  {
+    "id": "SP-7-5.4",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-5.4",
+    "impact": -1,
+    "reasoning": "Compared with orchestration, choreography leaves process state distributed across events and requires participants to tolerate redelivery. A retried checkout submission can therefore expose duplicate event handling unless each participant makes processing idempotent; that is a real but feasible mitigation, and this ADR does not itself provide exactly-once processing."
+  },
+  {
+    "id": "SP-7-5.5",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-5.5",
+    "impact": -1,
+    "reasoning": "Compared with orchestration, choreography commits each service step locally and propagates outcomes and compensation asynchronously. During a peak contention event, inventory and the broader order flow can therefore be temporarily inconsistent; local inventory reservation can mitigate overselling, but the ADR does not make cross-service consistency immediate."
+  },
+  {
+    "id": "SP-7-5.6",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-5.6",
+    "impact": -2,
+    "reasoning": "Compared with orchestration, choreography has no central process state or compensation decision maker, and the ADR explicitly accepts temporary inconsistency while compensation propagates. A payment failure can leave local work awaiting a failure event and compensation, making a fully confirmed-or-fully-rolled-back outcome harder to assure."
+  },
+  {
+    "id": "SP-7-8.1",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-8.1",
+    "impact": -1,
+    "reasoning": "Compared with retrying only up to a bound, indefinite retries can continue sending work to an unavailable or saturated participant during a 10x surge. The ADR itself identifies this added load; capacity and retry controls could mitigate it, but the choice makes surge recovery harder."
+  },
+  {
+    "id": "SP-7-8.2",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-8.2",
+    "impact": 0,
+    "reasoning": "Compared with orchestration, this saga coordination choice does not define automatic resource scaling or scale-down policy. With no incident or order flow specified in the low-traffic scenario, it has no foreseeable impact on scaling resources down."
+  },
+  {
+    "id": "SP-7-8.3",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-8.3",
+    "impact": 1,
+    "reasoning": "Compared with orchestration, choreography avoids a central coordinator that must be changed or scaled with the participating services. That modestly supports independent service scaling, although the shared event infrastructure and each service\u2019s own capacity still matter."
+  }
+]

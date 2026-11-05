@@ -1,0 +1,47 @@
+[
+	{
+		"id": "RA-7-2.1",
+		"decision_id": "ADR-7",
+		"refinement_id": "RF-2.1",
+		"sensitivity_point_ids": [
+			"SP-7-2.3"
+		],
+		"risk_level": 0,
+		"description": "After a release, a sustained checkout latency increase could take longer to attribute to the responsible service, because the buy saga is a chain of events across Order, Inventory, Discount, Payment, Shipment and Invoice and no component records the duration of the process as a whole. Transient errors are retried and not represented as events, so a regressed consumer shows up as delayed saga steps rather than as failure events or an elevated error rate, which could push the start of mitigation beyond the 15-minute target.",
+		"reasoning": "The scenario concerns the latency of the checkout API, which is observed at the gateway where requests are instrumented with tracing metadata (ADR-2) and which the saga's asynchronous steps do not extend. Detection within 5 minutes therefore does not depend on the coordination style. Only attribution of the slow step is made harder, because the state of the process is not stored as a whole (ADR-7, architecture/checkout.md). ADR-7 neither prevents nor decides on monitoring, and carrying a trace context over pub/sub, correlating events by order ID and recording per-step durations or backlog are ordinary implementation measures on the single communication layer that all services use (ADR-8). Independent deployment (ADR-4) lets the suspect service be rolled back without coordinating with others. The impact is indirect, affects a medium-importance scenario and should be easy to mitigate in the implementation, so it is not rated as a risk. The documentation is silent on whether trace context is propagated through the event bus.",
+		"mitigating_decision_ids": [
+			"ADR-2",
+			"ADR-4",
+			"ADR-8"
+		]
+	},
+	{
+		"id": "RA-7-5.2",
+		"decision_id": "ADR-7",
+		"refinement_id": "RF-5.2",
+		"sensitivity_point_ids": [
+			"SP-7-5.4",
+			"SP-7-5.5",
+			"SP-7-5.6"
+		],
+		"risk_level": 2,
+		"description": "When a payment fails after the saga has started, orders can be left in a partial state instead of being fully rolled back. Compensation is decided locally by the service that detects the failure, and the documented reactions are incomplete: payment-failed is consumed only by Inventory, which releases the product items, while Order (status PLACED), Invoice (created on discount validation-succeeded) and Shipment (created on payment-enabled, before payment-processed) are not documented as undoing their work. Likewise, reservation-failed and order-compensation/created have no documented consumer, so a customer who loses the race for the last units or whose shipment cannot be created may keep an order in PLACED without a rejection or refund. A payment provider failure is treated as transient and retried indefinitely, so a transaction can stay pending without a terminal state, and no component holds the process state that would reveal such stuck or half-compensated orders. In addition, nothing documented makes consumers idempotent, so a redelivered event or a repeated order submission under high latency could create a second saga, a second reservation or a second charge.",
+		"reasoning": "The refinement demands that 100% of affected transactions end fully confirmed or fully rolled back, that there is exactly one valid order per checkout and no duplicate charge. ADR-7 chooses choreography without a stored process state and indefinite retries for transient errors, and itself lists redelivery, unverifiable failure paths and temporary inconsistency as consequences. The failure model in architecture/checkout.md documents only three failure events with one compensating reaction each, so the all-or-nothing outcome after a payment failure is not achieved by the documented design, and the corpus gives no timeout, deadline or terminal state for retried payments. ADR-8 only says that redelivery and retry behaviour is configured at the dapr level, which does not provide idempotency or compensation, and ADR-4 gives only local transactions per service, so no other decision covers these gaps. The duplicate-submit and low-stock sub-impacts (SP-7-5.4, SP-7-5.5) would each be mitigable with idempotency keys, idempotent consumers and a subscriber for reservation-failed. The payment partial-failure impact (SP-7-5.6) is the strongest, because it affects the strict 100% measure under a realistic production incident and would have to be closed across several services. Without such measures the requirement is likely to be violated whenever a payment fails after order creation or events are redelivered.",
+		"mitigating_decision_ids": []
+	},
+	{
+		"id": "RA-7-8.1",
+		"decision_id": "ADR-7",
+		"refinement_id": "RF-8.1",
+		"sensitivity_point_ids": [
+			"SP-7-8.1"
+		],
+		"risk_level": 1,
+		"description": "During a flash sale with 10x concurrent users, buy saga steps that fail because their service is saturated are retried until they succeed, which adds retry traffic to exactly the services that are already overloaded and to the shared event bus. This could prolong the overload while capacity is still being added, so performance would take longer than 2 minutes to normalize or the p95 of cart and checkout could exceed 2-3 seconds through the load shared with the saga services. The documentation names no backoff, cap or circuit breaking for these retries.",
+		"reasoning": "ADR-7 states that retries against an unavailable or saturated service add load to it, and the corpus documents no limit on this behaviour. The effect is bounded, because retries occur in the asynchronous saga after the order is recorded and only repeat work that must be executed anyway. Each service can additionally be scaled independently (ADR-4), and the event bus decouples the producers from slower consumers and buffers a burst (ADR-8). ADR-8 also places retry and redelivery behaviour in the dapr configuration, so backoff or limits can be set at platform level without changing the services, but the documentation does not state that this is done. Since the retry amplification could slow down the 2-minute normalization during a surge and cannot be ruled out from the documentation, the retry load and the time to normalize under a 10x load should be monitored closely.",
+		"mitigating_decision_ids": [
+			"ADR-4",
+			"ADR-8"
+		]
+	}
+]

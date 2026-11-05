@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-8.1",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-8.1",
+  "impact": -1,
+  "reasoning": "Compared with direct HTTP or gRPC calls plus per-language broker clients, Dapr requires an additional sidecar container for every service instance and places that sidecar on each inter-service call. During a 10x surge this adds resource use and communication work to the services that must scale to keep core journeys responsive. The ADR documents logical discovery and broker abstraction as benefits, but does not show that they offset this overhead or guarantee the two-minute normalization target; the penalty is limited and can be addressed through capacity planning."
+}

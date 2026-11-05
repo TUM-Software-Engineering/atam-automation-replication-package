@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.5",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.5",
+  "impact": -1,
+  "reasoning": "Compared with a shared database that permits cross-context transactions, per-service stores and imported copies make order and inventory state eventually consistent and complicate coordinating stock with orders. Inventory reserves items locally, which can mitigate contention, but this decision alone does not establish that all concurrent requests avoid overselling or meet the freshness target."
+}

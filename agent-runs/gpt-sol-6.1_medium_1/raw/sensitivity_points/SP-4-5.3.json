@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.3",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.3",
+  "impact": 1,
+  "reasoning": "Compared with a shared database, service-owned persistence permits a faulty service release and its migration to be rolled back without coordinating every other context, as architecture/adr/4-service-autonomy.md states. This supports limiting the blast radius and shifting traffic back. Per-stack pipelines add operational effort, and independence does not guarantee reversible migrations, detection or traffic-shifting within ten minutes. The net support is consequently small rather than a guarantee of the required release recovery."
+}

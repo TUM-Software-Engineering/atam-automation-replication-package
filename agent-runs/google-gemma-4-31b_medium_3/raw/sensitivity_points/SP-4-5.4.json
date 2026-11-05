@@ -1,0 +1,7 @@
+{
+	"id": "SP-4-5.4",
+	"decision_id": "ADR-4",
+	"scenario_id": "S-5.4",
+	"impact": -1,
+	"reasoning": "Compared with the considered alternative of using a shared database: the decision to have service-owned databases prevents the use of atomic ACID transactions across the Order and Payment contexts. This makes it harder to ensure that duplicate payment submissions do not result in duplicate orders or charges (as required by S-5.4). While this hurts the data integrity and consistency, the effect is feasible to mitigate by implementing idempotency keys at each service and coordinating the process via Sagas or similar patterns."
+}

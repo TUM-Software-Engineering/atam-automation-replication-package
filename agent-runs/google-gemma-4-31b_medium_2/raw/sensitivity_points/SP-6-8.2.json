@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-8.2",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-8.2",
+  "impact": 0,
+  "reasoning": "The decision on how to handle entity consistency (synchronous vs. asynchronous) does not significantly impact the ability of the system to scale down resources during off-peak hours to reduce costs."
+}

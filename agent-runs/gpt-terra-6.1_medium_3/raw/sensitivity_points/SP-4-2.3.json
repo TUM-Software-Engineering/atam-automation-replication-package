@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-2.3",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-2.3",
+  "impact": -1,
+  "reasoning": "Compared with a prescribed common stack, multiple stacks increase the tooling and expertise needed to locate a checkout bottleneck and mitigate it. Independent deployment can limit rollback scope, but does not itself provide monitoring; the net diagnostic burden is feasible to mitigate."
+}

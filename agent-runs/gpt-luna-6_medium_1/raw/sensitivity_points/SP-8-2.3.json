@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-2.3",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-2.3",
+  "impact": 0,
+  "reasoning": "Compared with direct HTTP/gRPC plus per-language broker clients, Dapr has no foreseeable impact on this scenario; the measured concern is outside inter-service communication behavior."
+}

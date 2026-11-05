@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-2.1",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-2.1",
+  "impact": 1,
+  "reasoning": "Compared with the shared-database option, the chosen per-service databases and stacks let the catalog/search service scale and tune its persistence independently during the 5–10x search surge. That supports the latency target, although request composition and other bottlenecks can still dominate, and multiple stacks add operational overhead."
+}

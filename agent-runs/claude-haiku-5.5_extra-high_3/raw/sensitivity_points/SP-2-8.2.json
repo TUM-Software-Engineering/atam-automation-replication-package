@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-8.2",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-8.2",
+  "impact": 0,
+  "reasoning": "Compared with REST, the considered alternative that differs most in this scenario, the choice of GraphQL has no foreseeable impact on scaling down. The scenario's measure (no service with more than 2 active instances below 10% load for more than 30 minutes) depends on the autoscaling policy, instance counts and per-instance load, and the corpus documents none of these, so the analysis rests on the architecture's structure rather than on documented behaviour. Both options route client traffic through the gateway (the ADR's context treats the gateway as the frontend's entry point, and its REST analysis raises the same gateway-side combination question), so the gateway must scale with traffic under either choice and does not separate them. GraphQL does reduce the number of requests per user journey (the N+1 point in ADR-2), which lowers load per service at a given traffic level; this effect is proportional to traffic and does not change whether idle instances are removed, so it is not foreseeably decisive. The net effect is therefore 0."
+}

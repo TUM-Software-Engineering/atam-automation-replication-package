@@ -1,0 +1,7 @@
+{
+	"id": "SP-2-5.4",
+	"decision_id": "ADR-2",
+	"scenario_id": "S-5.4",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternative REST (the alternative with the largest potential difference here; gRPC Web would behave like GraphQL for this concern): whether a retried payment submission creates a second order or a second charge depends on how the order and payment services and the frontend detect and deduplicate repeated requests, not on the API technology of the gateway. ADR-2 only selects GraphQL as the unified gateway API; the gateway (architecture/services/gateway.md) routes requests and handles authentication, and the buy saga (architecture/checkout.md) starts when the order service records the order and publishes order/order/created. With either option, a repeated submit reaches the order service as a new request. GraphQL mutations carry no idempotency semantics of their own, whereas REST offers conventions such as idempotent PUT or idempotency-key headers, but these only help if the services implement them, and the corpus documents no idempotency or duplicate-detection mechanism for either option. The ADR's documented consequences (unified API, typing, client-defined fetching, harder authorization) do not touch duplicate-request handling. The choice of API technology therefore has no foreseeable impact on preventing duplicate orders or charges in this scenario; the outcome is dominated by the order, payment and saga design (ADR-6, ADR-7) and by undocumented service-level deduplication."
+}

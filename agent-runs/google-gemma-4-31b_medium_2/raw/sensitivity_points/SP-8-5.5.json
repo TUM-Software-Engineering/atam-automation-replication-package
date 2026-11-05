@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.5",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.5",
+  "impact": 1,
+  "reasoning": "Dapr's state store API provides a standardized way to implement optimistic concurrency control (using ETags) across different language stacks. This supports the enforcement of stock limits more consistently than implementing custom locking or concurrency logic for each language's database client."
+}

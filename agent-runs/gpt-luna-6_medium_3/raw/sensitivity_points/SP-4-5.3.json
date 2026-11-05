@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.3",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.3",
+  "impact": 1,
+  "reasoning": "Compared with a shared database, independent service deployment permits halting or rolling back the faulty service without coordinating a system-wide release, modestly supporting recovery."
+}

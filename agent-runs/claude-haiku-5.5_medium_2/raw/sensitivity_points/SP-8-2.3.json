@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-2.3",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-2.3",
+  "impact": -1,
+  "reasoning": "Compared with the considered alternative of direct HTTP or gRPC calls between services plus a broker client library per language: the Dapr sidecar is on the path of every synchronous service call (ADR-8, consequences), so checkout latency includes an extra hop per call, which makes a latency regression in checkout more likely to be introduced and harder to localize to a specific service. The ADR also states that delivery behaviour, including retries and redelivery, is determined by Dapr and its configured components rather than by the services, so during a regression the team must reason about platform-level behaviour before it can tune timeouts or retries per service; with direct calls, the services own these settings and can roll them back directly. This hurts the regression detection and mitigation response of S-2.3, but the effect is feasible to mitigate: the sidecar and component configuration can be changed and rolled back at the deployment level without changing the services, and the ADR notes that the backing broker can be replaced without changing services. The corpus is silent on whether Dapr provides request tracing or latency metrics, so the detection part of the scenario (5 minutes) cannot be credited to this decision and is not assessed further."
+}

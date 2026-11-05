@@ -1,0 +1,17 @@
+[
+  {
+    "id": "RA-4-5.2",
+    "decision_id": "ADR-4",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-4-5.4",
+      "SP-4-5.6"
+    ],
+    "risk_level": 2,
+    "description": "Because every service owns its database, no transaction or query can span Order, ShoppingCart, Inventory, Discount, Invoice, Payment and Shipment, so exactly-once order handling and full rollback cannot come from the database. They have to be assembled from local commits, compensation events and idempotent event handlers, each written separately for the Rust, Kotlin and TypeScript stacks. Two things can then go wrong. First, when a payment fails after the order was recorded, the documented compensation only releases the reserved inventory. The order stays in PLACED and the invoice created on discount/order/validation-succeeded remains, so the transaction ends neither fully confirmed nor fully rolled back, which is a partial order state. Second, when a customer re-submits during latency or network problems, the cart is cleared only asynchronously after order/order/created and no cross-context check exists. A second order or a second payment can only be prevented by deduplication inside the Order and Payment services themselves, and nothing documented provides it.",
+    "reasoning": "The refinement requires exactly one order per checkout, no duplicate charge, and 100% of affected transactions ending fully confirmed or fully rolled back. A shared database would not remove the need for compensation for the external payment, so the loss of cross-context transactions alone is a moderate impact. It becomes a risk because the documented mitigation does not cover it. ADR-7 supplies the saga with compensation events and states that consumers must tolerate redelivery, which handles discount failure, shipment failure and the release of stock. But architecture/checkout.md and the subscription lists in architecture/services/order.md and architecture/services/invoice.md show no reaction of the Order or Invoice service to payment/payment/payment-failed, so the very case the scenario describes (payment fails after the order workflow starts) ends in a documented partial state. For duplicate submits, ADR-7 only states that handlers must be idempotent. No idempotency key, unique constraint or payment deduplication is documented, and ADR-4 states that each cross-cutting concern is implemented once per stack by convention rather than by shared code, so consistent idempotency in the Rust Order service and the TypeScript Payment service is not assured. Payment failures and slow or retried submits are expected events at production scale, not rare ones, so the requirement is likely to be violated for some transactions unless the compensation coverage and the deduplication are addressed. ADR-6 and ADR-8 do not mitigate this: ADR-6 adds further eventual consistency, and dapr redelivery (ADR-8) increases rather than removes the chance of duplicates.",
+    "mitigating_decision_ids": [
+      "ADR-7"
+    ]
+  }
+]

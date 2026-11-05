@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-8.3",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-8.3",
+  "impact": 1,
+  "reasoning": "Compared with the considered alternative of sending a synchronous request to the owning service to verify that an entity ID is valid (the only alternative ADR-6 lists): the stimulus is a threefold rise in search traffic while checkout is stable. Search is read traffic and creates no relations, so ADR-6 does not affect the search path under either option. The effect lies in mixed-load write paths. The shoppingcart and wishlist services import catalog product variants to validate references (architecture/services/shoppingcart.md, architecture/services/wishlist.md). With the chosen option, adding a variant to a cart or wishlist needs no synchronous call to catalog, so a search-driven catalog bottleneck does not reach these services and does not add verification load to the hotspot. Under the alternative, those writes would wait on catalog responses during the surge, which couples the unrelated services to the hotspot's capacity and works against the measure that only affected services are scaled. The effect is small: the surge itself is untouched by ADR-6, validation calls are only a fraction of mixed load, and the scaling boundaries are set mainly by service-owned databases and dapr (ADR-4, ADR-8). The architecture corpus does not state which service serves product search; this analysis assumes the catalog, which owns products and variants (architecture/services/catalog.md). Net impact: the chosen option supports the scenario, but only slightly."
+}

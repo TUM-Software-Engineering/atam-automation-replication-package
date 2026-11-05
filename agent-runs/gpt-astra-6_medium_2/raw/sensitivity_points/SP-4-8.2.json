@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-8.2",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-8.2",
+  "impact": 1,
+  "reasoning": "Compared with the shared-database alternative, per-service persistence and operational autonomy allow capacity to be reduced according to each context's demand instead of coordinating around one shared persistence resource (architecture/adr/4-service-autonomy.md). This provides a small benefit when workloads fall unevenly overnight. Running several stacks and databases also creates separate operational overhead and possible baseline costs, which the corpus does not quantify. ADR-4 specifies no autoscaling controller, utilization policy or minimum replica counts, so meeting the 30-minute underutilization rule depends primarily on deployment policy rather than this decision."
+}

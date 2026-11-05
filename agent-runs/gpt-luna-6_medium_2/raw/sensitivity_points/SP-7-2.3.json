@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-2.3",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-2.3",
+  "impact": 0,
+  "reasoning": "Compared with orchestration, the chosen choreography and retry policy do not specify monitoring, latency measurement, regression detection, or rollback procedures. The ADR's distributed process may require inspecting several services to understand failure paths, but it gives no basis to assess detection within five minutes or mitigation within fifteen minutes. There is no foreseeable impact on the stated regression response."
+}

@@ -1,0 +1,86 @@
+[
+  {
+    "id": "SP-6-2.1",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-2.1",
+    "impact": 2,
+    "reasoning": "Compared with the alternative of sending synchronous requests to owning services to verify entity validity, importing related entities asynchronously removes the need for inter-service communication during the search process. This significantly reduces latency and prevents the search service from being bottlenecked by the response times of other services during peak load (Black Friday), directly supporting the performance goal."
+  },
+  {
+    "id": "SP-6-2.2",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-2.2",
+    "impact": 2,
+    "reasoning": "Compared with the alternative of synchronous verification requests, having related entity data imported locally allows the cart and checkout services to validate IDs and relation constraints without network overhead. This ensures faster response times for add-to-cart and checkout operations, supporting the performance targets for these critical user journeys."
+  },
+  {
+    "id": "SP-6-2.3",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-2.3",
+    "impact": 0,
+    "reasoning": "The decision to use asynchronous imports versus synchronous requests does not fundamentally change the ability of the DevOps monitoring system to detect latency regressions or the team's ability to roll back deployments. While it changes where the bottleneck might occur, it has no foreseeable impact on the process of detection and mitigation defined in this scenario."
+  },
+  {
+    "id": "SP-6-5.1",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-5.1",
+    "impact": 0,
+    "reasoning": "This scenario focuses on the failure of a single application instance and the routing of traffic to healthy instances. ADR-6 deals with service-to-service communication patterns for entity consistency and does not affect the instance-level redundancy or load-balancing mechanisms."
+  },
+  {
+    "id": "SP-6-5.2",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-5.2",
+    "impact": 2,
+    "reasoning": "Compared with the alternative of synchronous requests, the asynchronous import of related entities allows a service to continue functioning (e.g., showing cached product info) even when the owning service (like the Review service) is unavailable. This prevents a failure in a non-critical service from causing a complete request failure in the dependent service, directly supporting graceful degradation and high availability."
+  },
+  {
+    "id": "SP-6-5.3",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-5.3",
+    "impact": 0,
+    "reasoning": "This scenario concerns the detection of elevated error rates after a rollout and the subsequent rollback. The method of entity consistency check (synchronous vs. asynchronous) does not impact the deployment pipeline or the traffic-shifting mechanisms used for recovery."
+  },
+  {
+    "id": "SP-6-5.4",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-5.4",
+    "impact": 0,
+    "reasoning": "The prevention of duplicate order creation (idempotency) depends on transaction management and request tracking, not on how the initial entity consistency check for related entities was performed. Therefore, ADR-6 has no foreseeable impact on this scenario."
+  },
+  {
+    "id": "SP-6-5.5",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-5.5",
+    "impact": -2,
+    "reasoning": "Compared with the alternative of sending a synchronous request to the owning service, which ensures the most current state (strict consistency), the decision to import entities asynchronously introduces a window of inconsistency due to event lag. In a high-contention scenario like purchasing the last available units of an item, relying on potentially stale imported data can lead to overselling, directly hurting the data integrity and consistency goal."
+  },
+  {
+    "id": "SP-6-5.6",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-5.6",
+    "impact": 0,
+    "reasoning": "This scenario focuses on managing partial failures across a distributed workflow (Order and Payment) using compensating transactions. While ADR-6 uses events for data synchronization, it does not replace the need for distributed transaction coordination (like Sagas) to handle payment failures, so it has no foreseeable impact on the outcome of this scenario."
+  },
+  {
+    "id": "SP-6-8.1",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-8.1",
+    "impact": 2,
+    "reasoning": "Compared with the alternative of synchronous verification requests, which can lead to cascading failures and thread exhaustion during traffic surges (10x load), asynchronous imports remove the runtime dependency on other services for entity validation. This allows the system to scale more effectively and maintain availability during flash sales."
+  },
+  {
+    "id": "SP-6-8.2",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-8.2",
+    "impact": 0,
+    "reasoning": "The decision on how to handle entity consistency (synchronous vs. asynchronous) does not significantly impact the ability of the system to scale down resources during off-peak hours to reduce costs."
+  },
+  {
+    "id": "SP-6-8.3",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-8.3",
+    "impact": 2,
+    "reasoning": "Compared with the alternative of synchronous requests, where scaling the search service would proportionally increase the load on the services owning the related entities, asynchronous imports decouple the services at runtime. This allows the search service to scale independently in response to a hotspot without forcing the unnecessary scaling of unrelated services."
+  }
+]

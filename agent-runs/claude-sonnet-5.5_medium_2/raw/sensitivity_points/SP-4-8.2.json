@@ -1,0 +1,7 @@
+{
+	"id": "SP-4-8.2",
+	"decision_id": "ADR-4",
+	"scenario_id": "S-8.2",
+	"impact": 1,
+	"reasoning": "Compared with the considered alternative of one shared database: ADR-4 gives each service its own database, so a service can be scaled and deployed without coordinating with other services. Each service can therefore be scaled down to its own overnight load, which is what the measure requires (no service with more than 2 instances stays below 10% load for more than 30 minutes). With a shared database, the stateless instances could still be scaled down, but schema coupling and shared connection limits would make per-service capacity changes less independent. The effect is small and likely superseded by other decisions: the scale-down itself is driven by the orchestration and autoscaling configuration (the Kubernetes deployment, with a dapr sidecar per instance under ADR-8), which the ADR does not define. The per-service stacks have no foreseeable effect on scale-down. A minor negative effect is that every service owns its own database, so the databases are additional always-on components whose resources do not scale down with the instances. This does not affect the measure, which concerns service instances, and the documentation does not describe database scaling."
+}

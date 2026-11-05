@@ -1,0 +1,86 @@
+[
+  {
+    "id": "SP-6-2.1",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-2.1",
+    "impact": 0,
+    "reasoning": "Compared with the considered alternative of synchronously asking the owning service to validate a referenced entity, importing entities changes relation creation, not the documented product-search operation. Catalog owns products, categories and characteristic values (architecture/services/catalog.md; diagrams/services/catalogDomainModel.hyl); no foreign-entity relation creation is documented on a filtered search. Neither option establishes ranking, indexing or facet execution. There is therefore no foreseeable scenario-specific effect on the search response-time target in requirements/atam-scenarios.md P1."
+  },
+  {
+    "id": "SP-6-2.2",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-2.2",
+    "impact": 2,
+    "reasoning": "Compared with synchronous requests to owning services for entity validation, local imports remove remote validation round trips from cart and order relation creation. ShoppingCart imports users and product variants; Order imports users, addresses, shipment methods and product/tax versions (architecture/services/shoppingcart.md; architecture/services/order.md; their linked domain diagrams). This directly supports the one-second cart/checkout-step target in requirements/atam-scenarios.md P2. Event import work and temporarily missing new entities remain costs, but under normal load the chosen approach avoids a chain of live validation dependencies. No measured latency or guarantee for all checkout work is documented."
+  },
+  {
+    "id": "SP-6-2.3",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-2.3",
+    "impact": 0,
+    "reasoning": "Compared with synchronous owner validation, local imports change the latency sources but provide no regression detection, diagnostic instrumentation, rollback or mitigation mechanism. Requirements/atam-scenarios.md P3 measures detection and mitigation time, rather than baseline latency. ADR-6 does not prescribe telemetry for either option; the checkout saga and communication layers remain separate decisions. There is no supported basis to claim a net change in the five-minute detection or fifteen-minute mitigation outcome."
+  },
+  {
+    "id": "SP-6-5.1",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-5.1",
+    "impact": 1,
+    "reasoning": "Compared with synchronous validation at an owning service, previously imported entities let consumers continue creating relations during an owner's instance failure rather than requiring its live response. Cart and Order imports are documented in architecture/services/shoppingcart.md and architecture/services/order.md and their domain diagrams. This reduces some propagated errors and modestly supports requirements/atam-scenarios.md A1. It does not route traffic to healthy instances or restore the failed instance; direct requests to that instance and entities not yet imported remain affected. Failover and recovery mechanisms dominate the five-minute target."
+  },
+  {
+    "id": "SP-6-5.2",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-5.2",
+    "impact": 0,
+    "reasoning": "Compared with synchronous owner validation, imports do not change a documented dependency on Review in the core shopping flow: the component diagram shows Review consuming Catalog/User data, not cart or checkout validating Review-owned entities (architecture/component-diagram.md; diagrams/component.hyl). Product-detail review retrieval and hiding failed review fields are separate from relation validation. Thus ADR-6 has no foreseeable effect on the particular Review outage and graceful page composition required by requirements/atam-scenarios.md A2."
+  },
+  {
+    "id": "SP-6-5.3",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-5.3",
+    "impact": 0,
+    "reasoning": "Compared with synchronous validation of foreign entities, imports can decouple individual operations but do not define deployment detection, rollout controls, version routing or rollback. The stimulus in requirements/atam-scenarios.md A3 does not identify an owner-validation failure, so a change to the five-minute detection and ten-minute traffic-shift targets cannot be attributed to ADR-6. Neither alternative specifies handling version-incompatible imported events; no such behavior is assumed."
+  },
+  {
+    "id": "SP-6-5.4",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-5.4",
+    "impact": 0,
+    "reasoning": "Compared with synchronous owner validation, checking previously imported foreign entities does not identify duplicate checkout submissions or deduplicate orders and payment side effects. ADR-6 concerns whether referenced IDs are valid, not whether an order command was already executed. The Order and Payment documentation and diagrams do not turn these validity checks into an idempotency contract. Thus there is no foreseeable difference attributable to ADR-6 in the exactly-one-order/no-duplicate-charge measure of requirements/atam-scenarios.md D1."
+  },
+  {
+    "id": "SP-6-5.5",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-5.5",
+    "impact": 0,
+    "reasoning": "Compared with synchronous owner validation, importing a referenced ProductVariant validates entity existence, not available stock or exclusive reservation. Inventory owns ProductItems and reserves them on order/order/created, publishing reservation success or failure (architecture/services/inventory.md; diagrams/services/inventoryDomainModel.hyl; architecture/checkout.md). ADR-6's stale-reference concern cannot by itself be treated as stale stock authority. Neither considered entity-validation option guarantees atomic reservation or the thirty-second stock propagation target in requirements/atam-scenarios.md D2, so no net effect on that scenario is established."
+  },
+  {
+    "id": "SP-6-5.6",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-5.6",
+    "impact": 0,
+    "reasoning": "Compared with synchronous checks of referenced entities, local imports neither coordinate payment/order commits nor provide compensation when payment confirmation fails. The relevant failure events and local compensations are defined separately in architecture/checkout.md and ADR-7; synchronous ID validation would not create a transaction spanning services. ADR-6 permits temporarily stale references, but no causal link from those references to the payment-failure stimulus is documented. There is no foreseeable attributable change to the fully-confirmed-or-rolled-back outcome in requirements/atam-scenarios.md D3."
+  },
+  {
+    "id": "SP-6-8.1",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-8.1",
+    "impact": 2,
+    "reasoning": "Compared with synchronous owner validation for each relation, imported entities prevent the flash-sale cart and order workload from multiplying live validity-check requests into User, Catalog and other owners. ShoppingCart and Order explicitly reuse imported entities (architecture/services/shoppingcart.md; architecture/services/order.md; linked diagrams). This helps those consumers scale for the tenfold journey surge in requirements/atam-scenarios.md SC1 without proportional validation capacity in every owner. Import fan-out still consumes resources, and ADR-6 notes that infrequently referenced entities can increase communication. The repeated cart/order references make the decoupling useful here, but no autoscaling policy or two-minute achievement is demonstrated."
+  },
+  {
+    "id": "SP-6-8.2",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-8.2",
+    "impact": 0,
+    "reasoning": "Compared with synchronous owner validation, imports trade background event processing and replica storage against on-demand validation requests. ADR-6 explicitly makes communication cost dependent on reference reuse; the overnight scenario specifies no entity-change rate or import backlog. It defines neither replica counts nor a scale-down mechanism. Consequently no net effect on the thirty-minute underutilization criterion in requirements/atam-scenarios.md SC2 can be established without inventing workload or deployment details."
+  },
+  {
+    "id": "SP-6-8.3",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-8.3",
+    "impact": 0,
+    "reasoning": "Compared with synchronous checks when creating foreign-entity relations, imports do not alter the documented filtered-search read path. Catalog owns the product/category data in architecture/services/catalog.md and diagrams/services/catalogDomainModel.hyl, and the scenario increases searches while checkout remains stable. No search-time relation creation or validation fan-out is documented. Independent service scaling is primarily established by ADR-4; ADR-6 adds no foreseeable effect on resolving this search-only hotspot within two minutes."
+  }
+]

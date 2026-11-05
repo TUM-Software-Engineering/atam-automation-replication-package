@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-5.2",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-5.2",
+  "impact": 0,
+  "reasoning": "Compared with the considered alternative of validating referenced entities through a synchronous request to the owning service: the scenario is a review service outage during a peak event, where browse, cart and checkout must continue and no request may fail completely because of the review outage. The chosen event-based import does not change this outcome. Browse, cart and checkout do not create relations to review entities, so the ADR's decoupling does not come into play on those paths. The review service itself is the failed component, and the alternative would only make review-relation creation depend on catalog and user services, which is not exercised while the review service is down. Under the alternative, a review outage would also not block shopping or checkout, so the QA outcome is the same. The architecture documentation (architecture/services/review.md) says the review service imports user and product-variant entities via events, but it does not document how imported copies are caught up after the review service recovers from an outage, so the scenario's recovery aspect is not covered by the ADR and is not judged here. Net effect: no foreseeable impact on this scenario."
+}

@@ -1,0 +1,7 @@
+{
+	"id": "SP-2-8.3",
+	"decision_id": "ADR-2",
+	"scenario_id": "S-8.3",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternative REST, which makes the largest difference here because ADR-2 credits it with good browser caching: the API technology of the gateway does not determine the scaling boundaries the scenario depends on. Whatever its protocol, the gateway is the single entry point that forwards every request via Dapr service invocation to the responsible service (architecture/services/gateway.md), so a 3x rise in search traffic reaches the gateway and the service that handles search under GraphQL, REST, or gRPC Web alike. Scaling those two without scaling checkout-related services follows from service autonomy (ADR-4: each service is deployable and scalable on its own), not from ADR-2. The GraphQL gateway does more work per request (query parsing, combining the APIs of different services), but the gateway is on the path of the affected traffic and has to scale in every option, so this is not unnecessary scaling of an unrelated component. REST's HTTP caching of read-heavy search requests could absorb part of the extra load before it reaches the backend, and GraphQL's client-defined queries reduce overfetching and round trips. The corpus documents neither a caching layer nor how search queries are built, so both effects are speculative and point in opposite directions. The corpus does not name the service that handles search; the catalog service is the likely candidate. No foreseeable net impact on independent hotspot scaling."
+}

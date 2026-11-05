@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-5.2",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-5.2",
+  "impact": 0,
+  "reasoning": "Compared with the considered REST alternative, no determinate net effect on graceful degradation during a Review outage is documented. ADR-2 allows one GraphQL request to combine backend data, and requirements/domain-requirements.md FR-2.13 requires reviews on product detail pages. However, architecture/services/gateway.md and diagrams/component.hyl do not specify which fields are composed together, their nullability, failure boundaries, timeout policy or frontend handling. GraphQL composition therefore cannot be credited with isolating Review failures, nor treated as necessarily failing the whole request. REST resource separation would permit independent review retrieval but would not itself guarantee the required page behaviour either; gRPC Web likewise does not establish it. The required ability to continue browse, cart and checkout must be established by handling policies beyond ADR-2."
+}

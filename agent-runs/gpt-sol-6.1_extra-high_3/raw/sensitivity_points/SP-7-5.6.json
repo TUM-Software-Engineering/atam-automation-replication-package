@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.6",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.6",
+  "impact": -2,
+  "reasoning": "Compared with the considered option of retrying up to n times and treating exhaustion as unrecoverable, indefinite retries leave a payment-step error that persists but is not classified as a final failure without a guaranteed terminal outcome. ADR-7 explicitly accepts retrying such an error for as long as it persists, while architecture/checkout.md records Order as PLACED before reservation and payment and permits temporary cross-service inconsistency. Known payment/payment/payment-failed triggers inventory release, which supports compensation, but an indefinitely retried unclassified error need never emit that event. The bounded-retry alternative would at least force a defined failure outcome, although it would still require complete compensation handling. Choreography additionally spreads failure-path verification across services compared with explicit orchestration state. Its benefit of avoiding a coordinator dependency and not abandoning ordinary temporary faults does not offset the conflict with the scenario requirement that 100% of affected transactions end fully confirmed or fully rolled back. The decision therefore makes this integrity target harder to achieve (-2), without assuming that any particular undocumented rollback is already implemented."
+}

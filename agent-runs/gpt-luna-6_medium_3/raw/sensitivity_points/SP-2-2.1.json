@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-2.1",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-2.1",
+  "impact": 1,
+  "reasoning": "Compared with REST, GraphQL lets the frontend request only the fields needed for product results and facets and combine backend data through one request, which can reduce overfetching and consecutive client calls under Black Friday load. This modestly supports response time and error-rate goals, but the ADR does not establish query limits, caching, or backend capacity, so the benefit may be outweighed by load on the gateway and services."
+}

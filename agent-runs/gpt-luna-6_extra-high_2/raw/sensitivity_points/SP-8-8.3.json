@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-8.3",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-8.3",
+  "impact": 1,
+  "reasoning": "Compared with direct calls that depend on concrete addresses, Dapr lets each service address peers by application ID and declare its own event subscriptions. This modestly supports changing the capacity of one service without changing other services communication configuration. The ADR does not itself define autoscaling, so the effect is small."
+}

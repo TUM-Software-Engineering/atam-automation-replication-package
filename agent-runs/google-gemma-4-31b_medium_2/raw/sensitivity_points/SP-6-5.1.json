@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-5.1",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-5.1",
+  "impact": 0,
+  "reasoning": "This scenario focuses on the failure of a single application instance and the routing of traffic to healthy instances. ADR-6 deals with service-to-service communication patterns for entity consistency and does not affect the instance-level redundancy or load-balancing mechanisms."
+}

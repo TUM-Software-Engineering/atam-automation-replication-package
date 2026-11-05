@@ -1,0 +1,7 @@
+{
+	"id": "SP-8-5.4",
+	"decision_id": "ADR-8",
+	"scenario_id": "S-5.4",
+	"impact": -1,
+	"reasoning": "Compared with the considered alternative of direct HTTP or gRPC calls plus a broker client library per language: the scenario's duplicate submit enters at the gateway and order service as a repeated customer request, which Dapr neither prevents nor detects, so the duplicate-prevention itself is unaffected by this ADR. The effect lies in the downstream saga (architecture/checkout.md): the order, inventory, discount, payment and shipment steps are chained by Dapr pub/sub events, and ADR-8 states that delivery behaviour, including retry and redelivery, is determined by dapr and the configured component rather than by the services. Together with ADR-7 (consumers can receive events more than once, indefinite retries) this makes redelivered events, and thus repeated payment or order processing, a platform-level concern that is harder to reason about per service than with client libraries whose retry behaviour each service controls (as listed for that option). This hurts the exactly-one-order and no-duplicate-charge measure slightly. The effect is feasible to mitigate: idempotent consumers keyed by order ID, an idempotency key on the payment step, and configuring the Dapr component's redelivery policy. Neither ADR nor the architecture documentation specifies such mechanisms, so this is a risk to check, not a documented guarantee. The positive effects of Dapr (one API for all stacks, replaceable broker) do not help this scenario."
+}

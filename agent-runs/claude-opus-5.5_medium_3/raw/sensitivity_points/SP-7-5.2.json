@@ -1,0 +1,7 @@
+{
+	"id": "SP-7-5.2",
+	"decision_id": "ADR-7",
+	"scenario_id": "S-5.2",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternative that would differ most here, orchestration with bounded retries (a central coordinator, and retries capped at n): neither option changes how a Review service outage affects browsing, cart, or checkout. ADR-7 governs only the buy saga, which architecture/checkout.md documents as a chain of Order, Inventory, Discount, Payment, Shipment and Invoice, with ShoppingCart and Return as side subscribers. The Review service takes no part in it: according to architecture/services/review.md it only subscribes to user/user/created and catalog/product-variant/created to validate its own data. So checkout neither waits on Review nor gets compensated when Review fails, whether the saga is choreographed or orchestrated, and whether retries are unbounded or bounded. Indefinite retries could, in principle, keep redelivering Review's subscribed events while it is down. That adds some load to the messaging layer during the promotion, but it only delays the review data and does not affect the critical paths. Graceful degradation of the product page when reviews are missing (NFR-2.4) depends on how the gateway and frontend handle a failed review query, which is outside ADR-7. The corpus does not document that handling. There is no foreseeable impact."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.2",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.2",
+  "impact": 0,
+  "reasoning": "Compared with the considered alternative of orchestration, the chosen choreography has no foreseeable effect on this particular Review outage. architecture/checkout.md contains no Review participant or prerequisite; architecture/services/review.md and its diagram source show imports of users and product variants, rather than checkout coordination. Either checkout coordination option can continue independently of Review. ADR-7 also does not specify how frontend/gateway product-page composition hides unavailable reviews, so it cannot establish the scenario graceful-degradation response. Indefinite checkout retries are not triggered merely by the loss of Review."
+}

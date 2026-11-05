@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.3",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.3",
+  "impact": 1,
+  "reasoning": "Compared with a shared database, a faulty service deployment or schema change can be rolled back or mitigated within its own context without coordinating all service schemas (architecture/adr/4-service-autonomy.md). This reduces the affected release scope and supports recovery. Heterogeneous stacks increase operational effort; no automatic detection, version traffic shift, schema rollback compatibility or timing is documented, so the support for the ten-minute target is limited rather than sufficient."
+}

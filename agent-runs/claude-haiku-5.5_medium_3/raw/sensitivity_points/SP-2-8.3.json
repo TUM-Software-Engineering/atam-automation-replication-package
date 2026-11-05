@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-8.3",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-8.3",
+  "impact": -1,
+  "reasoning": "Compared with the considered alternative of REST (the option that makes the largest difference here): with REST, each route maps to one service, so a search surge reaches the search service through its own route and scaling it does not involve other components. With the chosen GraphQL API gateway, all frontend traffic enters through one unified gateway endpoint and the gateway resolves each query by calling the backend services; a search query can fan out to further services (e.g. for product, inventory or media data), which can load services that are not affected by the hotspot. The ADR does not say how the gateway is deployed, so it is unclear whether the gateway can scale for search traffic without also scaling for checkout, which would violate the 'no unnecessary scaling of other components' measure. The decision hurts this scenario, but the effect is feasible to mitigate: the gateway is a single entry point that can be replicated horizontally, and the services behind it still scale independently (ADR-4), and the client-defined field selection of GraphQL limits the fan-out of a search query. The corpus is silent on gateway scaling and on the gateway's resolver topology, so this rating rests on the architectural properties of GraphQL and the gateway as documented (architecture/adr/2-use-graphql-api-gateway.md, architecture/services/gateway.md, architecture/adr/4-service-autonomy.md)."
+}

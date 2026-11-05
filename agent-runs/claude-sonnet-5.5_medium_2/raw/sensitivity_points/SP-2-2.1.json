@@ -1,0 +1,7 @@
+{
+	"id": "SP-2-2.1",
+	"decision_id": "ADR-2",
+	"scenario_id": "S-2.1",
+	"impact": 1,
+	"reasoning": "Compared with the considered alternative REST (the option that differs most in this scenario; gRPC Web would give similar aggregation to GraphQL's but with a more efficient binary protocol, and no support for client-defined fetching). Positive effects: ADR-2 lets the frontend request search results, facet data and the related product information in one query with client-selected fields, which avoids the consecutive requests (N+1) and overfetching that a REST gateway would likely cause when combining data from several services; this saves round trips on the 500-800ms average and 2s p95 target. Negative effects: the gateway (GraphQL Mesh) has to compose and resolve the unified schema and forwards calls via Dapr service invocation, which adds per-request processing on a single entry point under 5-10x Black Friday load; GraphQL POST queries also forgo the browser/HTTP caching that ADR-2 itself credits to REST. The documentation does not describe a search backend, caching or gateway scaling, so the response time under peak load is determined mainly by other factors (the catalog service and its database, scaling, and the pagination of ADR-5). The net effect supports performance, but is small and likely superseded by those other decisions."
+}

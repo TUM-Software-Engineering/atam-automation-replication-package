@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.1",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.1",
+  "impact": 1,
+  "reasoning": "Compared with the considered alternative of bounded retries that convert exhaustion into final failure, indefinite retries preserve pending checkout work through an application-instance interruption rather than abandoning an order merely because a participant is temporarily unavailable. architecture/checkout.md explicitly assumes the dependency returns and the step eventually succeeds. Choreography also avoids requiring a coordinator instance. This is a limited availability benefit: no retry interval, failover routing or recovery bound is documented, and retries add load while the dependency is down. The below-one-percent user-error and five-minute recovery targets remain unproven."
+}

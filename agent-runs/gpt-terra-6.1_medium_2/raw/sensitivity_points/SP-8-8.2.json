@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-8.2",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-8.2",
+  "impact": 0,
+  "reasoning": "Compared with direct service calls and broker clients, Dapr requires a sidecar per service instance, but does not prescribe when instances scale down or how the scenario’s service-load threshold is measured. The documented decision alone does not establish an effect on the thirty-minute scale-down target."
+}

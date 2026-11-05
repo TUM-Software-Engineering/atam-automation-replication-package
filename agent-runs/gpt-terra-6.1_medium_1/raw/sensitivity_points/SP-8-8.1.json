@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-8.1",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-8.1",
+  "impact": -1,
+  "reasoning": "Compared with direct HTTP or gRPC plus broker clients, each scaled service instance needs an additional Dapr sidecar and every inter-service request traverses it. This adds resource and startup overhead during the surge; capacity planning can mitigate it, and no overhead measurement or autoscaling policy is documented."
+}

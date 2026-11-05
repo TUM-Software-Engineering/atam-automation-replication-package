@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-8.1",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-8.1",
+  "impact": 1,
+  "reasoning": "Compared with the considered alternative of sending a synchronous request to the owning service to verify each referenced ID: the chosen option (importing related entities via dapr creation events) means that creating a relation requires no synchronous call to the owning service. Under the 10x flash-sale surge, relation-creating writes (e.g. cart items and checkout-related references) therefore do not add load to other services' request paths, and no synchronous call chain forces the owning service to be scaled in lockstep with the caller. This supports the response of scaling capacity up and keeps services independently scalable, as required by RF-8.1. The effect is small: most surge traffic (search and browsing) does not create relations, the imported copies are only refreshed through events, and the scaling benefit is largely superseded by the decisions on service autonomy (ADR-4) and the Dapr communication layer (ADR-8). Event backlogs during a surge, when consumers scale up with a delay, are a possible drawback but are not caused by the choice compared with the synchronous alternative in a way that changes the rating. Net effect: a small positive impact."
+}

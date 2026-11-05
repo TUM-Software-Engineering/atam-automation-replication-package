@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-2.3",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-2.3",
+  "impact": -1,
+  "reasoning": "Compared with retrying only up to n times and then reporting exhaustion, indefinite retries can continue adding load to an unavailable or saturated checkout dependency. This can prolong a latency regression and complicate mitigation; the harm is feasible to mitigate with correct transient/final failure classification and operational controls, neither of which this ADR fully specifies."
+}

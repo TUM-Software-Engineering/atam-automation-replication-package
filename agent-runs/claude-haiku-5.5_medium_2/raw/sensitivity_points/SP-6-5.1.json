@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-5.1",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-5.1",
+  "impact": 1,
+  "reasoning": "Compared with the considered alternative of verifying the referenced entity with a synchronous request to the owning service (the option the ADR did not choose): S-5.1 requires that a single failed application instance causes no full outage, a user-visible error rate below 1%, and recovery within 5 minutes during business hours. The chosen option (importing related entities from dapr creation events) removes the synchronous dependency on the owning service when a relation is created, so relation creation does not fail merely because that service is unreachable. Under the alternative, a failing instance of the owning service would turn relation creation into a failed request whenever no healthy instance was reached, so the chosen option supports the scenario's measure. The effect is small: the corpus describes only that every service instance runs a dapr sidecar and does not document replication or load balancing details; instance redundancy, which routes traffic to healthy instances, is the mechanism that mainly achieves the response and is not decided by ADR-6, so the effect is likely superseded by other decisions. Negative effect: the ADR's consequence that delayed events, such as deletion events, can cause temporary inconsistencies is not a user-visible availability problem in S-5.1 and does not offset the support. Net effect: small positive (1)."
+}

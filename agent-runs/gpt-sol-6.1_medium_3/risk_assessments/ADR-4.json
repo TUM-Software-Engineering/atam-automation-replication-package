@@ -1,0 +1,31 @@
+[
+  {
+    "id": "RA-4-2.1",
+    "decision_id": "ADR-4",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-4-2.3"
+    ],
+    "risk_level": 1,
+    "description": "Following a release that increases checkout latency, diagnosis and mitigation may start later than the fifteen-minute target because checkout spans Rust, Kotlin and TypeScript services with different frameworks and database tooling. Per-service stack choice requires cross-cutting diagnostics to work across all these stacks.",
+    "reasoning": "S-2.3 requires detection within five minutes and mitigation started within fifteen minutes (requirements/atam-scenarios.md, P3; requirements/non-functional-requirements.md, NFR-6.6). ADR-4 explicitly multiplies operations and cross-cutting implementation work, while architecture/services/order.md, architecture/services/catalog.md and architecture/services/inventory.md confirm heterogeneous stacks. ADR-8 softens communication tooling differences with a common Dapr API (architecture/adr/8-use-dapr.md; architecture/component-diagram.md; diagrams/componentInteraction.hyl), and ADR-4 permits a targeted independent deployment. Neither establishes common end-to-end diagnostics, alerts or release control. ADR-2 names tracing metadata as gateway motivation, not a delivered detection mechanism. The added diagnostic burden could delay the short response window, warranting level 1; heterogeneous stacks alone do not make violation inevitable.",
+    "mitigating_decision_ids": [
+      "ADR-8"
+    ]
+  },
+  {
+    "id": "RA-4-5.2",
+    "decision_id": "ADR-4",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-4-5.5",
+      "SP-4-5.6"
+    ],
+    "risk_level": 2,
+    "description": "When payment fails after the order has committed, order, payment and inventory may remain in a partial state instead of converging to a fully confirmed or fully rolled-back transaction. With private databases, cross-context atomic rollback is unavailable and success depends on every distributed compensation completing. During concurrent low-stock purchases, separated reservation and order commits also leave inventory convergence dependent on timely coordination.",
+    "reasoning": "NFR-3.3 and S-5.6 require all affected transactions to finish fully confirmed or fully rolled back; S-5.5 additionally requires no overselling and inventory convergence within thirty seconds (requirements/non-functional-requirements.md; requirements/atam-scenarios.md). ADR-4 explicitly accepts eventual cross-context consistency and prohibits cross-context transactions. ADR-7 partially compensates through local transactions, indefinite transient retries and final-failure events. architecture/checkout.md and architecture/services/inventory.md document authoritative reservation and inventory release on payment failure, constraining the low-stock concern: private databases do not by themselves prove overselling. However, the documented payment-failed reaction releases inventory without establishing a complete order/payment rollback path (architecture/services/order.md; architecture/services/payment.md; diagrams/services/orderDomainModel.hyl; diagrams/services/paymentDomainModel.hyl). ADR-7 also accepts temporary inconsistency and persistent retry for errors not classified as final. ADR-6 imports references but guarantees neither freshness nor atomicity; ADR-8 transports events but specifies no end-to-end compensation completion guarantee. The intended BPMN compensation does not establish runtime coverage; requirements/business-processes.md explicitly defers runtime behavior to architecture/checkout.md (diagrams/bpmn/buyBPMN.bpmn). Thus documented compensation softens the impact but does not prevent likely partial final states under the stated payment-failure circumstances, giving residual level 2. The thirty-second stock convergence bound is also unproven.",
+    "mitigating_decision_ids": [
+      "ADR-7"
+    ]
+  }
+]

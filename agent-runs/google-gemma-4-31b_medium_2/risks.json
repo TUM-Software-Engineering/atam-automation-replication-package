@@ -1,0 +1,15 @@
+[
+  {
+    "id": "RA-7-5.1",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-5.1",
+    "sensitivity_point_ids": [
+      "SP-7-5.3"
+    ],
+    "risk_level": 1,
+    "description": "Indefinite retries of transient errors can mask bugs introduced during deployment, potentially delaying the detection of failures and the initiation of a rollback.",
+    "reasoning": "Because the system relies on choreography, there is no central switch to pause the checkout process during a rollback. If a bug is misclassified as a transient error, it will be retried indefinitely, which could delay the recovery of the system beyond the targeted 2-5 minutes.",
+    "mitigating_decision_ids": [],
+    "importance": "Medium"
+  }
+]

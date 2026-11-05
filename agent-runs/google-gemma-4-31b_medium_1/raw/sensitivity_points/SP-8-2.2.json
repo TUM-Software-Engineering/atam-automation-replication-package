@@ -1,0 +1,7 @@
+{
+	"id": "SP-8-2.2",
+	"decision_id": "ADR-8",
+	"scenario_id": "S-2.2",
+	"impact": -1,
+	"reasoning": "Similar to S-2.1, the use of a dapr sidecar for synchronous service invocation adds overhead compared to direct calls. In the context of cart and checkout interaction speed (S-2.2), this increases the latency of each API call. This hurts performance, but the effect is feasible to mitigate as the latency added by Dapr is typically in the low milliseconds range."
+}

@@ -1,0 +1,32 @@
+[
+  {
+    "id": "RA-4-2.1",
+    "decision_id": "ADR-4",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": ["SP-4-2.2", "SP-4-2.3"],
+    "risk_level": 1,
+    "description": "A checkout step that depends on another context may exceed its one-second average response budget because state is committed and communicated across separate stores. After a release regression, diagnosis across different languages and database technologies may also delay the required five-minute detection and fifteen-minute mitigation start.",
+    "reasoning": "ADR-6 imports related entities, avoiding synchronous owner lookups for ordinary relationship checks; ADR-2 reduces frontend overfetching and consecutive fetches; ADR-8 supplies a common communication API across the stacks. These soften latency and operational variation. The local cart path does not require the whole saga to finish, and independent service ownership supports targeted rollback, so a likely blanket response-time violation is not established. However, architecture/checkout.md retains event-linked checkout participants, and ADR-8 does not standardize service-internal database diagnostics or document end-to-end regression detection. The corpus provides no latency budget measurements or evidence that the tight detection and mitigation deadlines are met. Residual performance and diagnosis variability is therefore a level-1 concern rather than either a proven failure or a fully neutralized impact.",
+    "mitigating_decision_ids": ["ADR-2", "ADR-6", "ADR-8"]
+  },
+  {
+    "id": "RA-4-5.2",
+    "decision_id": "ADR-4",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": ["SP-4-5.4", "SP-4-5.5", "SP-4-5.6"],
+    "risk_level": 2,
+    "description": "When payment fails after an order has been placed, separately committed order, stock, and payment records can remain only partly resolved rather than reaching the required fully confirmed or fully rolled-back state. Under retries or delayed events, the same cross-context transaction gap also complicates exactly-once submission outcomes and the thirty-second inventory-consistency bound.",
+    "reasoning": "ADR-4 explicitly rules out cross-context transactions. ADR-7 is a genuine partial mitigation: transient failures are retried, final failures are published, and affected services compensate their local work. architecture/services/inventory.md and diagrams/services/inventoryDomainModel.hyl also establish one reservation owner, so eventual consistency alone does not imply overselling. Nevertheless, architecture/checkout.md documents payment-failed as releasing Inventory items without documenting a corresponding Order rollback; architecture/services/order.md lists shipment creation failure as its compensation trigger. A complete order/payment terminal-state resolution is therefore not established for the stated payment-failure condition, while the architecture explicitly accepts temporary partial states. Indefinite retries provide no terminal outcome for an unclassified persistent failure, and submission deduplication and bounded event propagation are not documented. This makes the strict NFR-3.3 and D3 all-transactions outcome likely to be violated in the identified failure circumstances under the documented model, justifying level 2. It does not claim observed duplicate charges or a proven implementation defect beyond the documented behavior.",
+    "mitigating_decision_ids": ["ADR-7"]
+  },
+  {
+    "id": "RA-4-8.1",
+    "decision_id": "ADR-4",
+    "refinement_id": "RF-8.1",
+    "sensitivity_point_ids": ["SP-4-8.2"],
+    "risk_level": 0,
+    "description": "During overnight low load, differing runtime and database operational conventions could delay removal of underutilized service instances beyond the thirty-minute threshold because capacity management has to cover several stacks.",
+    "reasoning": "The negative sensitivity point concerns configuration and operating effort, not a documented inability to remove instances or a required coupling that keeps idle replicas running. ADR-4 itself explicitly retains independent service scaling. ADR-8 further reduces per-language communication infrastructure variation through one sidecar API and logical service addressing, although it does not implement autoscaling. Against the relatively broad thirty-minute scale-down criterion, the additional per-stack configuration burden is an implementation-level matter that should be easy to handle and is not sufficient evidence of an architectural risk. No existing autoscaler, drain policy, utilization telemetry, or successful scale-down measurement is assumed; their absence from the corpus does not by itself turn technology diversity into a likely NFR-5.2 failure.",
+    "mitigating_decision_ids": ["ADR-8"]
+  }
+]

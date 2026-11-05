@@ -1,0 +1,7 @@
+{
+	"id": "SP-4-2.2",
+	"decision_id": "ADR-4",
+	"scenario_id": "S-2.2",
+	"impact": 1,
+	"reasoning": "Compared with the considered alternative of one shared database (the alternative with the largest difference in this scenario; the prescribed-stack option would behave the same at runtime). Positive effects: the ShoppingCart service owns its own MongoDB and holds imported copies of the entities it needs (users, product variants), so add-to-cart is a local read/write with no synchronous cross-service call, and the checkout step is a local transaction in the Order service that hands off via events (architecture/checkout.md). Load on the cart store is isolated from other contexts, which keeps the 1s average / 2s p95 target realistic under normal business-hours load. Negative effects: no cross-context joins, so any data from other contexts must already be imported, and per-service stacks (Rust/axum for cart) bring no measurable latency penalty but also no shared optimizations. A shared database would also have been fast for these simple single-entity operations under normal load, so the advantage is small. The response time in this scenario is dominated by other decisions (the GraphQL gateway hop, Dapr sidecar on every inter-service request, and how the checkout step is acknowledged relative to the asynchronous saga), which is why the net effect is small."
+}

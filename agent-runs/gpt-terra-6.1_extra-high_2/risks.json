@@ -1,0 +1,128 @@
+[
+  {
+    "id": "RA-4-5.2",
+    "decision_id": "ADR-4",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-4-5.4",
+      "SP-4-5.5",
+      "SP-4-5.6"
+    ],
+    "risk_level": 2,
+    "description": "Following duplicate submissions, concurrent purchases, or payment failure, orders, payments and inventory may diverge, duplicate effects may occur, or an order may remain partially processed. Separate service-owned databases cannot commit or roll back the affected service states as one transaction, and imported state can lag.",
+    "reasoning": "ADR-7's saga reserves inventory and defines compensation for some final failures and retries transient failures. These measures soften the absence of a shared transaction, but the documented payment failure reaction releases inventory without establishing complete rollback of all affected order and payment state; indefinite retries can also leave a persistent unclassified failure unresolved. Atomic reservation, duplicate handling and a 30-second bound are not established. The all-or-nothing requirement is therefore likely to be violated under such failure conditions unless the risk is addressed.",
+    "mitigating_decision_ids": [
+      "ADR-7"
+    ],
+    "importance": "High"
+  },
+  {
+    "id": "RA-7-5.2",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-7-5.4",
+      "SP-7-5.5",
+      "SP-7-5.6"
+    ],
+    "risk_level": 2,
+    "description": "Duplicate processing or partial orders can persist when checkout events are redelivered or a payment-related fault persists without being classified as final. Choreography distributes state and indefinitely retries such faults, so inventory and payment effects may fail to reach the required single, fully confirmed or rolled-back outcome.",
+    "reasoning": "ADR-7 acknowledges redelivery and temporary inconsistency, but does not establish idempotent submission or event handling. Its retries help transient faults, and the documented saga releases reserved inventory on final payment failure, yet architecture/checkout.md does not establish complete order and payment rollback for every failure. An unclassified persistent fault can remain in retry indefinitely, making the all-or-nothing requirement likely to be violated under that condition. ADR-8 supplies pub/sub but does not guarantee exactly-once processing or complete compensation.",
+    "mitigating_decision_ids": [],
+    "importance": "High"
+  },
+  {
+    "id": "RA-8-5.2",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-8-5.4",
+      "SP-8-5.5",
+      "SP-8-5.6"
+    ],
+    "risk_level": 2,
+    "description": "During delayed, unavailable or repeated delivery of checkout events, inventory may not be reflected within 30 seconds, repeated processing may affect orders or payments, and compensation may leave an order temporarily partial. Delivery and redelivery depend on Dapr and its configured component, while the documented architecture does not establish bounded delivery or safe handling of repeats.",
+    "reasoning": "ADR-7 retries transient failures and specifies compensating reactions for final failures, which can help eventual recovery, but retries can continue indefinitely, compensation itself must propagate, and consumers are required to tolerate redelivery without documented guarantees that they do so. The 30-second inventory target can therefore be violated during a sufficiently long delivery interruption, and the exact-once and no-partial-state outcomes are not assured. This rates the conditional risk, not a finding that duplicate charges or permanent loss have occurred.",
+    "mitigating_decision_ids": [
+      "ADR-7"
+    ],
+    "importance": "High"
+  },
+  {
+    "id": "RA-4-2.1",
+    "decision_id": "ADR-4",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-4-2.2",
+      "SP-4-2.3"
+    ],
+    "risk_level": 1,
+    "description": "Cart and checkout interactions may exceed the one-second average or p95 target, and a checkout latency regression may take longer to diagnose, when cross-service work incurs communication delays or operations must investigate across different technology stacks. Service-owned databases exclude cross-context transactions and the independently chosen stacks multiply operational tooling.",
+    "reasoning": "ADR-6's imported copies can avoid synchronous validation requests, ADR-2 can combine frontend data requests, and ADR-8 supplies a common communication API across stacks. These soften some interaction and integration costs, but do not establish end-to-end latency or consistent cross-stack diagnostics; the performance and regression-response targets need close monitoring. The documentation does not demonstrate that the targets will be missed.",
+    "mitigating_decision_ids": [
+      "ADR-2",
+      "ADR-6",
+      "ADR-8"
+    ],
+    "importance": "High"
+  },
+  {
+    "id": "RA-7-8.1",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-8.1",
+    "sensitivity_point_ids": [
+      "SP-7-8.1"
+    ],
+    "risk_level": 1,
+    "description": "During a flash sale, repeated attempts against saturated checkout services may add load and delay recovery beyond the two-minute normalization target because failed steps are retried indefinitely.",
+    "reasoning": "ADR-7 explicitly identifies added load from retries against saturated services. ADR-4 permits services and their databases to scale independently, which can reduce a capacity bottleneck, but does not establish sufficient capacity, retry pacing, or scaling within two minutes. Choreography removes a central coordinator dependency, yet does not prevent retry amplification, so the outcome needs monitoring under surge conditions.",
+    "mitigating_decision_ids": [
+      "ADR-4"
+    ],
+    "importance": "High"
+  },
+  {
+    "id": "RA-8-2.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-8-2.1",
+      "SP-8-2.2",
+      "SP-8-2.3"
+    ],
+    "risk_level": 1,
+    "description": "Search, cart or checkout may exceed their response targets under load, and a checkout latency regression may take longer to diagnose, when sidecar processing or communication becomes a bottleneck. The decision places sidecars on inter-service paths and does not specify the telemetry needed to isolate their contribution.",
+    "reasoning": "The additional processing consumes an unquantified part of the 500\u2013800 ms search and one-second cart/checkout budgets; neither its magnitude nor the detection and mitigation times are demonstrated. ADR-6 avoids synchronous owner validation for imported references, and ADR-2 reduces overfetching and calls, but neither removes every sidecar hop or establishes end-to-end timing and diagnosis. Monitor performance and regression response; the available documentation does not establish that violations are likely.",
+    "mitigating_decision_ids": [
+      "ADR-2",
+      "ADR-6"
+    ],
+    "importance": "High"
+  },
+  {
+    "id": "RA-7-2.1",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-7-2.3"
+    ],
+    "risk_level": 1,
+    "description": "After a release increases checkout latency, identifying the bottleneck and starting mitigation may miss the scenario's deadlines because the choreographed saga distributes process state across events and participating services.",
+    "reasoning": "The linear chain documented in architecture/checkout.md helps reconstruct progress, and ADR-2 identifies a need for tracing metadata at the gateway. Neither establishes end-to-end tracing across the asynchronous saga or detection and mitigation within five and fifteen minutes. The absence of a whole-process state therefore warrants monitoring; the documentation does not demonstrate a likely breach for every regression.",
+    "mitigating_decision_ids": [],
+    "importance": "Medium"
+  },
+  {
+    "id": "RA-8-5.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-5.1",
+    "sensitivity_point_ids": [
+      "SP-8-5.3"
+    ],
+    "risk_level": 1,
+    "description": "An error-producing business-hours rollout could remain in service beyond the detection or rollback window when the extra sidecar layer complicates diagnosis and its telemetry and release controls are unspecified.",
+    "reasoning": "The scenario calls for detection within five minutes and rollback or traffic shifting within ten. The decision does not establish sidecar observability or traffic-shifting behavior, so the target should be monitored; it also does not establish that a prolonged outage is likely. No evaluated decision documents a measure that assures these deadlines.",
+    "mitigating_decision_ids": [],
+    "importance": "Medium"
+  }
+]

@@ -1,0 +1,22 @@
+[
+  {
+    "id": "RA-4-2.1",
+    "decision_id": "ADR-4",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": ["SP-4-2.3"],
+    "risk_level": 0,
+    "description": "After a release, a sustained checkout latency increase may be detected late or its bottleneck located slowly, because metrics, trace propagation and anomaly detection must be implemented once per language stack and database technology. A service with missing or uneven instrumentation could hide the regression beyond the 5-minute detection and 15-minute mitigation targets.",
+    "reasoning": "The negative impact is small and mainly a matter of implementation effort. Distributed tracing metadata is attached at the gateway (ADR-2) and all inter-service traffic runs through the Dapr sidecar (ADR-8), a common layer across the Kotlin, Rust and TypeScript services. Exporting standard metrics is routine in every stack, so a common instrumentation convention is easy to apply in the implementation. The documentation does not state such a standard, but nothing in it makes the gap hard to close, and the service-owned databases (ADR-4) narrow a rollback to the one deployed service. The impact is too small to threaten the requirement on its own.",
+    "mitigating_decision_ids": ["ADR-2", "ADR-8"]
+  },
+  {
+    "id": "RA-4-5.2",
+    "decision_id": "ADR-4",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": ["SP-4-5.6"],
+    "risk_level": 1,
+    "description": "When payment fails after the order workflow has started, Order, Inventory, Discount, Payment and Shipment have each committed locally and no cross-context transaction can roll them back. If any participant's compensation is missing, incomplete or delayed, an order can remain in a partial state (for example PLACED while its inventory is released), so not 100% of affected transactions end fully confirmed or fully rolled back. While compensation propagates, the partial state is visible.",
+    "reasoning": "ADR-4 rules out transactions spanning contexts, so atomic rollback is impossible and consistency depends entirely on compensation. ADR-7 and architecture/checkout.md mitigate this: payment-failed makes Inventory release the product items, creation-failed triggers order compensation, and transient errors are retried via Dapr pub/sub (ADR-8). The mitigation does not rule out the risk: architecture/checkout.md lists no reaction of the Order service to payment-failed or validation-failed, so the documentation does not show how the order leaves PLACED in these cases. ADR-7 also states that verifying all failure paths requires inspecting every participating service. The 100% target is strict, so the completeness of the compensation paths should be closely monitored.",
+    "mitigating_decision_ids": ["ADR-7", "ADR-8"]
+  }
+]

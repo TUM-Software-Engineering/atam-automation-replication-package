@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-5.1",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-5.1",
+  "impact": 0,
+  "reasoning": "Compared with REST at the same gateway, GraphQL changes the API contract but does not decide instance replication, healthy-instance routing or recovery. Both expose the gateway entry point shown in architecture/services/gateway.md and diagrams/component.hyl. ADR-2 provides no failover configuration, so no differential effect on surviving one failed instance or five-minute recovery is established."
+}

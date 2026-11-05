@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-8.3",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-8.3",
+  "impact": 0,
+  "reasoning": "Compared with the considered REST alternative, a unified GraphQL API does not merge the deployment or persistence boundaries of the search-related Catalog service and the checkout services. architecture/services/gateway.md describes request forwarding, and diagrams/component.hyl retains those distinct components. The ability to scale Catalog independently follows from those service boundaries rather than from GraphQL instead of REST or gRPC Web. No gateway capacity limit or scaling coupling is documented that would require unrelated services to grow when search traffic triples. Therefore ADR-2 has no foreseeable net impact on independent hotspot scaling, and it does not establish the two-minute resolution target."
+}

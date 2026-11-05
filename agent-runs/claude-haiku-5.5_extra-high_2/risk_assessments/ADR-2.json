@@ -1,0 +1,42 @@
+[
+  {
+    "id": "RA-2-2.1",
+    "decision_id": "ADR-2",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": ["SP-2-2.1", "SP-2-2.3"],
+    "risk_level": 1,
+    "description": "Peak-time product search and browsing (S-2.1) can miss the 500-800 ms average and 2 s p95 targets under Black Friday load. GraphQL queries are usually sent as POST requests to one endpoint (general GraphQL practice, not stated in the corpus), so the browser and HTTP caching that ADR-2 credits to REST GET responses is not available by default, and every search reaches the gateway and the services. Client-defined queries add parsing and execution work at the shared entry point. If the gateway resolves each result's image separately, each product needs its own media request, because the media service generates a new pre-signed path on every request (architecture/services/media.md); the corpus does not say whether these calls are batched.",
+    "reasoning": "The requirement is a peak-load latency target for a high-importance scenario, so the added cost matters, but the effect is moderate. The documented mitigations do not absorb it: no caching layer, query cost limit or batching is documented, and the corpus does not describe the search implementation or which service answers search. ADR-4 is a partial mitigation: it lets the search-serving service be scaled without coordinating with other services, which softens the capacity side of the peak, but it does not address the lost cacheability or the gateway's per-query work. The average and p95 targets depend mostly on the catalog's facet and ranking work, which ADR-2 does not change, and the added cost is of a kind that can be handled in the implementation, so a violation is not judged likely. The search path should be closely monitored under 5-10x load, which gives level 1. The regression-detection part (SP-2-2.3) is a monitoring concern: with a single GraphQL endpoint, checkout latency cannot be separated at endpoint level, and the corpus documents only the requirements in NFR-6.2, NFR-6.3 and NFR-6.6, not a per-operation monitoring design. It does not raise the level above 1.",
+    "mitigating_decision_ids": ["ADR-4"]
+  },
+  {
+    "id": "RA-2-5.1",
+    "decision_id": "ADR-2",
+    "refinement_id": "RF-5.1",
+    "sensitivity_point_ids": ["SP-2-5.1", "SP-2-5.2", "SP-2-5.3"],
+    "risk_level": 1,
+    "description": "If a non-critical service such as the review service is unavailable during a high-load event, a GraphQL operation that combines review data with product data can fail as a whole. Under the GraphQL specification, an error in a non-null field is passed up to its parent, so the product detail response can be lost instead of only the reviews. This would break the requirement that browsing, cart and checkout continue and that no complete request fails because of a review outage (S-5.2). Errors also usually arrive inside successful HTTP responses on one endpoint, so an elevated error rate after a faulty release (S-5.3) may be harder to detect within 5 minutes, and the rollback may be delayed.",
+    "reasoning": "The requirement explicitly forbids complete request failures caused by non-critical outages, so the propagation effect is directly relevant. A violation is not established, however. The corpus does not say whether the product detail page loads reviews in the same operation or whether the review field is nullable, and if reviews are fetched separately the impact disappears (SP-2-5.2 rests on this assumption). The example schema in ADR-5 uses non-null types, which makes a non-null review field plausible but says nothing about reviews specifically. The documented decisions do not prevent the effect: ADR-7 and checkout.md cover the checkout saga rather than the product page read path, and the corpus documents no nullable-field design, partial-response handling or GraphQL-aware error monitoring. ADR-8 is a partial mitigation for the instance-failure case (S-5.1): services are addressed by application id through dapr service discovery, so the gateway does not depend on individual instance addresses. It does not change how a review failure propagates into a composed response. Because the outcome depends on a schema choice that GraphQL supports and is uncertain rather than likely, the level is 1 and not 2. The outcome should be monitored in review-outage and release scenarios. Whether the schema is composed at build time or at runtime is not documented, so a faulty service release breaking the composed schema for all operations cannot be ruled out.",
+    "mitigating_decision_ids": ["ADR-8"]
+  },
+  {
+    "id": "RA-2-5.2",
+    "decision_id": "ADR-2",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": ["SP-2-5.4"],
+    "risk_level": 0,
+    "description": "A customer who retries a checkout submit after a delay could cause a second order or a second charge if the checkout mutation carries no duplicate protection of its own (S-5.4, NFR-3.1). GraphQL mutations are sent as POST requests to one endpoint, and the GraphQL specification gives them no retry semantics, so a retried submit cannot be recognised as a retry from the protocol. A REST PUT on a client-chosen order ID would have been idempotent by definition, which is the property GraphQL does not offer.",
+    "reasoning": "The loss is a protocol-level property that REST could have offered, not a capability that GraphQL removes. Duplicate protection can be carried in the mutation input in the same way as for a REST POST, and it is a common pattern, so the impact is easy to mitigate in the implementation. This is the basis for level 0, comparable to the license-caching example in the risk anchors. The effect is slightly negative (SP-2-5.4). The corpus is silent on how duplicate orders and duplicate payments are prevented or detected today: it documents no idempotency key, no duplicate detection in the Order or Payment services and no retry behaviour for the checkout submit. That gap is relevant to NFR-3.1, but it is not caused by ADR-2 and is not rated here. ADR-7 notes that consumers must tolerate redelivered events, but that does not stop a second submit from creating a second order, so no documented decision softens the impact.",
+    "mitigating_decision_ids": []
+  },
+  {
+    "id": "RA-2-8.1",
+    "decision_id": "ADR-2",
+    "refinement_id": "RF-8.1",
+    "sensitivity_point_ids": ["SP-2-8.1", "SP-2-8.3"],
+    "risk_level": 1,
+    "description": "During a flash-sale surge of up to 10x (S-8.1), the shared gateway has to absorb all browsing traffic. Under GraphQL's usual POST-to-one-endpoint pattern this traffic can no longer be served from browser or HTTP caches, and the gateway must parse, validate and execute each client-defined query. If the gateway's per-request cost is not matched by horizontal scaling, performance may not normalize within 2 minutes. Because the set of services a query touches depends on the fields it selects, a 3x search surge (S-8.3) could also load review or inventory services that search does not need, which conflicts with the requirement of no unnecessary scaling of unrelated components.",
+    "reasoning": "Scalability is a required quality, and both scenarios test the capacity response. ADR-2 adds per-request cost at the single entry point that every request passes through, and the corpus documents no caching, query cost limit, gateway scaling policy or autoscaling metric, so the extra cost is not absorbed in documented form. The documented mitigations only partly cover it. ADR-4 lets each bounded-context service be scaled without coordinating with others, so the service that serves search can be scaled without scaling checkout (NFR-5.3), and its imported copies of other contexts' data can limit the synchronous fan-out a search needs. ADR-4 does not cover the shared gateway, and the corpus does not say which service serves search. The fan-out to unrelated services depends on the fields a search query selects. The documented requirements do not list reviews or stock among search results (FR-2.10, FR-2.11), so such fan-out is not required, but it cannot be ruled out. The fewer round trips per page load partly offset the cost. NFR-5.1 requires horizontal scaling, which can absorb the extra gateway work if the gateway scales out, so a violation is not judged likely. The combined effect should be monitored in flash-sale and hotspot scenarios, which gives level 1.",
+    "mitigating_decision_ids": ["ADR-4"]
+  }
+]

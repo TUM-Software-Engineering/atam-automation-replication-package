@@ -1,0 +1,16 @@
+[
+  {
+    "id": "RA-6-5.2",
+    "decision_id": "ADR-6",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-6-5.6"
+    ],
+    "risk_level": 1,
+    "description": "If creation or deletion events are delayed while a payment failure is being resolved, a service may validate a relation against an outdated imported entity copy. That can leave a temporarily invalid or missing cross-service reference in the order workflow and complicate its completion or rollback.",
+    "reasoning": "ADR-6 explicitly allows temporary inconsistencies when events are delayed, while the refinement requires affected transactions to end fully confirmed or fully rolled back. ADR-7 handles documented payment failures with a failure event and local compensation, which reduces the chance that an outdated reference leaves lasting transaction state. However, it does not document how stale imported references are reconciled or guarantee that the order, payment, and inventory states are atomic while events and compensations propagate. The impact is plausible but indirect, so the residual risk warrants monitoring rather than a high rating.",
+    "mitigating_decision_ids": [
+      "ADR-7"
+    ]
+  }
+]

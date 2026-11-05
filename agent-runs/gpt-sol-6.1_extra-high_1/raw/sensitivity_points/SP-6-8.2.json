@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-8.2",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-8.2",
+  "impact": 0,
+  "reasoning": "Compared with the considered alternative of synchronous entity-existence requests to owning services, event imports trade on-demand verification traffic for import processing and stored reference records (architecture/adr/6-check-entity-consistency.md). The ADR explicitly makes the communication effect conditional on whether each imported entity is referenced more or less than once on average. S-8.2 specifies only that user traffic falls to 10% overnight; it provides no entity-creation rate, import-processing load or verification frequency from which either option can be shown to retain unnecessary instances. The imports shown for ShoppingCart and Order do not specify instance-level data initialization, replica counts or downscaling constraints (architecture/services/shoppingcart.md; architecture/services/order.md; diagrams/services/shoppingcartDomainModel.hyl; diagrams/services/orderDomainModel.hyl). No autoscaling policy or 30-minute response mechanism is introduced by this decision. Therefore neither improved compliance nor a concrete impediment to the requirement that services with more than two instances avoid prolonged load below 10% follows from it (requirements/atam-scenarios.md, SC2; requirements/non-functional-requirements.md, NFR-5.2). Background imports might affect resource use, but treating them as a forced replica floor would infer undocumented implementation behavior. Net scenario-specific impact: 0."
+}

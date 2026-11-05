@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-8.2",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-8.2",
+  "impact": 0,
+  "reasoning": "Compared with direct HTTP or gRPC calls plus per-language broker clients, Dapr does not prescribe the utilization threshold, observation window, minimum replicas or drain policy for scaling down. It adds one container per service instance and logical addressing (ADR-8; diagrams/componentInteraction.hyl), but those containers accompany whichever instances remain rather than imposing a documented lower replica bound. Extra platform cost is not itself an effect on the scenario measure of removing excess instances below 10% load within 30 minutes. Rate 0: neither alternative is documented to prevent or implement that scale-down policy, and safe draining of in-flight saga/event work must be handled in either design."
+}

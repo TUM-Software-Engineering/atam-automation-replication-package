@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-2.3",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-2.3",
+  "impact": -1,
+  "reasoning": "The considered service mesh plus per-language broker clients is the most relevant contrasting alternative for this diagnostic scenario, because ADR-8 explicitly credits it with synchronous retries, timeouts and telemetry without service changes. The chosen Dapr option standardizes communication and discovery, but also moves delivery/retry behavior into the configured platform and adds a sidecar on every invocation. Identifying whether a checkout latency regression is in service processing, sidecar invocation or pub/sub delivery therefore requires platform-level investigation in addition to service investigation (architecture/adr/8-use-dapr.md; architecture/checkout.md; diagrams/componentInteraction.hyl). The documented choice does not specify equivalent telemetry, correlation or alert configuration; this is a documentation limit, not a claim that Dapr cannot supply telemetry. ADR-2 supplies a gateway tracing-metadata intention, which softens the concern but does not establish end-to-end diagnosis across these paths. Relative to the explicit synchronous telemetry of the mesh alternative, this adds a feasible-to-address diagnostic burden toward the 5-minute detection and 15-minute mitigation-start targets in requirements/atam-scenarios.md P3, warranting -1 rather than an assertion that the deadlines will be missed. Neither option alone specifies the alert or rollback control loop."
+}

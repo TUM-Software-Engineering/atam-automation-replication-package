@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-5.5",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-5.5",
+  "impact": 1,
+  "reasoning": "Compared with the considered alternative REST, which makes the largest difference in this scenario: in the concurrent low-stock purchase, data integrity hinges on the checkout path not acting on stale inventory. GraphQL's client-defined fetching and unified single request (the ADR's anti-overfetching and N+1 benefits) let the frontend gather checkout data including stock and submit the order in one round trip, and it sidesteps REST's browser caching, which could otherwise serve stale stock data to the client and widen the window in which excess attempts are launched against already-sold units. This mildly supports the scenario's no-oversell measure. However, the effect is small and superseded by other decisions: stock enforcement is done server-side in the Inventory service, which reserves ProductItems when it reacts to order/order/created in the choreographed saga and publishes reservation-failed for excess attempts (architecture/checkout.md), and the 30-second reflection of committed sales rides on dapr pub/sub events, independently of the gateway's API technology. The gateway's acknowledged implementation difficulty, in particular around authorization, is a general risk rather than a concrete integrity threat here. Net effect: a small positive contribution to Reliability (RF-5.2) in this scenario."
+}

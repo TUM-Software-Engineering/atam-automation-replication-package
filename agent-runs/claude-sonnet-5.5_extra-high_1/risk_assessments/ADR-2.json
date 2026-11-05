@@ -1,0 +1,49 @@
+[
+  {
+    "id": "RA-2-2.1",
+    "decision_id": "ADR-2",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-2-2.1",
+      "SP-2-2.3"
+    ],
+    "risk_level": 1,
+    "description": "During peak campaign traffic (5-10x), every search and browse request is parsed, validated, planned and resolved by the single TypeScript GraphQL Mesh gateway before it reaches the catalog service. The gateway also adds its own work on top of the dapr hops. Because all operations arrive as queries to one endpoint, repeated popular searches cannot be absorbed by browser or HTTP caching as with REST, and the client-chosen query shapes make load less predictable. If the gateway is not scaled and tuned ahead of the peak, search and browse latency can exceed the 500-800ms average or the p95 of 2s. After a release, a checkout slowdown is also harder to see: per-route latency metrics do not separate checkout from browsing behind one endpoint, and resolver errors travel inside successful responses. Detection within 5 minutes then depends on GraphQL-aware instrumentation.",
+    "reasoning": "The effect on latency is moderate and the budgets are generous compared with the typical cost of GraphQL execution, and the single-request composition of ADR-2 also saves client round trips, so it does not by itself break the requirement. It is not a level 0 because the gateway sits on the critical path of every request, the documentation names no response caching, no capacity or replica policy for the gateway, and no metrics or alerting design (NFR-6.2, NFR-6.3 and NFR-6.6 are stated as requirements but no decision realises them for a single GraphQL endpoint), and ADR-8 adds a sidecar hop to each call behind the gateway. ADR-4 lets the backend services, such as the catalog service, be scaled without coordination, so the downstream part of the peak load can be absorbed, but it does not cover per-request gateway overhead, caching, or operation-level observability. The high-importance peak search scenario and the checkout regression detection should therefore be monitored closely (gateway CPU and latency per operation name), but nothing in the documentation indicates that the target is likely to be missed.",
+    "mitigating_decision_ids": [
+      "ADR-4"
+    ]
+  },
+  {
+    "id": "RA-2-5.1",
+    "decision_id": "ADR-2",
+    "refinement_id": "RF-5.1",
+    "sensitivity_point_ids": [
+      "SP-2-5.2",
+      "SP-2-5.3"
+    ],
+    "risk_level": 1,
+    "description": "ADR-2 lets the frontend fetch all the data of a view in one unified GraphQL request. If the product detail query includes reviews and the Review service is down during a promotion, the page may fail as a whole: for instance if the reviews field is non-nullable in the combined schema, if the gateway does not return partial data, or if the Vue GraphQL client treats a field-level error as a failed request. The requirement that a non-critical service outage must not cause complete request failure would then be violated. Separately, a faulty service release can show up as GraphQL errors inside HTTP 200 responses, so an error-rate signal based on status codes may miss or dilute it and delay detection and halting of the rollout beyond 5 minutes. Because the services are composed into one schema, a breaking schema change in one service can also affect the shared gateway that every journey depends on.",
+    "reasoning": "GraphQL supports field-level errors with partial data, and the frontend could request reviews separately, so graceful degradation is achievable within the chosen option. However, no document says how the product detail composition handles a failing Review service (nullability, partial data, client behaviour), and this is a high-importance scenario directly covered by NFR-2.4 and FR-2.13. The mitigating decisions help only behind the gateway: ADR-4 gives each service its own database and independent deployment, and ADR-6 means no service makes a synchronous request to another service to create relations, so a Review outage stays local to the Review service and the component diagram shows no other service depending on it. Neither covers the composition point in the gateway, which is exactly where ADR-2 introduces the coupling. The documentation also names no release mechanism or error-based detection (NFR-6.5 is a requirement without a documented decision), so the 5-minute detection and 10-minute rollback in the deployment scenario rest on undocumented tooling. The impact is feasible to avoid in the implementation, but the behaviour should be checked and monitored closely to ensure that a Review outage or a faulty rollout is not seen as a failure of the whole page or of the whole entry point.",
+    "mitigating_decision_ids": [
+      "ADR-4",
+      "ADR-6"
+    ]
+  },
+  {
+    "id": "RA-2-8.1",
+    "decision_id": "ADR-2",
+    "refinement_id": "RF-8.1",
+    "sensitivity_point_ids": [
+      "SP-2-8.1",
+      "SP-2-8.3"
+    ],
+    "risk_level": 0,
+    "description": "In a 10x flash-sale surge or a 3x search spike, all traffic passes through the one GraphQL Mesh gateway, which does more work per request than a thin routing layer and cannot separate search from checkout by path, since all operations share one endpoint. If the gateway is not scaled out quickly, it saturates and slows or fails the core journeys, including checkout, even though checkout traffic itself is stable. A search spike that also requests data of other services in the same query can spread load to services that would not otherwise be scaled.",
+    "reasoning": "The scaling requirement is met by horizontal scaling of the affected components (NFR-5.1, NFR-5.3), and the gateway is just another service that can be replicated. Nothing in the documentation ties the gateway to state or sticky sessions that would prevent this. ADR-4 states that a service can be deployed and scaled without coordinating with other services, and ADR-8 gives every instance a sidecar and addresses services by application id, so instances can be added or removed without changing callers. The gateway needs to scale in proportion to the surge, but that is the necessary scaling of a component on the search path and not unnecessary scaling of an unrelated service. The remaining effects (higher CPU cost per request, less predictable query shapes, no path-based separation) are handled with standard gateway capacity management and autoscaling, which is common practice and easy to put in place in the implementation. The impact is too small to threaten the surge and hotspot-scaling targets on its own.",
+    "mitigating_decision_ids": [
+      "ADR-4",
+      "ADR-8"
+    ]
+  }
+]

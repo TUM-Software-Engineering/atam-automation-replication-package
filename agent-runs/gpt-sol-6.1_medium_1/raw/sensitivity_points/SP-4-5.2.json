@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.2",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.2",
+  "impact": 1,
+  "reasoning": "Compared with a shared database, a service-owned Review database reduces shared persistence coupling between the failed review context and core shopping contexts (architecture/adr/4-service-autonomy.md; diagrams/component.hyl). This modestly supports containing the outage while browsing and checkout continue. The scenario is a Review service outage, not necessarily a database fault, and gateway timeout/error isolation is unspecified, so separate persistence alone cannot guarantee graceful degradation and its supporting effect is small."
+}

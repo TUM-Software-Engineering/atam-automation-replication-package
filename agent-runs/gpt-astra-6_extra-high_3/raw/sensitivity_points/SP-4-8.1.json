@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-8.1",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-8.1",
+  "impact": 2,
+  "reasoning": "Compared with ADR-4's shared-database alternative, separate service-owned databases and service-specific stacks remove a common schema/transaction boundary from capacity changes. ADR-4 expressly permits services to scale independently, and Catalog, ShoppingCart, Order and Payment use distinct stores and stacks (architecture/services/catalog.md; architecture/services/shoppingcart.md; architecture/services/order.md; architecture/services/payment.md; architecture/component-diagram.md and linked domain/component diagrams). During a 10x surge, capacity can therefore be directed to each affected context rather than coordinating all consumers of one database. Operating several technologies adds effort, and the Dapr gateway/event infrastructure remains shared communication context under ADR-8. Nevertheless, independence materially supports horizontal growth (+2). No autoscaling rules, provisioning time, database replication policy or load measurements establish that normalization within 2 minutes or the 2-3s p95 target is already met."
+}

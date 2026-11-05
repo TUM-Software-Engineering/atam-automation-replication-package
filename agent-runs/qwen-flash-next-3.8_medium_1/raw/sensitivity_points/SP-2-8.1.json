@@ -1,0 +1,7 @@
+{
+	"id": "SP-2-8.1",
+	"decision_id": "ADR-2",
+	"scenario_id": "S-8.1",
+	"impact": 1,
+	"reasoning": "Compared with the considered alternative REST (the option with the largest difference in this surge scenario, given its browser-caching strength): the GraphQL gateway supports scalability in the flash-sale scenario because the frontend sends one unified query per page view instead of multiple consecutive requests, and clients request only the fields they need. This reduces request volume and payload on the gateway, which ADR-9 puts on the critical path of every request, so fewer gateway and backend invocations per user must be absorbed at 10x load, helping keep p95 within 2-3s. However, the effect is small and largely superseded by other decisions: horizontal and independent scaling in this scenario is dominated by ADR-4 (service-owned databases and per-service stacks) and ADR-8 (Dapr), and a GraphQL or REST gateway is equally a single shared entry point that scales the same way. There are also counter-forces: the ADR itself notes REST is 'good for browser caching', and during a read-heavy browsing surge edge/browser caching could absorb traffic that a single GraphQL endpoint cannot; the corpus documents no gateway response caching, query-depth or complexity limits, or rate limiting, so nested GraphQL queries could fan out into extra per-request dapr calls to backend services behind the gateway. Those risks are mitigable (query limits, caching), and the net effect of ADR-2 on scalability in this scenario remains mildly positive."
+}

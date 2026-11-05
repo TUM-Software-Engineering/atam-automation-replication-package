@@ -1,0 +1,33 @@
+[
+  {
+    "id": "RA-4-5.1",
+    "decision_id": "ADR-4",
+    "refinement_id": "RF-5.1",
+    "sensitivity_point_ids": [
+      "SP-4-5.1"
+    ],
+    "risk_level": 1,
+    "description": "If one application instance fails, recovery within 5 minutes and a user-visible error rate below 1 percent depend on instance-level behaviour, such as health reporting, reconnecting to the database and finishing in-flight requests. ADR-4 leaves these cross-cutting concerns to each language stack (Kotlin, Rust and TypeScript, using more than one database technology), so they may behave differently from service to service. A service whose instances recover slowly or fail visibly would then violate the availability target for business-hours outages (S-5.1, NFR-2.3).",
+    "reasoning": "The requirement is that a single failed instance has minimal user-visible impact and that the service recovers within 5 minutes without manual intervention (S-5.1, NFR-2.3). ADR-4 accepts that cross-cutting concerns are implemented once per stack and rely on convention rather than shared code (ADR-4, Bad consequences), so instance-level behaviour is per stack by design. ADR-8 mitigates part of this: every instance runs a Dapr sidecar, and synchronous calls and events use the same API across the three stacks, so service addressing, communication and delivery retries are not implemented per stack. However, the corpus documents neither health checks, restart behaviour, database reconnection, nor how traffic is kept away from a failed instance, so whether these behave uniformly across stacks is undocumented. The impact is limited to one instance and is recoverable, so the requirement is not likely to be violated by this decision alone, but the recovery time and the user-visible error rate should be monitored per service. This is why the level is 1 rather than 0: no documented measure prevents the per-stack variance.",
+    "mitigating_decision_ids": [
+      "ADR-8"
+    ]
+  },
+  {
+    "id": "RA-4-5.2",
+    "decision_id": "ADR-4",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-4-5.4",
+      "SP-4-5.5",
+      "SP-4-5.6"
+    ],
+    "risk_level": 2,
+    "description": "A checkout can end in a partial order state that the requirement forbids. If payment fails after the order is placed, the documented chain releases only the reserved stock and does not roll back the order. If stock reservation fails after the order is recorded as PLACED, no documented step cancels that order. Under contention for the last units (S-5.5) or during a payment incident (S-5.6), the business can then end with an order that is neither fully confirmed nor fully rolled back. A retried checkout submit during network delay (S-5.4) can also produce a duplicate order or a duplicate charge if no service detects the repeat (NFR-3.1, NFR-3.3).",
+    "reasoning": "The requirement demands exactly one valid order per checkout, no duplicate charges, and that every affected transaction ends fully confirmed or fully rolled back (RF-5.2, scenarios D1 to D3). ADR-4 accepts that there are no transactions spanning contexts and that consistency between contexts is eventual (ADR-4, Bad consequences), so the order, stock and payment changes commit separately. This removes the option of committing them atomically, so the event-based compensation in ADR-7 and architecture/checkout.md is the only mechanism left for these outcomes. That chain does not cover the two failures named by the scenarios: payment-failed is handled only by Inventory, which releases product items (architecture/checkout.md, failure model), and architecture/services/order.md lists no payment subscription. The inventory/product-item/reservation-failed event is published (architecture/services/inventory.md) but no service document subscribes to it, and no compensation for it is documented. The intended process in diagrams/bpmn/buyBPMN.bpmn cancels the order on a reservation error, but routes a capture error to debt transfer instead of a rollback. requirements/business-processes.md states that this model does not describe runtime coordination, so it cannot close the gap. ADR-7 softens the impact: transient errors are retried, final failures are published as events so that affected services can undo their local work, and consumers must tolerate redelivery. ADR-8 supports delivery of these events, since Dapr retries and redelivers them. Neither decision documents that compensations exist for the failures above. ADR-7 covers redelivered events but not repeated client submits, so the duplicate-submit case depends on deduplication that the corpus does not document. Because the stimuli of S-5.5 and S-5.6 are expected conditions and would leave partial order states under the documented design, the requirement is likely to be violated under those circumstances unless the gaps are addressed. The gap stems partly from the saga design rather than from ADR-4 alone, but ADR-4 is what removes the atomic alternative.",
+    "mitigating_decision_ids": [
+      "ADR-7",
+      "ADR-8"
+    ]
+  }
+]

@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-2.2",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-2.2",
+  "impact": -1,
+  "reasoning": "Compared with direct HTTP/gRPC plus language-specific broker clients, Dapr adds forwarding and processing to gateway-to-cart and gateway-to-order calls and any remaining synchronous checkout calls. Architecture/services/gateway.md specifies Dapr forwarding; diagrams/component.hyl includes Order calls to Inventory, Shipment, Discount and ShoppingCart, while diagrams/componentInteraction.hyl shows the sidecar path. ADR-6 removes some foreign-reference calls through imports, but it does not remove these entry-point or checkout interactions. The added work reduces headroom for the 1 s average and 2 s p95 API targets. A -1 rating reflects feasible operational mitigation of a bounded middleware overhead, not a measured latency failure. The asynchronous saga in architecture/checkout.md must not be mistaken for an additional synchronous chain that every checkout-step response necessarily waits for."
+}

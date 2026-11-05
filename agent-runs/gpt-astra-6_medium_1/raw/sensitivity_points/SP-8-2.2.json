@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-2.2",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-2.2",
+  "impact": -1,
+  "reasoning": "Compared with direct HTTP or gRPC plus broker clients, the selected Dapr sidecars add processing to cart and checkout API calls and to the synchronous order dependencies shown in diagrams/component.hyl. ADR-8 explicitly places the sidecar on every inter-service request; architecture/services/gateway.md confirms that gateway forwarding uses it. The extra communication work reduces headroom within the 1s average API target, although local imported entities and the asynchronous checkout design reduce how many synchronous dependencies are needed. Capacity tuning can mitigate the effect. No measured overhead or assumption that the entire saga must finish within one API response is used."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.3",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.3",
+  "impact": -1,
+  "reasoning": "Compared with bounded retries and treating exhaustion as final failure, indefinite retries allow an error introduced by a bad release to persist as repeatedly attempted work without a terminal failure event. This can delay recognizing a rollout problem; distributed process state adds diagnostic effort (ADR-7). Separate error metrics, deployment alarms and traffic controls can feasibly mitigate the effect, but are not established by this decision. The rating does not assume retries themselves prevent rollback."
+}

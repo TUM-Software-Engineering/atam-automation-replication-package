@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-2.2",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-2.2",
+  "impact": 0,
+  "reasoning": "Compared with the considered orchestration alternative, choreography removes a central workflow participant but still performs the same local transactions and event handoffs in the essentially linear buy process (architecture/adr/7-saga-and-retry-policy.md; architecture/checkout.md). S-2.2 measures add-to-cart and one checkout-step API under normal load, not completion of the whole saga. ShoppingCart manages its own items and separately reacts to order creation (architecture/services/shoppingcart.md; diagrams/services/shoppingcartDomainModel.hyl). The corpus does not specify whether a checkout-step response waits for downstream saga outcomes, nor whether an alternative orchestrator would use synchronous calls, so neither an asynchronous-acknowledgment advantage nor an extra coordinator round-trip cost is assumed. The bounded-retry alternative is not exercised by the stated normal operation. With no evidenced material latency difference for this API boundary, impact is 0; the 1s target remains unproven."
+}

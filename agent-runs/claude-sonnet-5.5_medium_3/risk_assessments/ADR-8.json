@@ -1,0 +1,42 @@
+[
+  {
+    "id": "RA-8-2.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": ["SP-8-2.1", "SP-8-2.2"],
+    "risk_level": 0,
+    "description": "Every gateway-to-service call (product search, add to cart, checkout steps) passes through two dapr sidecars instead of going directly to the target. Under 5-10x peak load, sidecar CPU and memory contention could add latency and tail latency to search and cart requests.",
+    "reasoning": "The sidecar hop is a fixed, small per-request cost, typically a few milliseconds, against budgets of 500-800ms (search) and 1s (cart/checkout) with a p95 of 2s. The user-facing time is dominated by the search implementation, the catalog database and the gateway. The cart update is a local operation, and the checkout saga runs asynchronously over events, so the user-facing step does not wait on a chain of synchronous sidecar hops. The architecture documentation gives no sidecar overhead figures, but the effect is too small to threaten the response-time targets, and sidecar resource sizing is an implementation matter.",
+    "mitigating_decision_ids": ["ADR-6", "ADR-7"]
+  },
+  {
+    "id": "RA-8-5.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-5.1",
+    "sensitivity_point_ids": ["SP-8-5.2", "SP-8-5.3"],
+    "risk_level": 1,
+    "description": "When the review service is down during a promotional peak, the gateway's dapr service invocation to it may be retried or may hang, because retry and timeout behaviour is set at platform level and no timeout or fallback is documented. Slow or failing review calls could then stall the product detail page and cause a complete request failure instead of hiding the reviews. During a faulty rollout, platform-determined redelivery and indefinite retries could keep adding load and blur error-rate detection, which prolongs the incident.",
+    "reasoning": "The requirement is that no complete request failure results from a non-critical service outage and that recovery or rollback happens within minutes. ADR-8 moves retry and redelivery behaviour to dapr and the component configuration, and the documentation does not state a fast-fail timeout, a bounded retry policy or how the gateway composes a page when one sub-call fails. Dapr does not provide version-aware traffic shifting by application id either, and no rollout tooling is documented. ADR-4 isolates the services so a review outage does not directly hit catalog, cart or checkout, and ADR-6 avoids synchronous calls between services, which limits the failure paths. These decisions do not cover the review call from the gateway or the rollout, so graceful degradation under load depends on undocumented configuration and should be closely monitored.",
+    "mitigating_decision_ids": ["ADR-4", "ADR-6"]
+  },
+  {
+    "id": "RA-8-5.2",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": ["SP-8-5.4"],
+    "risk_level": 1,
+    "description": "The checkout saga steps are chained by dapr pub/sub events whose delivery, retry and redelivery behaviour is determined by dapr and the Redis component rather than by the services. A transient error or a repeated customer submit can lead to redelivered events, and consumers that are not idempotent may process an order or a payment more than once, causing duplicate orders or duplicate charges.",
+    "reasoning": "The requirement is exactly one order and no duplicate charge. ADR-7 acknowledges that consumers must tolerate redelivery and retries failed steps indefinitely, but neither it nor the architecture documentation specifies idempotency keys, deduplication or the redelivery policy of the configured Redis component. Dapr itself does not prevent duplicates from client resubmission. Correctness thus rests on per-service handler design that is not documented, and the delivery guarantee must be reasoned about at platform level. The impact is not certain to occur, but exactly-once behaviour should be closely monitored.",
+    "mitigating_decision_ids": ["ADR-7"]
+  },
+  {
+    "id": "RA-8-8.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-8.1",
+    "sensitivity_point_ids": ["SP-8-8.1"],
+    "risk_level": 1,
+    "description": "At 10x concurrent users, every scaled-out service instance brings an extra sidecar, the sidecar sits on every synchronous call, and all services share one Redis for the event bus and state store. A surge could saturate the sidecars or Redis, which prevents performance from normalizing within 2 minutes. Indefinite retries against saturated services add further load.",
+    "reasoning": "ADR-4 allows each service to scale independently, and dapr discovery by application id means new instances are reachable without reconfiguration. But the Kubernetes deployment uses a single Redis for both event bus and state store, which is a shared component that is not scaled per service. The documentation states no autoscaling mechanism, no Redis scaling and no bound on dapr resiliency policies. ADR-7's indefinite retries add load to saturated services. Sidecar overhead and Redis can be handled by resource limits and a scaled Redis, but nothing documented ensures this, so capacity of the shared infrastructure should be monitored during surges.",
+    "mitigating_decision_ids": ["ADR-4", "ADR-6"]
+  }
+]

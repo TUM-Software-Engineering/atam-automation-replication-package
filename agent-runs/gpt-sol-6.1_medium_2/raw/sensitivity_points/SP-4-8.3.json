@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-8.3",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-8.3",
+  "impact": 2,
+  "reasoning": "Compared with the considered shared-database alternative: Catalog can scale its application and persistence independently of Order and Payment, matching the scenario where search grows threefold while checkout remains steady (architecture/adr/4-service-autonomy.md; architecture/services/catalog.md; architecture/services/order.md; diagrams/component.hyl and diagrams/componentInteraction.hyl). Shared persistence would couple those contexts through a common data capacity and schema boundary; the selected ownership removes that dependency. A single prescribed stack with service-owned databases would retain this benefit, showing that ownership rather than language diversity provides it. Diverse tooling adds effort but the net support for independent scaling is strong. The two-minute reaction time and actual autoscaler behavior remain undocumented."
+}

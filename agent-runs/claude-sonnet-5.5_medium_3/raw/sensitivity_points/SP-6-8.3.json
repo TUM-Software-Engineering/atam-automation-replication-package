@@ -1,0 +1,7 @@
+{
+	"id": "SP-6-8.3",
+	"decision_id": "ADR-6",
+	"scenario_id": "S-8.3",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternative of sending a synchronous request to the owning service to verify the referenced entity: ADR-6 applies when a relation between entities of different services is created, that is a write path. In the scenario, search traffic triples while checkout stays stable. Search and browsing are reads served by the catalog service from its own PostgreSQL database (architecture/services/catalog.md), and they create no cross-service relations, so neither option adds verification requests or event handling to the search path. Scaling the catalog service therefore does not push load onto unrelated services under either option, and the measures (bottleneck resolved within 2 minutes, no unnecessary scaling of other components) do not depend on this decision. Possible small effects exist at the edges: with the chosen option, services consume creation events and keep imported copies, which slightly increases each service's own event handling and storage, while the alternative would couple write operations in other services to the availability and load of the catalog service. Neither effect is triggered by a search traffic increase, so no foreseeable impact is left. The scale-up speed depends on the deployment platform and autoscaling configuration, which this ADR does not define."
+}

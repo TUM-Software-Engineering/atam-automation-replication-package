@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-2.1",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-2.1",
+  "impact": 0,
+  "reasoning": "Compared with synchronously asking the owning service to validate each referenced entity, importing entities through creation events avoids those calls when a relation is created. The peak-time search scenario is about returning ranked results and facets, and the architecture does not state that this validation occurs on the search path. Thus the ADR has no foreseeable impact on the search response-time target."
+}

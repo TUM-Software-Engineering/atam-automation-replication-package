@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.2",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.2",
+  "impact": 1,
+  "reasoning": "Compared with the shared-database option, the chosen service-owned persistence keeps the review service's data and schema within its own bounded context, reducing the chance that review changes or database issues directly constrain browsing, cart and checkout. This modestly supports isolation, but the ADR does not specify timeouts or graceful-degradation handling, and the review service still has to be isolated by the calling path."
+}

@@ -1,0 +1,86 @@
+[
+  {
+    "id": "SP-4-2.1",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-2.1",
+    "impact": 1,
+    "reasoning": "Compared with ADR-4's shared-database alternative, service-owned persistence lets the catalog's search workload be scaled and tuned without competing with every other context in the same database or coordinating their schema changes. The catalog owns products, variants, categories and filter characteristics in PostgreSQL (architecture/services/catalog.md; diagrams/services/catalogDomainModel.hyl), so the main search data is within one service rather than requiring cross-context queries. This supports performance at 5-10x load, although no search indexing strategy, capacity figures, query plan or scaling latency is documented. Gateway composition and the actual search implementation still determine whether the 500-800ms average and 2s p95 are achieved. The positive effect is therefore limited (+1), not evidence that the response-time target is met."
+  },
+  {
+    "id": "SP-4-2.2",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-2.2",
+    "impact": -1,
+    "reasoning": "Compared with the shared-database alternative considered in architecture/adr/4-service-autonomy.md, separate databases remove cross-context queries and transactions from the checkout path. Cart, order, inventory and payment state must be combined across service boundaries or imported and updated asynchronously, rather than being read or changed in one database operation. This adds coordination work to checkout confirmation against the 1s average target. The documented imported User and ProductVariant data in ShoppingCart and the imported order references limit synchronous reads (architecture/services/shoppingcart.md; architecture/services/order.md; diagrams/services/shoppingcartDomainModel.hyl; diagrams/services/orderDomainModel.hyl), and the event-based saga permits local commits (architecture/checkout.md). These benefits soften the cost, particularly for add-to-cart itself. Net impact is a feasible-to-mitigate performance disadvantage (-1); the documents do not state whether the API confirmation waits for the whole saga or provide timings, so no measured latency violation is asserted."
+  },
+  {
+    "id": "SP-4-2.3",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-2.3",
+    "impact": -1,
+    "reasoning": "Compared with ADR-4's database-per-service, one-prescribed-stack alternative, permitting Kotlin/Spring, Rust/axum and TypeScript/NestJS plus PostgreSQL and MongoDB makes bottleneck diagnosis and cross-cutting instrumentation span different stacks. ADR-4 explicitly states that cross-cutting concerns must be implemented per stack and that operational and learning effort increases. The checkout crosses these stacks (architecture/services/order.md; architecture/services/inventory.md; architecture/services/payment.md; architecture/checkout.md), so correlating a regression and choosing mitigation within 5 and 15 minutes becomes harder. The alternative retains independent databases and deployment, so those benefits do not offset the stack difference in this comparison. ADR-8's common communication API and ADR-2's tracing-metadata context reduce some variation but do not document common runtime/database diagnostics or a completed monitoring implementation. This is a manageable operational impediment (-1), not proof that detection will miss the deadline."
+  },
+  {
+    "id": "SP-4-5.1",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-5.1",
+    "impact": 0,
+    "reasoning": "Compared with ADR-4's shared-database alternative, ownership of persistence and freedom of stack do not determine how a failed application instance is detected, replaced, or removed from routing. The scenario is specifically one application instance failing, not a common database outage. Services are separate application components in either alternative; the component and interaction sources show service/database boundaries and Dapr communication, but no replica counts, health checks or failover timing (architecture/component-diagram.md; diagrams/component.hyl; diagrams/componentInteraction.hyl). ADR-4's independence helps limit database/schema coupling in other situations, but it does not establish a differential response to this stimulus. Impact is 0 rather than attributing undocumented high availability to database ownership; the below-1% error and 5-minute recovery targets remain unproven."
+  },
+  {
+    "id": "SP-4-5.2",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-5.2",
+    "impact": 0,
+    "reasoning": "Compared with the shared-database alternative considered in ADR-4, separate persistence does not by itself change how product-page composition handles the stipulated unavailability of the Review service. The alternative still has separate application services. Review imports user and product references, while Catalog, ShoppingCart and the checkout saga have no documented runtime dependence on Review (architecture/services/review.md; diagrams/services/reviewDomainModel.hyl; architecture/checkout.md; diagrams/component.hyl). Those dependency directions help isolate the outage in either persistence alternative. Database ownership would matter for a shared-database failure or resource contention, but neither is specified here. No gateway partial-response or frontend degradation behavior follows from ADR-4, so its impact on this exact scenario is 0; this does not establish that graceful degradation is implemented."
+  },
+  {
+    "id": "SP-4-5.3",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-5.3",
+    "impact": 2,
+    "reasoning": "Compared with ADR-4's shared-database alternative, service-owned schemas permit a faulty service version to be changed or redeployed without coordinating other services' schema changes. ADR-4 explicitly identifies independent deployment and freedom from another service's schema migration as benefits, while its shared-database alternative couples deployments through the schema. The component diagram and service domain models establish distinct service boundaries (architecture/component-diagram.md; diagrams/component.hyl; diagrams/componentInteraction.hyl). This materially supports containing a failed rollout and restoring the affected service, helping avoid prolonged outage (+2). Multiple stacks add operational effort, and the documents do not specify rollout automation, schema backward compatibility, error detection or traffic-shift mechanisms. The rating credits deployment independence, not a guarantee of the 5-minute detection and 10-minute rollback measures."
+  },
+  {
+    "id": "SP-4-5.4",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-5.4",
+    "impact": -1,
+    "reasoning": "Compared with the shared-database alternative in ADR-4, separate Order and Payment stores cannot use one cross-context transaction to coordinate recording an order and its payment-processing state when the user retries. A shared database would permit such coordination, although it would not itself supply a deduplication key or prevent a duplicate external charge. The chosen architecture instead records an order locally and advances payment through events (architecture/checkout.md; architecture/services/order.md; architecture/services/payment.md; diagrams/services/orderDomainModel.hyl; diagrams/services/paymentDomainModel.hyl). Stable order identifiers in those events provide correlation context, but no request-idempotency contract is documented. Per-service ownership does not make deduplication impossible; it makes the exactly-one-order/no-duplicate-charge requirement require coordination across local transaction boundaries. This is a feasible-to-mitigate negative impact (-1), without assuming either that idempotency is implemented or that duplicates necessarily occur."
+  },
+  {
+    "id": "SP-4-5.5",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-5.5",
+    "impact": -1,
+    "reasoning": "Compared with ADR-4's shared-database alternative, order creation and inventory reservation cannot be one database transaction, and state changes between contexts are eventually consistent. Under competing purchases this creates an interval between a placed order and its reservation result, and event propagation must still meet the 30-second checkout inventory bound (architecture/checkout.md). The Inventory service owns ProductItems, including reservation status and orderId, and publishes reservation-succeeded or reservation-failed (architecture/services/inventory.md; diagrams/services/inventoryDomainModel.hyl). That single authority is a meaningful constraint on overselling: downstream payment begins after reservation and discount validation, so copied stock need not be the final authority. However, no reservation concurrency control or propagation bound is documented, and the shared-store option permits tighter transactional coupling. The net impact is -1: extra consistency/timeliness work is feasible to handle within the documented ownership structure, not evidence that overselling is inevitable."
+  },
+  {
+    "id": "SP-4-5.6",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-5.6",
+    "impact": -2,
+    "reasoning": "Compared with the shared-database alternative considered in ADR-4, service-owned databases prohibit a transaction spanning Order and Payment. Order is recorded as PLACED before payment succeeds, and each saga participant commits locally; architecture/checkout.md explicitly accepts temporary inconsistency during execution and compensation. A shared database would permit atomic coordination of internal order/payment records, though it would still not make an external payment provider part of that transaction. The chosen boundary therefore makes the scenario's fully-confirmed-or-fully-rolled-back outcome materially harder to achieve (-2). ADR-7 provides final-failure events and compensation, but the documented payment-failed reaction releases Inventory items; it does not document complete reversal of every earlier local effect or a bounded outcome for a persistent timeout (architecture/checkout.md; architecture/services/order.md; architecture/services/payment.md; architecture/services/inventory.md and their domain diagrams). This is a structural consistency disadvantage, not an assumption about an undocumented implementation defect."
+  },
+  {
+    "id": "SP-4-8.1",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-8.1",
+    "impact": 2,
+    "reasoning": "Compared with ADR-4's shared-database alternative, separate service-owned databases and service-specific stacks remove a common schema/transaction boundary from capacity changes. ADR-4 expressly permits services to scale independently, and Catalog, ShoppingCart, Order and Payment use distinct stores and stacks (architecture/services/catalog.md; architecture/services/shoppingcart.md; architecture/services/order.md; architecture/services/payment.md; architecture/component-diagram.md and linked domain/component diagrams). During a 10x surge, capacity can therefore be directed to each affected context rather than coordinating all consumers of one database. Operating several technologies adds effort, and the Dapr gateway/event infrastructure remains shared communication context under ADR-8. Nevertheless, independence materially supports horizontal growth (+2). No autoscaling rules, provisioning time, database replication policy or load measurements establish that normalization within 2 minutes or the 2-3s p95 target is already met."
+  },
+  {
+    "id": "SP-4-8.2",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-8.2",
+    "impact": 1,
+    "reasoning": "Compared with the shared-database alternative in ADR-4, separate persistence ownership allows each service and its data infrastructure to be operated at the capacity appropriate to its reduced workload without coordinating a common database's other consumers. This supports independently reducing overnight capacity (architecture/adr/4-service-autonomy.md; architecture/component-diagram.md; diagrams/componentInteraction.hyl). The benefit is limited: application replicas can also be reduced with a shared database, and multiple languages/databases increase the number of operational mechanisms to manage. Neither ADR-4 nor the service diagrams specify automatic scale-down, utilization measurement, draining or a 30-minute reaction policy. Consequently the decision provides modest structural support (+1), while the exact requirement that services with more than two instances not stay below 10% load depends on undocumented scaling controls."
+  },
+  {
+    "id": "SP-4-8.3",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-8.3",
+    "impact": 2,
+    "reasoning": "Compared with the shared-database alternative in ADR-4, service-owned databases remove shared persistence and schema coordination from independently scaling the catalog/search context. Catalog contains products, categories and their filter characteristics, while checkout data resides in separate ShoppingCart, Order, Inventory and Payment services (architecture/services/catalog.md; diagrams/services/catalogDomainModel.hyl; architecture/component-diagram.md; diagrams/component.hyl). The documented choice directly supports adding capacity to the search hotspot without scaling payment or other unrelated contexts, unlike relying on a common store whose capacity change serves all of them. This is a substantial positive impact (+2) on independent hotspot scaling. Stack diversity adds operating effort, and neither the chosen option nor its alternative specifies autoscaling or database topology, so resolving the hotspot within 2 minutes remains a requirement rather than a demonstrated capability."
+  }
+]

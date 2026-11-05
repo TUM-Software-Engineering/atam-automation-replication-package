@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-2.2",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-2.2",
+  "impact": -1,
+  "reasoning": "Compared with direct HTTP or gRPC plus language-specific broker clients, every synchronous inter-service call traverses Dapr sidecars (architecture/adr/8-use-dapr.md; diagrams/componentInteraction.hyl). Gateway forwarding and the order service synchronous dependencies shown in diagrams/component.hyl therefore incur extra hops inside the 1s average checkout/cart budget. Pub/sub still avoids blocking for the whole saga (architecture/checkout.md), but that choreography is a separate decision. The incremental transport overhead is reasonably mitigable by sizing and tuning; its magnitude and actual target compliance are undocumented."
+}

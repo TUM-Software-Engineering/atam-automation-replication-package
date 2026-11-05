@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-2.2",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-2.2",
+  "impact": 1,
+  "reasoning": "Compared with a shared database, service-owned databases reduce cross-service persistence contention for cart and checkout, and imported entities support local reads (architecture/adr/4-service-autonomy.md; architecture/services/shoppingcart.md; diagrams/services/shoppingcartDomainModel.hyl). This small benefit is counterbalanced by distributed checkout communication and local commits (architecture/checkout.md), which a shared database could simplify. Those workflow decisions dominate step latency; ADR-4 alone does not establish the one-second target."
+}

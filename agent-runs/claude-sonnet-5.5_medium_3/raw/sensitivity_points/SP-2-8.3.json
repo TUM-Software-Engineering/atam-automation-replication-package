@@ -1,0 +1,7 @@
+{
+	"id": "SP-2-8.3",
+	"decision_id": "ADR-2",
+	"scenario_id": "S-8.3",
+	"impact": -1,
+	"reasoning": "Compared with the considered alternative REST (a gateway that routes to individual services, with good browser caching). In S-8.3, search traffic triples while checkout stays stable, and only the affected services should be scaled within 2 minutes. ADR-2 adds one GraphQL gateway (GraphQL Mesh, see architecture/services/gateway.md) that all frontend traffic passes through, so search and checkout share it; the gateway is a bottleneck that must be scaled with the search load, and that scaling also adds capacity for the stable checkout path. A single GraphQL query can fan out to several backend services, so the load of a search surge is harder to attribute to, and contain in, individual services, and per-query cost is less predictable than for REST routes. REST would also benefit from HTTP/browser caching that offloads search traffic, which GraphQL does not provide. Positive effects are small: clients can request only the fields they need and combine data in one request, which reduces overfetching and the number of calls. The negative effect is feasible to mitigate: the gateway is stateless and can be scaled horizontally on its own, and query depth or complexity limits and response caching can be added. Because it is one extra component and not the services themselves, the effect on 'no unnecessary scaling of other components' is moderate."
+}

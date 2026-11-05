@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-8.2",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-8.2",
+  "impact": 0,
+  "reasoning": "The coordination pattern (choreography vs orchestration) does not significantly impact the ability to scale down resources. Both patterns allow for scaling instances based on load, CPU, or queue depth."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-8.3",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-8.3",
+  "impact": 0,
+  "reasoning": "Compared with REST, GraphQL does not change the service boundaries or database ownership that allow Catalog to scale independently of checkout. architecture/services/gateway.md forwards requests to the respective services, and diagrams/component.hyl preserves distinct Catalog and Order components. A unified API is not documented as requiring unrelated components to be scaled, so no foreseeable impact on hotspot-only scaling is established."
+}

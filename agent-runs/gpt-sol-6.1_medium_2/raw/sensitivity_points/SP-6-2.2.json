@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-2.2",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-2.2",
+  "impact": 2,
+  "reasoning": "Compared with the considered alternative of sending a validation request to each owning service, importing related entities removes synchronous existence checks when adding a product variant to a cart and creating order relations. architecture/services/shoppingcart.md imports users and product variants; architecture/services/order.md imports users, addresses, coupons and product versions, corroborated by their domain-model sources. Local validation directly helps the one-second interaction target by avoiding remote round trips. Event import adds background work and can lag, but does not require a remote owner to respond during these relation-creation operations; no measured target compliance is claimed."
+}

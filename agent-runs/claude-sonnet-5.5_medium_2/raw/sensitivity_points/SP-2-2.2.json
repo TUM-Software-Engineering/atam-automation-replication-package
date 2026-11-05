@@ -1,0 +1,7 @@
+{
+	"id": "SP-2-2.2",
+	"decision_id": "ADR-2",
+	"scenario_id": "S-2.2",
+	"impact": 1,
+	"reasoning": "Compared with the considered alternative REST (the option that differs most in this scenario, since it is the simplest and cheapest gateway to run per request): the scenario needs add-to-cart and one checkout step to return a confirmation within 1s on average and 2s at p95 under normal load. With GraphQL, the frontend sends one request that mutates the cart and selects exactly the data needed to refresh the cart view (ADR-2: client-defined fields, no overfetching, no consecutive N+1 requests). With REST, the gateway would either need several round trips or composite routes to combine data from the cart and catalog services, which adds latency on the user-visible path. This supports the performance target. The effect is small and likely superseded by other decisions: GraphQL Mesh adds query parsing and resolver overhead to every request, and the gateway also verifies the token (ADR-9) and forwards each call through dapr service invocation (ADR-8). Those per-hop costs, the service implementations (e.g. the cart service) and the event-based saga after the order is placed (ADR-6, ADR-7; asynchronous, so not on the checkout-step response path) determine the response time more than the API style does. The ADR itself acknowledges that GraphQL is harder to implement, particularly for authorization, but this is a development effort and not a measurable latency problem in this scenario. Net effect is a slight positive."
+}

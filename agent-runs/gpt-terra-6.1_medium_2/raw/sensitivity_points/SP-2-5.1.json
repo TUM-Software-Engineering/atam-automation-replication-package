@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-5.1",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-5.1",
+  "impact": 0,
+  "reasoning": "Compared with the considered REST gateway, choosing GraphQL as the gateway API does not specify instance replication, health checks, traffic routing, or recovery. The gateway is an entry point under either option; the documented choice alone has no foreseeable effect on routing around a failed application instance or on the recovery target."
+}

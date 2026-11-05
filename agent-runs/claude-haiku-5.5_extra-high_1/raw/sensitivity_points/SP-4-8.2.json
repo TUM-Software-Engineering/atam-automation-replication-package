@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-8.2",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-8.2",
+  "impact": 1,
+  "reasoning": "Compared with the considered alternative that makes the largest difference in this scenario, namely the services sharing one database (architecture/adr/4-service-autonomy.md), the chosen option supports the QA. S-8.2 scales resources down to reduce cost, and its measure is checked per service. Each service owns its database, so the data tier of one service can follow that service's own load, and scaling down one service does not depend on a shared database that must serve all contexts. The ADR states that a service can be scaled without coordinating with other services, which is the decision driver this scenario exercises. The effect is small. The ADR does not define the scale-down mechanism itself: the corpus documents no autoscaling rules, load metrics, drain behaviour or database instance counts, and the shared-database comparison rests on the decision drivers rather than on a documented scaling constraint. Per-service stacks are a partial counter-effect, because cross-cutting scale-in and load-reporting concerns must be implemented once per stack; the common Dapr sidecar and single Kubernetes deployment (architecture/adr/8-use-dapr.md) make part of this operation identical across stacks. The alternative of one prescribed stack makes less difference here for the same reason. Net effect: the decision supports the QA, but the effect is small and likely superseded by the platform and autoscaling decisions."
+}

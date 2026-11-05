@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-2.2",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-2.2",
+  "impact": -1,
+  "reasoning": "Compared with direct HTTP or gRPC calls plus per-language broker clients, Dapr places sidecars on gateway-to-service and any subsequent synchronous calls. The gateway forwarding path and Order dependencies are shown in architecture/services/gateway.md and diagrams/component.hyl, while diagrams/componentInteraction.hyl shows the sidecar hops. Cart updates and a checkout step therefore have an additional latency and resource cost against their 1s average and 2s p95 targets. A unified communication API and logical addressing help operation but do not accelerate these calls. Rate -1: the overhead is feasible to tune and provision for, and neither its magnitude nor whether the API waits for the complete asynchronous saga is documented."
+}

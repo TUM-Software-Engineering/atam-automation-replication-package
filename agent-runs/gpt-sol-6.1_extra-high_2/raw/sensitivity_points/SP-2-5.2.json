@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-5.2",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-5.2",
+  "impact": 0,
+  "reasoning": "Compared with the considered REST alternative, the GraphQL choice alone does not establish how an unavailable Review service affects a composed product response. architecture/services/gateway.md documents forwarding and authentication, while architecture/services/review.md and diagrams/services/reviewDomainModel.hyl establish a separate review context. The corpus gives no gateway fallback policy, response nullability contract or review-error handling that would show GraphQL either preserving or failing the whole page relative to REST. Neither protocol choice itself changes the underlying review dependency, so the differential impact is rated zero rather than assuming graceful degradation from the protocol name."
+}

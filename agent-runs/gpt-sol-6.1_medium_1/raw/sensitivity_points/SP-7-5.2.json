@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.2",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.2",
+  "impact": 0,
+  "reasoning": "Compared with orchestration or bounded retries, the chosen buy-saga policy does not change handling of an unavailable Review service. Review is not in the saga chain in architecture/checkout.md, and no review-dependent checkout step is documented. Shopping and checkout isolation from Review therefore exists independently of ADR-7; hiding review errors on a page remains a gateway/frontend concern."
+}

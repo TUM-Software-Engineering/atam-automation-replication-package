@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-5.6",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-5.6",
+  "impact": 0,
+  "reasoning": "Compared with synchronous owner validation, importing related entities affects whether an entity reference is current, but a successful live existence check would not make order and payment commits atomic or trigger compensation after payment confirmation fails. Architecture/checkout.md documents separate local transactions and failure-event reactions; architecture/services/payment.md and architecture/services/inventory.md describe payment failure publication and release of inventory. Although checkout.md associates loose coupling and temporary inconsistency with ADR-6 and ADR-7, the compensation/retry policy itself is ADR-7, not the entity-validity choice under assessment. The Order and Payment domain-model sources contain no ADR-6-specific transaction coordination. Accordingly changing only ADR-6's option has no foreseeable effect on the requirement that all affected transactions end confirmed or rolled back in this particular failure scenario."
+}

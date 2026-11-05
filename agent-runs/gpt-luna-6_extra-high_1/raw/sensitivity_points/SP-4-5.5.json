@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.5",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.5",
+  "impact": -1,
+  "reasoning": "Compared with a shared database, service-owned databases and imported copies provide no cross-context transaction and can expose stale data when a purchase races with updates. That can make order and inventory state harder to keep aligned within 30 seconds. Inventory owns the reservation operation, which can enforce stock locally, so the ADR is a limited negative rather than evidence that overselling will occur."
+}

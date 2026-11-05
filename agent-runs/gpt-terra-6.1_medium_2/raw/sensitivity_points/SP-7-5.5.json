@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.5",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.5",
+  "impact": -1,
+  "reasoning": "Compared with the considered bounded retries, indefinitely retrying a checkout step can leave a transaction waiting during a persistent inventory dependency failure, without a guaranteed completion or failure time. This makes the 30-second committed-sales reflection target harder to ensure; the reservation step can still enforce stock limits and transient recovery may avoid failed orders. Retry classification, monitoring, and handling persistent failures could mitigate the delay, but the ADR provides no deadline."
+}

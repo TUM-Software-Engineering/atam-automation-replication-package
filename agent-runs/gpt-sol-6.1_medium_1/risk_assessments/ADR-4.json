@@ -1,0 +1,34 @@
+[
+  {
+    "id": "RA-4-2.1",
+    "decision_id": "ADR-4",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-4-2.2",
+      "SP-4-2.3"
+    ],
+    "risk_level": 1,
+    "description": "Cart and checkout operations may exceed the one-second interaction target, and mitigation of a released checkout slowdown may start too late, when distributed persistence requires coordination and the team must investigate across different service stacks.",
+    "reasoning": "ADR-6 imports related entities, avoiding synchronous owner validation, and ADR-2 reduces overfetching and client round trips. ADR-8 supplies one communication API across languages, limiting some per-stack integration effort. These documented measures soften the effects of ADR-4, but do not eliminate multi-step checkout work or guarantee consistent application-level telemetry and rollback across Rust, Kotlin and TypeScript. architecture/checkout.md retains distributed local commits. No timing evidence establishes the one-second response or five-minute detection/fifteen-minute mitigation targets, so there is some residual risk rather than a demonstrated likely violation.",
+    "mitigating_decision_ids": [
+      "ADR-2",
+      "ADR-6",
+      "ADR-8"
+    ]
+  },
+  {
+    "id": "RA-4-5.2",
+    "decision_id": "ADR-4",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-4-5.5",
+      "SP-4-5.6"
+    ],
+    "risk_level": 2,
+    "description": "Under low-stock contention or payment failure after order placement, independently committed order, inventory and payment records can remain inconsistent beyond the stock-update bound or fail to converge to a fully confirmed or fully rolled-back order.",
+    "reasoning": "ADR-7 provides compensation on published final failures and retries transient failures, while architecture/services/inventory.md makes Inventory the reservation owner and releases items after payment/payment/payment-failed. These soften the loss of a common transaction boundary. However, architecture/checkout.md documents temporary inconsistency, and its payment-failure compensation lists inventory release without a corresponding complete order/payment rollback path. Order subscribes to shipment creation failure but no payment failure in architecture/services/order.md. ADR-7 also retries unclassified persistent errors indefinitely; neither ADR-8 delivery configuration nor the inventory documentation establishes atomic reservation or bounded convergence. Thus the documented mitigations do not establish the 100% terminal-state requirement and the thirty-second stock requirement. Persistent unclassified payment failures are likely to leave partial state, warranting high residual risk; this is an assessment of the documented design, not proof of implementation failure.",
+    "mitigating_decision_ids": [
+      "ADR-7"
+    ]
+  }
+]

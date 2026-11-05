@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-8.2",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-8.2",
+  "impact": 0,
+  "reasoning": "The choice of a GraphQL API Gateway (ADR-2) primarily affects the communication between the frontend and the backend. Scaling down resources in response to a traffic drop (S-8.2) is an operational task typically managed by the infrastructure (e.g., using Kubernetes Horizontal Pod Autoscaler) based on resource metrics such as CPU or memory usage. Whether the requests arrive via GraphQL or the considered alternative of REST does not fundamentally change the ability of the system to scale down backend services. While GraphQL can reduce backend load by avoiding overfetching, this does not significantly impact the mechanism or feasibility of scaling down resources when total traffic drops."
+}

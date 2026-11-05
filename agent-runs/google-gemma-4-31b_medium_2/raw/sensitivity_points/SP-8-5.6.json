@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.6",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.6",
+  "impact": 2,
+  "reasoning": "Implementing the Saga pattern for distributed transactions across multiple services in different languages is complex. Dapr's pub/sub significantly simplifies the plumbing for asynchronous event exchange and compensating transactions. Compared to implementing broker clients in three different languages, Dapr provides a unified, reliable mechanism that directly supports the achievement of data consistency in partial failure scenarios."
+}

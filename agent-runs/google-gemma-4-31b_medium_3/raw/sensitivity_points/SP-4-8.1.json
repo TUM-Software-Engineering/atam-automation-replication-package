@@ -1,0 +1,7 @@
+{
+	"id": "SP-4-8.1",
+	"decision_id": "ADR-4",
+	"scenario_id": "S-8.1",
+	"impact": 2,
+	"reasoning": "ADR-4 implements a database-per-service pattern and allows per-service technology stacks. This directly supports the scalability required in S-8.1 (Flash sale traffic surge) because it enables each service to be scaled independently without coordinating with others and allows for the selection of the most performant database technology for each specific service's workload. Compared with the considered alternative of a shared database, which would create a significant bottleneck and couple the services, the chosen approach makes it much easier to handle a 10x traffic surge."
+}

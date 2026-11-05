@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.3",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.3",
+  "impact": 1,
+  "reasoning": "Compared with a shared database, independent service deployment and freedom from coordinated schema migrations can reduce rollout coupling and help isolate a failed release. The ADR does not specify detection or traffic shifting, which remain necessary (architecture/adr/4-service-autonomy.md)."
+}

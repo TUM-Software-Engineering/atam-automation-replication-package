@@ -1,0 +1,58 @@
+[
+	{
+		"id": "RA-8-2.1",
+		"decision_id": "ADR-8",
+		"refinement_id": "RF-2.1",
+		"sensitivity_point_ids": [
+			"SP-8-2.1"
+		],
+		"risk_level": 0,
+		"description": "During Black Friday traffic (5-10x normal load), every search call from the gateway to the catalog service passes through the caller's and the callee's dapr sidecar. If the sidecars of the gateway and catalog instances are under-sized or not scaled together with their services, they add queuing delay or reject calls, which could push the p95 above 2s or the error rate above 1% for search and browsing.",
+		"reasoning": "The per-hop sidecar latency is small compared with the 500-800ms average budget, which is dominated by the catalog query, ranking and facet computation. Every service instance runs its own sidecar (ADR-8), so sidecar capacity grows with the number of replicas, and ADR-4 allows the gateway and catalog to be scaled independently of other services. Sizing sidecars, setting resource limits and timeouts, and load-testing the gateway-to-catalog path are implementation concerns that are easy to address. The documentation contains no sidecar overhead measurements or resource settings, so this rating is a judgement based on the documented topology, not on documented data.",
+		"mitigating_decision_ids": [
+			"ADR-4"
+		]
+	},
+	{
+		"id": "RA-8-5.1",
+		"decision_id": "ADR-8",
+		"refinement_id": "RF-5.1",
+		"sensitivity_point_ids": [
+			"SP-8-5.3"
+		],
+		"risk_level": 0,
+		"description": "After a faulty rollout in business hours, detection within 5 minutes and rollback within 10 minutes could be missed if the faulty change touches the shared communication layer (dapr runtime, sidecar configuration or a dapr component such as the Redis event bus), because it then affects all services at once. A faulty event consumer could also fail without user-visible errors, since failed events are retried instead of surfaced, so an error-rate-based detection might not trigger quickly.",
+		"reasoning": "ADR-8 affects this scenario only indirectly. Application versions are released per service (ADR-4), and because services address each other by application id, restoring a stable version needs no change to callers or infrastructure. Changes to the dapr runtime or components are rare compared with service releases and can pass through the same release mechanism, and masked failures under indefinite retries (ADR-7) arise with any broker and are not made worse by dapr, whose retry and redelivery behaviour is configurable centrally. Detection and traffic shifting are properties of the release pipeline (NFR-6.5, NFR-6.2, NFR-6.6), which the documentation does not describe, so any gap there is not caused by ADR-8. Pinning dapr versions and monitoring sidecar and handler-failure metrics are implementation measures that are easy to apply.",
+		"mitigating_decision_ids": [
+			"ADR-4"
+		]
+	},
+	{
+		"id": "RA-8-5.2",
+		"decision_id": "ADR-8",
+		"refinement_id": "RF-5.2",
+		"sensitivity_point_ids": [
+			"SP-8-5.4"
+		],
+		"risk_level": 1,
+		"description": "Retry and redelivery of events are determined by dapr and the configured Redis component, not by the services. In the choreographed checkout, a slow or briefly unavailable consumer (for example during transient network problems or a slow payment step) can receive the same event again, such as order/order/created, discount/order/validation-succeeded or payment/payment/payment-enabled. If a consumer does not recognise the repeated event, it starts its step a second time, which could result in a duplicate reservation or a duplicate charge instead of exactly one order and one charge.",
+		"reasoning": "ADR-7 states explicitly that consumers can receive an event more than once and must tolerate redelivery, which constrains the consumers, and redelivery is inherent to at-least-once brokers, so ADR-8 adds only a modest increment. However, the documentation contains no idempotency key, deduplication or duplicate-detection mechanism in the Order, Inventory, Discount or Payment services, nor the concrete redelivery settings of the dapr components, and a duplicate charge is a severe outcome against a requirement of exactly one order and no duplicate charge. Because redelivery timing is a platform-level setting that must be aligned with the duration of the slowest saga steps, and idempotency has to be implemented once per language stack (ADR-4), the exactly-once requirement should be closely monitored, but the effort to make consumers idempotent is moderate and the obligation is already documented, so the risk is not rated as high.",
+		"mitigating_decision_ids": [
+			"ADR-7"
+		]
+	},
+	{
+		"id": "RA-8-8.1",
+		"decision_id": "ADR-8",
+		"refinement_id": "RF-8.1",
+		"sensitivity_point_ids": [
+			"SP-8-8.1"
+		],
+		"risk_level": 1,
+		"description": "When load rises to 10x within minutes, the checkout saga and the other event-based flows push all their events through one Redis instance or cluster that serves as event bus and state store for all services and does not scale with the individual services. If it is not dimensioned for the burst, it becomes a shared bottleneck, and indefinite retries against saturated services (ADR-7) add further load through the bus and the sidecars. Capacity added to individual services then does not help, and performance may not normalize within 2 minutes or p95 may exceed 2-3s. Sidecars that are not scaled and ready together with their service also limit the service behind them.",
+		"reasoning": "The sidecar part of the impact is small: sidecars run per replica and scale out with their service, and ADR-4 lets each service be scaled independently, so these are easy to mitigate. The shared Redis component is different, because it couples the scaling behaviour of all services and the documentation does not describe how it is dimensioned, clustered or autoscaled; the documentation is also silent on autoscaling in general. The platform-level retry behaviour combined with indefinite retries (ADR-7) can amplify load on already saturated services. ADR-8 does allow the broker to be replaced by a more scalable dapr component without changing any service, but nothing documents that this has been done. The 2-minute normalization target in the flash-sale scenario should therefore be closely monitored, while the burden is not so severe that a violation is likely.",
+		"mitigating_decision_ids": [
+			"ADR-4"
+		]
+	}
+]

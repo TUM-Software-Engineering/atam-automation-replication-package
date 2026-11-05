@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-2.3",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-2.3",
+  "impact": -1,
+  "reasoning": "Compared with the considered alternative of orchestration, where the whole process state and step progression are explicit in one component, choreography leaves checkout state distributed across participants and infers progress from the last event (ADR-7; architecture/checkout.md). Locating a newly slow stage or a retrying stage therefore requires correlating participant activity rather than inspecting a central process state, making the 15-minute mitigation-start target harder to meet. The linear chain limits that complexity, and instrumentation can feasibly bridge it, so the adverse effect is moderate. ADR-7 supplies no monitoring implementation, and this rating does not claim that the 5-minute detector is absent."
+}

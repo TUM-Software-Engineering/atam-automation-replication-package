@@ -1,0 +1,17 @@
+[
+  {
+    "id": "RA-6-5.2",
+    "decision_id": "ADR-6",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-6-5.5"
+    ],
+    "risk_level": 1,
+    "description": "During a flash-sale checkout with several attempts for the last units, the checkout commit path accepts a foreign reference from a locally imported copy that dapr creation events bring up to date, so under peak load the order service can record an order with status PLACED against a product variant version, coupon or user address that is stale or not yet imported (architecture/services/order.md), and the mismatch only surfaces later as inventory/product-item/reservation-failed or a discount validation failure (architecture/checkout.md). More checkouts then depend on the asynchronous failure events to reach an outcome: the window in which order, inventory and cart disagree gets longer, and where the failure model names no reacting service at all - inventory/product-item/reservation-failed has none - the order can stay at PLACED, which is the partial order state NFR-3.3 forbids. The oversell case itself is not caused this way: stock is never imported, ProductItem belongs to the Inventory context and the limit is enforced by Inventory's own local reservation when it consumes order/order/created.",
+    "reasoning": "RF-5.2 is measured as exactly one valid order per checkout, no duplicate charge, 100% of affected transactions ending fully confirmed or fully rolled back, and inventory reflecting committed sales within 30 seconds, and S-5.5 is High importance. The scenario's decisive measure, no oversell due to stale inventory in the checkout path, does not rest on the imported copies: no service's Subscribed Events in architecture/services/ import ProductItem or an inventory status, ProductItem is owned by Inventory (diagrams/services/inventoryDomainModel.hyl) and the reservation is a local transaction in that service's own store, so the delayed events ADR-6 accepts cannot by themselves oversell a product or delay the 30-second update. What remains as residual exposure is that relations can be accepted against state that no longer holds at the owner, since the ADR documents no reconciliation for late deletion or update events, and such orders reach their outcome only through the choreographed failure events; ADR-7 softens this with per-service compensation but documents reactions only for discount, payment and shipment failures, so the extra inconsistency window this decision adds is not closed by the documented failure model. Because stock enforcement is independent of the imports, a violation is not likely from this decision alone, but the outcome of rejected checkouts under high contention should be closely monitored so the 100% measure is not missed.",
+    "mitigating_decision_ids": [
+      "ADR-4",
+      "ADR-7"
+    ]
+  }
+]

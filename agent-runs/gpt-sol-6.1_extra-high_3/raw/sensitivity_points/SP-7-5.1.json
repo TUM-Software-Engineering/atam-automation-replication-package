@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.1",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.1",
+  "impact": 1,
+  "reasoning": "Compared with the considered orchestration alternative, the selected choreography removes the additional coordinator availability dependency: an instance failure cannot halt all checkout participants merely by taking down that coordinator. architecture/checkout.md shows each participant continuing from its subscribed event, and ADR-7 preserves work through transient failures by retrying rather than abandoning it. These are small supports for recovery from a temporary application failure. The benefit is limited because a failed required participant still delays the linear saga, and indefinite retries can add load while it is unavailable. There is no documented replica count, health-based routing or retry timing, so this decision cannot establish the less-than-one-percent user-visible errors or five-minute recovery requirement. Orchestration could itself be replicated; no single-instance deployment is assumed for the alternative."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-2.2",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-2.2",
+  "impact": 1,
+  "reasoning": "Compared with a central orchestrator, choreography avoids a coordinator hop and allows local saga work to proceed asynchronously after an order is placed. This can modestly support interaction responsiveness, but the documents do not establish when checkout confirmation is shown or a bound on saga completion; cart latency depends on other components."
+}

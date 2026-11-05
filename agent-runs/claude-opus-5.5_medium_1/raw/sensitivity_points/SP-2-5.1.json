@@ -1,0 +1,7 @@
+{
+	"id": "SP-2-5.1",
+	"decision_id": "ADR-2",
+	"scenario_id": "S-5.1",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternative REST, which differs most from GraphQL in this scenario: ADR-2 decides only the API technology of the gateway, not whether a gateway exists. Its context states that a gateway is needed in every option for tracing and authentication, so the single entry point through which all frontend traffic flows (architecture/services/gateway.md) is the same with REST, GraphQL or gRPC Web. Whether one failed instance stays invisible to users depends on redundant instances, health checks and traffic routing. The gateway forwards requests through dapr service invocation (ADR-8), the deployment runs on Kubernetes, and the corpus does not describe replica counts or failover. None of these depend on the API technology. GraphQL has two possible side effects in this scenario. One aggregated query that combines data from several services could fail as a whole, or return partial data, when one backend instance fails during the request. REST would instead allow browser caching, which could hide short failures of read requests. The corpus documents neither partial-response handling in GraphQL Mesh nor a caching strategy, so these effects are speculative and small next to the instance redundancy and routing that decide the error-rate and 5-minute recovery targets. No foreseeable impact."
+}

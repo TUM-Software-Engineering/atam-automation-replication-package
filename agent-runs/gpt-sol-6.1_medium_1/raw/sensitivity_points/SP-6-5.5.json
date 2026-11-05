@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-5.5",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-5.5",
+  "impact": 0,
+  "reasoning": "Compared with synchronous foreign-ID verification, imported ProductVariant IDs validate entity existence rather than current sellable stock. Inventory owns ProductItems and reserves them upon order/order/created (architecture/services/inventory.md; diagrams/services/inventoryDomainModel.hyl). ADR-6 does not replace inventory reservation with a replicated stock check, so treating its stale entity copies as a demonstrated oversell cause would infer undocumented behavior. Reservation concurrency and the 30s bound remain unspecified by this decision."
+}

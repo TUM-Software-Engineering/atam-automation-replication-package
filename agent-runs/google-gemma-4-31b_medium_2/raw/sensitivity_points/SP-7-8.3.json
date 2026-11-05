@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-8.3",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-8.3",
+  "impact": 1,
+  "reasoning": "Because the checkout process is choreographed, the participating services are decoupled. We can scale specific participants in the saga without having to scale a central orchestrator. While the effect is small since the orchestrator might be lightweight, it removes one unnecessary scaling dependency compared to the Orchestration alternative."
+}

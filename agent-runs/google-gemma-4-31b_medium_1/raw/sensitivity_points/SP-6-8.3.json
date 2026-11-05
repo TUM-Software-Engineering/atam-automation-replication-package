@@ -1,0 +1,7 @@
+{
+	"id": "SP-6-8.3",
+	"decision_id": "ADR-6",
+	"scenario_id": "S-8.3",
+	"impact": 1,
+	"reasoning": "Compared with the alternative of synchronous requests, which would couple the scalability of the creating service to the capacity of the owning service, the chosen asynchronous approach allows services to be scaled more independently. The impact is positive but small, as it only affects operations that create relations to other entities."
+}

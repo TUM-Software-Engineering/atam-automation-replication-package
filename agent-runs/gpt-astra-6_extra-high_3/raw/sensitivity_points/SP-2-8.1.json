@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-8.1",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-8.1",
+  "impact": 1,
+  "reasoning": "Compared with the considered REST alternative, the documented ability of GraphQL to fetch selected fields and combine data in one frontend request can reduce overfetching and repeated client requests when 10x users exercise browsing, cart and checkout (architecture/adr/2-use-graphql-api-gateway.md). This is a small supportive effect on demand presented to the shared entry point, rated 1. It does not eliminate backend work: architecture/services/gateway.md and diagrams/component.hyl retain gateway-to-service calls, and architecture/checkout.md retains the multi-service event chain. REST offers browser-caching advantages, but no deployed cache policy or hit rate for this mixed workload is documented, so neither a caching benefit nor a guaranteed GraphQL capacity gain is assumed. Autoscaling thresholds, capacity headroom and provisioning time are unspecified; the rating does not establish the two-minute normalization or p95 2-3s target in S-8.1."
+}

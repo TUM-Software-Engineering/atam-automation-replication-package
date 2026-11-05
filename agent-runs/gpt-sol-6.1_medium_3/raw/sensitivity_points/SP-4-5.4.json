@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.4",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.4",
+  "impact": 0,
+  "reasoning": "Compared with a shared database, service ownership removes cross-context transactions, but the duplicate submit can already be identified in the owning Order or Payment store; a shared database alone would not deduplicate requests. ADR-4 specifies neither request identity nor a deduplication contract, and architecture/services/order.md and architecture/services/payment.md do not establish one. Duplicate creation and charging depend on these service-level rules, so no differential effect from database/stack ownership alone is established."
+}

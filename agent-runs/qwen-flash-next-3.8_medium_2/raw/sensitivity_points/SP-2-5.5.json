@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-5.5",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-5.5",
+  "impact": 0,
+  "reasoning": "Compared with the considered alternative REST, which makes the largest difference in this scenario: the stock enforcement that prevents oversell in concurrent low-stock checkouts is not performed at the gateway at all. The checkout path (architecture/checkout.md) is a purely event-based saga: the order is recorded as PLACED and the Inventory service then reserves the ProductItems in its own transaction, rejecting excess attempts with reservation-failed; the 30-second reflection of committed sales is likewise driven by the dapr pub/sub events (ADR-7/ADR-8), not by the frontend API technology. The gateway (GraphQL Mesh, architecture/services/gateway.md) only fronts these services for the frontend, and all three options (GraphQL, REST, gRPC Web) would carry the same checkout mutation. There are only marginal effects on this scenario: GraphQL's single request that combines product and inventory data slightly narrows the window in which the UI can combine stale data, and GraphQL responses are not served from browser caches, whereas the ADR notes REST is good for browser caching and could surface stale displayed stock; but displayed staleness does not cause oversell because the server-side reservation is the final guard, and neither effect changes the outcome of the scenario's measures. Net: no foreseeable impact on the Data Integrity & Consistency refinement in this scenario."
+}

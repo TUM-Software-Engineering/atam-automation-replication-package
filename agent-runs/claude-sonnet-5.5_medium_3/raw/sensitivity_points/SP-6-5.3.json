@@ -1,0 +1,7 @@
+{
+	"id": "SP-6-5.3",
+	"decision_id": "ADR-6",
+	"scenario_id": "S-5.3",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternative of sending a synchronous request to the owning service to validate a referenced ID. S-5.3 is about detecting an elevated error rate within 5 minutes and halting or rolling back a rollout within 10 minutes (NFR-6.5, NFR-6.1 to NFR-6.3, NFR-6.6). Those measures depend on deployment and release control, metrics and traffic shifting, none of which ADR-6 touches. ADR-6 has two small opposing effects. Positive: with event-imported entities, a faulty new version of an owning service does not make relation creation fail in other services, so the blast radius of a bad rollout is smaller and the error rate caused by the faulty version stays local. With the synchronous alternative, a failing new version would make dependent services fail when creating relations, which could spread errors and blur detection. Negative: a faulty new version that publishes wrong or unexpected creation events can pollute the imported copies in other services, and rolling back the faulty service does not revert that data, so cleanup after rollback is needed. Delayed events can also leave temporary inconsistencies after traffic is shifted back. The architecture documentation does not describe a rollback or rollout mechanism, so no further effect can be derived. The two effects roughly cancel and neither decides whether the detection and rollback targets are met, so the net impact is rated 0."
+}

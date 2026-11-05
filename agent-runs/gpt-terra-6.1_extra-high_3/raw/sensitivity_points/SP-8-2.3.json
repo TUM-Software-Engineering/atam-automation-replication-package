@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-2.3",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-2.3",
+  "impact": -1,
+  "reasoning": "Compared with the considered service mesh, which the ADR explicitly describes as providing synchronous traffic telemetry, Dapr introduces an additional platform and sidecars to inspect when locating a checkout latency regression (architecture/adr/8-use-dapr.md; architecture/checkout.md). Dapr instrumentation or operational tooling could mitigate this, but the documentation does not establish such telemetry or the detection and mitigation times."
+}

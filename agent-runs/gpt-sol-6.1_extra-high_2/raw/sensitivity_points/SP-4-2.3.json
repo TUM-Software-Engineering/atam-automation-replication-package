@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-2.3",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-2.3",
+  "impact": -1,
+  "reasoning": "Compared with the considered database-per-service, one-prescribed-stack alternative, the chosen Kotlin, Rust and TypeScript stacks and PostgreSQL/MongoDB persistence require stack-specific instrumentation and troubleshooting knowledge. ADR-4 expressly identifies multiplied operations effort and implementing cross-cutting concerns once per stack; architecture/services/catalog.md, architecture/services/order.md and architecture/services/payment.md confirm the different stacks on the customer and checkout paths. A release regression spanning these components is consequently harder to localize and mitigate within five and fifteen minutes. ADR-8 unifies communication APIs, which softens part of the burden, but does not standardize database or application runtime diagnosis. This is a feasible-to-mitigate negative effect, not proof that monitoring is absent."
+}

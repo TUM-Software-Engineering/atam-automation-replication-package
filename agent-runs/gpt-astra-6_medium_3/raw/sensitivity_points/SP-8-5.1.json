@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.1",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.1",
+  "impact": 1,
+  "reasoning": "Compared with direct HTTP or gRPC plus broker clients, Dapr application-id addressing and service discovery remove explicit host/port coupling when an application instance fails (architecture/adr/8-use-dapr.md). This modestly supports reaching replacement instances in the five-minute recovery window. Sidecars add an operational dependency, and healthy-instance selection, replicas, readiness and recovery timings are not specified; therefore discovery alone does not establish less than 1% errors or uninterrupted service. The net benefit for this application-instance failure is small and subordinate to deployment recovery arrangements."
+}

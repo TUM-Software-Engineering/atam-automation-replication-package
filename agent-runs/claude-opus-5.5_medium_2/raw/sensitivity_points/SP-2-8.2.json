@@ -1,0 +1,7 @@
+{
+	"id": "SP-2-8.2",
+	"decision_id": "ADR-2",
+	"scenario_id": "S-8.2",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternative of a REST API gateway, which differs most from GraphQL in how requests are composed and cached: ADR-2 chooses only the API technology of the gateway. All considered options (GraphQL, REST, gRPC Web) keep a single gateway as the entry point that forwards requests via dapr service invocation (architecture/services/gateway.md, ADR-8), so the deployment topology and the number of independently scalable units stay the same. Scaling down overnight (S-8.2) depends on per-service scalability (ADR-4) and on the autoscaling and deployment setup, which the corpus does not describe. The ADR's effects on request volume (GraphQL reduces overfetching and N+1 round trips; REST would allow browser caching) change the absolute load slightly, but neither makes it harder or easier to reduce instances when traffic drops to 10%. The documented consequence that GraphQL is harder to implement does not concern the gateway's ability to scale in. The corpus does not state whether the GraphQL Mesh gateway is stateless or how its instances are scaled, so no foreseeable impact of this decision on the scale-down measure can be derived."
+}

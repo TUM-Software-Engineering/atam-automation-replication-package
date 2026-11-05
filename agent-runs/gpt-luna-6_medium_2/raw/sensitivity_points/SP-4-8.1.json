@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-8.1",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-8.1",
+  "impact": 2,
+  "reasoning": "Compared with the shared-database option, service-owned databases and independently chosen stacks preserve service-level deployment and scaling autonomy, so capacity can be increased for the components stressed by a 10x flash-sale surge without forcing changes to the rest of the system. This directly supports scaling to the demand, although the ADR does not itself specify autoscaling policies and operating multiple stacks adds overhead."
+}

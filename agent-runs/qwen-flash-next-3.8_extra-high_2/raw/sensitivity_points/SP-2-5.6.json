@@ -1,0 +1,7 @@
+{
+	"id": "SP-2-5.6",
+	"decision_id": "ADR-2",
+	"scenario_id": "S-5.6",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternative of a REST gateway (the most contrasting of the options GraphQL, REST and gRPC Web; gRPC Web would be equally indifferent here): the outcome of this partial-failure scenario is determined entirely in the backend, not at the gateway. When payment confirmation fails, the payment service publishes the payment/payment/payment-failed event over dapr pub/sub and the affected services undo their local work (Inventory releases the reserved ProductItems; shipment-side failures trigger order compensation via order/order-compensation/created), as described in architecture/checkout.md and ADR-7/ADR-8. The gateway chosen in ADR-2 is only on the frontend-to-backend hop: it forwards the initial request (e.g. placing the order) once via dapr service invocation before the event-based saga starts, and plays no role in propagating failure events or executing compensations. Whichever of the three considered API technologies the gateway used, the compensation path and the measure that 100% of affected transactions end fully confirmed or fully rolled back would be unchanged. GraphQL's strict type system could reject a malformed checkout payload slightly earlier, but that does not affect order-payment consistency once the workflow has started. Hence ADR-2 has no foreseeable impact on the Reliability (Data Integrity & Consistency) quality attribute in scenario S-5.6."
+}

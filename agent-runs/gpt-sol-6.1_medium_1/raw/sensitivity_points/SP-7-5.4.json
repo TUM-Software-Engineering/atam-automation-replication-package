@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.4",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.4",
+  "impact": -1,
+  "reasoning": "Compared with orchestration and its explicit process state, choreography distributes progress tracking and ADR-7 explicitly permits redelivery, requiring every consumer to tolerate duplicate events. A customer resubmit still needs order/payment idempotency under either option, and orchestration alone would not guarantee it. Nevertheless the chosen coordination adds distributed duplicate-processing paths that can duplicate side effects unless handlers deduplicate them. Feasible local idempotency measures mitigate this added burden; none is documented in the order/payment models."
+}

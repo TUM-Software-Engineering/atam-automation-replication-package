@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-2.1",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-2.1",
+  "impact": 1,
+  "reasoning": "Compared with the considered shared-database alternative: a Catalog-owned database removes unrelated order/payment database workloads from the immediate persistence boundary of the search path, allowing Catalog capacity and data access to be tuned separately during the peak (architecture/adr/4-service-autonomy.md; architecture/services/catalog.md; diagrams/componentInteraction.hyl). This is a modest performance-enabling benefit, not a claim that shared databases necessarily contend. The merged Catalog already owns product/category data, and the corpus documents no search index, query plan or load measurements. Multiple stacks also increase operational work but do not by themselves make this query slower. Net support is small and the response-time target remains unverified."
+}

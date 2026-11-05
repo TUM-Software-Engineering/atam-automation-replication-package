@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-5.1",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-5.1",
+  "impact": 0,
+  "reasoning": "Compared with REST at the gateway, GraphQL changes request representation, not healthy-instance routing or recovery from an application-instance crash. architecture/services/gateway.md and diagrams/component.hyl show the shared gateway path but neither option eliminates that path. No replica, failover or health-check behavior is specified by this ADR, so the required error-rate and five-minute recovery outcomes have no foreseeable differential impact."
+}

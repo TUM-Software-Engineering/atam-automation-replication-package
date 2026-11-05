@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-8.3",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-8.3",
+  "impact": 0,
+  "reasoning": "Compared with orchestration, choreography avoids a checkout coordinator and synchronous dependencies among checkout participants, but the scenario's hotspot is product search while checkout remains stable. The ADR does not connect the order saga to search scaling or specify service autoscaling. Therefore it has no foreseeable impact on independently scaling the search service."
+}

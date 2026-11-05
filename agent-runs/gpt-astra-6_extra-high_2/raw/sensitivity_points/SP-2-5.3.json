@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-5.3",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-5.3",
+  "impact": 0,
+  "reasoning": "Compared with the considered REST alternative, whose simpler implementation and operational use provide the clearest documented contrast, the GraphQL choice has no foreseeable effect on the required rollout halt and traffic shift after a faulty release. ADR-2 chooses an API technology and describes its typing and composition benefits; it does not select deployment topology, error-rate detection, staged rollout or rollback mechanisms. A unified gateway remains part of the context for all options, so a gateway deployment's shared blast radius is not uniquely caused by GraphQL (architecture/services/gateway.md; diagrams/component.hyl). Likewise, the per-service deployment independence in ADR-4 persists whichever gateway API is selected. GraphQL's strict type system can help API correctness, but S-5.3 already assumes an elevated runtime error rate after deployment, and no schema deployment policy or automatic rollback is documented. Requirements/atam-scenarios.md A3 requires detection within 5 minutes and traffic shift within 10 minutes; requirements/non-functional-requirements.md NFR-6.5 requires deployments without customer impact. The architecture does not establish those timings for GraphQL, REST or gRPC Web, and the absence of such operational detail does not justify attributing a differential reliability impact to ADR-2."
+}

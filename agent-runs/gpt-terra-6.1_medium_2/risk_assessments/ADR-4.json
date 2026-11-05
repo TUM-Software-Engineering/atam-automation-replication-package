@@ -1,0 +1,30 @@
+[
+  {
+    "id": "RA-4-2.1",
+    "decision_id": "ADR-4",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-4-2.3"
+    ],
+    "risk_level": 1,
+    "description": "After a release raises checkout latency, gaps or differences in instrumentation and operating practices across the independently chosen service stacks could delay identifying the bottleneck and starting mitigation, prolonging slow checkout beyond the scenario’s five-minute detection and fifteen-minute mitigation targets.",
+    "reasoning": "ADR-4 requires cross-cutting concerns to be implemented separately per stack. ADR-8 supplies a common inter-service communication API but does not document end-to-end telemetry, regression detection, or uniform instrumentation across the stacks. The added diagnostic burden is feasible to manage, but the documented architecture does not establish that the time targets will be met; monitoring the regression response is warranted. Sources: architecture/adr/4-service-autonomy.md; architecture/adr/8-use-dapr.md; requirements/atam-scenarios.md (P3).",
+    "mitigating_decision_ids": []
+  },
+  {
+    "id": "RA-4-5.2",
+    "decision_id": "ADR-4",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-4-5.4",
+      "SP-4-5.5",
+      "SP-4-5.6"
+    ],
+    "risk_level": 2,
+    "description": "During duplicate checkout submissions, concurrent purchases of scarce stock, or payment failures, independently committed order, inventory, and payment states could result in duplicate processing, overselling, delayed inventory updates, or an order left partially resolved. Service-owned databases preclude a single cross-context transaction and leave state changes to be coordinated between services.",
+    "reasoning": "The requirement demands exactly one order, no duplicate charges or oversell, inventory reflected within 30 seconds, and fully confirmed or rolled-back outcomes. ADR-7 provides event-driven reservation, retry and compensation for specified failure events, softening the lack of a cross-service transaction; the documented process nevertheless accepts temporary inconsistency and does not establish atomic reservation under contention, deduplication across retries, a 30-second bound, or complete order resolution after payment failure. In particular the failure model documents release of inventory on final payment failure but not complete order rollback. During those conditions the requirements are likely to be violated unless the gaps are addressed; this is an architectural risk, not proof that a specific implementation fails. Sources: architecture/adr/4-service-autonomy.md; architecture/adr/7-saga-and-retry-policy.md; architecture/checkout.md; architecture/services/inventory.md; requirements/atam-scenarios.md (D1–D3).",
+    "mitigating_decision_ids": [
+      "ADR-7"
+    ]
+  }
+]

@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-8.3",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-8.3",
+  "impact": 0,
+  "reasoning": "Compared with the considered alternative of synchronously validating referenced entities at their owning services, ADR-6 has no foreseeable direct effect on independently scaling the search hotspot specified here. The stimulus is increased read/search traffic with stable checkout, not increased creation of cross-service relations. Catalog owns products, variants, categories and characteristics together (architecture/services/catalog.md; diagrams/services/catalogDomainModel.hyl), and no documentation places foreign-entity validity checks on each search request. The synchronous-validation alternative would still permit Catalog capacity to be increased for search without changing the rate of stable cart and checkout requests. Local imports can generally reduce validation dependencies, but that does not establish a different scaling boundary or 2-minute response for this particular read hotspot. Those boundaries arise from service ownership and deployment choices described in ADR-4, while diagrams/component.hyl shows the common gateway and service topology under either reference-validation choice. Therefore the no-unnecessary-scaling and 2-minute resolution measures in requirements/atam-scenarios.md SC3 cannot be materially attributed to ADR-6."
+}

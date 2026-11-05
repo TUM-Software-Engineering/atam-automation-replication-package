@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-8.1",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-8.1",
+  "impact": -1,
+  "reasoning": "Compared with direct HTTP or gRPC plus broker clients, Dapr places a sidecar on inter-service calls and uses a shared pub/sub component for events. Those components may become additional capacity constraints during a 10x surge; provisioning and scaling them can mitigate the risk, but the decision adds work to the traffic path."
+}

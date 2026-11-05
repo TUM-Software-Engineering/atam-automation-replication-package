@@ -1,0 +1,7 @@
+{
+	"id": "SP-2-5.3",
+	"decision_id": "ADR-2",
+	"scenario_id": "S-5.3",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternative REST (the alternative with the largest difference in this scenario, since gRPC Web shares the same single-gateway topology): the scenario requires detecting an elevated error rate within 5 minutes after a rollout starts and halting/shifting traffic to the stable version within 10 minutes (NFR-6.5, blue-green or gradual rollouts). ADR-2 only decides the API technology between frontend and API gateway; its rationale (unified API, typing, reduced overfetching, GraphiQL) concerns API design and client data fetching, not deployment, error detection or traffic shifting. The architecture documentation and the other ADRs do not describe a rollout or rollback mechanism that depends on the gateway API style, so the corpus is silent on any coupling. Possible minor effects cancel out or are mitigable and are not documented: GraphQL's single endpoint and potential partial-error responses could make route-level error-rate metrics less direct than REST routes, while the strict type system could help catch incompatible schema changes before or during rollout. Net: no foreseeable impact on the QA in this scenario; the outcome is dominated by the deployment and monitoring infrastructure, not the choice of GraphQL."
+}

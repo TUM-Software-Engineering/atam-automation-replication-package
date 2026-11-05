@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-5.3",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-5.3",
+  "impact": 0,
+  "reasoning": "Compared with the considered REST alternative, no foreseeable direct effect is established on detecting a failed rollout within five minutes and shifting traffic back within ten minutes. architecture/adr/2-use-graphql-api-gateway.md chooses the API technology and cross-service composition; it does not define health checks, release gates, deployment topology, version routing or rollback. The gateway exists in the problem context for either API choice, so its place on the request path in architecture/services/gateway.md and diagrams/component.hyl cannot by itself be counted as a GraphQL-specific outage cause. GraphQL typing and frontend GraphQL Codegen (architecture/services/frontend.md) concern API contracts but do not supply the runtime controls in requirements/atam-scenarios.md (A3) and NFR-6.5, especially after the erroneous version has already reached production. Service-owned deployment boundaries in architecture/adr/4-service-autonomy.md remain relevant under either API option. A breaking composed schema could be one possible faulty release, but the scenario does not specify that failure and no such compatibility mechanism is documented; attributing a different recovery outcome would require unsupported implementation assumptions. Zero is an incremental impact rating, not confirmation that the deployment targets are met."
+}

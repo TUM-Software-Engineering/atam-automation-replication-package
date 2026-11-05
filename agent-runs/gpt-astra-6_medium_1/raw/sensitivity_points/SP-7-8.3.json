@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-8.3",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-8.3",
+  "impact": 0,
+  "reasoning": "Compared with orchestration, choreography changes coordination of the order-processing chain, not the Catalog search service's scaling boundary. The buy saga in architecture/checkout.md starts after an order is placed; the scenario explicitly leaves checkout traffic stable. Both options leave the independently owned Catalog service available for scaling under ADR-4. No search-triggered saga work or retry amplification is documented, so ADR-7 has no foreseeable effect on the search-only hotspot target in requirements/atam-scenarios.md SC3."
+}

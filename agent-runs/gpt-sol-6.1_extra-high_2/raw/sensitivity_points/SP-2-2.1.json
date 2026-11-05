@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-2.1",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-2.1",
+  "impact": 1,
+  "reasoning": "Compared with the considered REST alternative, GraphQL lets the client request only the product, variant and category fields needed by a filtered search and combine related data in one frontend request (architecture/adr/2-use-graphql-api-gateway.md). The catalog model groups the searchable product and category data in one service (architecture/services/catalog.md; diagrams/services/catalogDomainModel.hyl), so much of the work remains a catalog query regardless of the gateway protocol. Reduced overfetching and client round trips provide a small positive contribution to the 500-800ms target; REST browser caching is a countervailing benefit, and no cache policy, resolver plan or timing evidence establishes the net gain quantitatively."
+}

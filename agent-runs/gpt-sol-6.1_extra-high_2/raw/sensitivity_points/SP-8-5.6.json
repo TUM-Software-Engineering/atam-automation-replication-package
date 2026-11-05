@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.6",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.6",
+  "impact": -1,
+  "reasoning": "Compared with direct HTTP or gRPC plus per-language broker clients, the chosen Dapr sidecars add an operational dependency to delivery of payment-failed and compensating events. architecture/checkout.md requires these events to propagate so participants can undo local work; a failed or unavailable sidecar can impede that propagation even when the application and broker are otherwise available. Component-controlled retries and redelivery also require the failure outcome to be reconciled with local effects. Both alternatives still depend on an event bus and share the same saga's temporary inconsistency, so those baseline limitations are not attributed to Dapr. Its extra dependency modestly hurts reaching a final confirmed or rolled-back state, but is feasible to handle operationally and in consumers, hence -1; the documents do not establish actual event loss. Sources: architecture/adr/8-use-dapr.md; architecture/checkout.md; architecture/services/payment.md; diagrams/componentInteraction.hyl; requirements/atam-scenarios.md, D3."
+}

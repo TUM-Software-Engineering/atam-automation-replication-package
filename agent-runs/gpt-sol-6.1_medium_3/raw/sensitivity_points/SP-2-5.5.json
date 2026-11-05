@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-5.5",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-5.5",
+  "impact": 0,
+  "reasoning": "Compared with REST, GraphQL neither serializes inventory reservations nor changes authoritative stock ownership. Inventory reserves ProductItems after order creation (architecture/services/inventory.md; architecture/checkout.md; diagrams/services/inventoryDomainModel.hyl). ADR-2 has no stock concurrency or freshness policy, so no foreseeable differential effect on overselling or the thirty-second inventory measure is established."
+}

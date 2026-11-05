@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-5.2",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-5.2",
+  "impact": 0,
+  "reasoning": "Compared with REST, GraphQL permits composed product data but ADR-2 does not specify resolver nullability, partial error handling or failure isolation. architecture/services/gateway.md only documents routing and authentication; diagrams/component.hyl retains Review as a separate service. Neither a complete composed-request failure nor graceful partial results can be inferred. There is no established differential availability effect for the review outage; NFR-2.4 remains an implementation obligation."
+}

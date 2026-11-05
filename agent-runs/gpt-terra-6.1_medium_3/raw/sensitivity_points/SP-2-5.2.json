@@ -1,0 +1,1 @@
+{"id":"SP-2-5.2","decision_id":"ADR-2","scenario_id":"S-5.2","impact":-1,"reasoning":"Compared with REST, combining product and review data in a GraphQL request can couple page composition to a failing review resolver. Partial errors and independent fields can make graceful degradation feasible, but the documents do not establish the necessary schema and error handling."}

@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-8.3",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-8.3",
+  "impact": 2,
+  "reasoning": "Compared with a shared database, independent service-owned stores and stacks support scaling the search-serving catalog separately from checkout without a shared schema tying their deployments. Bottleneck detection and the two-minute response are not specified by the decision."
+}

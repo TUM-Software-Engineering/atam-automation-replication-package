@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-8.2",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-8.2",
+  "impact": 0,
+  "reasoning": "Compared with the considered REST alternative, GraphQL does not introduce or remove a documented mechanism for scaling down idle replicas. The gateway is present under the alternatives in architecture/adr/2-use-graphql-api-gateway.md, and service/database boundaries remain those in architecture/adr/4-service-autonomy.md and diagrams/component.hyl. Reduced overfetching may change request load, but that does not establish a change in the replica-count/load criterion of S-8.2. The API decision specifies no utilization signal, minimum replica setting, scale-down delay, or draining behavior. There is therefore no foreseeable differential effect on removing excess instances within 30 minutes of low utilization: impact 0. This does not imply an autoscaler is documented or that the requirement is already met."
+}

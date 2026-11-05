@@ -1,0 +1,7 @@
+{
+	"id": "SP-6-2.1",
+	"decision_id": "ADR-6",
+	"scenario_id": "S-2.1",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternative of sending a synchronous request to the owning service to verify a referenced entity: ADR-6 governs how relations between entities of different services are validated when they are created (write path). Peak-time product search (S-2.1) is a read path served by the catalog service, which per architecture/services/catalog.md and ADR-3 holds products, variants, categories and characteristic values in its own PostgreSQL database, so the query and the facet counts need no cross-service validation under either option. Neither option puts a validation call or an imported-entity lookup into the search request itself, so the response time, p95 and error rate under 5-10x load are dominated by other decisions (ADR-3 merging category and product, ADR-2 gateway, ADR-5 pagination, ADR-8 Dapr invocation) and by the search implementation, which the corpus does not describe. The only indirect effects are marginal: the event-based import does not add synchronous load to the catalog service from other services' relation creation during the campaign, and the catalog's local copies of tax rate and media avoid lookups, but these are not on the documented search path. The corpus is silent on how ranking and facets are computed, so no further impact can be established."
+}

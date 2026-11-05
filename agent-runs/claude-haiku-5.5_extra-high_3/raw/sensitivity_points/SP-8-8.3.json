@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-8.3",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-8.3",
+  "impact": 1,
+  "reasoning": "Compared with the considered alternative of direct HTTP or gRPC calls between services plus a broker client library per language, which makes the largest difference in this scenario because it is the option that addresses services by host and port and couples services to each other's addresses (ADR-8, Pros and Cons). Dapr service invocation addresses the target by its application id, so new instances of a hotspot service that absorb the surge can be reached without reconfiguring callers, and each service instance runs its own sidecar, so the scaling unit stays the individual service, consistent with ADR-4 and NFR-5.3. This supports the scenario. Against it, the sidecar sits on the path of every request and each instance carries an extra container, so every added instance costs more resources and every request pays an extra hop. The gateway forwards all requests via dapr service invocation (architecture/services/gateway.md), so this overhead also falls on the shared entry point, although that entry point is shared under every option. The shared event bus is not exercised by read-only search traffic. The corpus does not describe the autoscaling mechanism, how direct calls would resolve new instances, or which service serves search. The net effect is a small positive, largely superseded by the service-level scaling boundaries of ADR-4 and by the deployment platform's scaling mechanism, which the corpus does not document."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-8.1",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-8.1",
+  "impact": 1,
+  "reasoning": "Compared with direct HTTP/gRPC plus language-specific broker clients, Dapr's logical application IDs and service discovery reduce the caller-side address coordination needed when service capacity grows (architecture/adr/8-use-dapr.md). Its declared subscriptions also let new participating instances use the same communication contract across the Kotlin, Rust and TypeScript stacks, supporting the independent services in ADR-4 during a 10x surge. Every new service instance also needs a sidecar, and the sidecars plus the Redis event infrastructure are additional capacity demands; diagrams/componentInteraction.hyl identifies those stages. The net contribution is rated +1: simpler discovery supports scale-out, but sidecar readiness/resource cost and shared infrastructure limit the benefit. No autoscaling trigger, provisioning latency, Redis capacity or 2-minute normalization guarantee is documented, and no such implementation details are assumed."
+}

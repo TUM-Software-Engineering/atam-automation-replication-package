@@ -1,0 +1,16 @@
+[
+  {
+    "id": "RA-6-5.2",
+    "decision_id": "ADR-6",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-6-5.6"
+    ],
+    "risk_level": 1,
+    "description": "During delayed foreign-entity events, an order can be accepted using a stale imported reference and subsequently encounter an invalid relation during payment or fulfillment. This adds failure-resolution work and can leave the order short of the fully confirmed or fully rolled-back outcome.",
+    "reasoning": "ADR-6 explicitly accepts temporary inconsistencies from delayed events (architecture/adr/6-check-entity-consistency.md). Order imports users, addresses, coupons and product versions rather than checking their owners synchronously (architecture/services/order.md; diagrams/services/orderDomainModel.hyl). ADR-7 softens recognized downstream failures through local compensation, including inventory release on payment failure (architecture/checkout.md), but it does not establish complete rollback for every stale-reference failure. Event import latency alone is not evidence of inevitable failed payment or overselling, and authoritative inventory reservation remains separate. The residual risk is therefore conditional and warrants monitoring, rather than a claim that every transaction violates NFR-3.3.",
+    "mitigating_decision_ids": [
+      "ADR-7"
+    ]
+  }
+]

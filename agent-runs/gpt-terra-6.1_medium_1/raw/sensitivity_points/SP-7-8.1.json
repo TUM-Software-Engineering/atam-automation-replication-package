@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-8.1",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-8.1",
+  "impact": -1,
+  "reasoning": "Compared with bounded retries, indefinite retries against unavailable or saturated participants add load during a flash sale and can prolong pressure on checkout capacity. Avoiding a central coordinator helps remove a shared dependency, but retry load remains a mitigable concern and no target is guaranteed."
+}

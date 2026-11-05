@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.2",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.2",
+  "impact": 0,
+  "reasoning": "Compared with orchestration or bounded retries, the checkout saga still has no Review participant. Review failure therefore does not trigger this retry/coordination mechanism; maintaining partial product-page responses is a separate concern (architecture/checkout.md; diagrams/component.hyl)."
+}

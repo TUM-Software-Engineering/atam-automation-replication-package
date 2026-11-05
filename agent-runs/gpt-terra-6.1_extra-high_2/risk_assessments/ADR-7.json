@@ -1,0 +1,32 @@
+[
+  {
+    "id": "RA-7-2.1",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": ["SP-7-2.3"],
+    "risk_level": 1,
+    "description": "After a release increases checkout latency, identifying the bottleneck and starting mitigation may miss the scenario's deadlines because the choreographed saga distributes process state across events and participating services.",
+    "reasoning": "The linear chain documented in architecture/checkout.md helps reconstruct progress, and ADR-2 identifies a need for tracing metadata at the gateway. Neither establishes end-to-end tracing across the asynchronous saga or detection and mitigation within five and fifteen minutes. The absence of a whole-process state therefore warrants monitoring; the documentation does not demonstrate a likely breach for every regression.",
+    "mitigating_decision_ids": []
+  },
+  {
+    "id": "RA-7-5.2",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": ["SP-7-5.4", "SP-7-5.5", "SP-7-5.6"],
+    "risk_level": 2,
+    "description": "Duplicate processing or partial orders can persist when checkout events are redelivered or a payment-related fault persists without being classified as final. Choreography distributes state and indefinitely retries such faults, so inventory and payment effects may fail to reach the required single, fully confirmed or rolled-back outcome.",
+    "reasoning": "ADR-7 acknowledges redelivery and temporary inconsistency, but does not establish idempotent submission or event handling. Its retries help transient faults, and the documented saga releases reserved inventory on final payment failure, yet architecture/checkout.md does not establish complete order and payment rollback for every failure. An unclassified persistent fault can remain in retry indefinitely, making the all-or-nothing requirement likely to be violated under that condition. ADR-8 supplies pub/sub but does not guarantee exactly-once processing or complete compensation.",
+    "mitigating_decision_ids": []
+  },
+  {
+    "id": "RA-7-8.1",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-8.1",
+    "sensitivity_point_ids": ["SP-7-8.1"],
+    "risk_level": 1,
+    "description": "During a flash sale, repeated attempts against saturated checkout services may add load and delay recovery beyond the two-minute normalization target because failed steps are retried indefinitely.",
+    "reasoning": "ADR-7 explicitly identifies added load from retries against saturated services. ADR-4 permits services and their databases to scale independently, which can reduce a capacity bottleneck, but does not establish sufficient capacity, retry pacing, or scaling within two minutes. Choreography removes a central coordinator dependency, yet does not prevent retry amplification, so the outcome needs monitoring under surge conditions.",
+    "mitigating_decision_ids": ["ADR-4"]
+  }
+]

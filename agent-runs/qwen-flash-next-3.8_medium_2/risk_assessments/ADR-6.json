@@ -1,0 +1,19 @@
+[
+  {
+    "id": "RA-6-5.2",
+    "decision_id": "ADR-6",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-6-5.5",
+      "SP-6-5.6"
+    ],
+    "risk_level": 1,
+    "description": "Because cross-service relations are validated against locally imported entity copies instead of a request to the owning service (architecture/adr/6-check-entity-consistency.md), order processing can commit work based on state that is not current. In the low-stock, high-contention checkout case (S-5.5) and, more strongly, while a payment failure and its compensation are still propagating during a production incident (S-5.6), a saga step that checks User, UserAddress, Coupon, ShipmentMethod, ProductVariant or ProductVariantVersion against its imported copy (architecture/services/order.md, discount.md, inventory.md, shipment.md) can accept a reference to an entity the owning service has meanwhile changed or archived, or reject a freshly created one; the ADR itself records that delayed events, such as deletion events, cause temporary inconsistencies, and the imported copies are additional replicated state that must also be brought back in line when an order is compensated. The consequence is that orders can end up confirmed against stale relation data, or rolled back with residual import state left behind, which works against the requirement that orders, payments and inventory updates are processed exactly once and consistently with no partial order states (NFR-3.1 to NFR-3.3).",
+    "reasoning": "The impact does not threaten the scenario measures on its own, and it is not likely to violate the NFR, so level 2 is not justified. The authoritative stock guard in S-5.5 is the Inventory service reserving ProductItems in its own local transaction (architecture/checkout.md, step 2); stock is owned by Inventory and is not read from an imported copy, so the same guard holds under the rejected alternative and excess attempts are rejected via inventory/product-item/reservation-failed. In S-5.6 the transaction outcome is decided by the saga's own state transitions and documented compensation (payment/payment/payment-failed releases the product items, shipment/shipment/creation-failed triggers order/order-compensation/created), and the checkout chain pins versioned, immutable entities (catalog/product-variant-version/created, tax/tax-rate-version/created), so import lag cannot silently alter already referenced content. Still, the mitigations are not sufficient to reach 0: the imports are fed only by creation and archival events, the corpus documents no snapshot, reconciliation or repair mechanism for imported copies, and architecture/checkout.md ('Consistency') explicitly accepts temporary inconsistency of the buy saga as a consequence of ADR-6 together with ADR-7, while the ADR only concedes undocumented exceptions where synchronous verification is used instead. Under the peak-load and incident conditions of these two High-importance scenarios, event lag is most likely, so the data-integrity measures (exactly one valid order, no partial order state, consistency of committed relations) should be closely monitored rather than assumed to hold.",
+    "mitigating_decision_ids": [
+      "ADR-4",
+      "ADR-7",
+      "ADR-8"
+    ]
+  }
+]

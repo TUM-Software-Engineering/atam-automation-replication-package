@@ -1,0 +1,7 @@
+{
+	"id": "SP-4-5.1",
+	"decision_id": "ADR-4",
+	"scenario_id": "S-5.1",
+	"impact": 1,
+	"reasoning": "Compared with the considered alternative that makes the largest difference here, a shared database for all services (architecture/adr/4-service-autonomy.md). In this scenario a single application instance fails, and the outcome depends mainly on whether healthy replicas exist and whether traffic is routed to them. That is a matter of the Kubernetes deployment and the dapr service invocation by application id (architecture/adr/8-use-dapr.md), not of ADR-4. The corpus does not document replica counts, health checks or load balancing, so the core response is not determined by this decision. ADR-4 has a small positive effect: each service owns its database, so the failure domain stays inside one service. Locks, connections or schema state left behind by a crashed instance cannot degrade other services, which they could with a shared database. Healthy replicas of the same service keep using the unaffected service-owned store. There is also a small negative effect: per-service stacks mean that liveness and readiness probes, graceful shutdown and connection-recovery behavior have to be implemented once per language stack, which makes recovery within 5 minutes (NFR-2.3) less uniform. Using the deployment platform's generic mechanisms mitigates this. The net effect is a small benefit from failure isolation, and the deployment and replication setup dominates it."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-8.2",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-8.2",
+  "impact": 2,
+  "reasoning": "Compared with a shared database, independently operated services and private persistence allow capacity to be reduced per context without forcing a coordinated change across contexts (architecture/adr/4-service-autonomy.md; architecture/component-diagram.md; diagrams/componentInteraction.hyl). That supports matching each service to overnight demand. Heterogeneous stacks increase operational work, but do not remove this capacity boundary. No utilization-driven policy or provisioning timings are specified, so the thirty-minute criterion is not proven."
+}

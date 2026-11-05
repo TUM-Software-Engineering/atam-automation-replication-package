@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-8.1",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-8.1",
+  "impact": -2,
+  "reasoning": "Compared with bounded retries that eventually convert exhausted work to a final failure, indefinite retries keep adding attempts against a saturated checkout participant throughout a tenfold flash-sale surge. ADR-7 explicitly identifies this extra load; the event chain in architecture/checkout.md means pending upstream work can accumulate while downstream capacity recovers. Choreography avoids scaling a central coordinator, which is beneficial, but the lack of a termination bound makes rapid load recovery and the two-minute normalization target in requirements/atam-scenarios.md SC1 harder to achieve. No backoff, admission control or capacity policy is documented to bound the amplification. Bounded retry trades some failed orders for limiting persistent retry work."
+}

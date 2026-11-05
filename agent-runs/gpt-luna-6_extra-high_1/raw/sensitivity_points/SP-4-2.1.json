@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-2.1",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-2.1",
+  "impact": 1,
+  "reasoning": "Compared with a shared database, service-owned databases let a busy service be scaled without coordinating its persistence with other services; the chosen per-service stacks also permit a context-specific technology choice. This supports peak search performance, but the ADR names no search store, workload tuning, or latency result, so the effect is modest."
+}

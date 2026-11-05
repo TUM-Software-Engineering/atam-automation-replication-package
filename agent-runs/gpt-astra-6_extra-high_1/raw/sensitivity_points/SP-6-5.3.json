@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-5.3",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-5.3",
+  "impact": 1,
+  "reasoning": "Compared with the considered alternative of synchronously calling the owning service to validate references, ADR-6 modestly limits the availability impact of a faulty service rollout. Healthy consumers can continue validating already imported User, ProductVariant and other references without calling an owner whose new version is returning errors (architecture/services/shoppingcart.md; architecture/services/order.md; diagrams/services/shoppingcartDomainModel.hyl; diagrams/services/orderDomainModel.hyl). This narrows one path by which the rollout could disrupt other customer-facing operations, consistent with the loose coupling stated in architecture/adr/6-check-entity-consistency.md. It does not halt rollout, detect elevated errors, redirect traffic or repair the failing service, and new or changed references still depend on successful event processing. The component diagrams describe communication rather than release controls. Thus the decision provides a small containment benefit toward avoiding prolonged outage, while the 5-minute detection and 10-minute rollback/traffic-shift targets in requirements/atam-scenarios.md A3 remain dependent on release mechanisms not specified by this ADR."
+}

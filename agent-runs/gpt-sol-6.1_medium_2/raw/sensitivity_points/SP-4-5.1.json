@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.1",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.1",
+  "impact": 0,
+  "reasoning": "Compared with the considered shared-database alternative: owning a separate database can isolate persistence failures, but the specified stimulus is one application-instance crash, not failure of a shared datastore. Each bounded context is already a service before this decision, and neither ADR-4 option prescribes replica counts, health checks or routing to healthy instances. diagrams/componentInteraction.hyl shows a service connected to its database, without failover detail. Heterogeneous runtime recovery procedures add operational effort, but the corpus does not establish that they change recovery of this particular failed instance. No differential effect on the error or five-minute recovery thresholds is supported."
+}

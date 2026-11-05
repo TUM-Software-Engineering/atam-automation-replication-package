@@ -1,0 +1,7 @@
+{
+	"id": "SP-6-8.3",
+	"decision_id": "ADR-6",
+	"scenario_id": "S-8.3",
+	"impact": 1,
+	"reasoning": "Compared with the considered alternative of sending a synchronous request to the owning service to verify that a referenced entity ID is valid: the chosen event-based import of related entities (e.g. shopping cart, wishlist and order services importing catalog and user entities, catalog importing tax rates and media) lets each service answer cross-context reference checks from local copies. In this search-traffic hotspot, the scaled search-related services (catalog, gateway) therefore do not generate synchronous verification calls to owning services, and owning services do not see traffic grow proportionally with the hotspot and get dragged into the scaling action; this supports the goal of scaling only the affected services without unnecessary scaling of other components (NFR-5.3). The effect is small in this specific scenario, though: ADR-6's validation applies when relations between entities are created, i.e. on the write path of checkout, cart and wishlist flows, which the scenario explicitly states are stable, so the synchronous alternative would add little extra cross-service load here; reads on the search path are served from a service's own data regardless of this decision. The independent scalability measured in this scenario is primarily established by other decisions (ADR-4 service-owned databases and per-service stacks, ADR-8 Dapr eventing), so this ADR's contribution is supportive but largely superseded."
+}

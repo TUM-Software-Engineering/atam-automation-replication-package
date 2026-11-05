@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.2",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.2",
+  "impact": 0,
+  "reasoning": "Compared with direct HTTP or gRPC plus per-language broker clients, Dapr changes how the review endpoint is addressed but does not define the gateway’s response to review unavailability. Neither ADR-8 nor architecture/services/gateway.md documents fallback, cached review data or partial-result handling. diagrams/component.hyl shows separate Review and core services, but that separation exists under both transport options. The missing graceful-degradation policy cannot be attributed to choosing Dapr rather than the considered direct alternative, so no foreseeable differential impact is established for S-5.2."
+}

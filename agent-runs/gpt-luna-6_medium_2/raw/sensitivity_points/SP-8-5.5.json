@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.5",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.5",
+  "impact": -1,
+  "reasoning": "Compared with direct service calls and broker clients whose delivery behavior is controlled by each service, Dapr places event retry and redelivery behavior at the platform level and adds a sidecar to inter-service communication. Under high contention, these extra failure and delivery behaviors can complicate timely, consistent inventory updates and handling duplicate reservation events. The ADR does not describe the reservation concurrency controls, so the impact is limited and feasible to mitigate."
+}

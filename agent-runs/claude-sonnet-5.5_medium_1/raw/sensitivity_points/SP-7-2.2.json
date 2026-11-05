@@ -1,0 +1,7 @@
+{
+	"id": "SP-7-2.2",
+	"decision_id": "ADR-7",
+	"scenario_id": "S-2.2",
+	"impact": 1,
+	"reasoning": "Compared with the considered alternative of orchestration (a dedicated component driving the checkout steps): in architecture/checkout.md the buy saga is purely event-based and linear. The user-facing step only needs the Order service to record the order as PLACED and publish order/order/created. Reservation, discount validation, payment, invoicing and shipment then run asynchronously via dapr pub/sub and are not part of the synchronous response measured by the scenario (average at most 1s, p95 at most 2s). Choreography adds no coordinator hop or coordinator state lookup to the request path, so it supports the response time slightly. The effect is small and likely superseded by other decisions: an orchestrator would also run the later steps asynchronously, so the difference would be modest. The latency of the add-to-cart and checkout step APIs is dominated by the GraphQL gateway (ADR-2), per-service databases (ADR-4), the dapr communication layer (ADR-8) and the entity consistency checks (ADR-6). The indefinite-retry policy is compared with bounded retries. It has no effect under normal business hours load, since transient errors are rare and retries happen off the user's request path. A possible negative effect is that retries add load to a saturated service, but this matters for peak or failure situations, not for this scenario."
+}

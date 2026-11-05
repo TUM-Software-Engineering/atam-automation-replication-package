@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.4",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.4",
+  "impact": -1,
+  "reasoning": "Compared with orchestration, choreography permits event redelivery and requires consumers to tolerate duplicates; indefinite retries increase the need for safe repeat processing. Neither choice documents deduplication of a customer's repeated payment submission or guarantees one charge. Idempotent processing can mitigate the risk but is not established here."
+}

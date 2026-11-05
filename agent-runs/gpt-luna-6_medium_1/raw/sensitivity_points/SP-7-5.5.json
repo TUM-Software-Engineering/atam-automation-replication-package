@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.5",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.5",
+  "impact": 1,
+  "reasoning": "Compared with bounded retries, indefinite retries can recover transient failures without abandoning a valid checkout, supporting integrity. The effect is limited because prolonged/non-transient failures and duplicate delivery still require correct compensation and idempotency."
+}

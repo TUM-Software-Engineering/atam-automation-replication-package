@@ -1,0 +1,32 @@
+[
+  {
+    "id": "RA-4-2.1",
+    "decision_id": "ADR-4",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-4-2.3"
+    ],
+    "risk_level": 1,
+    "description": "After a checkout release increases latency, identifying the responsible service and beginning mitigation may take longer than the scenario's fifteen-minute limit because the checkout crosses independently chosen language/framework/database stacks, each requiring its own instrumentation and operational expertise.",
+    "reasoning": "S-2.3 requires regression detection within five minutes and mitigation to start within fifteen minutes (requirements/atam-scenarios.md, P3; requirements/non-functional-requirements.md, NFR-6.6). ADR-4 explicitly multiplies operations effort and per-stack cross-cutting work; the actual checkout includes Rust Order and TypeScript Inventory/Payment services (architecture/services/order.md; architecture/services/inventory.md; architecture/services/payment.md; architecture/checkout.md). ADR-8 partially reduces this burden with one communication API across stacks and logical addressing (architecture/adr/8-use-dapr.md; diagrams/componentInteraction.hyl), while ADR-4's independent deployment boundaries permit localized recovery. Neither establishes consistent latency instrumentation, automatic regression detection, or the time needed to diagnose application/database work. ADR-2's gateway motivation mentions tracing metadata but does not document that implementation; ADR-6 and ADR-7 do not supply it either. The residual risk is some risk rather than a demonstrated likely failure: multi-stack operations do not inherently violate the timing targets, but performance-regression response needs close monitoring against them. No undocumented monitoring or team capability is assumed.",
+    "mitigating_decision_ids": [
+      "ADR-8"
+    ]
+  },
+  {
+    "id": "RA-4-5.2",
+    "decision_id": "ADR-4",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-4-5.4",
+      "SP-4-5.5",
+      "SP-4-5.6"
+    ],
+    "risk_level": 2,
+    "description": "During a payment failure after order placement, independently committed order and payment state can remain partially completed while distributed recovery proceeds, and a transaction may lack a documented path to full rollback. Under duplicate submission or inventory contention, separate transaction boundaries also make exactly-once order/payment effects and stock-state propagation within thirty seconds harder to establish.",
+    "reasoning": "RF-5.2 requires one valid order and no duplicate charge (S-5.4), safe stock limits with thirty-second visibility (S-5.5), and fully confirmed or fully rolled-back outcomes for all affected transactions (S-5.6; requirements/non-functional-requirements.md, NFR-3.1 to NFR-3.3). ADR-4 explicitly eliminates cross-context transactions. ADR-7 softens that consequence through local transactions, retries of transient faults and event-driven compensation. Inventory is the authoritative owner of ProductItems and reservation states (architecture/services/inventory.md; diagrams/services/inventoryDomainModel.hyl), constraining the overselling concern: private databases alone do not establish that overselling occurs. However, architecture/checkout.md explicitly accepts temporary inconsistency and documents payment-failure compensation as inventory release; it does not establish full reversal or terminal resolution of every order/payment state. architecture/services/order.md documents compensation on shipment failure, not a complete payment-failure recovery path. Indefinite retries also provide no bound on unresolved transient state. ADR-6 validates imported references rather than transactional outcomes, ADR-8 provides transport but no application-level exactly-once guarantee, and ADR-2 does not deduplicate submissions. Thus the partial-failure case directly threatens the strict no-partial-state requirement and makes a violation likely under the stated incident conditions; the aggregate refinement receives level 2. The duplicate and stock concerns independently remain unproven implementation obligations, not assertions of observed defects. The documented mitigations do not justify treating the distributed integrity burden as resolved.",
+    "mitigating_decision_ids": [
+      "ADR-7"
+    ]
+  }
+]

@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-5.4",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-5.4",
+  "impact": -1,
+  "reasoning": "Compared with REST, GraphQL authorization and mutation handling are more complex, which can complicate safe idempotent payment submission; idempotency can still be enforced by the checkout services."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.3",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.3",
+  "impact": 1,
+  "reasoning": "Compared with the considered shared-database alternative, service-owned schemas reduce the coordination needed to stop or reverse a faulty deployment: ADR-4 explicitly permits independent deployment and prevents another service's schema migration from blocking a service. architecture/component-diagram.md and diagrams/componentInteraction.hyl support the service/database boundary; architecture/services/catalog.md documents Flyway for its owned PostgreSQL schema. This modestly supports recovery without changing unrelated services. Different language stacks increase deployment/runbook effort, and no schema compatibility policy, rollout controller, error detection or traffic-shift mechanism is documented, so independent ownership does not guarantee detection within 5 minutes or rollback within 10 minutes. The net support is limited to reducing deployment coupling, not proving the operational timing."
+}

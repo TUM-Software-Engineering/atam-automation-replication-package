@@ -1,0 +1,51 @@
+[
+	{
+		"id": "S-8.1",
+		"title": "Flash sale traffic surge",
+		"quality_attribute_id": "QA-8",
+		"refinement_id": "RF-8.1",
+		"stimulus": "Sudden, unexpected increase to 10x concurrent users within minutes, drawn in by an externally controlled marketing campaign (e.g. TV advertisement)",
+		"environment": "Ongoing promotional event",
+		"response": "Capacity scales up to maintain acceptable service",
+		"measure": "Core user journeys remain available; performance targets do not drop below p95 of 2-3s; performance normalizes within 2 minutes",
+		"importance": "High",
+		"difficulty": "High",
+		"sources": [
+			"requirements/atam-scenarios.md, scenario SC1",
+			"requirements/non-functional-requirements.md, NFR-2.2 and NFR-5.1",
+			"requirements/domain-requirements.md, section 7 (promotions and discounts drive orders)"
+		]
+	},
+	{
+		"id": "S-8.2",
+		"title": "Scaling down",
+		"quality_attribute_id": "QA-8",
+		"refinement_id": "RF-8.1",
+		"stimulus": "Traffic drops to 10% of normal load overnight",
+		"environment": "Off-peak hours (02:00 - 06:00)",
+		"response": "System scales down resources to reduce costs while maintaining availability",
+		"measure": "No service with more than 2 active instances has less than 10% load for more than 30 minutes",
+		"importance": "Low",
+		"difficulty": "Medium",
+		"sources": [
+			"requirements/atam-scenarios.md, scenario SC2",
+			"requirements/non-functional-requirements.md, NFR-5.2"
+		]
+	},
+	{
+		"id": "S-8.3",
+		"title": "Independent hotspot scaling",
+		"quality_attribute_id": "QA-8",
+		"refinement_id": "RF-8.1",
+		"stimulus": "Operations team detects 3 times increased search traffic while checkout is stable",
+		"environment": "Production, mixed load",
+		"response": "System scales only affected services without scaling unrelated ones",
+		"measure": "Bottleneck resolved within 2 minutes; no unnecessary scaling of other components",
+		"importance": "Medium",
+		"difficulty": "Medium",
+		"sources": [
+			"requirements/atam-scenarios.md, scenario SC3",
+			"requirements/non-functional-requirements.md, NFR-5.3"
+		]
+	}
+]

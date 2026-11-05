@@ -1,0 +1,7 @@
+{
+	"id": "SP-6-2.1",
+	"decision_id": "ADR-6",
+	"scenario_id": "S-2.1",
+	"impact": 2,
+	"reasoning": "Compared with the alternative of sending a synchronous request to the owning service to verify entity validity, the decision to import related entities via events (ADR-6) directly supports the performance efficiency goals of S-2.1. By maintaining a local copy of the entity's existence/validity, the search service avoids inter-service network calls during the critical path of a product search. Under the extreme load of a Black Friday campaign (5-10x normal load), such synchronous dependencies would likely create severe bottlenecks and risk exceeding the p95 response time limit of 2s."
+}

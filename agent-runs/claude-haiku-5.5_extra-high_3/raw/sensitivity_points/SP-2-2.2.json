@@ -1,0 +1,7 @@
+{
+	"id": "SP-2-2.2",
+	"decision_id": "ADR-2",
+	"scenario_id": "S-2.2",
+	"impact": 1,
+	"reasoning": "Compared with the considered alternative REST, which makes the largest difference in this scenario. The cart and checkout step APIs must average at most 1s and p95 at most 2s. With GraphQL, the frontend can ask the gateway for the cart contents and the checkout step state it needs to show after adding a variant or proceeding one step, in a single request. REST would need separate endpoints or fixed response shapes, which can add sequential round trips through the gateway and Dapr. This supports the QA. The effect is small and likely superseded by other decisions: the latency of these operations is dominated by the synchronous path (frontend to gateway, gateway to services via Dapr service invocation, and the backend write), which the API style does not change, since a gateway is required under every alternative. The round trip savings only materialize if the frontend would otherwise issue sequential calls. The negative consequences named in the ADR (implementation effort, authorization) do not affect latency. The corpus does not document resolver batching or query cost limits at the gateway, so a per-item service call pattern is not assessed and is not counted in the rating. The gRPC Web alternative would be marginally faster per message but has the same lack of client-defined data fetching, so its difference to GraphQL is smaller than that of REST."
+}

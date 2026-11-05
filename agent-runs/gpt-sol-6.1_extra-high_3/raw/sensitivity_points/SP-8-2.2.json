@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-2.2",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-2.2",
+  "impact": -1,
+  "reasoning": "Compared with the considered direct HTTP/gRPC calls plus broker clients alternative, Dapr adds a sidecar stage to gateway service invocation for cart and checkout API calls. architecture/services/gateway.md and diagrams/componentInteraction.hyl document that stage; diagrams/component.hyl also identifies synchronous Order dependencies. This consumes part of the 1s average and 2s p95 budget even under normal load. Dapr's unified API and logical addressing reduce communication implementation work, but neither is a demonstrated latency optimization. architecture/checkout.md describes asynchronous completion separately, so this rating does not assume a cart/checkout API waits for the entire saga. The overhead is a mitigable negative contribution; its magnitude and whether the targets are actually missed are undocumented."
+}

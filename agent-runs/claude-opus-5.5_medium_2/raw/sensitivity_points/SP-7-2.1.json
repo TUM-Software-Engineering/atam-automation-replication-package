@@ -1,0 +1,7 @@
+{
+	"id": "SP-7-2.1",
+	"decision_id": "ADR-7",
+	"scenario_id": "S-2.1",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternative of orchestration (combined with retrying failed steps up to n times), which would differ most from the chosen choreography with indefinite retries: ADR-7 only governs how the buy saga is coordinated and how its failed steps are retried (architecture/adr/7-saga-and-retry-policy.md, architecture/checkout.md). The saga runs asynchronously via dapr pub/sub among Order, Inventory, Discount, Payment, Invoice and Shipment, after an order is placed. The scenario's product search query with filters is a synchronous read through the gateway to the catalog, which is not a participant of the saga, so neither the coordination style nor the retry policy is on the search path. The only conceivable indirect link is that indefinite retries add load to an unavailable or saturated service during Black Friday traffic, but the documented saga steps do not target the catalog, and the corpus does not document shared resources between the saga and the search path through which this load would reach search response times. An orchestrator or bounded retries would therefore not change the search response time or error rate in this scenario either. No foreseeable impact."
+}

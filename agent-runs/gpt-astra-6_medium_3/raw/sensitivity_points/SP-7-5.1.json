@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.1",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.1",
+  "impact": 1,
+  "reasoning": "Compared with bounded retries that can exhaust during an outage, indefinite retries preserve pending work until a temporarily failed participant returns; choreography also avoids an extra coordinator failure dependency. This helps recovery modestly, but does not route traffic to healthy instances or ensure the five-minute deadline, and retries add load (architecture/adr/7-saga-and-retry-policy.md)."
+}

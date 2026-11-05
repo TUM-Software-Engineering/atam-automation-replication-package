@@ -1,0 +1,7 @@
+{
+	"id": "SP-2-2.3",
+	"decision_id": "ADR-2",
+	"scenario_id": "S-2.3",
+	"impact": 0,
+	"reasoning": "Compared with REST, the choice of GraphQL does not fundamentally change the ability to detect or mitigate performance regressions, as both can be effectively monitored with the tracing metadata mentioned in the ADR."
+}

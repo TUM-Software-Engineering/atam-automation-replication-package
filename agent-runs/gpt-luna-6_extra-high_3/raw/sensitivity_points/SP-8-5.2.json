@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.2",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.2",
+  "impact": 0,
+  "reasoning": "Compared with direct HTTP or gRPC, Dapr changes the communication mechanism but does not specify a fallback when the review service itself is unavailable. The scenario’s graceful-degradation behavior is therefore neither enabled nor prevented by this ADR as documented."
+}

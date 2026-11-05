@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.1",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.1",
+  "impact": 0,
+  "reasoning": "Compared with a shared database, service-owned databases reduce coupling through shared schemas, but the scenario concerns failure of one application instance and the ADR does not document instance redundancy, database failover, or traffic routing. The database and stack choice therefore has no established effect on the stated availability measure."
+}

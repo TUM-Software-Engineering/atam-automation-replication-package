@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-8.1",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-8.1",
+  "impact": 2,
+  "reasoning": "Compared with the shared-database alternative, service-owned databases allow browsing, cart and checkout services and their persistence to grow without one shared database coupling their capacity (architecture/adr/4-service-autonomy.md). Catalog uses PostgreSQL while ShoppingCart and Order use MongoDB (architecture/services/catalog.md; architecture/services/shoppingcart.md; architecture/services/order.md), illustrating independently operable persistence boundaries. This materially supports scaling the services stressed by a flash sale. Stack diversity adds operational complexity, but does not remove the capacity independence. Autoscaling triggers, provisioning speed and available headroom are not documented, so the decision helps achieve, but does not prove, normalization within two minutes."
+}

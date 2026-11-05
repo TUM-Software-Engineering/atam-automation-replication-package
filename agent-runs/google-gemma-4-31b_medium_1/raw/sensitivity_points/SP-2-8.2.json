@@ -1,0 +1,7 @@
+{
+	"id": "SP-2-8.2",
+	"decision_id": "ADR-2",
+	"scenario_id": "S-8.2",
+	"impact": 0,
+	"reasoning": "Scaling down resources during off-peak hours is an infrastructure management task based on observed load. The choice of API technology (GraphQL, REST, or gRPC Web) does not significantly influence the system's ability to scale down its service instances to reduce costs."
+}

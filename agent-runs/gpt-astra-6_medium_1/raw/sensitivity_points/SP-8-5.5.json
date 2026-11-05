@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.5",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.5",
+  "impact": 0,
+  "reasoning": "Compared with direct HTTP or gRPC plus broker clients, Dapr transports the same reservation-triggering events; it does not choose the concurrency control that reserves the last ProductItems. Architecture/services/inventory.md and diagrams/services/inventoryDomainModel.hyl place reservation state in Inventory, while architecture/checkout.md makes reservation an event-triggered local step. Neither alternative documents a different atomic reservation rule, event-lag bound or inventory-update guarantee. General sidecar overhead alone is insufficient evidence of a difference against the 30-second consistency target. No transport-specific improvement or deterioration of stock correctness is established for concurrent purchases."
+}

@@ -1,0 +1,50 @@
+[
+  {
+    "id": "RA-8-2.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-8-2.1",
+      "SP-8-2.2",
+      "SP-8-2.3"
+    ],
+    "risk_level": 1,
+    "description": "During promotional search load, or after a checkout release changes communication behavior, sidecar processing or component retry behavior can consume the remaining response-time budget and make the bottleneck harder to identify. Search can then exceed its 500-800ms average/2s p95 target, cart or checkout APIs can exceed their 1s average target, or regression detection and mitigation can exceed the 5-minute and 15-minute scenario windows.",
+    "reasoning": "ADR-8 places a sidecar on every inter-service request and assigns delivery behavior to the configured platform component. The gateway forwarding path and sidecar/event-bus stages are documented in architecture/services/gateway.md, architecture/component-diagram.md, and diagrams/componentInteraction.hyl. ADR-2 reduces overfetching and consecutive client requests; ADR-6 removes synchronous entity-existence checks when imported data suffices; ADR-4 allows affected services to scale independently. These soften the communication cost but neither bound the latency of remaining hops nor establish end-to-end observation of sidecar and component behavior. ADR-2's tracing-metadata context is helpful intent, not a documented five-minute detection mechanism. The corpus provides no timings establishing an actual or likely breach from Dapr overhead alone, so level 2 is not justified. Peak-load latency and regression attribution remain level-1 concerns against requirements/non-functional-requirements.md, NFR-1.1, NFR-1.2 and NFR-6.6, and requirements/atam-scenarios.md, P1-P3. The full event saga is not assumed to block every checkout API response, and Dapr is not assumed to lack telemetry capabilities.",
+    "mitigating_decision_ids": [
+      "ADR-2",
+      "ADR-4",
+      "ADR-6"
+    ]
+  },
+  {
+    "id": "RA-8-5.2",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-8-5.4",
+      "SP-8-5.5",
+      "SP-8-5.6"
+    ],
+    "risk_level": 1,
+    "description": "When checkout submissions or delivered events are retried, inconsistent handling between platform redelivery and business-side effects can allow a duplicate effect or leave the transaction outcome unresolved. Under contention or a sidecar outage, delayed reservation, payment-failure, or compensation events can also leave inventory visibility beyond 30 seconds or prolong partial order state.",
+    "reasoning": "The incremental concern from ADR-8 is the sidecar dependency and platform-level control of retry/redelivery, not the existence of eventual consistency or an event bus. architecture/checkout.md documents the linear chain and compensation reactions, while architecture/services/inventory.md and diagrams/services/inventoryDomainModel.hyl keep reservation with Inventory. ADR-7 retries transient faults without abandoning steps, requires consumers to tolerate redelivery, and uses explicit final-failure events for local compensation; these are substantial documented mitigations. They do not define how the configured Dapr component's delivery behavior is coordinated with duplicate browser submissions or local order/payment effects, nor bound stock-update propagation to 30 seconds. No actual event loss, oversell, or duplicate charge is established, and consumer redelivery tolerance is not assumed absent merely because its implementation is unspecified. Nonetheless, the strict exactly-one-order, no-duplicate-charge, 30-second inventory, and complete-final-outcome criteria make the remaining interaction a level-1 concern rather than a demonstrated level-2 violation. Sources: architecture/adr/8-use-dapr.md; architecture/adr/7-saga-and-retry-policy.md; architecture/services/order.md; architecture/services/payment.md; diagrams/componentInteraction.hyl; requirements/non-functional-requirements.md, NFR-3.1-NFR-3.3; requirements/atam-scenarios.md, D1-D3.",
+    "mitigating_decision_ids": [
+      "ADR-7"
+    ]
+  },
+  {
+    "id": "RA-8-8.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-8.1",
+    "sensitivity_point_ids": [
+      "SP-8-8.1"
+    ],
+    "risk_level": 0,
+    "description": "During a sudden 10x traffic surge, the additional container and request-path work associated with each Dapr-backed instance can consume capacity and delay new useful application capacity, potentially extending the two-minute normalization window.",
+    "reasoning": "SP-8-8.1 identifies incremental provisioning and runtime overhead, rather than an architectural constraint that prevents horizontal scaling. ADR-8 pairs a sidecar with each instance and uses logical application ids; it specifies no fixed replica ceiling, session affinity, or requirement to scale unrelated services together. ADR-4 explicitly permits independent deployment and scaling of services and their owned persistence, and the separate components in diagrams/component.hyl preserve those boundaries. Consequently the sidecar overhead is a routine per-instance implementation and capacity concern, while logical discovery reduces caller coordination as instances change. The documented negative effect should be easy to accommodate in implementation and is not by itself strong enough to threaten requirements/non-functional-requirements.md, NFR-5.1-NFR-5.3, or requirements/atam-scenarios.md, SC1, so it is assessed as level 0. No startup measurements or autoscaling configuration are supplied, so this is not a claim that the two-minute target has been empirically achieved. Shared-broker limits and general absence of an autoscaling policy are not treated as consequences unique to choosing Dapr. Sources: architecture/adr/8-use-dapr.md; architecture/adr/4-service-autonomy.md; architecture/component-diagram.md; diagrams/componentInteraction.hyl.",
+    "mitigating_decision_ids": [
+      "ADR-4"
+    ]
+  }
+]

@@ -1,0 +1,32 @@
+[
+  {
+    "id": "RA-8-2.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": ["SP-8-2.1", "SP-8-2.2", "SP-8-2.3"],
+    "risk_level": 1,
+    "description": "During promotional load or a communication-platform regression, sidecar processing and contention on the inter-service path could contribute to search or checkout exceeding their response-time budgets. Diagnosing the additional platform layer could also delay the start of mitigation beyond the scenario's 15-minute target.",
+    "reasoning": "ADR-8 explicitly adds sidecars to every inter-service request and places delivery behavior at the platform level. ADR-6 softens the cost by replacing repeated synchronous entity checks with local imports, and ADR-7 avoids a synchronous chain for saga coordination. ADR-2 reduces client overfetching and consecutive client requests, but does not remove backend sidecar work. These decisions constrain the impact without establishing headroom for the 500-800ms search average, 1s cart/checkout average and 2s p95 targets under the specified peak. The architecture does not document platform latency measurements or regression-detection coverage. This supports monitoring-level risk, not a prediction of likely failure: no quantified evidence shows that sidecar overhead alone would violate the budgets. Sources: architecture/adr/8-use-dapr.md; architecture/component-diagram.md and diagrams/componentInteraction.hyl; architecture/services/gateway.md; architecture/checkout.md; requirements/non-functional-requirements.md, NFR-1.1, NFR-1.2 and NFR-6.6; requirements/atam-scenarios.md, P1-P3.",
+    "mitigating_decision_ids": ["ADR-2", "ADR-6", "ADR-7"]
+  },
+  {
+    "id": "RA-8-5.2",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": ["SP-8-5.4", "SP-8-5.6"],
+    "risk_level": 1,
+    "description": "During checkout resubmission or payment failure, platform-controlled retries and redeliveries could cause repeated business processing or delay delivery of compensation outcomes if service assumptions differ from the configured component behavior. This could contribute to duplicate orders or charges, or transactions remaining partially completed instead of reaching a confirmed or rolled-back state.",
+    "reasoning": "The incremental concern is ADR-8's additional delivery-policy boundary and sidecar dependency, rather than the existence of a distributed saga itself. ADR-7 explicitly accommodates transient failure through retries and final failure through compensation, which softens temporary delivery interruptions. Architecture/checkout.md and the Inventory and Payment service documents identify relevant outcome events and local reactions, with their domain diagram sources confirming local state ownership. They do not establish an end-to-end deduplication contract, reliable outcome publication or the configured component's recovery guarantees. Consequently the documented mitigation does not establish exactly one valid order with no duplicate charge or eventual resolution of every affected transaction. However, the corpus does not prove that Dapr's configured behavior is incompatible with the handlers; a level-2 claim of likely failure would overstate the evidence. Residual level 1 concerns delivery semantics and their effect on NFR-3.1 and NFR-3.3 in scenarios D1 and D3, without attributing other decisions' compensation-coverage or indefinite-retry defects to ADR-8.",
+    "mitigating_decision_ids": ["ADR-7"]
+  },
+  {
+    "id": "RA-8-8.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-8.1",
+    "sensitivity_point_ids": ["SP-8-8.1"],
+    "risk_level": 0,
+    "description": "During a sudden 10x traffic surge, launching and running a sidecar for each new service instance adds resource and startup work that could consume part of the two-minute capacity-recovery window.",
+    "reasoning": "The documented negative impact is additional per-instance work, not a restriction on horizontal scaling. ADR-4 preserves independent service and database scaling, while ADR-8 itself supplies logical addressing and discovery so callers do not depend on new instances' concrete addresses. Sidecars grow with the affected service rather than requiring unrelated services to be scaled, making their incremental resource requirement an ordinary implementation and deployment concern. Neither ADR-8 nor diagrams/componentInteraction.hyl establishes a fixed sidecar scaling ceiling or a startup delay large enough to threaten the scenario. The shared event bus also exists in the direct-client alternative and is not, by itself, an incremental limitation of choosing Dapr. The sensitivity point therefore does not justify a residual risk against NFR-5.1 and scenario SC1: its negative effect should be easy to accommodate in implementation. This classification does not certify the two-minute target, which remains unmeasured in the documentation, or assume an undocumented autoscaling configuration.",
+    "mitigating_decision_ids": ["ADR-4"]
+  }
+]

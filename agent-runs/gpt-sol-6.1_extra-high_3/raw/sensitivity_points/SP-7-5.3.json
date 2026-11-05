@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.3",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.3",
+  "impact": 0,
+  "reasoning": "Compared with the considered bounded-retry alternative, indefinite retries may keep work pending while a newly deployed service version is faulty, whereas a retry limit would eventually classify exhaustion as a final failure. That difference concerns workflow termination, not the stimulus and response of this scenario: detecting an elevated release error rate, halting rollout and shifting traffic to a stable version. ADR-7 and architecture/checkout.md provide no health gating, version routing, rollout controller or rollback deadlines, and do not state that workflow final-failure events are the release-health signal. Orchestration would likewise not inherently implement those controls. Therefore no foreseeable net impact on the five-minute detection and ten-minute traffic-shift targets can be assigned without inventing a deployment mechanism."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-5.1",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-5.1",
+  "impact": 0,
+  "reasoning": "Compared with the considered REST gateway alternative, choosing GraphQL does not establish different failover behaviour when one application instance fails. The gateway is required in ADR-2's context for routing, tracing metadata and authentication irrespective of the selected API technology; attributing the existence of that gateway, or assuming it is a single running instance, specifically to GraphQL would overstate this decision's effect (architecture/adr/2-use-graphql-api-gateway.md). The documented gateway forwards requests via Dapr, and the component sources show the frontend-to-gateway and gateway-to-services paths, without replica counts, health checks, traffic redistribution or restart timing (architecture/services/gateway.md; architecture/component-diagram.md; diagrams/component.hyl; diagrams/componentInteraction.hyl). GraphQL's typed composition and REST's simpler operational interface do not themselves route traffic to healthy instances. The no-full-outage, below-one-percent error-rate and five-minute recovery targets therefore depend on deployment and recovery arrangements that are not specified by this choice (requirements/atam-scenarios.md, A1; requirements/non-functional-requirements.md, NFR-2.1 and NFR-2.3). The attributable impact is zero, while satisfaction of those targets remains unproven."
+}

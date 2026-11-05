@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.5",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.5",
+  "impact": -1,
+  "reasoning": "Compared with bounded retries, indefinite retries can continue placing load on an unavailable or saturated participant, and the event-based saga leaves services temporarily inconsistent while messages and compensation propagate. Under high inventory contention, that can make the 30-second inventory-reflection target harder to meet. The ADR does not specify reservation concurrency controls, so the effect is limited to this coordination and retry pressure."
+}

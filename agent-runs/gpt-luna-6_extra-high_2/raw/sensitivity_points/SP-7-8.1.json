@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-8.1",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-8.1",
+  "impact": -1,
+  "reasoning": "Compared with retrying only up to a bound, indefinite retries can keep adding requests to an unavailable or saturated participant; the ADR explicitly identifies this load amplification. During a 10x flash sale this can compete with core journey traffic and make the performance and availability targets harder to maintain, though it is limited to affected failing steps."
+}

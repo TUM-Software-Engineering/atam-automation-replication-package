@@ -1,0 +1,22 @@
+[
+  {
+    "id": "RA-4-2.1",
+    "decision_id": "ADR-4",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": ["SP-4-2.2", "SP-4-2.3"],
+    "risk_level": 1,
+    "description": "Cart or checkout interactions could exceed their response-time target, or a checkout latency regression could persist longer than the scenario allows, when cross-context work adds coordination overhead or the team must diagnose a problem across different technology stacks and databases.",
+    "reasoning": "Separate service stores preclude cross-context queries and the independent stacks increase diagnostic and operations effort. ADR-6 mitigates some communication by importing related entities for local checks, and ADR-2 allows clients to request selected data through a unified gateway. Neither establishes checkout critical-path timing or consistent diagnosis across the stacks. Independent service deployment can help limit a rollback, but does not establish the five-minute detection or fifteen-minute mitigation targets. The magnitude of the performance impact is undocumented, so these targets warrant monitoring rather than a conclusion that they will be missed. See architecture/adr/4-service-autonomy.md, architecture/adr/6-check-entity-consistency.md, architecture/adr/2-use-graphql-api-gateway.md, architecture/services/shoppingcart.md and requirements/atam-scenarios.md, P2 and P3.",
+    "mitigating_decision_ids": ["ADR-6", "ADR-2"]
+  },
+  {
+    "id": "RA-4-5.2",
+    "decision_id": "ADR-4",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": ["SP-4-5.4", "SP-4-5.5", "SP-4-5.6"],
+    "risk_level": 2,
+    "description": "Repeated submissions, competing purchases of scarce inventory, or a payment failure can leave order, payment and inventory records inconsistent, allow an unhandled duplicate, or leave a partially completed order, because the service-owned stores cannot commit or roll back together across contexts.",
+    "reasoning": "The requirement calls for exactly one order, no duplicate charge, inventory reflected within 30 seconds, and every affected order fully confirmed or rolled back. ADR-7's saga retries transient failures and uses compensation for final failures, and inventory performs reservations and releases; these soften the loss of a shared transaction. However, the documented saga explicitly permits inconsistency during execution and compensation, does not establish duplicate suppression or inventory concurrency control, and lists inventory release rather than complete order rollback for a final payment failure. Thus an incident with delayed compensation or a final payment failure can violate the no-partial-state requirement unless addressed. The documentation does not demonstrate that a duplicate charge or oversell has occurred. See architecture/adr/4-service-autonomy.md, architecture/adr/7-saga-and-retry-policy.md, architecture/checkout.md, architecture/services/inventory.md and requirements/non-functional-requirements.md, NFR-3.1 through NFR-3.3.",
+    "mitigating_decision_ids": ["ADR-7"]
+  }
+]

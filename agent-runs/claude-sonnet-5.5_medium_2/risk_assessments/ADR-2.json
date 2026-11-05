@@ -1,0 +1,32 @@
+[
+  {
+    "id": "RA-2-2.1",
+    "decision_id": "ADR-2",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": ["SP-2-2.3"],
+    "risk_level": 0,
+    "description": "A sustained latency increase in checkout may be detected late or be hard to attribute, because all GraphQL operations share one endpoint and one request fans out to several services inside the gateway. Route-based latency monitoring then cannot separate checkout from other traffic, and a slow backend service or a costly changed query shows up only as one slow request. Response times above the 1s checkout target and 2s p95 could persist longer.",
+    "reasoning": "The decision changes how latency has to be observed, not the latency itself. The ADR states that the gateway instruments requests with tracing metadata and forwards them through dapr, which is independent of the API style. Per-operation-name metrics, resolver-level spans and alerts on checkout operations are standard practice for GraphQL gateways and can be added in the implementation. The impact is too small and easy enough to mitigate to threaten the performance requirement.",
+    "mitigating_decision_ids": ["ADR-8"]
+  },
+  {
+    "id": "RA-2-5.1",
+    "decision_id": "ADR-2",
+    "refinement_id": "RF-5.1",
+    "sensitivity_point_ids": ["SP-2-5.2", "SP-2-5.3"],
+    "risk_level": 1,
+    "description": "A failure of a non-critical service, such as reviews, can turn into a failed response for a whole page if its data is requested in a combined GraphQL query and the gateway returns an error for the full response. Likewise, a faulty new service version that changes its schema can break the composed schema of the single gateway and affect operations of other services, while GraphQL errors reported in the response body with a successful HTTP status may delay detecting a bad rollout beyond the recovery target of 2-5 minutes.",
+    "reasoning": "The requirement forbids complete request failures caused by a non-critical service outage. GraphQL can return partial results and lets the client fetch reviews separately, but the documentation does not state that review fields are optional, that partial data is returned, or how the frontend handles errors. The gateway composes all service schemas into one schema, so it is a shared dependency for all journeys. ADR-8 provides service discovery and sidecar-based invocation but no failure isolation at the API level or schema compatibility checks. The effect is avoidable in the implementation, but nothing documented guarantees it, so the behaviour during non-critical outages and rollouts should be closely monitored.",
+    "mitigating_decision_ids": ["ADR-8"]
+  },
+  {
+    "id": "RA-2-8.1",
+    "decision_id": "ADR-2",
+    "refinement_id": "RF-8.1",
+    "sensitivity_point_ids": ["SP-2-8.1", "SP-2-8.3"],
+    "risk_level": 1,
+    "description": "During a traffic spike, such as a 10x flash sale or a tripled search load, the gateway can become the first bottleneck. It parses, validates, authorizes and resolves every GraphQL query and composes results from several services, which costs more per request than routing REST calls, and it gets no help from browser caching. Because all journeys pass through it, it must scale with total traffic, so performance may not normalize within 2 minutes and checkout traffic can be affected by a search surge.",
+    "reasoning": "The gateway is a stateless service and calls the backend services through dapr, so it can in principle be scaled horizontally and independently of the other services (ADR-4, ADR-8). Fewer backend calls through fewer round trips and less overfetching partly offset the extra cost. However, the documentation does not state gateway replica counts, autoscaling rules, query complexity limits or caching, and client-defined queries make load less predictable. The single entry point is a shared hotspot that is not covered by independent per-service scaling, so the gateway capacity at 10x load should be closely monitored.",
+    "mitigating_decision_ids": ["ADR-4", "ADR-8"]
+  }
+]

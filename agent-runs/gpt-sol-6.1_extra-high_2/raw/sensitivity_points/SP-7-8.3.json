@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-8.3",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-8.3",
+  "impact": 0,
+  "reasoning": "Compared with the considered alternative of orchestration, the chosen checkout event chain does not require search to share a scaling unit with checkout. Catalog owns the search/filter entities and is outside the buy-saga processing chain described in architecture/checkout.md (architecture/services/catalog.md; diagrams/component.hyl). Stable checkout traffic provides no documented retry-driven load change in this search-only surge. Thus neither the independent search scaling boundary nor its two-minute response target is foreseeably changed by ADR-7."
+}

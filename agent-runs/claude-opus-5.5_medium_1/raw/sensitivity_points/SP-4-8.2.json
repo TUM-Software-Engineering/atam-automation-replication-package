@@ -1,0 +1,7 @@
+{
+	"id": "SP-4-8.2",
+	"decision_id": "ADR-4",
+	"scenario_id": "S-8.2",
+	"impact": 1,
+	"reasoning": "Compared with the considered alternative of a shared database, which makes the largest difference here: ADR-4 states that each service can be scaled without coordinating with other services (architecture/adr/4-service-autonomy.md), so during the overnight drop to 10% load each service's instances can be reduced according to its own load, which supports the measure that no service with more than 2 active instances stays below 10% load for more than 30 minutes (requirements/atam-scenarios.md, SC2; NFR-5.2). With a shared database the services are coupled through the schema, and the shared database itself is one component sized for the combined peak that cannot be scaled down per context. The effect is small, though: the service instances themselves could also be scaled down with a shared database, and the actual scale-down depends on autoscaling policies and the Kubernetes deployment, which the corpus does not document. ADR-4 also has a negative effect on the scenario's cost goal: every service keeps its own database (and, with multiple stacks, its own runtime footprint) that cannot go below a minimum instance, so the baseline overnight cost is higher than with one shared database or one prescribed stack. Since the measure concerns service instance load rather than total cost, the net effect is a small positive one that is likely superseded by the autoscaling decisions."
+}

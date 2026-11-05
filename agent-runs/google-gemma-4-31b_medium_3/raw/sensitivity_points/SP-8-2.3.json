@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-2.3",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-2.3",
+  "impact": -1,
+  "reasoning": "Compared with the considered alternative of a service mesh, which is specifically noted for providing telemetry that helps identify bottlenecks without touching the services, the use of Dapr sidecars (ADR-8) introduces an additional network hop for every inter-service request, which is explicitly noted as a negative consequence. In the context of scenario S-2.3, this not only increases baseline latency but also adds another architectural layer that must be investigated when identifying the root cause of a performance regression. Therefore, it slightly hinders the ability to quickly detect and mitigate the regression compared to a service mesh."
+}

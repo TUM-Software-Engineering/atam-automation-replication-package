@@ -1,0 +1,86 @@
+[
+  {
+    "id": "SP-4-2.1",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-2.1",
+    "impact": 1,
+    "reasoning": "Compared with the shared-database alternative, service-owned databases isolate search persistence from order/payment workloads and let Catalog use its own suitable model (architecture/adr/4-service-autonomy.md; architecture/services/catalog.md; diagrams/componentInteraction.hyl). This can reduce cross-context resource contention during peak search. The actual search plan and capacity are undocumented, so the performance support is small and does not establish the 500\u2013800ms target."
+  },
+  {
+    "id": "SP-4-2.2",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-2.2",
+    "impact": 0,
+    "reasoning": "Compared with a shared database, private databases avoid shared contention but require imported cross-context data and prohibit cross-context queries/transactions (architecture/adr/4-service-autonomy.md). The actual checkout uses local work connected by events (architecture/checkout.md), while cart uses imported product data. No measured balance between local access and extra distributed processing is documented, so a net speed improvement or deterioration for the one-second interaction is not established."
+  },
+  {
+    "id": "SP-4-2.3",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-2.3",
+    "impact": -1,
+    "reasoning": "Compared with database-per-service on one prescribed stack, per-service languages/frameworks multiply the places where a cross-cutting concern must be implemented (architecture/adr/4-service-autonomy.md). Order uses Rust, Catalog Kotlin and Inventory TypeScript (architecture/services/order.md; architecture/services/catalog.md; architecture/services/inventory.md), so diagnosing a cross-service checkout regression and applying mitigation needs more tooling/stack knowledge. Independent deployment helps targeted mitigation, but is retained by that alternative. Consistent telemetry/tooling can mitigate the extra effort; their implementation and the five-minute detection guarantee are undocumented."
+  },
+  {
+    "id": "SP-4-5.1",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-5.1",
+    "impact": 0,
+    "reasoning": "Compared with database-per-service on one prescribed stack, the chosen per-service stack retains the same service/database failure boundaries. ADR-4 permits independent operations but neither alternative specifies healthy-instance routing, replica redundancy or recovery policy. diagrams/componentInteraction.hyl shows a service database and sidecar, not redundant instances. No differential effect on tolerating the specific single application-instance failure is established."
+  },
+  {
+    "id": "SP-4-5.2",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-5.2",
+    "impact": 1,
+    "reasoning": "Compared with a shared database, service-owned persistence limits coupling through storage and schema, so a Review persistence fault or disruptive migration is less likely to affect shopping services (architecture/adr/4-service-autonomy.md; diagrams/component.hyl). The stated stimulus is Review becoming unavailable, not necessarily its database failing, and graceful composition at the gateway is not specified (architecture/services/gateway.md). Thus the isolation provides a small availability benefit, without establishing that every product-page request degrades gracefully."
+  },
+  {
+    "id": "SP-4-5.3",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-5.3",
+    "impact": 1,
+    "reasoning": "Compared with a shared database, a faulty service deployment or schema change can be rolled back or mitigated within its own context without coordinating all service schemas (architecture/adr/4-service-autonomy.md). This reduces the affected release scope and supports recovery. Heterogeneous stacks increase operational effort; no automatic detection, version traffic shift, schema rollback compatibility or timing is documented, so the support for the ten-minute target is limited rather than sufficient."
+  },
+  {
+    "id": "SP-4-5.4",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-5.4",
+    "impact": 0,
+    "reasoning": "Compared with a shared database, service ownership removes cross-context transactions, but the duplicate submit can already be identified in the owning Order or Payment store; a shared database alone would not deduplicate requests. ADR-4 specifies neither request identity nor a deduplication contract, and architecture/services/order.md and architecture/services/payment.md do not establish one. Duplicate creation and charging depend on these service-level rules, so no differential effect from database/stack ownership alone is established."
+  },
+  {
+    "id": "SP-4-5.5",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-5.5",
+    "impact": -1,
+    "reasoning": "Compared with a shared database, no cross-context transaction can combine an Order commit with Inventory reservation; order creation and reservation are separate local steps (architecture/adr/4-service-autonomy.md; architecture/checkout.md; architecture/services/inventory.md). This increases the coordination burden to keep the checkout view and committed inventory consistent within thirty seconds. Inventory remains the authoritative reservation service, so eventual copies do not by themselves prove overselling; local atomic reservation and prompt outcome propagation can mitigate the effect, but their concurrency and timing guarantees are undocumented."
+  },
+  {
+    "id": "SP-4-5.6",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-5.6",
+    "impact": -2,
+    "reasoning": "Compared with a shared database, the chosen service-owned databases explicitly prohibit transactions across contexts, so Order and Payment cannot commit or roll back together (architecture/adr/4-service-autonomy.md). architecture/checkout.md documents local commits and temporary inconsistency until compensation propagates; payment failure releases inventory, while the complete final order/payment reconciliation is not established. Compensation can eventually repair states, but the choice makes the requirement that every affected transaction leave no partial order state materially harder to achieve (NFR-3.3), rather than supplying atomic rollback."
+  },
+  {
+    "id": "SP-4-8.1",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-8.1",
+    "impact": 2,
+    "reasoning": "Compared with a shared database, service-owned databases and stacks allow each context to add capacity without coordinating schema or service changes, and permit a suitable persistence model (architecture/adr/4-service-autonomy.md). The separated Catalog, Order and Inventory components and databases support scaling the actual bottlenecks (architecture/component-diagram.md; diagrams/componentInteraction.hyl). This directly supports accommodating the tenfold surge. Autoscaling triggers, provisioning delay and database capacity are undocumented, so two-minute normalization remains unproven."
+  },
+  {
+    "id": "SP-4-8.2",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-8.2",
+    "impact": 2,
+    "reasoning": "Compared with a shared database, independently operated services and private persistence allow capacity to be reduced per context without forcing a coordinated change across contexts (architecture/adr/4-service-autonomy.md; architecture/component-diagram.md; diagrams/componentInteraction.hyl). That supports matching each service to overnight demand. Heterogeneous stacks increase operational work, but do not remove this capacity boundary. No utilization-driven policy or provisioning timings are specified, so the thirty-minute criterion is not proven."
+  },
+  {
+    "id": "SP-4-8.3",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-8.3",
+    "impact": 2,
+    "reasoning": "Compared with a shared database, private databases remove a shared persistence coupling and ADR-4 explicitly allows each service to scale independently. Catalog search uses its own PostgreSQL persistence while Payment owns MongoDB (architecture/services/catalog.md; architecture/services/payment.md; architecture/component-diagram.md), allowing the search hotspot to receive capacity without scaling payment. This directly supports the scenario; no deployment scaling rules or measured two-minute response are documented."
+  }
+]

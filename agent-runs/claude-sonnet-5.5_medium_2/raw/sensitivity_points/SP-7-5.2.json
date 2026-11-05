@@ -1,0 +1,7 @@
+{
+	"id": "SP-7-5.2",
+	"decision_id": "ADR-7",
+	"scenario_id": "S-5.2",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternative with the largest difference in this scenario, orchestration (with bounded retries as the second-most relevant alternative): the Review service is not a participant of the buy saga (architecture/checkout.md lists Order, Inventory, Discount, Payment, Shipment, Invoice; ShoppingCart and Return only consume order events), and it subscribes only to user/user/created and catalog/product-variant/created (architecture/services/review.md). A review outage therefore touches no step, event or compensation of the checkout, whether the steps are coordinated by choreography or by an orchestrator, so browse, cart and checkout continuity does not depend on this ADR. Indefinite retries only affect events addressed to the unavailable service: redelivery of user and product-variant events to Review during the outage adds some load to Review once it recovers, but this is not on the checkout path and does not cause a request failure. Graceful degradation of the review display is determined by other decisions (the GraphQL gateway and the frontend), not by the coordination and retry policy of the buy saga. The ADR has no foreseeable impact on this scenario."
+}

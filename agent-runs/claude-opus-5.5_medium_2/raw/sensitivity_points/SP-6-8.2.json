@@ -1,0 +1,7 @@
+{
+	"id": "SP-6-8.2",
+	"decision_id": "ADR-6",
+	"scenario_id": "S-8.2",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternative of sending a synchronous request to the owning service to verify a referenced entity ID: the scenario is about scaling down instances overnight so that no service with more than 2 instances stays below 10% load for more than 30 minutes. This depends on the scaling mechanism and its policies, which the corpus does not document (NFR-5.2 only requires automatic scale-down; the architecture documentation and ADRs are silent on autoscaling). ADR-6 only changes how cross-service references are validated. Both options have small, offsetting effects at low load: importing entities via Dapr creation events removes the runtime dependency on the owning service, so a consuming service's capacity is not tied to the owner's instance count, and asynchronous events can be buffered while fewer instances run; on the other hand, every importing service must keep consuming and storing creation events, which adds a small baseline load independent of user traffic, and the ADR notes that the communication overhead can be higher than with on-demand requests. Neither effect changes whether the system can scale down idle services, so the decision has no foreseeable impact on scalability in this scenario."
+}

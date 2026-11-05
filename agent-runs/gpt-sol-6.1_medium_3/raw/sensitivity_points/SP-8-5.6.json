@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.6",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.6",
+  "impact": -1,
+  "reasoning": "Compared with direct HTTP or gRPC plus language-specific broker clients, Dapr adds a sidecar dependency for delivering the saga’s outcome and compensation events (architecture/adr/8-use-dapr.md; diagrams/componentInteraction.hyl). architecture/checkout.md and architecture/services/inventory.md rely on payment-failed delivery to release inventory. Although both alternatives still depend on a broker and Dapr unifies cross-language delivery, an additional failed sidecar can postpone convergence and requires platform-level retry/redelivery reasoning. Recovery and duplicate-safe handlers can mitigate this incremental exposure; no guaranteed eventual delivery or recovery bound is documented. The rating does not attribute the saga’s inherent temporary inconsistency or its compensation coverage to ADR-8."
+}

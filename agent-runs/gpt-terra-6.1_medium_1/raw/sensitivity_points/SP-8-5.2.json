@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.2",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.2",
+  "impact": 0,
+  "reasoning": "Compared with direct HTTP or gRPC plus broker clients, the Dapr communication API does not itself specify how a product page handles an unavailable review service. Graceful degradation and continued checkout depend on client behavior and failure isolation, neither guaranteed by this decision."
+}

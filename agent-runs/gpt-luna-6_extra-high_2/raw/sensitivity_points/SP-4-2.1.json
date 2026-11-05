@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-2.1",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-2.1",
+  "impact": 1,
+  "reasoning": "Compared with the alternative of a shared database, service-owned persistence lets the catalog service scale and choose a persistence model without coordinating schema changes with other services. That can help sustain peak search work, but the ADR gives no search indexes, capacity, or latency measurements, so the benefit is limited rather than a guarantee of the response-time targets."
+}

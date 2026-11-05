@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-5.2",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-5.2",
+  "impact": -1,
+  "reasoning": "Compared with separate REST requests for reviews and core product information, GraphQL combines data from multiple services in one client request (architecture/adr/2-use-graphql-api-gateway.md). This makes isolation of review resolution failures within an aggregate response an additional concern: the documented gateway forwards to services, but field nullability, timeout and partial-response handling are unspecified (architecture/services/gateway.md; diagrams/component.hyl). Core shopping need not fail, and a failure is not asserted as implemented; the negative coupling is feasible to mitigate with isolated optional review fields and appropriate client handling."
+}

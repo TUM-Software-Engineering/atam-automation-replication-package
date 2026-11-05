@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-8.3",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-8.3",
+  "impact": 2,
+  "reasoning": "Compared with the considered alternative of a shared database, ADR-4 directly enables independent scaling of services and their respective data stores. This ensures that a hotspot in the search functionality does not require the unnecessary scaling of unrelated services or the entire database infrastructure."
+}

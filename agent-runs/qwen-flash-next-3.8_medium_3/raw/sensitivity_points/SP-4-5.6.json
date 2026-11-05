@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.6",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.6",
+  "impact": -1,
+  "reasoning": "Compared with the considered alternative of sharing one database across the services: ADR-4 gives Order and Payment service-owned databases, so no transaction can span the two contexts and the ADR itself records cross-context consistency as an accepted eventual-consistency consequence. In this scenario (payment confirmation fails after the order workflow starts, NFR-3.3 requires full confirmation or full rollback), the 100% fully-confirmed-or-fully-rolled-back measure can therefore no longer be guaranteed by an atomic database rollback, as the shared-database alternative would allow. Instead it must be constructed from compensating events in the choreographed saga (ADR-7) plus reliable event delivery, and the per-service technology stacks multiply this compensation and idempotency logic once per stack. The architecture shows the resulting fragility: the failure model in architecture/checkout.md reacts to payment/payment/payment-failed only by Inventory releasing reserved items, with no documented compensation that settles the Order itself, which can leave a partial order state exactly as this scenario probes. The negative effect is feasible to mitigate, though: a compensating transaction pattern is the standard mitigation, the saga and its failure model are already designed, and completing the payment-failed compensation path (or adding reconciliation) would restore the outcome, so the impact is rated -1 rather than -2."
+}

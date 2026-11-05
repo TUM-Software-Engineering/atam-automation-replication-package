@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.4",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.4",
+  "impact": -1,
+  "reasoning": "Compared with the considered alternative of sharing one database across the services (the option that would make the largest difference here, since it would allow transactions and unique constraints spanning the order and payment contexts). The chosen option, service-owned databases, means there are no transactions spanning contexts and consistency between contexts is eventual (architecture/adr/4-service-autonomy.md, Consequences). In S-5.4 this hurts the QA: the order record and the payment record live in different databases, so a duplicate submit cannot be rejected by a single cross-service constraint, and the order and payment outcomes cannot be committed atomically. The effect is feasible to mitigate, because the duplicate-order check and the payment-attempt deduplication can be placed inside the Order service's own database, a single-service concern that ADR-4 does not prevent. The corpus does not document such a mechanism (no idempotency key, deduplication or unique-constraint design appears in architecture/ or requirements/), so the mitigation is not confirmed by the corpus. The redelivery of events that the saga must tolerate (architecture/adr/7-saga-and-retry-policy.md) is attributed to ADR-7 and not to ADR-4. Net impact: mildly negative, rated -1."
+}

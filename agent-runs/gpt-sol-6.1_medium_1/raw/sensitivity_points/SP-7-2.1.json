@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-2.1",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-2.1",
+  "impact": 0,
+  "reasoning": "Compared with orchestration or bounded retries for checkout steps, the chosen checkout choreography and indefinite retries do not change catalog search or facet computation. Search is outside the buy saga documented in architecture/checkout.md; no shared resource saturation caused by checkout is specified in this search-only stimulus. Therefore no foreseeable impact on its latency target is established."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-8.3",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-8.3",
+  "impact": 1,
+  "reasoning": "Compared with direct HTTP or gRPC calls addressed by host and port, Dapr application IDs and discovery help callers reach the scaled search service without manually tracking instance addresses. This supports independent scaling in a small way, while sidecars and shared infrastructure add capacity demands; the ADR specifies no autoscaler or two-minute guarantee."
+}

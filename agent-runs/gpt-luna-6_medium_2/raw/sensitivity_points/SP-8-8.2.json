@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-8.2",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-8.2",
+  "impact": -1,
+  "reasoning": "Compared with direct communication and broker clients, the chosen Dapr option runs an extra sidecar for every service instance. Those sidecars add resource use and operating cost during low-traffic periods, which can modestly work against the goal of scaling resources down. The ADR does not specify autoscaling thresholds or resource budgets, so this is a limited, feasible-to-mitigate impact."
+}

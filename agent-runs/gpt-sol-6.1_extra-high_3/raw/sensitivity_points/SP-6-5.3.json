@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-5.3",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-5.3",
+  "impact": 0,
+  "reasoning": "Compared with the considered alternative of synchronous owner validation, local imports can reduce live coupling to an unavailable entity owner, but do not define the release control mechanisms that this scenario evaluates. ADR-6 selects neither error-rate monitoring nor rollout halting, stable-version routing or rollback. Conversely, its event choice alone does not establish an incompatible event-schema change or a replay problem during this particular deployment; assuming those would add undocumented details. NFR-6.5 requires deployment without customer impact, but neither ADR-6 option supplies the five-minute detection and ten-minute traffic-shift behavior. No net effect on those scenario-specific measures can be established from the corpus."
+}

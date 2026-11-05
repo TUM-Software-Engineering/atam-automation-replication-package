@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-8.3",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-8.3",
+  "impact": 0,
+  "reasoning": "Compared with REST, GraphQL does not determine whether the catalog can scale separately from checkout or how a search bottleneck is detected. Both options use a gateway, and API field selection alone does not establish independent scaling."
+}

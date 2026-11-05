@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-2.1",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-2.1",
+  "impact": 2,
+  "reasoning": "Compared with the considered alternative of using a REST API, GraphQL allows the frontend to fetch all necessary data for the product search and its filters in a single request, effectively eliminating the N+1 request problem at the client level. This reduction in round-trips and the elimination of overfetching are critical for maintaining the required response times (500-800ms average) during peak loads like the Black Friday campaign, as it reduces network congestion and the number of incoming requests the gateway must handle."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-8.2",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-8.2",
+  "impact": 1,
+  "reasoning": "Compared with a shared database, service-owned persistence permits service capacities to be reduced independently as their overnight demand falls, without tying every context to one persistence resource (architecture/adr/4-service-autonomy.md). That modestly supports avoiding excess application instances. Operating several database technologies also introduces baseline resource overhead, and no autoscaling policy or replica floors are specified, so the thirty-minute utilization target depends primarily on operational controls and the net supporting effect is small."
+}

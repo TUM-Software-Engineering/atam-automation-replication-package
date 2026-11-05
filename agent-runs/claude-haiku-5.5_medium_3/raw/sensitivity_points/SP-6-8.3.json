@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-8.3",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-8.3",
+  "impact": 1,
+  "reasoning": "Compared with the considered alternative of sending a synchronous request to the owning service to verify each referenced entity: the chosen option (importing related entities by listening to Dapr creation events, ADR-6) removes synchronous calls from relation creation, so a service that is scaled for a hotspot does not depend on the owners of referenced entities to answer validation requests. Under the alternative, scaling a service whose writes trigger verification calls would also load the owning services, which would conflict with the requirement that no unrelated components are scaled (NFR-5.3, SC3). This supports the QA, but the effect in S-8.3 is small: the stimulus is increased search traffic, which is read-only and does not create relations, so the entity-check path is not on the hotspot. Checkout is stable in this scenario, so the decision's coupling benefit is largely not exercised. The effect is mostly superseded by the service-autonomy and Dapr decisions (ADR-4, ADR-8), which make each service independently scalable regardless of how entity consistency is checked. ADR-6 itself has no stated scaling consequence; the neutral trade-off it records (import overhead depends on how often an imported entity is referenced) does not affect search scaling in this scenario."
+}

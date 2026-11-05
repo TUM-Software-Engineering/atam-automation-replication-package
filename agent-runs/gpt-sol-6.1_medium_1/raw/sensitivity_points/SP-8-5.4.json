@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.4",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.4",
+  "impact": -1,
+  "reasoning": "Compared with direct HTTP or gRPC plus broker clients, where the ADR explicitly gives services full control over client retries and timeouts, Dapr makes retry and redelivery behaviour a platform/component concern (architecture/adr/8-use-dapr.md). Together with the redelivery acknowledged in ADR-7, this complicates resolving an ambiguous payment result during a duplicate user submission without duplicate side effects. Dapr does not itself provide the documented checkout-level idempotency contract; neither alternative automatically prevents the original duplicate submit. Explicit idempotency and aligned retry configuration can feasibly mitigate this additional delivery-control difficulty."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-8.1",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-8.1",
+  "impact": -1,
+  "reasoning": "Compared with direct HTTP or gRPC and per-language broker clients, each added service instance also needs a sidecar, and the sidecars introduce capacity demands on communication paths during the surge. Additional resources and sizing can mitigate the overhead; no throughput measurements are documented (architecture/adr/8-use-dapr.md)."
+}

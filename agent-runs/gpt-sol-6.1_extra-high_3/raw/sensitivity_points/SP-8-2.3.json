@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-2.3",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-2.3",
+  "impact": -1,
+  "reasoning": "Compared with the considered service-mesh-plus-broker-clients alternative, whose documented benefit is synchronous retries, timeouts and telemetry without changing services, the chosen Dapr arrangement does not document a corresponding telemetry or regression-detection setup. ADR-8 additionally places delivery/retry behaviour in the platform and configured component, so diagnosing checkout latency requires inspecting the sidecars and transport as well as applications (architecture/checkout.md and diagrams/componentInteraction.hyl). A single API for all stacks is a positive simplification, particularly for asynchronous communication, but it does not itself supply the evidence needed to meet the 5-minute detection and 15-minute mitigation measures. The net diagnostic burden is feasible to mitigate with consistent platform/application instrumentation. This is a comparison of documented support, not a claim that Dapr cannot provide telemetry."
+}

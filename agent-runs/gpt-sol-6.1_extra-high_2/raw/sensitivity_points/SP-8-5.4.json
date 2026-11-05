@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.4",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.4",
+  "impact": -1,
+  "reasoning": "Compared with direct HTTP or gRPC plus broker clients, whose documented advantage is full control over client retries and timeouts, ADR-8 places retry and redelivery behavior in Dapr and the configured component. During a delayed or retried checkout, application authors must therefore reconcile transport retries with order and payment side effects at a separate platform layer. ADR-7 already requires consumers to tolerate redelivery; Dapr does not create a new business-level exactly-once guarantee. Neither option by itself prevents two incoming browser submissions, and no particular duplicate charge is established by the corpus. The incremental difficulty of coordinating platform delivery with application deduplication modestly hurts the exactly-one-order/no-duplicate-charge goal but is feasible to handle in implementation, hence -1. Sources: architecture/adr/8-use-dapr.md; architecture/adr/7-saga-and-retry-policy.md; architecture/services/order.md; architecture/services/payment.md; requirements/atam-scenarios.md, D1."
+}

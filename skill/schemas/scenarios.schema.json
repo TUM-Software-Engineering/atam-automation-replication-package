@@ -1,0 +1,121 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$id": "http://anonymous.example/schemas/scenarios.json",
+	"description": "The scenarios for one quality attribute, covering each of its refinements. Each entry in `examples` is one complete, valid output.",
+	"type": "array",
+	"items": {
+		"type": "object",
+		"title": "Scenario",
+		"description": "A scenario to test a refinement of a quality attribute of an architecture",
+		"properties": {
+			"id": {
+				"type": "string",
+				"pattern": "^S-[1-9]\\.[0-9]+$",
+				"description": "A unique ID: S-<qa>.<k> is the k-th scenario of quality attribute QA-<qa>, counted across all its refinements"
+			},
+			"title": {
+				"type": "string",
+				"description": "A short name describing the scenario"
+			},
+			"quality_attribute_id": {
+				"type": "string",
+				"pattern": "^QA-[1-9]$",
+				"description": "The ID of the quality attribute being evaluated"
+			},
+			"refinement_id": {
+				"type": "string",
+				"pattern": "^RF-[1-9]\\.[0-9]+$",
+				"description": "The ID of the refinement the scenario makes concrete"
+			},
+			"stimulus": {
+				"type": "string",
+				"description": "The stimulus that triggers the scenario"
+			},
+			"environment": {
+				"type": "string",
+				"description": "The environment or system state in which the scenario occurs"
+			},
+			"response": {
+				"type": "string",
+				"description": "The expected system response to the stimulus"
+			},
+			"measure": {
+				"type": "string",
+				"description": "Measurable criterion or success metric (if applicable)"
+			},
+			"importance": {
+				"type": "string",
+				"enum": [
+					"High",
+					"Medium",
+					"Low"
+				],
+				"description": "How important the scenario is for the success of the system, according to the requirements"
+			},
+			"difficulty": {
+				"type": "string",
+				"enum": [
+					"High",
+					"Medium",
+					"Low"
+				],
+				"description": "How demanding the scenario's response and measure are, independent of any specific architecture"
+			},
+			"sources": {
+				"type": "array",
+				"items": {
+					"type": "string"
+				},
+				"description": "The sources of the scenario, e.g., specific requirements or document paragraphs."
+			}
+		},
+		"required": [
+			"id",
+			"title",
+			"quality_attribute_id",
+			"refinement_id",
+			"stimulus",
+			"environment",
+			"response",
+			"measure",
+			"importance",
+			"difficulty",
+			"sources"
+		]
+	},
+	"examples": [
+		[
+			{
+				"id": "S-5.1",
+				"title": "Ward network outage",
+				"quality_attribute_id": "QA-5",
+				"refinement_id": "RF-5.1",
+				"stimulus": "The network connection between a ward and the central server fails",
+				"environment": "Normal operation during the night shift with reduced staff",
+				"response": "Bedside monitors keep raising alarms locally and on the ward's alarm panel, and forward them once the connection is restored",
+				"measure": "No critical alarm is lost; the local alarm is raised within 2 seconds",
+				"importance": "High",
+				"difficulty": "High",
+				"sources": [
+					"NFR-REL-01",
+					"Requirements specification, section 4.2"
+				]
+			},
+			{
+				"id": "S-5.2",
+				"title": "Faulty sensor reading",
+				"quality_attribute_id": "QA-5",
+				"refinement_id": "RF-5.2",
+				"stimulus": "A bedside sensor delivers implausible values because its cable is loose",
+				"environment": "Normal operation",
+				"response": "The system raises a technical alarm instead of a clinical alarm",
+				"measure": "95% of sensor faults are classified as technical alarms; no clinical alarm is suppressed",
+				"importance": "Medium",
+				"difficulty": "Low",
+				"sources": [
+					"The requirements state that nurses suffer from alarm fatigue"
+				]
+			}
+		]
+	]
+}

@@ -1,0 +1,7 @@
+{
+	"id": "SP-2-8.3",
+	"decision_id": "ADR-2",
+	"scenario_id": "S-8.3",
+	"impact": 0,
+	"reasoning": "Compared with REST, GraphQL does not hinder or help the ability to scale the search service independently from the checkout service, as both architectures allow for independent scaling of backend microservices."
+}

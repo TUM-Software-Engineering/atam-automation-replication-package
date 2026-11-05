@@ -1,0 +1,86 @@
+[
+  {
+    "id": "SP-6-2.1",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-2.1",
+    "impact": 0,
+    "reasoning": "Compared with sending a synchronous request to the owning service, importing related entities through events does not change this search scenario: the search query and facet response do not create cross-service entity relationships. The decision therefore has no foreseeable effect on the search response-time measure."
+  },
+  {
+    "id": "SP-6-2.2",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-2.2",
+    "impact": 1,
+    "reasoning": "Compared with sending a synchronous validation request to the owning service, the chosen local import avoids adding that service call when checkout creates cross-service references. That can shave a dependency and its latency from cart or checkout interactions, although the decision affects only those relationship checks and is a small contribution to the 1-second target."
+  },
+  {
+    "id": "SP-6-2.3",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-2.3",
+    "impact": 0,
+    "reasoning": "Compared with synchronous validation against the owning service, event imports change how relationship checks are served, but this decision does not specify monitoring, tracing, or rollback behavior. It therefore has no foreseeable effect on detecting or mitigating a checkout latency regression."
+  },
+  {
+    "id": "SP-6-5.1",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-5.1",
+    "impact": 1,
+    "reasoning": "Compared with synchronous validation against the owning service, the locally imported entities allow relationship creation to continue when that owner is temporarily unreachable. This reduces one source of cross-service availability coupling, though it does not route traffic around a failed application instance or itself restore that instance."
+  },
+  {
+    "id": "SP-6-5.2",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-5.2",
+    "impact": 0,
+    "reasoning": "Compared with synchronously asking the owning service to validate a reference, the event-import choice only affects creation of cross-service relationships. The scenario is about gracefully rendering a page when the review service is down; it does not require such a relationship to be created, so the decision has no foreseeable effect on browse, cart, or checkout continuity."
+  },
+  {
+    "id": "SP-6-5.3",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-5.3",
+    "impact": 0,
+    "reasoning": "Compared with synchronous validation against the owning service, importing entities by events can leave a temporary lag in the local copy, but this ADR does not define deployment detection, rollout halting, or traffic shifting. Its effect on the failed-deployment recovery scenario is not foreseeable from the documented design."
+  },
+  {
+    "id": "SP-6-5.4",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-5.4",
+    "impact": 0,
+    "reasoning": "Compared with synchronous validation against the owning service, local event imports avoid a validation call but do not define idempotency, payment deduplication, or order uniqueness. The decision has no foreseeable impact on whether a retry creates exactly one order and charge."
+  },
+  {
+    "id": "SP-6-5.5",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-5.5",
+    "impact": 0,
+    "reasoning": "Compared with synchronous validation against the owning service, local event imports reduce coupling when a service creates a reference to a product variant. The scenario\u2019s oversell outcome depends on concurrent inventory reservation and stock accounting, which this ADR does not specify; the documented temporary entity inconsistency does not establish an effect on reservation correctness."
+  },
+  {
+    "id": "SP-6-5.6",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-5.6",
+    "impact": 0,
+    "reasoning": "Compared with synchronously validating referenced entities, importing them via events can allow temporary stale local copies, but the documented order/payment failure and compensation flow is governed by the checkout saga. ADR-6 does not change payment-failure handling or compensation, so it has no foreseeable impact on this scenario\u2019s final transaction state."
+  },
+  {
+    "id": "SP-6-8.1",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-8.1",
+    "impact": 1,
+    "reasoning": "Compared with synchronous requests to owning services, local imported entities let services create references without adding owner-service calls to high-volume checkout work. This modestly reduces a coupling and load path during the flash sale, supporting independent capacity handling; asynchronous event lag remains a limitation."
+  },
+  {
+    "id": "SP-6-8.2",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-8.2",
+    "impact": 0,
+    "reasoning": "Compared with synchronous validation against the owning service, event-based imports affect relationship creation, not the mechanism that scales instances down as traffic falls. The decision has no foreseeable effect on the specified off-peak resource utilization measure."
+  },
+  {
+    "id": "SP-6-8.3",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-8.3",
+    "impact": 0,
+    "reasoning": "Compared with synchronous validation against the owning service, importing related entities reduces coupling for relationship creation. This scenario is specifically a search-traffic hotspot and does not establish that search creates such relationships, so the ADR has no foreseeable effect on scaling the search service independently."
+  }
+]

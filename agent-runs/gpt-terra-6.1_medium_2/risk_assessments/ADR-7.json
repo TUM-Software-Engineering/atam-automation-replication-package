@@ -1,0 +1,42 @@
+[
+  {
+    "id": "RA-7-2.1",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-7-2.3"
+    ],
+    "risk_level": 1,
+    "description": "After a checkout latency regression, identifying the bottleneck and starting mitigation may exceed the scenario’s deadlines because the choreographed process has no central complete state and the relevant work is distributed across services and events.",
+    "reasoning": "The checkout process is essentially linear and documented, which helps reconstruct its progress from events, but the architecture does not document a complete operational view or tracing implementation that guarantees timely diagnosis. The five-minute detection and fifteen-minute mitigation targets therefore remain at risk and should be monitored.",
+    "mitigating_decision_ids": []
+  },
+  {
+    "id": "RA-7-5.2",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-7-5.4",
+      "SP-7-5.5",
+      "SP-7-5.6"
+    ],
+    "risk_level": 2,
+    "description": "A persistent checkout error that is not classified as final can leave an order in progress indefinitely, and redelivered events can cause duplicate effects if consumers do not handle them safely. During contention or payment failure this can leave inventory or order and payment state unresolved, threatening timely inventory reflection, one order and charge, and a fully confirmed or rolled-back outcome.",
+    "reasoning": "ADR-7 explicitly retries unexpected persistent errors indefinitely and requires consumers to tolerate redelivery. Its final-failure events and documented inventory release address some known failure paths, but the failure model does not establish complete order and payment rollback for every failure or duplicate-safe handling throughout. An unclassified persistent failure is therefore likely to miss the required final outcome under those conditions; the other recorded decisions do not prevent it.",
+    "mitigating_decision_ids": []
+  },
+  {
+    "id": "RA-7-8.1",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-8.1",
+    "sensitivity_point_ids": [
+      "SP-7-8.1"
+    ],
+    "risk_level": 1,
+    "description": "During a flash-sale surge, repeated retries against an overloaded checkout dependency can add load and delay recovery, potentially preventing the checkout journey from returning to its performance target within two minutes.",
+    "reasoning": "ADR-4 allows services to scale independently, which can add capacity to an affected service. It does not bound retry rates, ensure a saturated dependency recovers, or establish the time to scale. ADR-7 explicitly acknowledges additional load from retries; the absence of documented retry timing and capacity evidence leaves the target at risk during saturation.",
+    "mitigating_decision_ids": [
+      "ADR-4"
+    ]
+  }
+]

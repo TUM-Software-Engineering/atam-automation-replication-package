@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-8.2",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-8.2",
+  "impact": 0,
+  "reasoning": "Compared with orchestration or bounded retries, the chosen checkout policy specifies neither scale-down thresholds nor active replica counts. The overnight traffic-drop scenario does not state persistent failures or a retry backlog. It would be speculative to infer that indefinite retries keep instances busy in this environment; thus no foreseeable effect on retiring underloaded excess instances is established."
+}

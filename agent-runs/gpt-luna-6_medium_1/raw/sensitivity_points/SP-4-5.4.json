@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.4",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.4",
+  "impact": -1,
+  "reasoning": "Compared with a shared database, service-owned databases preclude cross-context transactions and make consistency eventual, complicating exactly-once order/payment handling. The effect is mitigable through workflow-level idempotency, but this ADR does not specify it."
+}

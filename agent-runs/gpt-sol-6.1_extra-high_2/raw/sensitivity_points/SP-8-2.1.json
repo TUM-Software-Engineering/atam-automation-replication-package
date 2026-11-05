@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-2.1",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-2.1",
+  "impact": -1,
+  "reasoning": "Compared with the considered alternative of direct HTTP or gRPC calls plus a broker client library per language, Dapr adds sidecars to the gateway-to-service search request path. ADR-8 explicitly identifies this extra request-path dependency; architecture/services/gateway.md and diagrams/componentInteraction.hyl confirm the forwarding path. At 5-10 times normal traffic, processing the same search through additional components consumes part of the 500-800ms average and 2s p95 budget and introduces another capacity constraint. Logical addressing simplifies callers but does not itself shorten search execution. The incremental overhead is feasibly manageable, hence -1 rather than -2; the corpus provides no measurements establishing a threshold violation, and search indexing or query implementation is not specified. Sources: architecture/adr/8-use-dapr.md; architecture/component-diagram.md; requirements/atam-scenarios.md, P1."
+}

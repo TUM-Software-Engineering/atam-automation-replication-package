@@ -1,0 +1,1 @@
+{"id":"SP-2-2.3","decision_id":"ADR-2","scenario_id":"S-2.3","impact":0,"reasoning":"Compared with REST, the choice of GraphQL does not itself specify latency monitoring, tracing analysis, rollback, or mitigation. The gateway is required for tracing under either choice; no difference in detection or response time is established."}

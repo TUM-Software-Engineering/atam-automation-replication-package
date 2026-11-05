@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-2.2",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-2.2",
+  "impact": -1,
+  "reasoning": "Compared with the shared-database option, service-owned databases provide no cross-context queries or transactions, and data from other contexts is available as imported copies. A checkout step that needs current data across contexts may therefore require additional service coordination or encounter stale copies, which can hurt the one-second target; the effect is limited because the documented cart operation is within its own service and no latency path is specified."
+}

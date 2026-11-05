@@ -1,0 +1,7 @@
+{
+	"id": "SP-8-8.3",
+	"decision_id": "ADR-8",
+	"scenario_id": "S-8.3",
+	"impact": 1,
+	"reasoning": "The choice of Dapr sidecars supports independent hotspot scaling by co-locating communication infrastructure with each service instance and providing transparent service discovery via application IDs. This ensures that scaling a specific service (e.g., Search) automatically scales its communication capabilities without impacting other services. Compared with the alternative of using direct HTTP/gRPC calls with per-language broker libraries, Dapr provides a unified, platform-level mechanism that ensures consistent scaling and discovery behavior across the heterogeneous language stack (Kotlin, Rust, TypeScript), reducing the risk of inconsistent implementations. However, the primary enabler of independent scaling is the microservices decomposition (ADR-4) and the underlying container orchestration, making the impact of ADR-8 positive but relatively small."
+}

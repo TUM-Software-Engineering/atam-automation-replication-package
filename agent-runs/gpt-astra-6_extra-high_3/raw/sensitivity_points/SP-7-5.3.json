@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.3",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.3",
+  "impact": 0,
+  "reasoning": "Compared with the considered orchestration alternative, choreography changes where checkout progress is represented but does not define how an elevated release error rate is detected or how deployment traffic is shifted to a stable version. architecture/adr/7-saga-and-retry-policy.md and architecture/checkout.md describe workflow and failure handling, not rollout controls. The services remain separate deployments under ADR-4 in either coordination option. Indefinite retries may continue failed work while a bad version is present, whereas bounded retries eventually yield a final failure; however, S-5.3 specifies detection and rollback of an erroneous deployment, and neither option establishes those time limits. No schema-breaking release, unrecoverable local state change or retry saturation is specified, so these are not added to the scenario. No foreseeable differential effect on its five-minute detection and ten-minute traffic-shift target is supported: impact 0."
+}

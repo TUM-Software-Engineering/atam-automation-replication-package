@@ -1,0 +1,86 @@
+[
+  {
+    "id": "SP-4-2.1",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-2.1",
+    "impact": 1,
+    "reasoning": "Compared with a shared database, service-owned persistence allows the catalog context to select a suitable database and scale without coordinating other services. This can help peak search capacity, though query design and actual capacity dominate and no response target is guaranteed (architecture/adr/4-service-autonomy.md)."
+  },
+  {
+    "id": "SP-4-2.2",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-2.2",
+    "impact": -1,
+    "reasoning": "Compared with a shared database, service-owned databases prevent cross-context queries and transactions; checkout spans multiple services and imported copies, potentially adding communication and consistency work to interactions. The cost can be mitigated through local data and scaling, but the ADR does not quantify latency (architecture/adr/4-service-autonomy.md; architecture/checkout.md)."
+  },
+  {
+    "id": "SP-4-2.3",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-2.3",
+    "impact": -1,
+    "reasoning": "Compared with one prescribed stack and service-owned databases, multiple stacks and database technologies increase operational and diagnostic complexity when locating a checkout bottleneck. Independent deployment helps isolate a change, but detection and rollback tooling are not specified; the burden is feasible to mitigate (architecture/adr/4-service-autonomy.md)."
+  },
+  {
+    "id": "SP-4-5.1",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-5.1",
+    "impact": 1,
+    "reasoning": "Compared with a shared database, separate service-owned databases reduce shared persistence coupling and allow independent operation, potentially limiting the scope of a persistence failure. Instance failover and routing are not specified, so the effect on the stated recovery target is limited (architecture/adr/4-service-autonomy.md)."
+  },
+  {
+    "id": "SP-4-5.2",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-5.2",
+    "impact": 1,
+    "reasoning": "Compared with a shared database, independent service-owned databases reduce shared persistence coupling and permit independent operation of Review and shopping services. Graceful handling of failed Review calls is still required and is not specified by this ADR (architecture/adr/4-service-autonomy.md; architecture/services/review.md)."
+  },
+  {
+    "id": "SP-4-5.3",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-5.3",
+    "impact": 1,
+    "reasoning": "Compared with a shared database, independent service deployment and freedom from coordinated schema migrations can reduce rollout coupling and help isolate a failed release. The ADR does not specify detection or traffic shifting, which remain necessary (architecture/adr/4-service-autonomy.md)."
+  },
+  {
+    "id": "SP-4-5.4",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-5.4",
+    "impact": -1,
+    "reasoning": "Compared with a shared database, separate databases cannot use a transaction spanning order and payment contexts, making exactly-once order and charge coordination harder. Idempotent operations and coordination can mitigate this; the decision does not itself establish them (architecture/adr/4-service-autonomy.md; architecture/checkout.md)."
+  },
+  {
+    "id": "SP-4-5.5",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-5.5",
+    "impact": -1,
+    "reasoning": "Compared with a shared database, inventory and order cannot share a cross-context transaction and imported copies can be stale. Inventory reservation in the checkout flow can mitigate overselling, but enforcing the time and correctness targets across contexts remains harder (architecture/adr/4-service-autonomy.md; architecture/checkout.md)."
+  },
+  {
+    "id": "SP-4-5.6",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-5.6",
+    "impact": -2,
+    "reasoning": "Compared with a shared database, the chosen separate databases cannot atomically transact across order and payment contexts. Local commits and events leave temporary inconsistency and require compensations, making the fully confirmed or rolled-back target harder to achieve (architecture/adr/4-service-autonomy.md; architecture/checkout.md)."
+  },
+  {
+    "id": "SP-4-8.1",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-8.1",
+    "impact": 2,
+    "reasoning": "Compared with a shared database, service-owned databases and stacks permit each context to scale without coordination and choose suitable persistence. This supports meeting demand on affected services, although it does not guarantee 10x capacity or two-minute normalization (architecture/adr/4-service-autonomy.md)."
+  },
+  {
+    "id": "SP-4-8.2",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-8.2",
+    "impact": 1,
+    "reasoning": "Compared with a shared database, independent ownership allows capacity changes for each context without coordinating other services, potentially supporting selective scale-down. Automated scaling and utilization measurement are not established by the decision (architecture/adr/4-service-autonomy.md)."
+  },
+  {
+    "id": "SP-4-8.3",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-8.3",
+    "impact": 2,
+    "reasoning": "Compared with a shared database, service-owned databases and per-service stacks enable the search-related context to scale without coordinating with checkout or scaling its persistence. This directly supports independent hotspot scaling, though the time target depends on operations (architecture/adr/4-service-autonomy.md)."
+  }
+]

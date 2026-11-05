@@ -1,0 +1,86 @@
+[
+  {
+    "id": "SP-4-2.1",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-2.1",
+    "impact": 2,
+    "reasoning": "Compared with the alternative of a shared database, which would create a massive performance bottleneck and coupling during peak traffic (e.g., Black Friday), the decision to use per-service databases and technology stacks (ADR-4) directly supports the performance targets of S-2.1. It allows the search service to use a specialized search engine (e.g., Elasticsearch) optimized for the specific workload of ranked results and facet counts, and ensures that the search persistence layer can be scaled independently to handle the 5-10x load without impacting other services."
+  },
+  {
+    "id": "SP-4-2.2",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-2.2",
+    "impact": -1,
+    "reasoning": "Compared with the considered alternative of a shared database, ADR-4's decision to use service-owned databases increases latency for the cart and checkout interaction (S-2.2) by requiring multiple inter-service network calls and prohibiting cross-context database joins. This hurts the performance efficiency (QA-2) of the journey, but the effect is feasible to mitigate through the use of caching and optimized API communication, as the response time target of 1s is still highly achievable in a microservices architecture."
+  },
+  {
+    "id": "SP-4-2.3",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-2.3",
+    "impact": 2,
+    "reasoning": "ADR-4's decision to implement service-owned databases and independent stacks ensures that performance regressions are isolated to the affected service. This directly supports the goal of S-2.3 by allowing the team to quickly identify the bottlenecked service and perform a targeted rollback or mitigation without impacting other parts of the system. This is a significant improvement over the 'Shared database' alternative, where a performance issue (like a database lock or slow query) could degrade the entire system, making it much harder to isolate the cause and mitigate the impact quickly. While the 'per-service technology stack' choice adds some operational overhead compared to a 'prescribed stack', the isolation provided by the database-per-service pattern is the dominant factor in enabling rapid mitigation."
+  },
+  {
+    "id": "SP-4-5.1",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-5.1",
+    "impact": 2,
+    "reasoning": "The chosen option (independent databases and technology stacks) supports the reliability and availability goals of the system by ensuring that failures are isolated. In the context of S-5.1, while the recovery from a single instance failure is primarily managed by the infrastructure (e.g., load balancer and replicas), the architectural decision to avoid a shared database removes a critical single point of failure that could otherwise cause a total system outage. Compared with the 'shared database' alternative, which would couple all services to a single persistence layer and increase the blast radius of any database-related failure, the chosen approach fundamentally helps achieve the system's goal of tolerating partial failures."
+  },
+  {
+    "id": "SP-4-5.2",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-5.2",
+    "impact": 2,
+    "reasoning": "ADR-4's decision to have each service own its own database provides strong fault isolation. In scenario S-5.2, where the Review service fails during peak load, this isolation prevents the failure from cascading to critical services like browsing or checkout via shared database resources (e.g., connection exhaustion or lock contention). Compared with the considered alternative of a 'Shared database', the chosen approach significantly supports the goal of graceful degradation and ensures that non-critical service outages do not cause complete request failures for critical operations."
+  },
+  {
+    "id": "SP-4-5.3",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-5.3",
+    "impact": 2,
+    "reasoning": "The decision to implement service-owned databases and independent technology stacks (ADR-4) strongly supports the reliability and availability goals of scenario S-5.3. By ensuring that each service is decoupled from others at the data layer, it allows for independent deployments and, more importantly, independent rollbacks. If a new version of a service introduces errors, it can be rolled back without needing to coordinate with other services or risk breaking them through shared schema dependencies. In contrast, the 'Shared database' alternative would likely make the 10-minute rollback target unattainable in many cases, as schema changes would couple multiple services and potentially require complex, slow database restorations."
+  },
+  {
+    "id": "SP-4-5.4",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-5.4",
+    "impact": -1,
+    "reasoning": "Compared with the considered alternative of using a shared database: the decision to have service-owned databases prevents the use of atomic ACID transactions across the Order and Payment contexts. This makes it harder to ensure that duplicate payment submissions do not result in duplicate orders or charges (as required by S-5.4). While this hurts the data integrity and consistency, the effect is feasible to mitigate by implementing idempotency keys at each service and coordinating the process via Sagas or similar patterns."
+  },
+  {
+    "id": "SP-4-5.5",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-5.5",
+    "impact": -1,
+    "reasoning": "ADR-4 mandates service-owned databases, which precludes the use of ACID transactions across different bounded contexts. For scenario S-5.5 (concurrent purchase of low-stock items), this means the system cannot use a single database transaction to atomically check inventory and create an order across the Inventory and Order services. This increases the complexity of ensuring that no overselling occurs. In contrast, the 'Shared Database' alternative would allow for simple cross-context transactions, making strict consistency much easier to achieve. The negative impact is mitigatable through distributed coordination patterns like the Saga pattern (as seen in ADR-7), but the architectural choice fundamentally complicates the achievement of strict data consistency in this scenario."
+  },
+  {
+    "id": "SP-4-5.6",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-5.6",
+    "impact": -1,
+    "reasoning": "Compared with the considered alternative of using a shared database, the decision to have service-owned databases removes the possibility of using ACID transactions to ensure atomicity across the order and payment contexts. This makes achieving the 'Data Integrity & Consistency' goal in S-5.6 harder, as the system must rely on application-level coordination (e.g., a Saga pattern) to handle partial failures. However, this negative effect is feasible to mitigate, as specifically addressed by the implementation of compensating transactions and retry policies in ADR-7."
+  },
+  {
+    "id": "SP-4-8.1",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-8.1",
+    "impact": 2,
+    "reasoning": "ADR-4 implements a database-per-service pattern and allows per-service technology stacks. This directly supports the scalability required in S-8.1 (Flash sale traffic surge) because it enables each service to be scaled independently without coordinating with others and allows for the selection of the most performant database technology for each specific service's workload. Compared with the considered alternative of a shared database, which would create a significant bottleneck and couple the services, the chosen approach makes it much easier to handle a 10x traffic surge."
+  },
+  {
+    "id": "SP-4-8.2",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-8.2",
+    "impact": 1,
+    "reasoning": "Compared with the considered alternative of using a shared database, the decision to use service-owned databases and independent technology stacks supports the goal of scaling down resources to reduce costs. This decoupling allows each service to be scaled down independently based on its own actual load without coordinating with or impacting other services. The impact is rated as 1 because while it provides the architectural enablement for independent scaling, the actual execution of the scaling process depends on operational tooling and infrastructure decisions."
+  },
+  {
+    "id": "SP-4-8.3",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-8.3",
+    "impact": 2,
+    "reasoning": "Compared with the alternative of using a shared database: having service-owned databases ensures that a traffic surge in one service (e.g., search) does not create a bottleneck at a shared data layer that would force the scaling of other services or limit the effectiveness of scaling only the affected service. This directly enables the 'independent hotspot scaling' required by the scenario."
+  }
+]

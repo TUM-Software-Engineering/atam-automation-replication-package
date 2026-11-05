@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-2.3",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-2.3",
+  "impact": 1,
+  "reasoning": "Compared with the considered alternative of the services sharing one database (the alternative that makes the largest difference here, because a shared schema couples every service's release to the others): ADR-4 lets the team roll back or mitigate the regressing service alone, because each service owns its database and no service is blocked by another's schema migration. This supports the response measure of rolling back or mitigating within 15 minutes after detection (architecture/adr/4-service-autonomy.md, Consequences). Two effects work against it in this scenario. First, the checkout path spans several services, each with its own database and, per ADR-7, its own local transactions, so locating the bottleneck means inspecting several stacks and databases, and the per-stack effort of consistent metrics is higher (ADR-4, Bad consequences). Second, detection within 5 minutes and bottleneck identification depend mainly on monitoring and tracing decisions (NFR-6.2, NFR-6.3, NFR-6.6; Dapr telemetry in ADR-8), not on ADR-4. The net effect is a small positive impact, likely superseded by those monitoring decisions. The architecture documentation is silent on how regressions are detected and rolled back in practice, so this rating does not assume any rollback tooling."
+}

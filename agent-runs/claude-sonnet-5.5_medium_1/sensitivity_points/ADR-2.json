@@ -1,0 +1,86 @@
+[
+  {
+    "id": "SP-2-2.1",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-2.1",
+    "impact": -1,
+    "reasoning": "Compared with the considered alternative REST (the alternative with the largest difference in this scenario, as it is the simplest gateway and is documented in ADR-2 as good for browser caching). In the peak-time product search scenario (5-10x load, average 500-800ms, p95 <= 2s), every search request passes through the GraphQL Mesh gateway (architecture/services/gateway.md, TypeScript), which must parse, validate, plan and execute the query and then forward it via Dapr to the catalog service. This adds per-request CPU and latency overhead on a single entry point that all traffic shares, and the gateway must scale with the load. The ADR itself lists the implementation as more difficult and the cross-service schema merging as an open concern, and a REST gateway would be a thinner proxy that also allows HTTP/browser caching of identical search queries during a campaign. On the positive side, GraphQL lets the frontend fetch search results, facet counts and related data in one round trip, avoiding N+1 request chains, and reduces overfetching (ADR-2 consequences), which reduces network round trips and payload size. The search itself is served by one service (catalog, with offset pagination and totalCount per ADR-5), so the aggregation benefit is modest, while the gateway overhead and loss of cache friendliness are felt at peak load. The documentation contains no information on caching, query complexity limits or gateway scaling. Net effect is slightly negative but feasible to mitigate (horizontal scaling of the stateless gateway, persisted queries or response caching, query depth/complexity limits), hence -1."
+  },
+  {
+    "id": "SP-2-2.2",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-2.2",
+    "impact": 1,
+    "reasoning": "Compared with the considered alternative REST (the one that differs most in this scenario; gRPC Web is less common in browsers and lacks unified data selection). Positive effect: GraphQL lets the frontend fetch the cart, product and related data needed for an add-to-cart or checkout step in a single request and select only the needed fields, which avoids consecutive round trips (N+1 requests) and overfetching; with REST, data would have to be combined in the gateway or fetched through several calls, adding latency per step. Negative effect: the gateway is a GraphQL Mesh (TypeScript) instance that must parse, validate, authorize and stitch the requests and forward them via dapr service invocation, which adds per-request overhead compared with plain REST routing, and REST would allow browser caching (of limited use for cart mutations). The 1s average / 2s p95 target for the add-to-cart and checkout step APIs under normal load is mainly determined by other decisions (dapr hop, service-owned databases, the checkout step confirmation being the Order service's local transaction while the rest of the saga runs asynchronously via events per ADR-7), so the net effect is small and likely superseded by them."
+  },
+  {
+    "id": "SP-2-2.3",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-2.3",
+    "impact": -1,
+    "reasoning": "Compared with the considered alternative REST (the one that differs most here): the scenario requires detecting a sustained checkout latency regression within 5 minutes and starting mitigation within 15 minutes (NFR-6.6). With REST, each checkout step is its own route, so latency per endpoint is visible in standard HTTP metrics. With GraphQL, all requests hit one endpoint and one query can combine data from several services, so latency must be attributed per operation or resolver, and a slow request can hide which downstream service is the bottleneck. This hurts detection and diagnosis. The effect is feasible to mitigate: ADR-2 states that the gateway instruments requests with tracing metadata, so per-operation and per-resolver tracing and operation-name-based metrics are possible, and a unified gateway also gives one central point to measure latency. The documentation does not describe the alerting itself, so the net effect is a small negative that can be mitigated."
+  },
+  {
+    "id": "SP-2-5.1",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-5.1",
+    "impact": 0,
+    "reasoning": "Compared with the considered alternative REST (the one that differs most in gateway behaviour; gRPC Web would behave similarly): S-5.1 is about one application instance failing and traffic being rerouted to healthy instances within 5 minutes with an error rate below 1%. Whether the failure is detected, traffic is rerouted and instances are restarted depends on deployment and orchestration (replicas, health checks, load balancing, and Dapr service invocation per ADR-8), none of which the API style determines. The gateway (architecture/services/gateway.md) is a stateless routing and authentication entry point whichever protocol is chosen, so a gateway-instance failure is handled the same way with GraphQL or REST. There are minor effects in both directions that roughly cancel out. GraphQL lets the frontend fetch data in one request, which reduces the number of in-flight requests exposed to a failing instance and reduces the retries that follow a failure. On the other hand, a unified GraphQL schema combines several services in one operation, so a failing backend instance can affect more of a composed query unless partial errors are handled; this is an inference, since the ADR does not document partial-failure handling. The ADR also notes that GraphQL is harder to implement, particularly regarding authorization, but that does not influence failover of an instance. The ADR therefore has no foreseeable impact on the QA in this scenario."
+  },
+  {
+    "id": "SP-2-5.2",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-5.2",
+    "impact": 1,
+    "reasoning": "Compared with the considered alternative REST (the alternative with the largest difference here, since a REST gateway would either expose one route per service or have to aggregate product and review data itself, as ADR-2 notes). In the scenario the review service fails during a high-load promotion and browse, cart and checkout must keep working with no complete request failure. GraphQL supports this: the frontend can request product data and reviews in one query, and GraphQL's response model allows partial results (data plus an errors entry for the failing review field), so the review outage can be confined to the reviews part of the product detail page. The GraphQL Mesh gateway forwards requests to each service separately via Dapr service invocation (architecture/services/gateway.md, ADR-8), so cart and checkout calls do not depend on the review service. With REST the same isolation is available, because the frontend would call separate endpoints and could hide failed ones, so the advantage is small. Graceful degradation depends mainly on other decisions and on implementation choices not documented here: Dapr resilience policies (timeouts, circuit breakers), nullability of the review fields in the merged schema, and frontend error handling. A negative side exists: if the review field is non-nullable in the merged schema, or the Mesh merge fails on an unavailable source, the whole query could fail, and the single shared gateway is an entry point for all traffic. These risks are easy to mitigate with nullable review fields and separate queries. The documentation does not describe how the gateway handles unavailable downstream services. Net effect is small and positive, hence 1."
+  },
+  {
+    "id": "SP-2-5.3",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-5.3",
+    "impact": 0,
+    "reasoning": "Compared with the considered alternative REST (the alternative with the largest difference in this scenario, since gRPC Web shares the same single-gateway topology): the scenario requires detecting an elevated error rate within 5 minutes after a rollout starts and halting/shifting traffic to the stable version within 10 minutes (NFR-6.5, blue-green or gradual rollouts). ADR-2 only decides the API technology between frontend and API gateway; its rationale (unified API, typing, reduced overfetching, GraphiQL) concerns API design and client data fetching, not deployment, error detection or traffic shifting. The architecture documentation and the other ADRs do not describe a rollout or rollback mechanism that depends on the gateway API style, so the corpus is silent on any coupling. Possible minor effects cancel out or are mitigable and are not documented: GraphQL's single endpoint and potential partial-error responses could make route-level error-rate metrics less direct than REST routes, while the strict type system could help catch incompatible schema changes before or during rollout. Net: no foreseeable impact on the QA in this scenario; the outcome is dominated by the deployment and monitoring infrastructure, not the choice of GraphQL."
+  },
+  {
+    "id": "SP-2-5.4",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-5.4",
+    "impact": 0,
+    "reasoning": "Compared with the considered alternative REST (the one that differs most for client-to-backend requests; gRPC Web is no better): the scenario requires that a retried payment submission under high latency yields exactly one order and no duplicate charge. The documentation provides no idempotency mechanism (no idempotency keys, deduplication) at the gateway or elsewhere, and ADR-2 does not address it. Whether a duplicate is prevented depends on the Order and Payment services and on the checkout saga (ADR-7, architecture/checkout.md, which notes that consumers can receive events more than once and must tolerate redelivery), not on the API technology. A GraphQL mutation and a REST POST are both non-idempotent by default and are equally retried by the client; GraphQL's single-request combination of data neither creates nor prevents duplicate submissions. The only minor effects are that GraphQL clients may bundle more work into one mutation, and that REST's HTTP verb semantics (e.g. PUT) could make idempotent design somewhat more conventional; both are small and equally mitigable by an explicit idempotency key in the order mutation. No foreseeable net impact."
+  },
+  {
+    "id": "SP-2-5.5",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-5.5",
+    "impact": 0,
+    "reasoning": "Compared with the considered alternatives REST and gRPC Web (REST differs most in client-facing behavior, since the client cannot shape the fetched data): the stock limit in S-5.5 is enforced behind the gateway. According to architecture/checkout.md, the Order service records the order, and the Inventory service reserves the ProductItems on the order/order/created event via dapr pub/sub, publishing reservation-succeeded or reservation-failed, with compensation on failure. Oversell prevention and committed-sales reflection within 30 seconds are therefore determined by the inventory reservation and the event-based saga (ADR-6, ADR-7, ADR-8, and the service-owned MongoDB in ADR-4), not by the API technology used between the frontend and the gateway (the gateway only forwards requests via dapr service invocation, per architecture/services/gateway.md). GraphQL, REST and gRPC Web would all deliver the checkout request to the Order service in the same way. The only marginal effects are that GraphQL lets the client fetch stock information in a single request, and that GraphQL is harder to implement; neither changes whether stale inventory can be used in the checkout path. No foreseeable impact on this scenario."
+  },
+  {
+    "id": "SP-2-5.6",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-5.6",
+    "impact": 0,
+    "reasoning": "Compared with the considered alternative with the largest difference here, REST (gRPC Web would behave the same): S-5.6 concerns a payment failure after the order workflow has started, and the required rollback of 100% of affected transactions. Per architecture/checkout.md and ADR-7, the buy saga runs purely event-based between backend services via dapr pub/sub (payment-failed leads to Inventory releasing the product items; creation-failed leads to order compensation). The gateway (architecture/services/gateway.md) only exposes the frontend-facing API and takes no part in the saga, so the choice of GraphQL over REST or gRPC Web has no foreseeable influence on whether partial order state is avoided or compensation is executed. A minor indirect effect, such as a client retry of the placeOrder request, would be the same with any API style and is governed by ADR-6/ADR-7, not by this decision."
+  },
+  {
+    "id": "SP-2-8.1",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-8.1",
+    "impact": -1,
+    "reasoning": "Compared with the considered alternative REST (the one that differs most in this scenario): the GraphQL gateway is the single entry point for all frontend traffic (architecture/services/gateway.md) and, per ADR-9, also verifies tokens, so under a 10x surge it is on the critical path of every request and must scale with the load. Negative effects: GraphQL runs over a single endpoint with client-defined queries, so the ADR itself concedes that REST is better for browser caching (ADR-2); with REST, cacheable GET responses for product and search browsing could absorb part of the surge before it reaches the backend, and the cost of a request is less predictable because the client decides how much data is fetched. The gateway also composes calls to several services per request (GraphQL Mesh, forwarded via dapr), so it adds CPU and fan-out per request, and a surge on the gateway can scale all downstream services together rather than only the affected ones. Positive effects: a single GraphQL request replaces multiple consecutive requests (N+1 mitigation) and reduces overfetching, which lowers the number of round trips and the load per journey. The documentation does not describe gateway replication or autoscaling, but a stateless gateway is feasible to scale horizontally, and caching can be added at the gateway or via persisted queries. The net effect is a small negative that is feasible to mitigate; the scenario outcome is dominated by autoscaling and service-level decisions (ADR-4) rather than by this one."
+  },
+  {
+    "id": "SP-2-8.2",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-8.2",
+    "impact": 0,
+    "reasoning": "Compared with the most different considered alternative (REST or gRPC Web as the gateway API technology): S-8.2 is about scaling resources down when overnight traffic drops to 10%, measured by whether services with more than 2 instances are left running at under 10% load for more than 30 minutes. This depends on the scaling mechanism (autoscaling policies, orchestration, per-service deployment) and on each service's scalability, not on the query protocol the frontend uses to reach the gateway. The architecture documentation (gateway, ADR-4 service autonomy, ADR-8 Dapr) does not tie scale-down to the API style. The gateway is a single, stateless-looking entry point under any of the three options and would have to be scaled down in the same way. GraphQL may add some per-request gateway work, such as query resolution and fan-out, but that only affects the gateway's own load profile, not the ability to release capacity when load falls. No foreseeable impact on this scenario."
+  },
+  {
+    "id": "SP-2-8.3",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-8.3",
+    "impact": 0,
+    "reasoning": "Compared with the considered alternative REST (the largest difference in this scenario, since REST would also keep a gateway but proxy per-service routes instead of composing queries): the scenario asks that a 3x search-traffic increase be handled by scaling only the affected services within 2 minutes. In both cases the gateway is a separate, stateless-by-description service (architecture/services/gateway.md) that forwards requests via Dapr service invocation to the respective service, so it can be scaled on its own and the downstream catalog/search services scaled independently of checkout-related services such as payment and order. The API technology does not decide which services scale or how fast. Slight negative effect: GraphQL Mesh composes and resolves queries in the gateway, which makes it somewhat more CPU-heavy per request than REST routing, so the gateway will likely need to scale along with search traffic (it is shared, affected infrastructure rather than an unrelated service). Slight positive effect: GraphQL lets the frontend fetch exactly the needed data in one request, reducing overfetching and request count and thus load on the backing services. These effects roughly cancel and neither is documented as decisive, so the net foreseeable impact on independent hotspot scaling is none."
+  }
+]

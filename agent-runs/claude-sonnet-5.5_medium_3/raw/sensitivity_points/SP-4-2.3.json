@@ -1,0 +1,7 @@
+{
+	"id": "SP-4-2.3",
+	"decision_id": "ADR-4",
+	"scenario_id": "S-2.3",
+	"impact": -1,
+	"reasoning": "Compared with the considered alternative of one database per service with one prescribed stack: S-2.3 needs a sustained checkout latency increase to be detected within 5 minutes (NFR-6.6) and the bottleneck to be found for mitigation within 15 minutes, which relies on metrics, logs and distributed tracing across services (NFR-6.2, NFR-6.3). ADR-4 lets each service choose its own language, framework and database technology, so each cross-cutting concern, such as metrics export, trace propagation and latency anomaly detection, must be implemented once per stack. ADR-4 itself says this relies on convention instead of shared code, and that operations effort is multiplied. A prescribed stack could solve it once in a shared library. This raises the risk of uneven or missing instrumentation in some services, and of different tooling to diagnose a bottleneck in the DB layer (relational vs document). Positive effects exist: service-owned databases isolate a regression to the service or database that was deployed and avoid shared-schema contention, and independent deployment narrows the rollback to one service. They do not make detection or mitigation faster by themselves. The net effect is a small negative one. It is feasible to mitigate, because a common instrumentation standard and the Dapr/gateway-level tracing metadata (ADR-2, ADR-8) can cover all stacks. The documentation does not state whether such a standard exists."
+}

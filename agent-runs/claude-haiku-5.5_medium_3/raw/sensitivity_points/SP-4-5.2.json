@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.2",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.2",
+  "impact": 1,
+  "reasoning": "Compared with the considered alternative of the services sharing one database, which makes the largest difference in this scenario: with service-owned databases, the review service's persistence (MongoDB, per architecture/services/review.md) is isolated from the order, cart and catalog data. A review outage therefore stays contained to the review service and cannot take down the persistence that browse, cart and checkout rely on, and ADR-4 states that data from other contexts is available only as previously imported copies, so the review service does not need queries against other contexts to serve its data. This supports the no-complete-request-failure measure in S-5.2. The effect is small, though: the scenario's graceful degradation (hiding reviews on the product detail page while browse, cart and checkout continue) depends mainly on the gateway, the frontend and the dapr invocation behaviour (ADR-2, ADR-8), which ADR-4 does not address, and a service outage without a database-level failure would affect a shared database and a service-owned database in much the same way. The decision also has no bearing on the failure behaviour itself, only on the isolation boundary, so the impact is rated 1 rather than 2. Its per-stack operational cost does not change the outcome measured in this scenario."
+}

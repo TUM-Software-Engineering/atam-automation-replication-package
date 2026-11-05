@@ -1,0 +1,86 @@
+[
+  {
+    "id": "SP-7-2.1",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-2.1",
+    "impact": 0,
+    "reasoning": "The decision in ADR-7 concerns the coordination of the checkout process. Product search (S-2.1) is a read-only operation and does not involve the checkout saga. Therefore, the choice between choreography and orchestration has no foreseeable impact on the performance of product search."
+  },
+  {
+    "id": "SP-7-2.2",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-2.2",
+    "impact": 1,
+    "reasoning": "Compared with the alternative of orchestration, the chosen choreography avoids a central coordinator that could become a performance bottleneck or introduce synchronous wait times. While choreography may introduce eventual consistency delays, it supports the perceived responsiveness of individual checkout steps. The effect is small as other factors like network latency and database performance likely dominate."
+  },
+  {
+    "id": "SP-7-2.3",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-2.3",
+    "impact": -1,
+    "reasoning": "Compared with the alternative of orchestration, where the process state is explicit and managed centrally, choreography distributes the state across events. This makes it harder to identify the exact bottleneck in a checkout latency regression (S-2.3) as there is no single place to inspect the entire process state. This hurts the observability of performance regressions, but the effect is feasible to mitigate using distributed tracing."
+  },
+  {
+    "id": "SP-7-5.1",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-5.1",
+    "impact": 2,
+    "reasoning": "Compared with orchestration, choreography removes the orchestrator as a single point of failure. Combined with indefinite retries, the system ensures that a transient failure of an application instance does not cause the entire checkout process to fail, but rather delays it until the instance recovers. This strongly supports the availability and reliability of the checkout process during business hours."
+  },
+  {
+    "id": "SP-7-5.2",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-5.2",
+    "impact": 0,
+    "reasoning": "The review service is a non-critical service and is not part of the checkout saga coordinated by ADR-7. Therefore, the coordination strategy for the checkout process has no foreseeable impact on the system's ability to degrade gracefully when the review service fails."
+  },
+  {
+    "id": "SP-7-5.3",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-5.3",
+    "impact": 1,
+    "reasoning": "Compared with orchestration, choreography allows services to be deployed and updated independently without modifying a central process definition. This supports the ability to halt a rollout and shift traffic for a specific service (S-5.3) with less risk of affecting the overall process definition. The effect is small as the infrastructure (e.g. Kubernetes) handles most of the traffic shifting."
+  },
+  {
+    "id": "SP-7-5.4",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-5.4",
+    "impact": -1,
+    "reasoning": "Compared with orchestration, where a central coordinator can more easily track if a request has already been processed, choreography relies on each participating service to handle redelivery (as mentioned in ADR-7). This increases the risk of duplicate processing if idempotency is not strictly implemented in every service. While this hurts data integrity, the effect is feasible to mitigate through the use of idempotency keys."
+  },
+  {
+    "id": "SP-7-5.5",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-5.5",
+    "impact": -1,
+    "reasoning": "Compared with orchestration, choreography allows services to be temporarily inconsistent with each other while the saga runs (as mentioned in ADR-7). In a high-contention scenario like the last available units of a product (S-5.5), this temporary inconsistency can lead to a higher rate of compensation transactions (rolling back orders). This hurts data consistency during peak load, but the effect is feasible to mitigate by using a reservation pattern."
+  },
+  {
+    "id": "SP-7-5.6",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-5.6",
+    "impact": 2,
+    "reasoning": "The chosen combination of choreography and indefinite retries is specifically designed to handle this scenario. By ensuring that transient failures are retried and final failures trigger compensating events, the system guarantees that no partial order states remain. Compared with an alternative like bounded retries, which might leave a process in an ambiguous state upon exhaustion, this approach strongly supports the reliability and integrity of the checkout process."
+  },
+  {
+    "id": "SP-7-8.1",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-8.1",
+    "impact": -1,
+    "reasoning": "Compared with the alternative of bounded retries, indefinite retries can add significant load to a saturated service during a traffic surge (as mentioned in ADR-7). This can lead to a 'retry storm' that exacerbates the performance degradation. This hurts the scalability of the system during flash sales, but the effect is feasible to mitigate by implementing exponential backoff and jitter in the retry logic."
+  },
+  {
+    "id": "SP-7-8.2",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-8.2",
+    "impact": 0,
+    "reasoning": "The coordination strategy for the checkout process (choreography vs orchestration) does not have a foreseeable impact on the system's ability to scale down resources during off-peak hours."
+  },
+  {
+    "id": "SP-7-8.3",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-8.3",
+    "impact": 1,
+    "reasoning": "Compared with orchestration, choreography's loose coupling ensures that there is no central coordinator that must be scaled alongside the participants. This supports the ability to scale only the affected services (e.g. just the search service) without unnecessary scaling of a coordinator. The effect is small as the coordinator in an orchestration pattern would likely be a lightweight service."
+  }
+]

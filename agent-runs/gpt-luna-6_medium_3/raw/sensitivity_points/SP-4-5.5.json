@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.5",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.5",
+  "impact": -1,
+  "reasoning": "Compared with a shared database, inventory data is separately owned and cross-context copies may be stale, making contention and oversell harder to prevent; owning-service checks and coordination can mitigate the risk."
+}

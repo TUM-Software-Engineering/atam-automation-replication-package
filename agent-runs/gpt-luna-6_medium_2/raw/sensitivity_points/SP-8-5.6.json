@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.6",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.6",
+  "impact": -1,
+  "reasoning": "Compared with direct service calls plus a broker client, Dapr adds an operational dependency: if its sidecar or event bus is unavailable, both synchronous and asynchronous communication are affected. A payment failure in the event-based checkout saga relies on failure events and compensating actions, so this additional dependency can delay or prevent propagation of the outcome and leave temporary partial state. The effect is mitigable through platform availability and recovery, but those measures are not specified in the ADR."
+}

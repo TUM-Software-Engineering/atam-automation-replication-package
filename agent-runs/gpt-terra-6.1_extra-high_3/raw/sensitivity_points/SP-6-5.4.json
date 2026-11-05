@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-5.4",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-5.4",
+  "impact": 0,
+  "reasoning": "Compared with synchronous validation by an owning service, imported reference data affects validity of related entities, not detection of repeated payment submissions or deduplication of orders and charges. No foreseeable effect on this measure. See architecture/adr/6-check-entity-consistency.md."
+}

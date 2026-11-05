@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-5.1",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-5.1",
+  "impact": 0,
+  "reasoning": "Compared with the considered alternative of REST: the scenario requires that traffic is routed to healthy instances when one application instance fails (QA-5, RF-5.1, S-5.1). The decision to use a GraphQL API gateway does not change how this routing is achieved. Any option in ADR-2 still needs a gateway that is the single entry point (ADR-2 context; ADR-9 places authentication there), so the gateway is on the critical path regardless of API style, and the failover mechanism depends on gateway and service replication, which the corpus does not document. The GraphQL gateway (architecture/services/gateway.md: GraphQL Mesh, routing via dapr service invocation) is stateless in the corpus description, and REST would route through an equivalent gateway tier. Under REST, the gateway would route per endpoint instead of through one GraphQL endpoint, but this does not change the instance-failure response in S-5.1. The ADR's negative consequence (more difficult to implement, especially authorization) concerns development effort and not failover behaviour. The corpus is silent on gateway replica count and health checks, so no positive or negative effect on this scenario can be established from the documentation; the impact is rated 0."
+}

@@ -1,0 +1,86 @@
+[
+  {
+    "id": "SP-8-2.1",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-2.1",
+    "impact": -1,
+    "reasoning": "Compared with the alternative of direct HTTP/gRPC calls, the dapr sidecar is on the path of every request (as mentioned in ADR-8), adding a small amount of latency to each hop. During a peak-time product search (S-2.1) with many requests, this overhead can accumulate. This hurts performance efficiency, but the effect is feasible to mitigate through optimized sidecar configuration and network tuning."
+  },
+  {
+    "id": "SP-8-2.2",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-2.2",
+    "impact": -1,
+    "reasoning": "Similar to S-2.1, the use of a dapr sidecar for synchronous service invocation adds overhead compared to direct calls. In the context of cart and checkout interaction speed (S-2.2), this increases the latency of each API call. This hurts performance, but the effect is feasible to mitigate as the latency added by Dapr is typically in the low milliseconds range."
+  },
+  {
+    "id": "SP-8-2.3",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-2.3",
+    "impact": 0,
+    "reasoning": "While the dapr sidecar adds a layer of complexity and overhead that could contribute to latency regressions, it also provides built-in telemetry and observability features that help the team identify bottlenecks more quickly. These effects largely cancel each other out, resulting in no foreseeable net impact on the ability to detect and mitigate performance regressions."
+  },
+  {
+    "id": "SP-8-5.1",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-5.1",
+    "impact": -1,
+    "reasoning": "Compared with the alternative of direct communication, the dapr sidecar introduces an additional operational dependency (as mentioned in ADR-8). If the sidecar fails or the underlying event bus is unavailable, communication between services is disrupted. This hurts availability, but the effect is feasible to mitigate by ensuring the sidecar is managed as a high-availability component within the Kubernetes cluster."
+  },
+  {
+    "id": "SP-8-5.2",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-5.2",
+    "impact": 0,
+    "reasoning": "Dapr's service invocation and pub/sub mechanisms provide a standard way to handle communication, but they do not inherently change the system's ability to degrade gracefully when a specific non-critical service (like the review service) becomes unavailable. This is primarily a matter of how the calling service handles the failure."
+  },
+  {
+    "id": "SP-8-5.3",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-5.3",
+    "impact": 1,
+    "reasoning": "Compared with using broker client libraries per language, Dapr decouples the services from the concrete broker. This makes it easier to swap or update the communication infrastructure without changing the service code, which supports a more flexible deployment process. The effect is small as most of the rollback/traffic shift logic is handled by the container orchestrator."
+  },
+  {
+    "id": "SP-8-5.4",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-5.4",
+    "impact": 0,
+    "reasoning": "Dapr's pub/sub mechanism handles the delivery of events, but the prevention of duplicate order creation (S-5.4) is a business logic concern that must be implemented via idempotency in the receiving service. The choice of Dapr over other communication methods has no foreseeable impact on this specific quality goal."
+  },
+  {
+    "id": "SP-8-5.5",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-5.5",
+    "impact": 0,
+    "reasoning": "The use of Dapr for communication does not directly affect how the system enforces stock limits or handles concurrent purchases (S-5.5). These are concerns of the inventory and order services' internal logic and their interaction with the database."
+  },
+  {
+    "id": "SP-8-5.6",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-5.6",
+    "impact": 2,
+    "reasoning": "Dapr provides the reliable pub/sub infrastructure necessary to implement the choreographed saga described in ADR-7. By decoupling the services from the concrete broker and providing a consistent API for event exchange, Dapr strongly supports the system's ability to execute compensating transactions and ensure that no partial order states remain (S-5.6). Compared with implementing broker clients in multiple languages, Dapr significantly reduces the risk of implementation errors in the communication layer."
+  },
+  {
+    "id": "SP-8-8.1",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-8.1",
+    "impact": 1,
+    "reasoning": "Compared with direct communication, Dapr's logical addressing and service discovery simplify the process of scaling services to handle a traffic surge (S-8.1). While the sidecar adds some resource overhead, the operational simplicity of not having to manage service addresses manually supports the system's scalability. The effect is small because the underlying container orchestrator (Kubernetes) handles the actual resource scaling."
+  },
+  {
+    "id": "SP-8-8.2",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-8.2",
+    "impact": 0,
+    "reasoning": "The use of a dapr sidecar has no foreseeable significant impact on the system's ability to scale down resources during off-peak hours, as the sidecar's resource consumption is proportional to the service it accompanies."
+  },
+  {
+    "id": "SP-8-8.3",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-8.3",
+    "impact": 2,
+    "reasoning": "Compared with the alternative of direct HTTP/gRPC calls, where services might be coupled to specific addresses or require a complex service discovery setup, Dapr's logical addressing (application IDs) strongly supports independent hotspot scaling. The operations team can scale only the affected services (S-8.3) without any need to update configuration or addresses in other services. This directly supports the flexibility and scalability goals of the system."
+  }
+]

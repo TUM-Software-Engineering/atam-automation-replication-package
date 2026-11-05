@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-8.3",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-8.3",
+  "impact": 1,
+  "reasoning": "Compared with direct service calls that couple services to each other's addresses, Dapr lets callers address a target by application ID and handles service discovery. This modestly supports scaling a search or catalog service independently without changing caller addresses, while checkout remains stable. The ADR does not provide autoscaling or resource isolation, so the contribution to resolving the hotspot is limited."
+}

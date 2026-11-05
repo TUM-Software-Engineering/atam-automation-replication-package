@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-8.1",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-8.1",
+  "impact": -1,
+  "reasoning": "Compared with direct HTTP or gRPC plus per-language broker clients, each additional service instance requires another Dapr container and inter-service requests traverse sidecars (architecture/adr/8-use-dapr.md; diagrams/componentInteraction.hyl). At a sudden tenfold surge this increases the capacity and startup work needed to restore p95 latency within two minutes. Application-id discovery supports adding instances, but no documented autoscaling or provisioning policy establishes that it offsets the incremental resource footprint. The penalty is feasible to mitigate with capacity planning and tuning; no measured startup or saturation limit proves the target unachievable."
+}

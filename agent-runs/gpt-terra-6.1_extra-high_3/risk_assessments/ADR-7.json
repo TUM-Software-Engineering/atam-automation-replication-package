@@ -1,0 +1,32 @@
+[
+  {
+    "id": "RA-7-2.1",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": ["SP-7-2.3"],
+    "risk_level": 1,
+    "description": "After a release slows checkout, the team may take too long to identify and mitigate the bottleneck because the process state and event handling are distributed among participating services rather than held centrally.",
+    "reasoning": "A prolonged regression threatens the response-time requirement and the scenario's 15-minute mitigation target. ADR-2 calls for tracing metadata at the gateway, which can help identify the entry request, but it does not document end-to-end tracing through the saga or guarantee timely diagnosis. The risk should be monitored; the difficulty depends on the available operational visibility. See architecture/adr/7-saga-and-retry-policy.md, architecture/adr/2-use-graphql-api-gateway.md, and requirements/atam-scenarios.md P3.",
+    "mitigating_decision_ids": ["ADR-2"]
+  },
+  {
+    "id": "RA-7-5.2",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": ["SP-7-5.4", "SP-7-5.5", "SP-7-5.6"],
+    "risk_level": 2,
+    "description": "A persistent payment or inventory error can leave a checkout pending beyond the required time or prevent it from reaching a fully confirmed or rolled-back state. Indefinite retries do not produce a final failure for an error that is neither transient nor classified as final; event redelivery also exposes consumers to repeated side effects unless handled safely.",
+    "reasoning": "ADR-7 explicitly accepts temporary inconsistency and indefinite retry, and its failure events trigger local compensation. These measures can resolve transient errors or known final failures, but do not guarantee an outcome for an unclassified persistent error or complete order rollback on payment failure. The documentation also does not establish duplicate handling or a 30-second bound on inventory effects. Under those conditions, the exactly-once and complete-outcome requirements are likely to be violated. No other evaluated decision documents a safeguard that prevents these consequences. See architecture/adr/7-saga-and-retry-policy.md, architecture/checkout.md, and requirements/non-functional-requirements.md NFR-3.1 to NFR-3.3.",
+    "mitigating_decision_ids": []
+  },
+  {
+    "id": "RA-7-8.1",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-8.1",
+    "sensitivity_point_ids": ["SP-7-8.1"],
+    "risk_level": 1,
+    "description": "During a flash sale, retries against a saturated checkout dependency can add load and delay recovery, leaving core journeys slow or unavailable beyond the two-minute normalization target.",
+    "reasoning": "ADR-4 permits independent service scaling, which can add capacity where it is needed. However, neither that decision nor ADR-7 specifies a retry rate or guarantees capacity will recover within the target; indefinite retries can compound saturation. The impact depends on workload and recovery behavior and merits monitoring. See architecture/adr/7-saga-and-retry-policy.md, architecture/adr/4-service-autonomy.md, and requirements/atam-scenarios.md SC1.",
+    "mitigating_decision_ids": ["ADR-4"]
+  }
+]

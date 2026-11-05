@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.2",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.2",
+  "impact": 1,
+  "reasoning": "Compared with implementing timeouts and retries in each of the three language stacks (Kotlin, Rust, TypeScript), Dapr allows these resilience policies to be configured centrally. This ensures a consistent implementation of graceful degradation (e.g., timing out requests to the review service), making the system more robust against non-critical service failures."
+}

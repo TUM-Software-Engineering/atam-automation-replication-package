@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.1",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.1",
+  "impact": 1,
+  "reasoning": "Compared with direct HTTP or gRPC plus broker clients, Dapr service discovery lets callers address an application by ID instead of a fixed host and port, supporting replacement or discovery of service instances. The ADR does not specify health checks, traffic routing, replicas, or recovery timing, so it does not establish the required failover."
+}

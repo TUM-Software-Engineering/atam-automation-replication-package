@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-2.1",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-2.1",
+  "impact": -1,
+  "reasoning": "Compared with direct HTTP or gRPC plus broker libraries, the gateway's invocation of catalog services traverses Dapr sidecars on the synchronous request path (architecture/adr/8-use-dapr.md; architecture/services/gateway.md; diagrams/component.hyl). The additional hop and per-instance processing can consume part of the 500–800 ms search budget at peak load. The magnitude and whether the target is missed are undocumented; capacity and performance tuning can mitigate the overhead."
+}

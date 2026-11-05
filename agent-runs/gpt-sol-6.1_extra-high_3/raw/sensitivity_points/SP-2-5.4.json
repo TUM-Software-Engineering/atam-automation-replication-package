@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-5.4",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-5.4",
+  "impact": 0,
+  "reasoning": "Compared with the considered REST alternative, GraphQL does not change the exactly-once order and no-duplicate-charge outcome for a customer who submits twice. The GraphQL client sends requests through the gateway (architecture/services/frontend.md; architecture/services/gateway.md), but ADR-2 specifies no request identity, idempotency contract or deduplication state. A GraphQL mutation is not intrinsically exactly-once across two client requests. The order event and subsequent payment workflow in architecture/services/order.md and architecture/checkout.md remain the same under REST or gRPC Web. There is consequently no foreseeable integrity benefit or penalty attributable to this API choice; the missing duplicate-submit guarantees must not be inferred from the chosen protocol."
+}

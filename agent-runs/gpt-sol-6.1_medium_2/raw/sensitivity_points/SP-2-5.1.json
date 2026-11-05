@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-5.1",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-5.1",
+  "impact": 0,
+  "reasoning": "Compared with the considered REST alternative: both choices retain the API gateway and the same backend services. Choosing GraphQL changes API composition, not instance replication, health checks, traffic routing or replacement of a crashed instance. architecture/services/gateway.md and diagrams/component.hyl show the request path but specify no deployment redundancy or failover timing. A gateway outage could affect either protocol; treating that common gateway dependency as a GraphQL-specific harm would conflate the protocol choice with topology. No differential impact on the less-than-one-percent error and five-minute recovery targets is established."
+}

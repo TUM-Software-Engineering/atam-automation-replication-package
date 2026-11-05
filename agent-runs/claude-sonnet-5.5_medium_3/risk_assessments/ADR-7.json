@@ -1,0 +1,32 @@
+[
+  {
+    "id": "RA-7-2.1",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": ["SP-7-2.3"],
+    "risk_level": 1,
+    "description": "After a release, a latency regression in one checkout step (for example Inventory, Discount or Payment) may go unnoticed beyond the 5-minute detection and 15-minute mitigation targets. No component holds the state of the checkout process, so the slow step has to be found by correlating events across five services. Indefinite retries hide a failing or slowed step as growing delay or backlog, because transient errors are not published as events.",
+    "reasoning": "The decision spreads the process across events (architecture/checkout.md, ADR-7 consequences), so no single view of per-step duration or retry state exists, and unbounded retries do not surface exhaustion as an explicit failure. The user-facing checkout call only places the order and the later steps are asynchronous, so the average response time and p95 targets for the checkout API itself are largely unaffected, which limits the severity. The gateway adds tracing metadata to requests (ADR-2) and dapr provides a common platform for pub/sub (ADR-8), which could carry per-step metrics. The documentation, however, describes no saga-level monitoring, alerting or retry-count visibility, so the detection and bottleneck-identification times should be closely monitored.",
+    "mitigating_decision_ids": ["ADR-2", "ADR-8"]
+  },
+  {
+    "id": "RA-7-5.2",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": ["SP-7-5.4", "SP-7-5.5", "SP-7-5.6"],
+    "risk_level": 2,
+    "description": "A checkout can end in a partial state instead of fully confirmed or fully rolled back. After payment/payment/payment-failed, only Inventory is documented to compensate, so the order can remain PLACED, and the invoice created on discount validation and the shipment triggered by payment-enabled have no documented compensation. A payment step failing for a non-transient reason that is not published as a final failure is retried indefinitely, so the transaction hangs in an intermediate state. Re-submitted orders and redelivered events can cause duplicate orders or charges, since idempotency is documented only as a requirement on event consumers. Reservation-failed under stock contention has no documented reaction, and indefinite retries against a saturated Inventory can delay reflection of sales beyond 30 seconds.",
+    "reasoning": "The requirement is strict: exactly one valid order, no duplicate charges, and 100% of affected transactions ending fully confirmed or fully rolled back. Choreography has no component that knows the state of the whole process or can guarantee that every participant has rolled back, and ADR-7 states that verifying every failure path requires inspecting all participating services. The documented failure model (architecture/checkout.md) lists compensations only for discount and payment failure in Inventory and for shipment failure in Order, leaving the gaps for order, invoice and shipment after a payment failure. Indefinite retries give unanticipated errors no defined outcome. Idempotency of order placement and of payment handling is not documented. ADR-8 states that retry and redelivery behaviour is determined by dapr configuration, which adds no documented guarantee, and ADR-6 only concerns entity imports. No other documented decision prevents these partial states, so the 100% target is likely to be violated in failure situations unless the gaps are addressed.",
+    "mitigating_decision_ids": []
+  },
+  {
+    "id": "RA-7-8.1",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-8.1",
+    "sensitivity_point_ids": ["SP-7-8.1"],
+    "risk_level": 1,
+    "description": "During a 10x traffic surge, Inventory, Discount, Payment or Shipment may saturate. Indefinite retries from a growing number of in-flight sagas then add load to the already saturated services, which can slow the return to normal performance beyond 2 minutes and spill into customer-facing journeys that share these services.",
+    "reasoning": "ADR-7 itself names retry load on a saturated service as a bad consequence, and no backoff, limit or load shedding is documented. The checkout saga is asynchronous and the services scale independently (ADR-4), so user requests are not blocked directly, and avoiding a central orchestrator removes one scaling bottleneck. Retry and redelivery behaviour is configured at the dapr component level (ADR-8), which would allow backoff or rate limits, but the documentation does not describe such a configuration. The amplification is therefore plausible under peak load, but not certain to break the target, so the normalization time should be closely monitored.",
+    "mitigating_decision_ids": ["ADR-4", "ADR-8"]
+  }
+]

@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.6",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.6",
+  "impact": -2,
+  "reasoning": "Compared with the shared-database alternative, which permits cross-context transactions, service-owned databases explicitly prohibit transactions spanning Order and Payment (architecture/adr/4-service-autonomy.md). architecture/checkout.md confirms local commits, temporary inconsistency and compensation propagating as events. This directly makes an all-or-nothing order/payment result harder to achieve and requires complete compensation instead of database rollback. A shared database would still not make external payment-provider actions transactional, but would simplify internal order/payment consistency. No complete proof that all failure paths converge is documented."
+}

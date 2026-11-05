@@ -1,0 +1,7 @@
+{
+	"id": "SP-4-8.1",
+	"decision_id": "ADR-4",
+	"scenario_id": "S-8.1",
+	"impact": 2,
+	"reasoning": "Compared with the considered alternative of a shared database (the option that differs most in this scenario): under a sudden 10x surge across browsing, cart and checkout, one shared database would be a single, jointly loaded bottleneck that every scaled-out service instance competes for, and the services could not scale their persistence independently. With service-owned databases (architecture/adr/4-service-autonomy.md), the load is partitioned over separate PostgreSQL and MongoDB instances per context (architecture/services/*.md), each service can be scaled without coordinating with others, and data from other contexts is read from locally imported copies, which avoids cross-service queries on the hot path. This directly supports NFR-5.1/5.3 and the scenario's capacity response. Negative effects are smaller: the per-service stack choice (versus one prescribed stack, which would give the same database partitioning) adds no scaling benefit and means scaling and tuning has to be handled for multiple language stacks and two database technologies, which raises operations effort during a surge. The corpus does not document the autoscaling mechanism or database scaling configuration, so whether the 2-minute normalization target is met depends on undocumented deployment details; the decision itself is a key enabler for scaling, hence the net rating."
+}

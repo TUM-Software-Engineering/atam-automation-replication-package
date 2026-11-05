@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.3",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.3",
+  "impact": 0,
+  "reasoning": "Compared with orchestration, choreography changes process coordination but does not supply or remove the release detection and traffic-shift controls measured by requirements/atam-scenarios.md A3. An orchestrator makes process state explicit but is not specified as a deployment controller. Indefinite retries could retain errors introduced by a release, but the scenario does not identify such a step failure and no rollout/retry interaction is documented. Thus a net effect on the five-minute detection and ten-minute rollback bounds cannot be assigned to this ADR."
+}

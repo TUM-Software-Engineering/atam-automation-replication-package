@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.1",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.1",
+  "impact": 0,
+  "reasoning": "Compared with ADR-4's shared-database alternative, ownership of persistence and freedom of stack do not determine how a failed application instance is detected, replaced, or removed from routing. The scenario is specifically one application instance failing, not a common database outage. Services are separate application components in either alternative; the component and interaction sources show service/database boundaries and Dapr communication, but no replica counts, health checks or failover timing (architecture/component-diagram.md; diagrams/component.hyl; diagrams/componentInteraction.hyl). ADR-4's independence helps limit database/schema coupling in other situations, but it does not establish a differential response to this stimulus. Impact is 0 rather than attributing undocumented high availability to database ownership; the below-1% error and 5-minute recovery targets remain unproven."
+}

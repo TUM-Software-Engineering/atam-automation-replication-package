@@ -1,0 +1,35 @@
+[
+  {
+    "id": "RA-4-2.1",
+    "decision_id": "ADR-4",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-4-2.2",
+      "SP-4-2.3"
+    ],
+    "risk_level": 1,
+    "description": "Checkout steps that need current data from several independently persisted contexts could exceed the one-second average or two-second p95 API target when downstream calls accumulate delay. After a latency regression, the different service languages, frameworks and databases could also delay diagnosis and the start of mitigation beyond the five-minute detection and fifteen-minute mitigation-start limits, because a common operational concern must be understood across several stacks.",
+    "reasoning": "The negative points concern both cross-context access latency (S-2.2) and the operational response to a regression (S-2.3), with explicit targets in requirements/atam-scenarios.md, P2/P3, and requirements/non-functional-requirements.md, NFR-1.2 and NFR-6.6. ADR-4 removes cross-context queries and transactions and explicitly increases operational and cross-cutting implementation effort. diagrams/component.hyl, interpreted using architecture/component-diagram.md, includes synchronous Order calls to other services. This supports a possible cumulative latency burden, but does not establish serial execution or how long the API waits. The documented mitigations materially narrow the concern: ADR-6 imports reference entities into ShoppingCart and Order, as shown in their service documents and diagrams/services/shoppingcartDomainModel.hyl and diagrams/services/orderDomainModel.hyl, avoiding many synchronous validation calls; ADR-2 allows selecting and composing required frontend data with fewer client requests; ADR-8 supplies a common communication API across languages. ADR-4 itself allows independent scaling and deployment, enabling a response focused on the affected service. Nevertheless, Dapr standardizes communication rather than all database/framework diagnostics, and none of these measures specifies operational alerting coverage, measured call latency, API acknowledgement timing or an incident response bound. The event-based saga in architecture/checkout.md does not establish that a checkout API waits for its completion; the business BPMN source is expressly not the runtime coordination model (requirements/business-processes.md; diagrams/bpmn/buyBPMN.bpmn). Residual risk is level 1 because latency and response-time overruns are plausible and relevant to the narrow deadlines, while substantial local processing and common communication reduce the burden. There is no measured or mandatory delay supporting likely violation and level 2; the documented mitigations also do not establish that the combined latency and cross-stack diagnosis burden is negligible.",
+    "mitigating_decision_ids": [
+      "ADR-2",
+      "ADR-6",
+      "ADR-8"
+    ]
+  },
+  {
+    "id": "RA-4-5.2",
+    "decision_id": "ADR-4",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-4-5.4",
+      "SP-4-5.5",
+      "SP-4-5.6"
+    ],
+    "risk_level": 2,
+    "description": "After payment confirmation fails, independently committed order, payment and inventory state may fail to converge to either a fully confirmed or fully rolled-back transaction, especially when the failure persists without being classified as final. The same separation makes repeat submissions and concurrent stock reservations depend on coordination across local owners to preserve one order, no duplicate charge and stock convergence within thirty seconds, rather than on one cross-context commit.",
+    "reasoning": "The refinement requires exactly one valid order, no duplicate charge, no oversell with thirty-second inventory convergence, and a terminal confirmed-or-rolled-back outcome for every affected transaction (requirements/atam-scenarios.md, D1-D3; requirements/non-functional-requirements.md, NFR-3.1-NFR-3.3). ADR-4 expressly excludes cross-context transactions and accepts eventual consistency. The first two negative points have important limits: Order and Payment retain local authority over their own records, and architecture/services/inventory.md plus diagrams/services/inventoryDomainModel.hyl concentrate ProductItem reservation and reservation failure in one owner. Separate stores therefore do not inherently duplicate orders or oversell stock. Their local duplicate-handling and concurrency behavior, and event-delay bounds, remain unspecified rather than demonstrably absent. The high residual risk is driven by S-5.6. architecture/checkout.md records an order and reserves inventory before payment completion, and permits shipment/fulfillment to start on payment-enabled rather than payment-processed. ADR-7 provides a genuine mitigation through retry of transient faults and explicit final-failure compensation: payment/payment/payment-failed releases inventory, and shipment failure triggers order compensation. However, ADR-7 also explicitly permits indefinite retries for errors that persist without becoming final failures. In that documented class of incident, local commits cannot be jointly undone through ADR-4's persistence model, and neither completion nor compensation is assured; this conflicts directly with the universal terminal-state requirement. Moreover, the specific documented payment-failure path does not establish reversal or reconciliation of every affected local record; that is a documentation gap, not proof that hidden handlers do not exist. ADR-6's imported references, ADR-2's gateway and ADR-8's transport do not provide a transaction-wide terminal-state guarantee. A shared database would still not atomically control an external provider charge, so provider uncertainty alone is not attributed to ADR-4. Level 2 reflects the combination of required cross-context convergence and a documented persistent-failure class for which the existing saga mitigation does not ensure it; the rating is not inferred merely from the earlier negative scores or from temporary inconsistency during successful processing.",
+    "mitigating_decision_ids": [
+      "ADR-7"
+    ]
+  }
+]

@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-2.1",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-2.1",
+  "impact": 0,
+  "reasoning": "Compared with the considered alternative of sending a synchronous request to the owning service to verify each referenced entity ID when a relation is created: the decision only shapes how cross-service relations are created and checked, which is on the write path. The peak-time search in S-2.1 returns ranked results and facet counts from the catalog service's own data (products, variants, categories and characteristic values; see architecture/services/catalog.md and ADR-3), and neither option adds a cross-service call to that read path, so the average and p95 response times and the error rate are not changed by the decision. The only foreseeable side effect is that event-based imports can lag behind their owners (see ADR-6 consequences), which could briefly leave a newly referenced entity unresolved. That affects data completeness rather than the measured response time or error rate. The corpus is silent on whether search responses embed data from imported entities such as media or tax rates, so this rating assumes they do not require a cross-service call in either option. Net effect: no foreseeable impact."
+}

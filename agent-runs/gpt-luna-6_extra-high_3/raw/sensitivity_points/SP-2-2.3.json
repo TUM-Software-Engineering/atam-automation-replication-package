@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-2.3",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-2.3",
+  "impact": 0,
+  "reasoning": "Compared with REST or gRPC Web, choosing GraphQL does not document a monitoring, tracing, alerting, or rollback mechanism. The API choice therefore has no foreseeable effect on detecting or mitigating a latency regression within the stated times."
+}

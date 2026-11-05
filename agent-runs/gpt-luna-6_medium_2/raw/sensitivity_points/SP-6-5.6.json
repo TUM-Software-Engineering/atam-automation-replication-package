@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-5.6",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-5.6",
+  "impact": 0,
+  "reasoning": "Compared with synchronously asking an owning service to validate a reference, importing entities avoids that request when a relation is created. The documented order and payment failure path uses saga events and compensating actions; ADR-6 does not determine those actions or the final order state after payment failure. The choice therefore has no foreseeable impact on whether the transaction is fully confirmed or rolled back."
+}

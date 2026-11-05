@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-2.2",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-2.2",
+  "impact": 1,
+  "reasoning": "Compared with the considered REST alternative, GraphQL lets the frontend fetch the cart or checkout step data it needs through one unified request and avoids multiple consecutive requests, which modestly supports the one-second target. The scenario is at normal load and the gateway still invokes backend services, so the ADR alone does not ensure the latency target; service work and gateway execution dominate the remaining time. REST's browser caching is less relevant to this interaction."
+}

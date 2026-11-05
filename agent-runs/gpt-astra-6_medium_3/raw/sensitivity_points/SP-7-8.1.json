@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-8.1",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-8.1",
+  "impact": -2,
+  "reasoning": "Compared with bounded retries, indefinite retry traffic against a saturated checkout participant can continue throughout the tenfold surge, competing with new transactions and delaying backlog recovery beyond two minutes. Choreography removes coordinator capacity demand, but the unbounded retry load is the dominant adverse effect in saturation; no backoff or retry budget is documented (architecture/adr/7-saga-and-retry-policy.md; architecture/checkout.md)."
+}

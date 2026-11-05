@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-8.3",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-8.3",
+  "impact": 2,
+  "reasoning": "Compared with a shared database, independent catalog persistence and service ownership allow the search hotspot to be scaled without scaling unrelated checkout services. The decision supports isolation, though it does not establish that two-minute resolution is achievable."
+}

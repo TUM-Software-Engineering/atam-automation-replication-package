@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.6",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.6",
+  "impact": -2,
+  "reasoning": "Compared with the considered shared database, independent order and payment databases have no transaction spanning their state. When payment fails after order placement, independently committed work must be coordinated and compensated, and the services remain temporarily inconsistent while events and compensation propagate. This makes the required fully confirmed or rolled-back outcome harder to ensure. Even a shared database cannot atomically roll back an external payment provider by itself. The documented failure model does not establish the complete resolution of every payment failure. Sources: architecture/adr/4-service-autonomy.md; architecture/checkout.md; requirements/atam-scenarios.md (D3)."
+}

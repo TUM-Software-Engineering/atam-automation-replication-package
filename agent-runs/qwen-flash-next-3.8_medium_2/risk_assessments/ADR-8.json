@@ -1,0 +1,46 @@
+[
+  {
+    "id": "RA-8-2.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-8-2.1",
+      "SP-8-2.2",
+      "SP-8-2.3"
+    ],
+    "risk_level": 1,
+    "description": "Added response time can originate in the communication layer rather than in a released service: every hop of the frontend -> gateway -> service path is proxied by a dapr sidecar, and every checkout step is an event delivered over the shared Redis pub/sub component. At Black Friday load (S-2.1, 5-10x normal) the per-hop overhead and contention on that shared bus consume part of the 500-800ms / 1s average and 2s p95 budgets, and a saturated sidecar or bus can push the error rate above 1%. In the post-release regression case (S-2.3) the added latency cannot be attributed to the deployment: rolling back the just-released service does not remove latency that sits in the sidecar or bus layer, while platform-level redelivery against a degrading step adds load and masks the regression, so the 5-minute detection and 15-minute mitigation measures can be missed.",
+    "reasoning": "The raw per-hop cost is too small to threaten the requirement on its own: sidecar hops are co-located, millisecond-scale hops against budgets of 500-800ms for search and 1s for cart/checkout, and they are controllable through sidecar resource sizing, connection reuse and dapr's gRPC invocation API. What keeps this a risk is attribution and the shared chokepoint: the ADR itself records that delivery, retry and redelivery behaviour is determined by dapr and the configured component rather than by the services, that the sidecar is on the path of every inter-service request, and that sidecar or event-bus unavailability affects both synchronous and asynchronous communication. The gateway instruments requests with tracing metadata (ADR-2) and NFR-6.2, NFR-6.3 and NFR-6.6 require automatically collected response-time metrics, distributed tracing and automatic detection of increased slow responses, and independent deployment (ADR-4) keeps the rollback lever fast for service-local regressions; but no documentation covers monitoring, sizing or isolation of the dapr sidecars or the Redis event bus, so per-hop behaviour that is not attributable to a deployment must be closely monitored in the peak-load and regression scenarios rather than assumed safe. The impact is bounded and mitigable within the documented design, so the level is 1 rather than 2.",
+    "mitigating_decision_ids": [
+      "ADR-2",
+      "ADR-4"
+    ]
+  },
+  {
+    "id": "RA-8-5.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-5.1",
+    "sensitivity_point_ids": [
+      "SP-8-5.2"
+    ],
+    "risk_level": 1,
+    "description": "Timeout, retry and redelivery behaviour for the gateway's call to the review service is configured once at the platform level instead of at the call site, so during a high-load promotional event with the review service unavailable (S-5.2) the retrying gateway->review calls can keep holding gateway request slots and the per-instance sidecar containers busy on a dead service, and unacknowledged review subscriptions (user/user/created, catalog/product-variant/created) accumulate and are redelivered on the same Redis component that the event-based checkout saga runs on. That shared path is how a non-critical outage can spill over into the browse, cart and checkout functions that must stay operational, and how the composed product-detail request can become a complete request failure instead of degrading to hidden reviews (NFR-2.4).",
+    "reasoning": "Partly this decision helps the scenario: addressing by application id and dapr-owned service discovery makes a dead review instance fail fast at the platform layer instead of hanging on a stale endpoint, uniformly across the Kotlin, Rust and TypeScript stacks (ADR-4). The harm is that a single platform-level policy cannot easily express the critical/non-critical split the requirement demands - a short timeout with no retries for the optional review field while the checkout paths keep retrying. Documented decisions do soften the coupling: the GraphQL gateway combines data from different backend sources and lets the client define which data is fetched (ADR-2), so the degradation to hidden reviews is realized at gateway and frontend level largely independently of the transport, and services validate referenced foreign entities from asynchronously imported copies instead of calling the owning service (ADR-6), which keeps non-critical services off the critical synchronous path. However, the corpus documents no dapr resiliency or fallback configuration, no gateway fallback for the review field, and no isolation between the review subscriptions and the event bus the checkout saga depends on, so the containment this scenario requires is not evidenced and the shared sidecar/bus dependency under promotional load should be closely monitored. Per-application-id short timeouts with retries disabled for the review path and bus isolation are available within the documented design, so the level is 1 rather than 2.",
+    "mitigating_decision_ids": [
+      "ADR-2",
+      "ADR-6"
+    ]
+  },
+  {
+    "id": "RA-8-5.2",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-8-5.4"
+    ],
+    "risk_level": 1,
+    "description": "A retried checkout submission travels exactly the paths this decision fixes - the gateway forwards it to the Order and Payment services via dapr service invocation and the following order and payment steps are dapr pub/sub events - and whether a timed-out submission is redelivered is decided by dapr and the configured component rather than by the services that own the exactly-once guarantee. Under the transient delays and network issues of S-5.4, which the same sidecar and shared event-bus hop can itself cause, a retried or redelivered submission can reach Order or Payment twice; since no idempotency or duplicate-detection mechanism is documented anywhere on the checkout path, two valid orders or a duplicate charge can result instead of exactly one recorded order and no duplicate charge (NFR-3.1).",
+    "reasoning": "The refinement's metrics are absolute (exactly one valid order per checkout, no duplicate charges) and the corpus is silent on any duplicate prevention or automatic detection and resolution in the Order or Payment services, while this decision explicitly moves delivery and redelivery semantics out of those services to the platform, and the unbounded retry policy of ADR-7 relies on consumers tolerating redelivery, which raises the duplicate-processing pressure those services must absorb. No other documented decision constrains redelivery of these messages, so nothing in the architecture prevents the impact. It is not rated 2 because the design keeps the control in one place - a single dapr component configuration for redelivery plus a state store available for deduplication - and the required duplicate tolerance in Order and Payment is conventional implementation work that the requirement itself anticipates (NFR-3.1 allows duplicates to be prevented or detected and resolved automatically); a violation is therefore plausible under these conditions rather than something the documented architecture makes likely, so the checkout path's duplicate tolerance and the configured pub/sub retry semantics should be closely monitored and verified.",
+    "mitigating_decision_ids": []
+  }
+]

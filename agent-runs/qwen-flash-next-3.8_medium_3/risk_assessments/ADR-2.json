@@ -1,0 +1,17 @@
+[
+  {
+    "id": "RA-2-5.1",
+    "decision_id": "ADR-2",
+    "refinement_id": "RF-5.1",
+    "sensitivity_point_ids": [
+      "SP-2-5.1",
+      "SP-2-5.2"
+    ],
+    "risk_level": 1,
+    "description": "During a promotional peak, a review-service outage could fail entire product-detail requests instead of hiding only the reviews section, breaching the refinement's measure 'no complete request failure caused by a non-critical service outage' (NFR-2.4, S-5.2). The cause is the decision's core mechanism: the GraphQL Mesh gateway merges services into one unified API (architecture/services/gateway.md), so critical catalog data and non-critical review data are resolved synchronously, via dapr service invocation, inside a single request; if the review resolver's failure is not isolated, the whole page render fails. Secondarily, in an instance-failover scenario (S-5.1), all frontend traffic goes through a single POST-based GraphQL endpoint that bypasses HTTP/browser caching and standard retry of idempotent GET requests, so requests in flight against a dying instance surface directly as user errors instead of being absorbed, slightly raising the user-visible error rate the scenario bounds at under 1%.",
+    "reasoning": "Level 1: the S-5.2 coupling directly threatens an explicit measure of the refinement, but a violation is not likely by default. GraphQL natively returns partial data with per-field errors for nullable fields, and the frontend could fetch reviews in a separate query, so graceful degradation is achievable within the chosen technology; however, neither the ADR nor gateway.md documents such error isolation, the ADR lists the unified-combination mechanism as an open implementation concern, and it notes GraphQL is harder to implement, so whether a review outage degrades only the reviews field or fails the whole request depends on schema nullability and gateway configuration that the corpus is silent on - the scenario must be closely monitored and verified. The S-5.1 contribution is small: rerouting to healthy instances and the 5-minute recovery are technology-neutral, handled by deployment-level load balancing and dapr service invocation (ADR-8), whose invocation retries cover transient instance failures, and lost cache absorption on a few in-flight requests is easy to offset in the implementation (e.g., gateway-side response caching or persisted queries). Together this is some risk warranting close monitoring, not a likely NFR violation, because documented mitigations remove the failover concern and native GraphQL mechanisms make review-outage isolation feasible though undocumented.",
+    "mitigating_decision_ids": [
+      "ADR-8"
+    ]
+  }
+]

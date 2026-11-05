@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-5.4",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-5.4",
+  "impact": 0,
+  "reasoning": "Compared with REST, GraphQL does not document an idempotency key or duplicate-submission rule for checkout mutations; REST itself would not guarantee that behavior either. The API protocol therefore has no foreseeable impact on recording one order and avoiding a duplicate charge."
+}

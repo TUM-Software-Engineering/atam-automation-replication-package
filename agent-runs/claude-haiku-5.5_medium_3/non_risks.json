@@ -1,0 +1,19 @@
+[
+  {
+    "id": "RA-8-8.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-8.1",
+    "sensitivity_point_ids": [
+      "SP-8-8.1"
+    ],
+    "risk_level": 0,
+    "description": "Every service replica runs an additional sidecar container that consumes CPU and memory. For a fixed resource budget during a flash-sale surge of 10x concurrent users, fewer application replicas fit, and each scale-out step adds sidecar overhead on top of the application's own footprint.",
+    "reasoning": "The overhead is a constant per-replica cost that can be bounded by sizing sidecar resource limits in the deployment, which is easy to address in the implementation and does not change the horizontal scaling model required by NFR-5.1. ADR-4 lets each service be scaled without coordinating with others, so only the affected services need additional replicas. ADR-6 and ADR-7 also avoid synchronous coordination between participating services, so scaling one service does not force scaling of others. Dapr's service invocation by application id lets new replicas be reached without configuration changes. The corpus does not document capacity planning for the shared Redis event bus, but the decision does not change how it is scaled, so the residual risk for the scalability requirement is 0.",
+    "mitigating_decision_ids": [
+      "ADR-4",
+      "ADR-6",
+      "ADR-7"
+    ],
+    "importance": "High"
+  }
+]

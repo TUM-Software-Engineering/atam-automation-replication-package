@@ -1,0 +1,86 @@
+[
+  {
+    "id": "SP-2-2.1",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-2.1",
+    "impact": 1,
+    "reasoning": "Compared with REST, GraphQL lets the frontend request only the fields it needs and combine search results with facet counts through one unified API, which can reduce overfetching and serial requests during peak search traffic. This is a modest support because the ADR gives no latency or capacity evidence, and gRPC Web is documented as having a more efficient binary protocol."
+  },
+  {
+    "id": "SP-2-2.2",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-2.2",
+    "impact": 0,
+    "reasoning": "Compared with REST, the unified GraphQL API gives the frontend one interface, but this scenario describes individual cart and checkout operations and the ADR does not show that they combine multiple backend calls or run faster. No foreseeable effect on the one-second target is established."
+  },
+  {
+    "id": "SP-2-2.3",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-2.3",
+    "impact": 0,
+    "reasoning": "Compared with REST or gRPC Web, choosing GraphQL does not document a monitoring, tracing, alerting, or rollback mechanism. The API choice therefore has no foreseeable effect on detecting or mitigating a latency regression within the stated times."
+  },
+  {
+    "id": "SP-2-5.1",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-5.1",
+    "impact": 0,
+    "reasoning": "Compared with REST or gRPC Web, GraphQL changes the gateway API format but does not specify redundant gateway instances, health checks, traffic routing, or recovery behavior when an application instance fails."
+  },
+  {
+    "id": "SP-2-5.2",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-5.2",
+    "impact": 0,
+    "reasoning": "Compared with REST, GraphQL makes it easier to compose data from backend services, but the ADR does not specify partial responses or a fallback when the Review service is unavailable. Its effect on graceful degradation cannot be established from the documented decision."
+  },
+  {
+    "id": "SP-2-5.3",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-5.3",
+    "impact": 0,
+    "reasoning": "Compared with REST or gRPC Web, the selected API technology does not define rollout, health-based traffic shifting, or rollback controls. It has no foreseeable effect on containing a failed deployment."
+  },
+  {
+    "id": "SP-2-5.4",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-5.4",
+    "impact": 0,
+    "reasoning": "Compared with REST or gRPC Web, GraphQL does not specify idempotency keys, duplicate-request detection, or transaction handling. The API format has no foreseeable effect on preventing duplicate orders or charges after a retry."
+  },
+  {
+    "id": "SP-2-5.5",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-5.5",
+    "impact": 0,
+    "reasoning": "Compared with REST or gRPC Web, GraphQL does not change inventory ownership, reservation concurrency, or transaction boundaries. The ADR provides no basis for a different oversell outcome."
+  },
+  {
+    "id": "SP-2-5.6",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-5.6",
+    "impact": 0,
+    "reasoning": "Compared with REST or gRPC Web, the gateway API choice does not define the order and payment failure workflow or its compensation behavior. The API format has no foreseeable effect on fully confirming or rolling back the affected transaction."
+  },
+  {
+    "id": "SP-2-8.1",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-8.1",
+    "impact": 1,
+    "reasoning": "Compared with REST, GraphQL lets clients select the needed fields and combine backend data behind one API, which can reduce overfetching and request fan-out during a flash sale. This is modest support only: the ADR provides no load or autoscaling evidence, and gRPC Web is described as having a more efficient binary protocol."
+  },
+  {
+    "id": "SP-2-8.2",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-8.2",
+    "impact": 0,
+    "reasoning": "Compared with REST or gRPC Web, GraphQL does not specify resource autoscaling or scale-down policy. Changing the gateway API format has no foreseeable effect on reducing idle service instances overnight."
+  },
+  {
+    "id": "SP-2-8.3",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-8.3",
+    "impact": 0,
+    "reasoning": "Compared with REST, GraphQL provides a unified API but does not change the service-level scaling boundaries or require unrelated services to scale. The architecture documents independent service boundaries separately; this API choice has no foreseeable effect on scaling only search."
+  }
+]

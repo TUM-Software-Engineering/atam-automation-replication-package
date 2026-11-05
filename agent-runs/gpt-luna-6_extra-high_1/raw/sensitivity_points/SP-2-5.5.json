@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-5.5",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-5.5",
+  "impact": 0,
+  "reasoning": "Compared with REST or gRPC Web, GraphQL only selects and composes API data; the ADR does not define inventory reservation, concurrency control, or the source of stock truth. It therefore has no foreseeable effect on preventing oversell in this scenario."
+}

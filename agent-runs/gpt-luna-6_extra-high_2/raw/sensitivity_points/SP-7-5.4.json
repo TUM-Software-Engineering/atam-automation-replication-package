@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.4",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.4",
+  "impact": -1,
+  "reasoning": "Compared with the considered bounded-retry option, retrying failed steps indefinitely can cause event processing to be retried for as long as a failure persists. The ADR explicitly requires consumers to tolerate redelivery, but it does not specify how duplicate customer submissions are deduplicated; this weakens the exactly-one-order assurance. Idempotent handling can mitigate the concern, so the effect is limited."
+}

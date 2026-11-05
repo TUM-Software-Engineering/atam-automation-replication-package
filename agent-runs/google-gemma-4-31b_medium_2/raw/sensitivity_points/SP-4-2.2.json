@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-2.2",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-2.2",
+  "impact": 2,
+  "reasoning": "Compared with the considered alternative of a shared database, ADR-4 eliminates database-level contention between different services (e.g., search vs. checkout) and allows the use of a database technology tailored for transactional checkout operations, supporting the response time targets."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-8.3",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-8.3",
+  "impact": 0,
+  "reasoning": "Compared with REST, GraphQL at the gateway does not define service deployment boundaries or scaling policies. The gateway forwards requests to individual services (architecture/services/gateway.md), but resolving a search hotspot without scaling unrelated services depends on capacity and scaling mechanisms, not the choice of GraphQL."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-8.2",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-8.2",
+  "impact": 0,
+  "reasoning": "Compared with the considered alternative of synchronous owner validation, event imports change the balance between background replication work and per-reference validation work, but do not define a minimum replica count, utilization trigger or scale-down interval. ADR-6 itself makes the communication balance conditional on how often each imported entity is referenced; the corpus provides no overnight entity-event rate or utilization measurements from which to infer that imports keep services above or below 10% load. Neither option prevents reducing application instance counts, and neither implements NFR-5.2's automatic scaling policy. There is consequently no foreseeable net difference in ensuring that services with more than two active instances do not remain underutilized for over thirty minutes."
+}

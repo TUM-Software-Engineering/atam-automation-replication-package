@@ -1,0 +1,17 @@
+[
+  {
+    "id": "RA-8-8.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-8.1",
+    "sensitivity_point_ids": [
+      "SP-8-8.1"
+    ],
+    "risk_level": 0,
+    "description": "During an unexpected tenfold traffic surge, provisioning an additional Dapr container for each application replica consumes resources and could modestly delay capacity becoming available relative to direct service calls, affecting the two-minute normalization target.",
+    "reasoning": "The identified negative effect is a per-instance resource/provisioning overhead, not a documented serial scaling dependency or inability to add replicas. ADR-4 permits independent service and database scaling, while ADR-8 itself provides logical addressing so callers do not require address changes as instances change. diagrams/componentInteraction.hyl depicts sidecars associated with their services rather than a mandatory single shared invocation process. Accounting for this per-replica overhead is an ordinary implementation/deployment concern and is easy to accommodate without altering the architectural decisions, so its residual incremental risk is 0 under the prompt's anchor. There is no documented startup time or capacity measurement showing that this modest overhead threatens requirements/atam-scenarios.md, SC1 by itself. This non-risk does not certify achievement of the two-minute target or assume an undocumented autoscaler, spare capacity, or event-bus scalability; those remain unestablished by the supplied corpus.",
+    "mitigating_decision_ids": [
+      "ADR-4"
+    ],
+    "importance": "High"
+  }
+]

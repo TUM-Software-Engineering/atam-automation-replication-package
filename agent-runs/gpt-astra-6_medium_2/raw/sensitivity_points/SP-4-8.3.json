@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-8.3",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-8.3",
+  "impact": 2,
+  "reasoning": "Compared with the shared-database alternative, service-owned persistence directly supports increasing Catalog capacity and its database resources without coupling checkout to the same shared database load or schema (architecture/adr/4-service-autonomy.md). Products, variants and category data are grouped within Catalog (architecture/services/catalog.md; diagrams/services/catalogDomainModel.hyl), while Order and Payment are distinct services and stores (architecture/services/order.md; architecture/services/payment.md; diagrams/component.hyl). This materially helps isolate and scale a search hotspot without scaling unrelated services. It supplies the architectural boundary, not an autoscaling policy or measured evidence that the bottleneck clears within two minutes."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.2",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.2",
+  "impact": 0,
+  "reasoning": "Compared with using a central orchestrator, choreography does not add a dependency to the buy process, but this scenario is specifically an outage of the Review service, which the documented buy saga does not include. The ADR gives no failure-isolation or graceful-degradation behavior for Review, so its choice has no foreseeable effect here."
+}

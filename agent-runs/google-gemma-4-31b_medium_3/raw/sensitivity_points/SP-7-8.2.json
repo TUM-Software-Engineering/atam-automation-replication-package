@@ -1,0 +1,7 @@
+{
+	"id": "SP-7-8.2",
+	"decision_id": "ADR-7",
+	"scenario_id": "S-8.2",
+	"impact": 1,
+	"reasoning": "The decision to use choreography for the checkout process supports the scalability goal by ensuring that no central coordinator is required, which allows services to be scaled independently. In the context of scaling down (S-8.2), this removes the need to manage the state or availability of a central orchestrator, simplifying the scale-down process compared to the 'orchestration' alternative. However, because the actual scaling mechanism is likely managed by the infrastructure layer, the impact of this architectural decision is relatively small."
+}

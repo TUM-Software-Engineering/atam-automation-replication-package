@@ -1,0 +1,19 @@
+[
+  {
+    "id": "RA-4-5.2",
+    "decision_id": "ADR-4",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-4-5.4",
+      "SP-4-5.5",
+      "SP-4-5.6"
+    ],
+    "risk_level": 1,
+    "description": "Because Order, Payment and Inventory each keep their data in their own service-owned database and exchange only events, none of the outcomes RF-5.2 demands (exactly one valid order per checkout, no duplicate charges, no oversell, 100% of affected transactions fully confirmed or fully rolled back) is enforced by a single transaction; they must instead emerge from per-service deduplication, reservation and compensation logic that the per-service stacks require to be implemented separately in each language stack. Concretely: when a payment fails finally, the failure model documented in architecture/checkout.md has only Inventory release the reserved product items, with no compensation that settles the Order itself, so a partial order state can persist (S-5.6); a customer retrying a submission under high latency can create a duplicate order or charge unless each service's own deduplication is complete and consistent (S-5.4); and previously imported, eventually consistent copies (ADR-4, ADR-6) widen the contention window for last units at peak (S-5.5).",
+    "reasoning": "The refinement's metrics are strict (exactly once, no duplicate charge, 100% fully confirmed or fully rolled back, no oversell) and the three behind them are High importance / Medium-to-High difficulty scenarios, so the loss of cross-context transactions is a real threat, not a trivial one. It is not rated 2 because the documented architecture already contains the machinery to prevent the violation: the choreographed saga with compensation events and indefinite retries for transient errors (ADR-7) settles most failure paths, the checkout.md failure model does include compensations (e.g. Order compensation on shipment creation-failed), the reservation is centralized in the single owning Inventory service where it can be enforced atomically in its own store so excess attempts are rejected with reservation-failed instead of overselling, and idempotency keys or uniqueness constraints inside the service-owned databases are the standard, feasible way to satisfy the exactly-once and no-duplicate-charge measures. It is not rated 0 because nothing in the documentation guarantees those per-stack paths are complete and consistent: the failure model's payment/payment/payment-failed row triggers only the Inventory release and no Order settlement, which as documented would violate NFR-3.3's 100% no-partial-state measure on every final payment failure, and ADR-4 itself notes cross-cutting concerns rely on convention rather than shared code, while ADR-7 notes consumers must tolerate event redelivery. The residual data-integrity outcomes in these scenarios should therefore be closely monitored and the compensation and deduplication paths verified, keeping this at level 1.",
+    "mitigating_decision_ids": [
+      "ADR-7",
+      "ADR-8"
+    ]
+  }
+]

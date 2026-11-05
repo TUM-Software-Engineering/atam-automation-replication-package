@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-5.3",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-5.3",
+  "impact": 0,
+  "reasoning": "Compared with the considered alternative of REST (the option with the most plausible difference in this scenario, since REST routes could in principle be shifted per resource path, whereas a single GraphQL endpoint sends all operations through one path), the chosen GraphQL gateway has no foreseeable impact on detecting a failed deployment within 5 minutes or on completing rollback or traffic shift within 10 minutes. ADR-2 is silent on deployment, rollout, rollback, health checking and traffic-shifting mechanisms, and the gateway documentation (architecture/services/gateway.md) describes only routing via Dapr service invocation and authentication. Its only relevant consequence is that the gateway is a single entry point for all frontend traffic, so a faulty gateway release affects every request; but this holds for a REST gateway too, so the decision does not change the outcome. The per-route traffic-shifting advantage of REST is an inference the corpus does not document, so it is not counted. NFR-6.5 and scenario A3 do not reference the API technology. The corpus does not specify the deployment tooling, so the rating reflects the absence of documented effect rather than a verified one."
+}

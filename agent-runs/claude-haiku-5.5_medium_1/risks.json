@@ -1,0 +1,154 @@
+[
+  {
+    "id": "RA-7-5.2",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-7-5.4",
+      "SP-7-5.5",
+      "SP-7-5.6"
+    ],
+    "risk_level": 2,
+    "description": "Under a partial failure after the order workflow starts, a payment-failed event releases the reserved inventory, but the Order service does not subscribe to payment-failed and the Invoice service has no documented compensation, so the order record and the invoice can remain in a partially completed state. Duplicate submits during a checkout retry can create a second order because no component holds the complete process state and the Order service's local creation is not documented as idempotent. Under high contention, reservation errors that are not clearly transient are retried indefinitely, so stock limits can be enforced late and the reservation does not reach a defined end state.",
+    "reasoning": "The refinement requires exactly one valid order per checkout, no duplicate charges, and 100% of affected transactions ending either fully confirmed or fully rolled back. The corpus documents the payment-failed compensation only for Inventory (architecture/checkout.md; services/inventory.md). The Order service subscribes only to shipment/shipment/creation-failed (services/order.md), and the Invoice service documents no compensation (services/invoice.md). ADR-7 names bounded retries as the alternative that gives every step a defined outcome, and it lists redelivery and indefinite retries as bad consequences, so the requirement is likely to be violated in payment-failure and retry situations unless these gaps are addressed. The risk is not documented as mitigated by any other decision: ADR-6 covers entity consistency and ADR-8 covers Dapr delivery, and neither defines idempotency, de-duplication or compensation for these cases. The corpus is silent on duplicate detection, idempotency of the reservation and order creation, and payment retry handling, so the assessment rests on what is documented.",
+    "mitigating_decision_ids": [],
+    "importance": "High"
+  },
+  {
+    "id": "RA-8-5.2",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-8-5.4",
+      "SP-8-5.6"
+    ],
+    "risk_level": 2,
+    "description": "Orders, payments and inventory updates could be processed more than once, or leave a partial order state, when requests or events are retried or redelivered. Dapr determines retry and redelivery behaviour for synchronous calls and pub/sub events at platform level, so a payment submission or a checkout event may be invoked or delivered again after a timeout, which could create a second order or repeat a charge (S-5.4). If a final-failure event such as payment-failed is not delivered, order and inventory remain partially updated until redelivery succeeds, and a sidecar or event bus outage can extend this window during an incident (S-5.6). These conditions arise under high latency and production incidents, which the scenarios describe.",
+    "reasoning": "The refinement requires exactly-once processing, no duplicate charges and that every affected transaction ends fully confirmed or fully rolled back, all of them high-importance requirements. The sensitivity points rate the impact as -1 because the corpus does not document idempotency keys for order creation or payment submission, how the order, payment or shipment consumers deduplicate events, whether Dapr retries mutating invocations, or the delivery guarantees and retry settings of the Redis-backed event bus. ADR-7 softens the partial-state part: final failures are published as events so that each affected service undoes its local work, and it accepts at-least-once delivery by requiring consumers to tolerate redelivery. However, that is a stated requirement without a documented mechanism, and ADR-7 also retries transient errors indefinitely, which adds redeliveries. The corpus does not say how duplicate customer submits are resolved. Because the exact-once requirement is not shown to be met under redelivery, the requirement is likely to be violated under the stated conditions unless the risk is addressed, so the rating is 2.",
+    "mitigating_decision_ids": [
+      "ADR-7"
+    ],
+    "importance": "High"
+  },
+  {
+    "id": "RA-2-5.1",
+    "decision_id": "ADR-2",
+    "refinement_id": "RF-5.1",
+    "sensitivity_point_ids": [
+      "SP-2-5.1",
+      "SP-2-5.2"
+    ],
+    "risk_level": 1,
+    "description": "When a business-hours service becomes unavailable, the GraphQL gateway may fail requests that the scenarios require to keep working. A single GraphQL operation can fan out to several backend services through dapr service invocation, so an outage in one of them (a failed instance in S-5.1, or the review service in S-5.2) can fail the whole combined response instead of only the affected part. This would give a user-visible error rate above the 1% limit and a complete request failure, which NFR-2.4 excludes for non-critical services such as reviews. The consequence depends on the gateway schema and error handling, which the corpus does not document.",
+    "reasoning": "The requirement (99%+ uptime, error rate below 1% during an instance failure, no complete failure from a non-critical outage) is not clearly violated by ADR-2 alone. The negative impacts are small-to-moderate and the ADR does not determine failover, which is handled by the infrastructure. The risk is therefore not level 2. It is not level 0 either, because the corpus does not document a mechanism that prevents the failure from propagating: it describes no health checks, replica counts, retry policy for synchronous calls, nullable fields, or per-field error handling in the gateway. The one documented mitigation is partial: ADR-8 provides service discovery by application id, so the gateway does not depend on fixed instance addresses, and ADR-4 gives each service its own database and independent deployment, which keeps a review data-store failure from affecting other services' data. Neither documents failover to healthy instances or partial responses, so the requirement should be closely monitored. ADR-7's retries apply to asynchronous checkout steps and do not cover synchronous product-detail or browsing queries.",
+    "mitigating_decision_ids": [
+      "ADR-4",
+      "ADR-8"
+    ],
+    "importance": "High"
+  },
+  {
+    "id": "RA-4-5.2",
+    "decision_id": "ADR-4",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-4-5.4",
+      "SP-4-5.5",
+      "SP-4-5.6"
+    ],
+    "risk_level": 1,
+    "description": "Because each service owns its database and there are no transactions spanning contexts (ADR-4), the order, payment and inventory steps of a checkout can only be made consistent through the event-based saga. In three conditions this could leave the data integrity requirement unmet: (a) a duplicate submit during checkout (S-5.4) could create a second order or a second charge if no duplicate check is applied at the Order or Payment service; (b) several checkout attempts for the last units (S-5.5) could oversell if the stock check and decrement are not atomic within the Inventory service, because the stock check runs asynchronously after the order is recorded as PLACED; (c) a payment failure after the order workflow has started (S-5.6) could leave an order in a partial state, because the documented compensation for payment-failed releases inventory but does not document an order compensation step.",
+    "reasoning": "RF-5.2 requires exactly-once order processing, no duplicate charges, no partial order states and no oversell, and NFR-3.3 calls payment atomicity mandatory. ADR-4 removes the option of one atomic transaction spanning order, payment and inventory, so these properties must be achieved by other means. The sensitivity points rate the effect as mildly negative (-1) each, because the mechanisms that would prevent the problems (a duplicate check and an atomic reservation inside a single service) are not prevented by ADR-4 and can be placed within a single service. The corpus does not document any of these mechanisms: no idempotency or deduplication design, no conditional stock decrement, and no order compensation for payment failure. The documented mitigation is the saga in ADR-7, which compensates final failures through events and retries transient errors until they succeed. ADR-7 covers part of S-5.6, but the checkout documentation (checkout.md, Failure Model) shows a gap for the payment-failed path, and ADR-7 states that consumers receive events more than once and must tolerate redelivery, which the corpus does not describe for these services. The requirement is therefore not clearly violated, but the consistency properties depend on undocumented implementation measures and the impact on them should be closely monitored. The residual risk is rated 1, not 2, because the sensitivity points rate the impact as small and feasible to mitigate within the services, and the corpus does not show that a violation is likely. The gap that lies in the saga design itself is attributed to ADR-7 and is not counted here.",
+    "mitigating_decision_ids": [
+      "ADR-7"
+    ],
+    "importance": "High"
+  },
+  {
+    "id": "RA-7-8.1",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-8.1",
+    "sensitivity_point_ids": [
+      "SP-7-8.1"
+    ],
+    "risk_level": 1,
+    "description": "During a flash-sale surge of 10x concurrent users, indefinite retries of failed saga steps against a saturated service add retry traffic on top of the surge while capacity is scaling up. This can slow the normalization of performance within 2 minutes and keep core journeys degraded for longer than the scalability scenario allows (S-8.1).",
+    "reasoning": "The refinement requires core journeys to remain available at 10x users and performance to normalize within 2 minutes. ADR-7 records that retries against a saturated service add load to it, and the indefinite policy does not cap this amplification. The choreography does have a positive effect for scalability, since no central orchestrator sits on the checkout path that would have to scale with the surge (architecture/checkout.md). The scaling response itself shortens how long retries run, and the corpus does not document retry backoff, limits, rate limiting or the autoscaling mechanism, so the amplification cannot be quantified. The risk is therefore not rated 2, but the QA should be monitored under surge conditions.",
+    "mitigating_decision_ids": [],
+    "importance": "High"
+  },
+  {
+    "id": "RA-8-2.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-8-2.1",
+      "SP-8-2.2",
+      "SP-8-2.3"
+    ],
+    "risk_level": 1,
+    "description": "Customer-facing requests under peak load (S-2.1, 5-10x normal traffic) could exceed the response-time targets of 500-800ms average and p95 at most 2s. Every synchronous call between services passes through a Dapr sidecar, so a search request routed from the gateway to the search service adds a sidecar hop, and each instance carries additional sidecar resource overhead. Cart and checkout calls (S-2.2) cross two sidecars per synchronous call, and checkout is advanced by pub/sub events, so event delivery may add to the 1s average target; the corpus does not show whether the checkout step API waits for these events. Latency regressions after a release (S-2.3) are harder to attribute to one component because the sidecars and the event bus form an additional path in every request.",
+    "reasoning": "The refinement's targets are tight, especially the p95 of 2s under peak load. ADR-8 records the sidecar on the path of every request between services as a negative consequence, but the corpus gives no sidecar latency figures, no sidecar resource budget and no Dapr timeout or retry settings, so the size of the effect cannot be checked. The per-hop cost is a provisioning question, which keeps the impact below level 2. It is still rated 1 because no documented measure bounds the overhead under peak load, and the targets depend on sidecar resources, replica counts and the Redis event bus, none of which the corpus sizes. ADR-4 allows the search service to be scaled independently, which softens the capacity side. ADR-2 documents tracing metadata at the gateway, which may help diagnose regressions (S-2.3), but it does not document a measure for the sidecar hop itself.",
+    "mitigating_decision_ids": [
+      "ADR-2",
+      "ADR-4"
+    ],
+    "importance": "High"
+  },
+  {
+    "id": "RA-8-8.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-8.1",
+    "sensitivity_point_ids": [
+      "SP-8-8.1"
+    ],
+    "risk_level": 1,
+    "description": "During a 10x flash-sale surge (S-8.1), the p95 target of 2-3s and the 2-minute normalization could be missed. Every synchronous request between services passes through an extra sidecar, and each scaled-out instance adds a sidecar container that must be started and resourced, which may slow each scale-up step. The Redis event bus and state store are shared components behind the event-based and state-keeping services, and they may become the bottleneck under 10x load; Dapr does not remove that bottleneck. The corpus does not document Redis sizing, sidecar resource limits or autoscaling rules, so the outcome of scale-out cannot be checked.",
+    "reasoning": "The refinement requires core journeys to remain available at 10x load with normalization within 2 minutes. The sensitivity point rates the impact as -1 and mitigable: Dapr lets new instances be reached by application id without reconfiguring callers, and the broker can be scaled or replaced without changing services, which supports the goal. ADR-4 softens the impact by allowing each service to be scaled and deployed without coordinating with other services, so capacity can be added where needed. Neither decision documents Redis capacity, sidecar resource budgets or autoscaling. A shared broker and per-instance sidecar overhead could slow scaling under a surge, so the requirement needs monitoring, but the documented evidence does not show that it is likely to be violated, so the rating is 1.",
+    "mitigating_decision_ids": [
+      "ADR-4"
+    ],
+    "importance": "High"
+  },
+  {
+    "id": "RA-7-2.1",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-7-2.3"
+    ],
+    "risk_level": 1,
+    "description": "If a checkout latency regression occurs after a release, the choreographed saga with indefinite retries makes it harder to find which saga step is the bottleneck, and retries against a slow dependency can amplify the latency. The regression may therefore be detected but not localized and mitigated within the 15-minute mitigation window of the performance scenario (S-2.3). The effect applies to checkout and cart-to-checkout operations, not to search or browsing.",
+    "reasoning": "The refinement requires checkout operations to stay within 1s average and 2s p95, and the scenario requires mitigation within 15 minutes of a regression. No component holds the whole checkout process state, so localizing the bottleneck requires inspecting all participating services (ADR-7 Consequences; architecture/checkout.md). Indefinite retries of errors that are neither transient nor published as final failures can keep checkout requests pending instead of failing visibly. The risk is not rated 2 because the choice does not prevent detection: NFR-6.2 and NFR-6.3 (metrics and distributed tracing) and the rollback capability (NFR-6.5) are independent of this decision, as the sensitivity point notes. The corpus does not document retry limits, backoff, the monitoring in place for the checkout saga, or the detection time, so the size of the effect cannot be verified and the QA should be monitored.",
+    "mitigating_decision_ids": [],
+    "importance": "Medium"
+  },
+  {
+    "id": "RA-7-5.1",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-5.1",
+    "sensitivity_point_ids": [
+      "SP-7-5.3"
+    ],
+    "risk_level": 1,
+    "description": "During a failed deployment in business hours, a new version with a persistent error rate has its failing saga steps retried indefinitely instead of ending in a bounded failure. This adds load to the faulty version and can keep affected transactions pending while the rollout is halted and traffic is shifted back to the stable version. The prolonged pending state can extend the user-visible impact of the failed deployment beyond the rollback window of the scenario (S-5.3).",
+    "reasoning": "The refinement requires the system to recover from temporary failures without manual intervention and to avoid prolonged outages. The choice of indefinite retries is documented as having bad consequences for errors that are neither transient nor published as final failures (ADR-7 Indefinite Retries). The rollback mechanism itself is not governed by ADR-7 and can in principle be performed without changing the retry policy, so the impact is not rated 2. No other documented decision bounds the retries: ADR-8 states that retry and redelivery behaviour is determined by Dapr and its configured component, and the corpus does not document these settings. The corpus also does not describe a deployment or traffic-shifting mechanism, so the rollback behaviour cannot be verified and the QA should be monitored.",
+    "mitigating_decision_ids": [],
+    "importance": "Medium"
+  },
+  {
+    "id": "RA-8-5.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-5.1",
+    "sensitivity_point_ids": [
+      "SP-8-5.3"
+    ],
+    "risk_level": 1,
+    "description": "A failing new version rolled out during business hours could stay in production longer than the 5-minute detection and 10-minute traffic-shift targets (S-5.3). The sidecar sits on the path of every inter-service request, and the ADR documents no telemetry or observability for the Dapr option, whereas the service mesh alternative would provide telemetry for synchronous traffic. If the elevated error rate is not detected quickly, the prolonged outage works against the 99%+ uptime target between 06:00 and 23:59. Services address each other by application id, which may help with traffic shifting, but the corpus does not document whether Dapr is used for that.",
+    "reasoning": "The sensitivity point rates the impact as -1 and the positive effects on traffic shifting are undocumented, so the decision does not clearly support the detection path. The corpus is silent on the rollout mechanism, health checks, rollback procedure and any Dapr telemetry configuration, so the effect cannot be verified. No documented measure prevents an undetected elevated error rate from lasting, so the risk is not rated 0. It is rated 1 rather than 2 because the impact is limited to detection and traffic shifting, and ADR-4 limits a failing deployment to one independently deployable service, which softens the blast radius though not the detection time.",
+    "mitigating_decision_ids": [
+      "ADR-4"
+    ],
+    "importance": "Medium"
+  }
+]

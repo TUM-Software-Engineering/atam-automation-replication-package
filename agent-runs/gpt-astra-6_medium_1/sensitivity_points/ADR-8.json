@@ -1,0 +1,86 @@
+[
+  {
+    "id": "SP-8-2.1",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-2.1",
+    "impact": -1,
+    "reasoning": "Compared with the considered direct HTTP or gRPC calls plus broker client libraries, Dapr adds sidecar processing to the gateway-to-service search path (architecture/adr/8-use-dapr.md; architecture/services/gateway.md; diagrams/componentInteraction.hyl). This consumes part of the 500-800ms average and 2s p95 latency budgets under peak load. Logical discovery helps operation, but does not remove the extra request-path work. The negative effect is feasibly mitigated through sidecar capacity and configuration; neither measured overhead nor evidence that this alone prevents the target is documented. Catalog query execution remains a separate concern, so the rating is -1 rather than -2."
+  },
+  {
+    "id": "SP-8-2.2",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-2.2",
+    "impact": -1,
+    "reasoning": "Compared with direct HTTP or gRPC plus broker clients, the selected Dapr sidecars add processing to cart and checkout API calls and to the synchronous order dependencies shown in diagrams/component.hyl. ADR-8 explicitly places the sidecar on every inter-service request; architecture/services/gateway.md confirms that gateway forwarding uses it. The extra communication work reduces headroom within the 1s average API target, although local imported entities and the asynchronous checkout design reduce how many synchronous dependencies are needed. Capacity tuning can mitigate the effect. No measured overhead or assumption that the entire saga must finish within one API response is used."
+  },
+  {
+    "id": "SP-8-2.3",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-2.3",
+    "impact": -1,
+    "reasoning": "Compared with direct HTTP or gRPC plus broker clients, Dapr adds a platform layer whose sidecars and configured communication components must be investigated when checkout latency rises. ADR-8 explicitly requires platform-level reasoning about delivery and retries, and diagrams/componentInteraction.hyl places that layer between services. A regression can therefore require distinguishing application latency from sidecar or component behavior, adding modest diagnostic work before the 15-minute mitigation deadline. A common API is helpful across the three stacks, but does not itself document regression alerts or diagnostic coverage. The additional burden is feasibly mitigated with platform metrics and tracing; this rating does not assume Dapr lacks telemetry or claim the 5-minute detection target is necessarily missed."
+  },
+  {
+    "id": "SP-8-5.1",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-5.1",
+    "impact": 1,
+    "reasoning": "Compared with direct HTTP or gRPC plus broker clients, Dapr's documented service discovery and application-id addressing remove service code's dependence on a failed instance's concrete address (architecture/adr/8-use-dapr.md). This supports redirecting communication as instances are replaced. Sidecars also add an operational dependency, so this is only a small benefit for the specified application-instance failure. Healthy-instance routing, replica counts, readiness checks and recovery timing are not documented by this ADR, and discovery alone cannot establish the below-1% error rate or five-minute recovery target. Those deployment concerns dominate the final availability outcome."
+  },
+  {
+    "id": "SP-8-5.2",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-5.2",
+    "impact": 0,
+    "reasoning": "Compared with direct HTTP or gRPC plus broker clients, Dapr changes how requests reach Review but does not decide whether a failed review lookup invalidates a product-page response. The component diagram shows Review separate from the checkout participants; neither architecture/adr/8-use-dapr.md nor architecture/services/gateway.md specifies optional-field handling, fallback responses or review-specific timeout isolation. Both alternatives require those application policies. The general additional sidecar failure surface is not the stimulus here: the scenario specifically makes Review unavailable. No differential effect on graceful review degradation is established by the documented transport choice."
+  },
+  {
+    "id": "SP-8-5.3",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-5.3",
+    "impact": 0,
+    "reasoning": "Compared with the considered service mesh plus broker clients, Dapr does not document a different mechanism for detecting a faulty application rollout, halting it or shifting traffic to a stable version. ADR-8 names retries, timeouts and telemetry as benefits of the mesh alternative, but neither option is specified with version-aware rollout control or rollback criteria. Dapr application-id discovery is useful for addressing, yet cannot be treated as a documented deployment rollback policy. The five-minute detection and ten-minute traffic-shift targets therefore remain governed by unspecified release mechanisms rather than a demonstrated difference caused by ADR-8."
+  },
+  {
+    "id": "SP-8-5.4",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-5.4",
+    "impact": -1,
+    "reasoning": "Compared with direct HTTP or gRPC plus broker clients, where the ADR explicitly gives each service full control over client retries and timeouts, Dapr delegates retry and redelivery behavior to its platform and configured components. During delayed checkout and resubmission this adds a policy boundary that must be reconciled with order and payment deduplication. Architecture/checkout.md and ADR-7 already require consumers to tolerate redelivery; the transport choice does not itself cause the customer's repeated submission or prove duplicate charges. Its incremental negative effect is the additional coordination needed to make delivery semantics agree with exactly-once business processing. Idempotent handlers and consistent platform policies can mitigate it, but are not demonstrated by the service/domain documentation."
+  },
+  {
+    "id": "SP-8-5.5",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-5.5",
+    "impact": 0,
+    "reasoning": "Compared with direct HTTP or gRPC plus broker clients, Dapr transports the same reservation-triggering events; it does not choose the concurrency control that reserves the last ProductItems. Architecture/services/inventory.md and diagrams/services/inventoryDomainModel.hyl place reservation state in Inventory, while architecture/checkout.md makes reservation an event-triggered local step. Neither alternative documents a different atomic reservation rule, event-lag bound or inventory-update guarantee. General sidecar overhead alone is insufficient evidence of a difference against the 30-second consistency target. No transport-specific improvement or deterioration of stock correctness is established for concurrent purchases."
+  },
+  {
+    "id": "SP-8-5.6",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-5.6",
+    "impact": -1,
+    "reasoning": "Compared with direct HTTP or gRPC plus broker clients, Dapr adds a sidecar dependency to delivery of payment outcomes and compensation events and puts delivery/retry behavior under platform-component control (architecture/adr/8-use-dapr.md; diagrams/componentInteraction.hyl). Architecture/checkout.md depends on those events reaching participants after a payment failure. The broker dependency exists in both alternatives, but the extra layer and policy boundary add a recoverable way for compensation to be delayed or retried unexpectedly. The common API helps integration, yet does not establish reliable publication, idempotent compensation or eventual termination. Platform delivery configuration and resilient handlers can mitigate the incremental negative effect; incomplete saga compensation paths and indefinite business retry policy belong to other decisions and are not attributed to ADR-8 here."
+  },
+  {
+    "id": "SP-8-8.1",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-8.1",
+    "impact": -1,
+    "reasoning": "Compared with direct HTTP or gRPC plus broker clients, every additional service instance also requires a Dapr container, and every inter-service request passes through sidecars (architecture/adr/8-use-dapr.md). This adds capacity and startup work when absorbing a sudden 10x surge within two minutes. Logical discovery helps new instances be addressed and offsets part of that burden, but the sidecar resource requirement remains and communication-component capacity must be included in scaling. The net negative effect is feasibly mitigated by provisioning and tuning the platform. No startup measurements, autoscaling settings or broker topology are documented, so this is a modest architectural headroom concern rather than evidence that the target is impossible."
+  },
+  {
+    "id": "SP-8-8.2",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-8.2",
+    "impact": 0,
+    "reasoning": "Compared with direct HTTP or gRPC plus broker clients, Dapr increases resource cost per instance but does not prescribe a minimum application replica count or prevent removal of an instance together with its sidecar. ADR-8 provides discovery but no autoscaler, utilization threshold, draining policy or scale-down delay. Both options require deployment logic to meet the scenario's precise condition that services with more than two instances do not remain below 10% load for over 30 minutes. The documented sidecar cost alone does not establish a difference in that instance-count and utilization response, so no foreseeable impact is assigned to this scenario."
+  },
+  {
+    "id": "SP-8-8.3",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-8.3",
+    "impact": 1,
+    "reasoning": "Compared with direct HTTP or gRPC plus broker clients, Dapr's logical application-id addressing and built-in service discovery reduce the need to change callers when search-serving instances are added (architecture/adr/8-use-dapr.md; architecture/services/gateway.md). This modestly supports scaling the Catalog hotspot while checkout instances stay unchanged. Service and database boundaries, rather than Dapr, provide the principal independent scaling capability. Sidecars add per-instance resource demand, and no routing-capacity or autoscaling measurements establish the two-minute target, so the benefit is rated 1 rather than 2."
+  }
+]

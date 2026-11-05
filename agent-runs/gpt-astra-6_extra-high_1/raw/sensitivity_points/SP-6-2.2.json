@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-2.2",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-2.2",
+  "impact": 2,
+  "reasoning": "Compared with the considered alternative of synchronously asking each owning service to validate a referenced entity, ADR-6 removes remote validation round trips from cart and checkout relation creation. ShoppingCart imports User and ProductVariant specifically for existence validation (architecture/services/shoppingcart.md; diagrams/services/shoppingcartDomainModel.hyl). Order likewise imports users, addresses, coupons, product versions and shipment methods (architecture/services/order.md; diagrams/services/orderDomainModel.hyl). For already imported entities, local checks avoid the cumulative network latency and remote-service waiting of the alternative, directly supporting the 1s average and 2s p95 interaction targets in requirements/atam-scenarios.md P2 and NFR-1.2. The benefit does not remove all checkout dependencies: diagrams/component.hyl still shows synchronous Order interactions, and architecture/checkout.md describes asynchronous reservation, discount and payment work. Newly created entities can also be temporarily unavailable in local copies while events propagate. These limitations prevent a claim that the numerical target is guaranteed, but the removal of repeated foreign-entity validation from the normal request path is a substantial positive contribution."
+}

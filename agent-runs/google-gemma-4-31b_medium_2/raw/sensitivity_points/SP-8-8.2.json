@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-8.2",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-8.2",
+  "impact": 0,
+  "reasoning": "Since Dapr sidecars are deployed as part of the service instance (one sidecar per pod in K8s), they scale linearly with the service. While they add to the total resource footprint, they do not hinder the ability to scale down services during off-peak hours."
+}

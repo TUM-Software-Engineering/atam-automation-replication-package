@@ -1,0 +1,7 @@
+{
+	"id": "SP-2-5.2",
+	"decision_id": "ADR-2",
+	"scenario_id": "S-5.2",
+	"impact": 0,
+	"reasoning": "Compared with the alternative of using a REST API, the use of a GraphQL API Gateway does not significantly change the ability to achieve graceful degradation when a non-critical service fails. While REST naturally isolates failures to separate HTTP requests, GraphQL supports partial results, allowing the gateway to return data for healthy services (like product and cart) while returning an error for the failing Review service. Although GraphQL requires careful implementation of resolvers to prevent a single failure from crashing the entire request, this is a standard practice and does not fundamentally hinder the goal of ensuring that browsing and checkout remain operational during a review service outage."
+}

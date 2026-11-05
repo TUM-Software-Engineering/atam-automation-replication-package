@@ -1,0 +1,7 @@
+{
+	"id": "SP-8-2.3",
+	"decision_id": "ADR-8",
+	"scenario_id": "S-2.3",
+	"impact": 0,
+	"reasoning": "While the dapr sidecar adds a layer of complexity and overhead that could contribute to latency regressions, it also provides built-in telemetry and observability features that help the team identify bottlenecks more quickly. These effects largely cancel each other out, resulting in no foreseeable net impact on the ability to detect and mitigate performance regressions."
+}

@@ -1,0 +1,7 @@
+{
+ "id": "SP-2-8.2",
+ "decision_id": "ADR-2",
+ "scenario_id": "S-8.2",
+ "impact": 0,
+ "reasoning": "Compared with the considered alternatives REST and gRPC Web (the largest difference in this scenario is REST, which would place a routing layer at the same entry point): the scenario is about scaling resources down overnight when load drops to 10%, measured by whether any service with more than 2 instances stays below 10% load for more than 30 minutes. That outcome is determined by the autoscaling policy and the deployment (per-service scaling per ADR-4, one dapr sidecar per instance per ADR-8), neither of which the choice of the gateway's API technology influences. The gateway (TypeScript, GraphQL Mesh) is a single entry point that forwards requests to the services via dapr service invocation, and the documentation describes no gateway state or session affinity that would prevent it from being scaled down like any other service. The load on the gateway shrinks with the overall traffic regardless of whether the API is GraphQL, REST or gRPC Web. GraphQL may shift some cost between gateway and services (query composition happens in the gateway, and clients fetch fewer round trips), but the documentation does not quantify this and it does not change whether the instance counts can be reduced. The architecture documentation is silent on how the gateway is deployed and scaled, so no foreseeable positive or negative impact on this scenario can be derived from ADR-2."
+}

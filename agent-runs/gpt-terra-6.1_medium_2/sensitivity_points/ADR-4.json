@@ -1,0 +1,86 @@
+[
+  {
+    "id": "SP-4-2.1",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-2.1",
+    "impact": 1,
+    "reasoning": "Compared with the considered shared database, separate service-owned databases let the Catalog persistence workload be provisioned independently and let the team choose a suitable data store for search. This can help isolate the search workload during the 5\u201310x traffic spike. Cross-context data must be imported or combined rather than queried in one database, which can add work, and the documentation does not establish search indexes, scaling behavior, or latency. The net effect on the stated response target is therefore modest. Sources: architecture/adr/4-service-autonomy.md; architecture/services/catalog.md; requirements/atam-scenarios.md (P1)."
+  },
+  {
+    "id": "SP-4-2.2",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-2.2",
+    "impact": 1,
+    "reasoning": "Compared with the considered shared database, service-owned databases and locally imported data allow cart and order services to choose suitable persistence and avoid a shared cross-context database workload, potentially supporting the response time of the cart and checkout interactions. Separate contexts also prevent a single cross-context query or transaction, and the actual call and query costs are undocumented. These effects do not establish the one-second target, so the expected net benefit is modest. Sources: architecture/adr/4-service-autonomy.md; architecture/services/shoppingcart.md; architecture/services/order.md; requirements/atam-scenarios.md (P2)."
+  },
+  {
+    "id": "SP-4-2.3",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-2.3",
+    "impact": -1,
+    "reasoning": "Compared with the considered database-per-service option using one prescribed stack, allowing different stacks requires cross-cutting monitoring and tracing capabilities to be implemented and maintained separately per stack. A team investigating a checkout regression may therefore need to understand multiple instrumentation and operational environments, making the five-minute detection and fifteen-minute mitigation targets harder. Independent service deployment can limit the scope of a rollback, but that benefit also exists with the one-stack alternative; consistent instrumentation and operational practices can feasibly mitigate the added burden. Sources: architecture/adr/4-service-autonomy.md; architecture/checkout.md; requirements/atam-scenarios.md (P3)."
+  },
+  {
+    "id": "SP-4-5.1",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-5.1",
+    "impact": 1,
+    "reasoning": "Compared with the considered shared database, service-owned persistence separates service data and operations, which can reduce the blast radius of a service-specific persistence issue and allow affected services to be operated independently. However, the stimulus is failure of an application instance, and neither database ownership nor stack choice provides traffic routing, healthy replicas, or five-minute recovery by itself. The foreseeable contribution to this scenario is limited. Sources: architecture/adr/4-service-autonomy.md; requirements/atam-scenarios.md (A1)."
+  },
+  {
+    "id": "SP-4-5.2",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-5.2",
+    "impact": 1,
+    "reasoning": "Compared with the considered shared database, Review owns its persistence separately from Catalog, ShoppingCart, and Order, limiting direct database and schema coupling when Review is unavailable. This supports continued operation of unrelated services, but it does not itself ensure that gateway page composition handles a failed review request or degrades gracefully. The effect is modest and depends on failure handling outside this decision. Sources: architecture/adr/4-service-autonomy.md; architecture/services/review.md; architecture/services/gateway.md; requirements/atam-scenarios.md (A2)."
+  },
+  {
+    "id": "SP-4-5.3",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-5.3",
+    "impact": 1,
+    "reasoning": "Compared with the considered shared database, owned databases reduce cross-service schema migration coupling and allow an affected service to be deployed or rolled back independently. This can limit the scope of a failed release. Multiple stacks increase operational complexity, and the decision does not define detection, rollout halting, traffic shifting, or backward-compatible migrations; those remain necessary to meet the time limits. Sources: architecture/adr/4-service-autonomy.md; requirements/atam-scenarios.md (A3)."
+  },
+  {
+    "id": "SP-4-5.4",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-5.4",
+    "impact": -1,
+    "reasoning": "Compared with the considered shared database, separate service databases prevent a single transaction spanning order and payment state, so repeated submissions need coordinated deduplication and safe handling across independently committed steps. A shared database would permit cross-context transactions, although it would not by itself prevent duplicate external payment charges. Local idempotency and coordination can mitigate the added difficulty, but the corpus does not establish that they are implemented. Sources: architecture/adr/4-service-autonomy.md; architecture/checkout.md; requirements/atam-scenarios.md (D1)."
+  },
+  {
+    "id": "SP-4-5.5",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-5.5",
+    "impact": -2,
+    "reasoning": "Compared with the considered shared database, separate order and inventory databases cannot use one cross-context transaction to commit an order and reserve stock. Inventory reserves items after an order-created event, so stale cross-context state and concurrent requests require careful coordination and atomic reservation within Inventory. This makes the no-oversell and 30-second consistency goals harder; the documentation describes reservation success and failure but does not establish its concurrency guarantees or timing. Sources: architecture/adr/4-service-autonomy.md; architecture/checkout.md; architecture/services/inventory.md; requirements/atam-scenarios.md (D2)."
+  },
+  {
+    "id": "SP-4-5.6",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-5.6",
+    "impact": -2,
+    "reasoning": "Compared with the considered shared database, independent order and payment databases have no transaction spanning their state. When payment fails after order placement, independently committed work must be coordinated and compensated, and the services remain temporarily inconsistent while events and compensation propagate. This makes the required fully confirmed or rolled-back outcome harder to ensure. Even a shared database cannot atomically roll back an external payment provider by itself. The documented failure model does not establish the complete resolution of every payment failure. Sources: architecture/adr/4-service-autonomy.md; architecture/checkout.md; requirements/atam-scenarios.md (D3)."
+  },
+  {
+    "id": "SP-4-8.1",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-8.1",
+    "impact": 2,
+    "reasoning": "Compared with the considered shared database, service-owned databases remove a common persistence scaling boundary and allow individual services and their stores to be provisioned independently for a flash sale. Per-service technology choice also permits a persistence model suited to each workload. This supports capacity adaptation, although multiple stores increase operational effort and the decision does not guarantee automatic scaling, the two-minute recovery, or the latency target. Sources: architecture/adr/4-service-autonomy.md; requirements/atam-scenarios.md (SC1)."
+  },
+  {
+    "id": "SP-4-8.2",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-8.2",
+    "impact": 1,
+    "reasoning": "Compared with the considered shared database, independent service-owned stores and service deployments allow capacity choices to follow individual service demand rather than requiring a shared persistence tier to accommodate all services as one. This can modestly support efficient scale-down, but multiple technology stacks add operational overhead and the decision does not specify automatic scale-down or instance utilization thresholds. Sources: architecture/adr/4-service-autonomy.md; requirements/atam-scenarios.md (SC2)."
+  },
+  {
+    "id": "SP-4-8.3",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-8.3",
+    "impact": 2,
+    "reasoning": "Compared with the considered shared database, separate service-owned databases allow the catalog/search service and its persistence capacity to be scaled without necessarily scaling checkout persistence or coordinating a shared schema. This directly supports the requested independent hotspot scaling. Actual bottleneck location, scaling automation, and resolution within two minutes are not established by the decision. Sources: architecture/adr/4-service-autonomy.md; architecture/services/catalog.md; requirements/atam-scenarios.md (SC3)."
+  }
+]

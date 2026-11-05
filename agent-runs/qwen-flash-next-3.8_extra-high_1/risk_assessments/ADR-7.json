@@ -1,0 +1,47 @@
+[
+  {
+    "id": "RA-7-2.1",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-7-2.3"
+    ],
+    "risk_level": 1,
+    "description": "A checkout-latency regression introduced by a release may not be localised within the scenario's 5-minute detection and 15-minute mitigation window, so the degraded checkout step keeps running against the 1s average / 2s p95 target for longer than allowed. This happens at steady production traffic after a deployment: the buy saga is carried only by events published and consumed across Order, Inventory, Discount, Payment, Shipment and Invoice plus the event bus, and no component holds the state of the process as a whole (architecture/checkout.md, architecture/adr/7-saga-and-retry-policy.md), so the bottleneck has to be reconstructed from six services. The retry half of the decision makes the regression slightly self-amplifying and harder to see: an error that is neither transient nor published as a final failure is retried for as long as it persists, transient errors are not represented as events, and the ADR records that retries against an unavailable or saturated service add load to it, so the first visible signal is a growing consumer backlog and extra load on the very service that regressed rather than an error signal.",
+    "reasoning": "The latency targets themselves hold in normal operation, because placing an order is one local transaction plus a published event and the remaining saga steps run off the request path. The residual risk is to the response measures of S-2.3 (detection within 5 minutes, mitigation started within 15 minutes), and it is not prevented by the documented architecture: ADR-8 puts delivery, retry and redelivery behaviour in the dapr component rather than in the services, which is where the retry amplification can be bounded at platform level, and ADR-4 keeps the regression inside the regressed service and allows its rollback without coordinating with other services, which supports the mitigation half of the scenario. ADR-2 instruments front-end requests with tracing metadata at the gateway, which helps only on the synchronous entry path. None of these supplies the process-level view or terminal failure signal that attribution across the saga would need; the corpus requires metrics, distributed tracing and automatic detection of slow responses as requirements (NFR-6.1, NFR-6.2, NFR-6.3, NFR-6.6) but no decision provides them. Per-service latency and consumer-lag behaviour of the checkout chain should therefore be closely monitored so the detection and mitigation windows are not violated.",
+    "mitigating_decision_ids": [
+      "ADR-2",
+      "ADR-4",
+      "ADR-8"
+    ]
+  },
+  {
+    "id": "RA-7-5.2",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-7-5.4",
+      "SP-7-5.5",
+      "SP-7-5.6"
+    ],
+    "risk_level": 2,
+    "description": "Checkouts can end in a state that the refinement forbids - an order that is neither fully confirmed nor fully rolled back, or a second order and charge for one checkout intent. Three documented paths lead there. (1) A customer resubmits a checkout during a UI delay while transient errors are retried indefinitely and consumers may receive an event more than once: nothing in the saga holds the state of the process as a whole, so a second submission arriving while the first is still in flight cannot be recognised as an already running process, and the corpus documents no deduplication or idempotency key for order creation or for capturing payment (architecture/services/payment.md lists only payment-enabled, payment-processed and payment-failed). (2) Excess checkout attempts for the last units fail their reservation: inventory/product-item/reservation-failed is published by the Inventory service, but no service is documented as subscribing to it, while the Order service has already recorded the order as PLACED in step 1 of the saga, leaving an order without reserved items. (3) Payment fails finally after its retries: the only documented reaction is Inventory releasing the reserved ProductItems, the Order service subscribes solely to shipment/shipment/creation-failed and the Invoice service to no failure event at all, so the order stays PLACED and the already created invoice stays in place. In addition, an error that is neither transient nor published as a final failure is retried for as long as it persists, so a saga can remain in an intermediate state with no defined outcome.",
+    "reasoning": "The refinement's measures - exactly one valid order per checkout, no duplicate charges, 100% of affected transactions ending fully confirmed or fully rolled back (NFR-3.1, NFR-3.3, scenarios S-5.4, S-5.5, S-5.6, all High importance) - are contradicted by the failure model as documented on precisely these paths, and the ADR itself records that verifying that every failure path is handled requires inspecting all participating services, which is how the gaps above become visible. No other decision mitigates them: ADR-4 rules out transactions spanning contexts, ADR-6 accepts temporary inconsistencies from delayed events, and ADR-8 makes delivery, retry and redelivery a platform-level concern the services must tolerate, so all three push in the same direction as the negative impact rather than against it. The requirement model does not cover the gap either - its buy process assumes compensation handled centrally (requirements/business-processes.md), while the implementation triggers it in the detecting service. Only the oversell half of the measure is unaffected, because stock enforcement is a local transaction inside the Inventory service's own database, and the retry-until-success semantics do prevent lost orders. Because the partial-state and duplicate outcomes are likely to occur under the conditions these scenarios describe unless the failure model is completed, the residual risk is high.",
+    "mitigating_decision_ids": []
+  },
+  {
+    "id": "RA-7-8.1",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-8.1",
+    "sensitivity_point_ids": [
+      "SP-7-8.1"
+    ],
+    "risk_level": 1,
+    "description": "During the 10x flash-sale surge, checkout capacity can stay degraded longer than the scenario's 2-minute normalization measure and p95 can be pushed past the 2-3s limit. Saturation, not crashes, is the expected failure mode in this scenario, so timeouts and exhausted connection pools at Order, Inventory, Discount, Payment or Shipment are classified as transient and retried: neither the ADR nor architecture/checkout.md specifies a bound, timeout, backoff, deadline or load-shedding rule for the saga, and the ADR records as a bad consequence that retries against an unavailable or saturated service add load to it. Retry traffic therefore piles on top of the 10x real traffic and hits exactly the service that is the bottleneck, and because the steps of the essentially linear saga keep waiting in the event flow until they succeed, the resulting backlog keeps the checkout chain loaded after the spike subsides.",
+    "reasoning": "The impact does not remove capacity, so the risk is not high: choreography keeps each step on the service that owns it, ADR-4 lets every checkout participant be deployed and scaled independently with its own database, and ADR-8 places delivery behaviour, including retry and redelivery, in the dapr pub/sub component, which is the documented place where intervals and delivery attempts are reasoned about at platform level rather than per service, while the autoscaler adds consumer instances to absorb load. Those mitigations do not remove the amplification, however: the corpus documents no configured bound, backoff, timeout or dead-letter destination for the saga, and the amplification lands on the bottleneck service exactly during the window the measure uses to judge normalization. The checkout chain's behaviour under saturation and the load added by redelivery should therefore be closely monitored during promotional events to avoid violating NFR-5.1 and the S-8.1 measures.",
+    "mitigating_decision_ids": [
+      "ADR-4",
+      "ADR-8"
+    ]
+  }
+]

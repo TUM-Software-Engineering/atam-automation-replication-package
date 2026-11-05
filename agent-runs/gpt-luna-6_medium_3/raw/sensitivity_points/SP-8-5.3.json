@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.3",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.3",
+  "impact": -1,
+  "reasoning": "Compared with direct HTTP/gRPC plus broker libraries, Dapr adds a platform component that must be included in rollout and health monitoring; sidecar or component failures can compound a bad deployment. Monitoring and rollback can mitigate this."
+}

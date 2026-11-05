@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-2.2",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-2.2",
+  "impact": 2,
+  "reasoning": "Compared with synchronous requests to owning services for entity validation, local imports remove remote validation round trips from cart and order relation creation. ShoppingCart imports users and product variants; Order imports users, addresses, shipment methods and product/tax versions (architecture/services/shoppingcart.md; architecture/services/order.md; their linked domain diagrams). This directly supports the one-second cart/checkout-step target in requirements/atam-scenarios.md P2. Event import work and temporarily missing new entities remain costs, but under normal load the chosen approach avoids a chain of live validation dependencies. No measured latency or guarantee for all checkout work is documented."
+}

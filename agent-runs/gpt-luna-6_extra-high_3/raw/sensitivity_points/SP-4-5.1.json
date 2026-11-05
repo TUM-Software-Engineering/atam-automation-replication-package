@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.1",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.1",
+  "impact": 0,
+  "reasoning": "Compared with a shared database or prescribed stack, service ownership and technology choice do not provide instance redundancy, health-based routing, or automatic recovery. The ADR does not establish a different outcome when one application instance fails."
+}

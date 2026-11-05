@@ -1,0 +1,40 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$id": "http://anonymous.example/schemas/decisions.json",
+	"type": "array",
+	"items": {
+		"type": "object",
+		"title": "Decision",
+		"description": "An architectural decision to evaluate, as documented in an ADR",
+		"properties": {
+			"id": {
+				"type": "string",
+				"pattern": "^ADR-[0-9]+$",
+				"description": "A unique ID to reference the decision. Uses the ADR's own number if it has one, otherwise the position of the ADR in its source.",
+				"examples": [
+					"ADR-4"
+				]
+			},
+			"title": {
+				"type": "string",
+				"description": "The title of the ADR, copied as given",
+				"examples": [
+					"Evaluate alarm thresholds on the bedside monitors"
+				]
+			},
+			"source": {
+				"type": "string",
+				"description": "Path to the ADR, relative to the project root. If one file contains several ADRs, append the ADR's heading as an anchor.",
+				"examples": [
+					"docs/adr/0004-evaluate-alarms-on-monitors.md",
+					"docs/decisions.md#evaluate-alarm-thresholds-on-the-bedside-monitors"
+				]
+			}
+		},
+		"required": [
+			"id",
+			"title",
+			"source"
+		]
+	}
+}

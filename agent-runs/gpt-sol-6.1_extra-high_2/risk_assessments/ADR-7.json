@@ -1,0 +1,43 @@
+[
+  {
+    "id": "RA-7-2.1",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-7-2.3"
+    ],
+    "risk_level": 0,
+    "description": "After a release slows checkout, operators may need to inspect several participants to distinguish a slow step from a retrying step, potentially delaying the start of mitigation beyond the scenario's 15-minute target because no central component stores the whole checkout process state.",
+    "reasoning": "The negative point identifies additional diagnostic effort relative to orchestration, not an inherent failure of performance monitoring. architecture/checkout.md explicitly documents an essentially linear chain, no participant waiting for multiple predecessors, and only independent secondary subscribers. ADR-7 states that the current position follows from the last published event. Consequently, identifying the relevant participant does not require reconstructing a branching process or resolving joins, and the additional correlation effort is small enough to handle as ordinary logging/tracing implementation under NFR-6.1 to NFR-6.3. Those NFRs are requirements rather than evidence that instrumentation already exists. The documented process simplicity nevertheless makes the incremental burden from ADR-7 easy to accommodate; this point alone does not establish a material threat to the 5-minute detection or 15-minute mitigation-start targets. No other evaluated decision is needed to explain this non-risk.",
+    "mitigating_decision_ids": []
+  },
+  {
+    "id": "RA-7-5.2",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-7-5.4",
+      "SP-7-5.5",
+      "SP-7-5.6"
+    ],
+    "risk_level": 2,
+    "description": "A checkout that has already created a PLACED order and reserved inventory can remain neither fully confirmed nor fully rolled back when payment processing encounters a persistent error that is never published as final. Indefinite retry then preserves the partial state instead of causing a terminal failure. Redelivered steps also expose order/payment processing to repeated effects, while retry work at a saturated Inventory participant can delay the required 30-second stock convergence.",
+    "reasoning": "NFR-3.1 and scenario S-5.4 require exactly one order with no duplicate charge, NFR-3.2/S-5.5 require timely stock updates, and NFR-3.3/S-5.6 require every affected transaction to finish confirmed or completely rolled back. The strongest residual threat is explicit in ADR-7: an error that is neither transient nor communicated as final is retried for as long as it persists. architecture/checkout.md records Order before inventory reservation and payment, so in that documented error class the prior local work can remain partial indefinitely. Its final-payment-failure event releases Inventory, and other documented failure events initiate compensation; these paths soften recognized failures but do not cover the persistent unclassified error. Consumer tolerance of redelivery is required by ADR-7 and can address duplicate processing as an implementation concern, but no request-level or payment exactly-once contract is specified, and it does not resolve the nonterminal-state problem. Inventory owns and reserves authoritative ProductItems (architecture/services/inventory.md; diagrams/services/inventoryDomainModel.hyl), so this assessment does not infer overselling from stale imported stock. ADR-4 supplies local transactions without a transaction spanning contexts; ADR-6 validates foreign entity references rather than deduplicating checkout or enforcing terminal outcomes; ADR-8 leaves retry/redelivery behavior to Dapr and its configured component without a documented terminal-outcome guarantee. None prevents the identified persistent-error case, which is likely to violate the full-confirmation/full-rollback requirement whenever it occurs. The central compensation in diagrams/bpmn/buyBPMN.bpmn is an intended business model, explicitly distinguished from runtime coordination by requirements/business-processes.md.",
+    "mitigating_decision_ids": []
+  },
+  {
+    "id": "RA-7-8.1",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-8.1",
+    "sensitivity_point_ids": [
+      "SP-7-8.1"
+    ],
+    "risk_level": 1,
+    "description": "During a sudden 10x traffic surge, failed checkout steps can continue retrying against a saturated participant while new orders arrive. The extra work can prolong the backlog and keep core journeys above the allowed latency for more than two minutes despite adding service capacity.",
+    "reasoning": "RF-8.1 and scenario S-8.1 require availability at 10x concurrency with performance normalizing within two minutes. ADR-7 explicitly recognizes that retries add load to unavailable or saturated services and does not bound attempts. ADR-4 softens the problem by allowing the overloaded participant to scale independently, and ADR-6 avoids repeated synchronous reference-validation calls to other owners for already imported entities. Choreography also avoids a coordinator that every participant must scale through. These features reduce coupling and increase available capacity, but none bounds retry-generated work or documents how quickly that work subsides. ADR-8 makes retry behavior component/configuration dependent without recording a cadence or overload response, so such controls cannot be assumed. The documentation contains no offered-load, capacity or retry-timing measurements that make missing the two-minute target inevitable or establish its likelihood for every surge; the residual is therefore a level-1 load-dependent risk that requires close observation of recovery during these events, rather than an asserted universal overload failure.",
+    "mitigating_decision_ids": [
+      "ADR-4",
+      "ADR-6"
+    ]
+  }
+]

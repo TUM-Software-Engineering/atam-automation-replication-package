@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.6",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.6",
+  "impact": -2,
+  "reasoning": "Compared with the considered alternative of bounded retries followed by an unrecoverable-failure outcome, indefinite retries leave an error that neither clears nor is classified/published as final in a nonterminal state for as long as it persists (ADR-7; architecture/checkout.md). Inventory may already be reserved and Order already PLACED when payment confirmation fails, so those orders need not reach either full confirmation or complete rollback. Published final payment failures do trigger Inventory release, and a genuinely transient failure can eventually recover, which are positive effects. They do not cover the documented unclassified persistent-error case; the net effect makes the 100%-terminal-outcome requirement harder to achieve. The business BPMN's central compensation is not assumed at runtime because requirements/business-processes.md explicitly distinguishes it from the implemented event-based saga."
+}

@@ -1,0 +1,7 @@
+{
+	"id": "SP-7-5.4",
+	"decision_id": "ADR-7",
+	"scenario_id": "S-5.4",
+	"impact": -1,
+	"reasoning": "Compared with the considered alternative of orchestration: choreography lacks a central component to track the overall process state and centrally detect duplicate process starts. This makes the system more reliant on distributed idempotency across all participating services to prevent duplicate orders and charges in S-5.4. This hurts the data integrity and consistency QA, but the effect is feasible to mitigate: the ADR explicitly notes that consumers must tolerate redelivery, which mandates the implementation of idempotency."
+}

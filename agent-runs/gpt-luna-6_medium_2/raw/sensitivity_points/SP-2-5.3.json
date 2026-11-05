@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-5.3",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-5.3",
+  "impact": 0,
+  "reasoning": "Compared with REST, the alternative that makes the largest difference here because it is easiest to implement, the choice of GraphQL has no foreseeable impact on halting a faulty rollout, detecting elevated errors, or shifting traffic to a stable version. The ADR notes that GraphQL is more difficult to implement, particularly for authorization, but the architecture does not connect that complexity to deployment or rollback behavior in this scenario."
+}

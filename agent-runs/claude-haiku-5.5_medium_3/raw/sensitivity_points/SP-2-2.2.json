@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-2.2",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-2.2",
+  "impact": 1,
+  "reasoning": "Compared with the considered alternative of REST, which is the option with the largest difference in this scenario. The scenario measures single add-to-cart and checkout-step API calls (average at most 1s, p95 at most 2s) under normal business-hours load. Supporting effect: GraphQL lets the frontend request exactly the fields it needs in one round trip, so an add-to-cart or checkout-step mutation can return the updated cart together with the product variant data the cart view shows, without a follow-up call. With REST this would typically take a second request or a purpose-built endpoint, which adds latency to the 'cart updates shown' part of the response. Hurting effect: the GraphQL gateway (GraphQL Mesh, TypeScript) adds query parsing, validation and resolver overhead on every request, and nested fields that must be resolved across services add dapr service invocations, so a poorly shaped query can add latency. Both effects are small for a single mutation with a bounded response. The dominant latency contributors in this scenario are the dapr sidecar and the gateway hop that every option shares (ADR-8, ADR-9), and the service-side work of the cart and checkout services, so the net effect is a small positive, rated 1. The corpus does not document measured latencies or the concrete GraphQL schema for cart and checkout, so this rating rests on the architecture's stated trade-offs rather than on measurements."
+}

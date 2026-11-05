@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-8.3",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-8.3",
+  "impact": 0,
+  "reasoning": "Compared with REST, GraphQL provides a unified API but does not change the service-level scaling boundaries or require unrelated services to scale. The architecture documents independent service boundaries separately; this API choice has no foreseeable effect on scaling only search."
+}

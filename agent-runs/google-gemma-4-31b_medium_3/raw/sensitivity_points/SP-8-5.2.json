@@ -1,0 +1,7 @@
+{
+	"id": "SP-8-5.2",
+	"decision_id": "ADR-8",
+	"scenario_id": "S-5.2",
+	"impact": 1,
+	"reasoning": "ADR-8 introduces Dapr sidecars, which provide consistent, platform-level resilience patterns like timeouts and circuit breakers across the polyglot architecture. In scenario S-5.2, where the Review service is unavailable, these mechanisms prevent the failure from causing cascading outages or resource exhaustion in calling services. Compared with the alternative of direct HTTP or gRPC calls—which would require separate, potentially inconsistent implementations of resilience logic in Kotlin, Rust, and TypeScript—Dapr provides a reliable technical foundation for graceful degradation. The impact is rated as 1 because while Dapr provides the necessary technical safeguards, the functional requirement to hide reviews must still be implemented in the application logic."
+}

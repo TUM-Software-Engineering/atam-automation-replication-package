@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-2.3",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-2.3",
+  "impact": -1,
+  "reasoning": "Compared with direct HTTP or gRPC plus broker clients, Dapr adds a platform layer whose sidecars and configured communication components must be investigated when checkout latency rises. ADR-8 explicitly requires platform-level reasoning about delivery and retries, and diagrams/componentInteraction.hyl places that layer between services. A regression can therefore require distinguishing application latency from sidecar or component behavior, adding modest diagnostic work before the 15-minute mitigation deadline. A common API is helpful across the three stacks, but does not itself document regression alerts or diagnostic coverage. The additional burden is feasibly mitigated with platform metrics and tracing; this rating does not assume Dapr lacks telemetry or claim the 5-minute detection target is necessarily missed."
+}

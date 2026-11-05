@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.1",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.1",
+  "impact": 1,
+  "reasoning": "Compared with orchestration, choreography avoids losing a central coordinator on an instance failure; compared with bounded retries, indefinite retries preserve in-flight steps through temporary unavailability rather than aborting after exhaustion (architecture/adr/7-saga-and-retry-policy.md; architecture/checkout.md). This modestly aids eventual recovery but does not provide customer-facing traffic rerouting, healthy replicas or a five-minute recovery bound. Retrying a failed instance is not proof of uninterrupted service."
+}

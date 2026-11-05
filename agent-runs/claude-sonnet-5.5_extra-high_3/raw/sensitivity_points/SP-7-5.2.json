@@ -1,0 +1,7 @@
+{
+	"id": "SP-7-5.2",
+	"decision_id": "ADR-7",
+	"scenario_id": "S-5.2",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternative of orchestration (the alternative that differs most for the checkout path): the Review service is not a participant of the buy saga. architecture/checkout.md lists Order, Inventory, Discount, Payment, Shipment, Invoice, ShoppingCart and Return as the services involved, and architecture/services/review.md shows that Review only subscribes to user/user/created and catalog/product-variant/created to import entities (ADR-6) and publishes nothing the checkout waits for. A Review outage therefore neither blocks a saga step, nor triggers a failure event or compensation, nor causes retries. Whether graceful degradation of the product detail page is achieved (reviews hidden while browse, cart and checkout continue) is determined by how the gateway and frontend handle a failing review query (ADR-2, ADR-1) and by the absence of synchronous review calls in checkout, not by how the checkout steps are coordinated or retried. Choreography with indefinite retries and an orchestrator or bounded retries would behave identically in this scenario, and the documentation shows no foreseeable indirect effect of ADR-7 on it. The only remote link is that indefinite retries add load to saturated services during the high-load promotion, but these retries target the checkout services and not Review, so this is a concern for the checkout-related scenarios rather than for this one."
+}

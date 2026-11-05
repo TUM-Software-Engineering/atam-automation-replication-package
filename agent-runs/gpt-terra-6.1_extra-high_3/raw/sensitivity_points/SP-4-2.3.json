@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-2.3",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-2.3",
+  "impact": -1,
+  "reasoning": "Compared with the single prescribed stack and per-service databases, different stacks multiply the tooling and knowledge needed to diagnose a checkout regression across services. Independent deployment can narrow a change, but the diversity can slow identification and mitigation; common observability and operational practices could mitigate the cost."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.6",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.6",
+  "impact": -2,
+  "reasoning": "Compared with bounded retries followed by a final failure, indefinite retries leave errors that neither resolve nor become a recognized final failure pending indefinitely; ADR-7 explicitly acknowledges this case. Architecture/checkout.md documents compensation for known failures, including releasing inventory on payment-failed, but does not document an exhaustive restoration of order, invoice and shipment state for every payment-confirmation failure. Continuing retries preserves orders during genuine transient outages, yet supplies no terminal outcome for persistent unclassified errors. That directly makes the 100% fully-confirmed-or-fully-rolled-back requirement in requirements/atam-scenarios.md D3 harder to achieve. Bounded exhaustion provides a defined failure trigger, though its compensation would also need to be complete."
+}

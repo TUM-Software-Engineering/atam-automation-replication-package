@@ -1,0 +1,7 @@
+{
+	"id": "SP-2-8.2",
+	"decision_id": "ADR-2",
+	"scenario_id": "S-8.2",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternative of REST, which makes the largest difference in this scenario (browser/HTTP caching could slightly lower effective overnight load, whereas GraphQL sends all requests as POSTs through the gateway): the ADR decides only the API technology of the gateway, which the context establishes as needed in any case, not whether the system can scale down. Scaling down during off-peak hours (NFR-5.2, NFR-5.3) is realized through horizontal autoscaling of the independently deployed services (ADR-4), a mechanism that works identically for GraphQL, REST or gRPC Web. The metric of S-8.2 - no service with more than 2 active instances staying below 10% load for more than 30 minutes - depends on the autoscalers releasing replicas at night, not on the gateway's query style. GraphQL's reduced overfetching and N+1 handling merely reshape where request load appears (frontend versus gateway-to-service calls) without materially changing off-peak utilization or the ability to shrink capacity, and any residual effect is dominated by other decisions. Hence no foreseeable impact on the scalability QA in this scenario."
+}

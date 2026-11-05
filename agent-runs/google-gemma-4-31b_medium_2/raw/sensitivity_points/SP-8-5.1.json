@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.1",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.1",
+  "impact": 0,
+  "reasoning": "Dapr provides built-in service discovery and load balancing, which supports routing traffic to healthy instances. However, the sidecar itself and the Dapr control plane introduce new points of failure. These effects balance out when compared to a manual or custom service discovery implementation."
+}

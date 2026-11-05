@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-2.2",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-2.2",
+  "impact": 1,
+  "reasoning": "Compared with the considered REST alternative, the GraphQL gateway supports selecting the cart and checkout confirmation fields required by the frontend and composing related data through one API instead of requiring fixed, potentially overfetching responses or several frontend fetches (architecture/adr/2-use-graphql-api-gateway.md). That offers modest support for the at-most-1-second average and 2-second p95 interaction targets in requirements/atam-scenarios.md (P2) and NFR-1.2. It does not combine cart mutations and checkout business work into one transaction or remove the backend processing: architecture/services/shoppingcart.md and diagrams/services/shoppingcartDomainModel.hyl show a separate cart with imported user and variant references; architecture/services/order.md, diagrams/services/orderDomainModel.hyl and architecture/checkout.md retain separate order processing and the event-based saga. diagrams/component.hyl also shows Order invoking other services synchronously, and the GraphQL gateway forwards through Dapr. Composition therefore still incurs gateway and downstream work; the actual mutation response selections and resolver execution are not documented, so no particular round-trip saving or latency guarantee is asserted. Net support is small and likely outweighed by the service work, consistency checks and checkout coordination. The BPMN business process does not override the explicitly documented runtime saga."
+}

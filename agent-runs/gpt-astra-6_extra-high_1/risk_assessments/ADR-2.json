@@ -1,0 +1,16 @@
+[
+  {
+    "id": "RA-2-5.1",
+    "decision_id": "ADR-2",
+    "refinement_id": "RF-5.1",
+    "sensitivity_point_ids": [
+      "SP-2-5.2"
+    ],
+    "risk_level": 1,
+    "description": "During a peak-period Review-service outage, a product-detail request that combines product information and reviews through the GraphQL gateway could lose otherwise usable product data or remain blocked by the failed review fetch if the composed response and frontend treat that failure as fatal. This would turn a non-critical dependency failure into a browsing failure instead of the degraded page required by S-5.2 and NFR-2.4.",
+    "reasoning": "SP-2-5.2 identifies an incremental failure-isolation burden from ADR-2's cross-service composition, compared with separate REST product and review responses; it does not establish that GraphQL errors necessarily fail an entire request. The relevant requirement is explicit: product browsing, cart and checkout must remain operational and a review outage must not cause a complete request failure (requirements/atam-scenarios.md, A2; requirements/non-functional-requirements.md, NFR-2.4). ADR-4 softens the impact by giving Review its own service and database. architecture/services/review.md, diagrams/services/reviewDomainModel.hyl and diagrams/component.hyl support that separation and do not make Review a prerequisite for cart or checkout processing. ADR-2 also permits selecting fields without reviews. These properties constrain the possible failure to the composition/client boundary rather than establishing a mandatory backend cascade. They do not document that a composed request degrades successfully: architecture/services/gateway.md specifies GraphQL Mesh and Dapr forwarding, while architecture/services/frontend.md specifies a GraphQL client but neither describes review-error handling, partial-response acceptance, schema nullability or timeout isolation. ADR-6's entity imports, ADR-7's checkout choreography and ADR-8's communication mechanism do not supply that missing behavior. Residual risk is therefore level 1: a plausible, requirement-relevant failure condition remains dependent on unspecified request and client behavior and warrants close attention. Level 2 is not supported because the corpus gives neither a fatal review-field schema nor observed failure behavior, and GraphQL composition does not inherently require the whole request to fail. Level 0 would overstate the documented protection: service separation and selectable fields alone do not show that the client preserves browsing during the specified outage.",
+    "mitigating_decision_ids": [
+      "ADR-4"
+    ]
+  }
+]

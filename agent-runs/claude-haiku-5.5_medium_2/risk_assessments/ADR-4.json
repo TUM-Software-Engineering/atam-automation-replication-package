@@ -1,0 +1,18 @@
+[
+  {
+    "id": "RA-4-5.2",
+    "decision_id": "ADR-4",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-4-5.4",
+      "SP-4-5.5",
+      "SP-4-5.6"
+    ],
+    "risk_level": 2,
+    "description": "Because each service owns its database and there are no transactions spanning contexts, a retried checkout submit or a redelivered order event can create a second order or a second payment capture, and a payment failure after the order workflow starts can leave the order recorded as placed while the payment and inventory are rolled back. The architecture documentation does not describe an idempotency key, a deduplication check or a payment-failure path on the Order side. Stock can also be oversold if the reservation of the last units is not serialized inside the Inventory service. These conditions are reached under ordinary conditions such as a double-clicked submit, a declined payment or a load peak, and they would violate the exactly-once order, no duplicate charge and no partial order state requirements of RF-5.2.",
+    "reasoning": "RF-5.2 requires exactly one valid order per checkout, no duplicate charges, and atomic outcomes with no partial order states. ADR-4 removes the single-transaction option that would enforce these properties in one commit, which is the largest impact on this refinement, and it is confirmed by the three negative sensitivity points (SP-4-5.4, SP-4-5.5, SP-4-5.6). ADR-7 is a documented mitigation: the saga uses local transactions, publishes final failures as events, and releases inventory on payment-failed (architecture/checkout.md). It covers the inventory side, but the documentation does not show it covering the order and duplicate-prevention side: architecture/services/order.md subscribes to no payment event, and the compensation table in checkout.md has no Order step for payment-failed, so the order's rollback is not documented. requirements/business-processes.md describes compensation as central, while checkout.md states there is no central coordinator, and this conflict is unresolved. ADR-7 also states that consumers must tolerate redelivery, but no idempotency mechanism is documented. NFR-3.1 explicitly requires duplicates to be prevented or detected and resolved. Because the documented mechanisms do not show these requirements being met, and the failure conditions are ordinary, the requirement is likely to be violated unless the risk is addressed. ADR-6 and ADR-8 do not mitigate the impact: ADR-6 only governs imported references, and ADR-8 places redelivery behaviour at platform level without a documented guarantee. The corpus is silent on how the Inventory service serializes concurrent reservations, so that part of the rating rests on the documented local-transaction design rather than on documented behaviour.",
+    "mitigating_decision_ids": [
+      "ADR-7"
+    ]
+  }
+]

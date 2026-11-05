@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.4",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.4",
+  "impact": -1,
+  "reasoning": "Compared with the considered alternative of orchestration (a dedicated component drives the buy steps and tracks the state of the whole process): the scenario requires that a resubmitted checkout yields exactly one order and no duplicate charge, and that existing transaction state is reused or safely resolved. Under ADR-7 the chosen choreography stores no process state as a whole (ADR-7 and checkout.md), so no single component can recognise that a second submission belongs to an order already in progress, whereas an orchestrator holding the process state could. The chosen option also requires consumers to tolerate redelivered events (ADR-7), but the corpus does not document how this is done for order creation or payment: no idempotency key, deduplication, or duplicate-order check is described in order.md, payment.md or the checkout saga, and the scenario's duplicate prevention is therefore not documented as handled. The indefinite-retry part of the decision does not address duplicate submissions, since retries only cover transient failures of the saga steps, which start after an order is already placed. The negative effect is feasible to mitigate, for example with idempotent consumers or a duplicate check at order placement, so the impact is -1 rather than -2. The corpus is silent on how the duplicate-submit scenario is handled today, so this rating reflects the documented consequences of ADR-7 only."
+}

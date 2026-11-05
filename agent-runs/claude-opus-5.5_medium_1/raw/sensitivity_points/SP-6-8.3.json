@@ -1,0 +1,7 @@
+{
+	"id": "SP-6-8.3",
+	"decision_id": "ADR-6",
+	"scenario_id": "S-8.3",
+	"impact": 1,
+	"reasoning": "Compared with the considered alternative of sending a synchronous request to the owning service to verify each referenced entity: ADR-6 governs only the validation of references when relations are created, while the search hotspot in this scenario is read traffic on the catalog service (architecture/services/catalog.md), so its direct effect is small. It does support independent scaling slightly. Under the alternative, services such as shoppingcart, wishlist and review would call the catalog synchronously to validate product variant IDs (they import them via catalog/product-variant/created instead), and the catalog would call tax and media when creating products. A search surge that also brings more add-to-cart and wishlist actions would then add validation load onto the already hot catalog and make the latency of those services depend on it, so the scaling boundary would blur and more components might need scaling. With ADR-6, the hot catalog can be scaled on its own, and the consumers keep working from their local copies. The negative side, temporarily inconsistent imported entities from delayed events, does not affect scaling. The effect is small and likely superseded by ADR-4 (service-owned databases, independently scalable services), which mainly determines the service-level scaling boundaries; the corpus does not document autoscaling mechanisms, so the 2-minute target is not affected by this ADR."
+}

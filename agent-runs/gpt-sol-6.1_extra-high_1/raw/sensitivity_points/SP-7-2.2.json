@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-2.2",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-2.2",
+  "impact": 0,
+  "reasoning": "Compared with the considered alternative of a dedicated orchestrator and bounded retries, ADR-7 distributes coordination across events and retries transient failures indefinitely (architecture/adr/7-saga-and-retry-policy.md). S-2.2 concerns adding an item to cart and receiving a checkout-step confirmation under normal business-hours load. Cart addition is managed by ShoppingCart, whose order subscription only removes items after an order is placed, so its update is not coordinated by the buy saga (architecture/services/shoppingcart.md; diagrams/services/shoppingcartDomainModel.hyl). Checkout follows an essentially linear chain with no prerequisite joins; a healthy execution needs the same business steps under either coordination option (architecture/checkout.md). Choreography avoids a central coordination component but still incurs event-delivery and processing delays; the corpus supplies neither timing evidence nor a defined relation between the user-visible step confirmation and saga completion. A bounded versus indefinite retry policy differs when a step fails, which is not the stated normal-load stimulus. Consequently the record does not establish a foreseeable net latency improvement or penalty from this decision for the average-at-most-1-second/p95-at-most-2-second interaction target (requirements/atam-scenarios.md, P2; requirements/non-functional-requirements.md, NFR-1.2). Impact 0 does not establish that the target is achieved."
+}

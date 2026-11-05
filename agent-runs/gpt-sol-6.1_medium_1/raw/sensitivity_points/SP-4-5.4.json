@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.4",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.4",
+  "impact": 0,
+  "reasoning": "Compared with a shared database, separate persistence does not inherently prevent or create duplicate customer submissions. Order creation and payment initiation each need an idempotency or uniqueness rule even with shared persistence; neither the chosen nor alternative option specifies such a rule (architecture/adr/4-service-autonomy.md). architecture/checkout.md describes local commits but no end-to-end submission key. No foreseeable differential effect on this duplicate-submit scenario is established; missing idempotency evidence is not itself an impact of database ownership."
+}

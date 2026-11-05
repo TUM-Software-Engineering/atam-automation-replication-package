@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-2.3",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-2.3",
+  "impact": 0,
+  "reasoning": "Compared with the considered alternative of synchronous owner validation, ADR-6 changes where entity existence is checked but specifies no latency-regression detector, tracing correlation, rollback mechanism or alerting threshold. architecture/services/order.md documents imported references, and the component interaction source documents asynchronous delivery, without defining the diagnostic tools in this scenario. The choice could move a bottleneck between calls and event processing, but there is insufficient evidence of a directional effect on detection within five minutes and mitigation within fifteen minutes. Requirements NFR-6.3 and NFR-6.6 are obligations rather than implemented facilities."
+}

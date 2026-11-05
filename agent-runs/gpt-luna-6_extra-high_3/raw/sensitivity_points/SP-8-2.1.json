@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-2.1",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-2.1",
+  "impact": -1,
+  "reasoning": "Compared with direct HTTP or gRPC plus broker clients, Dapr puts a sidecar on every inter-service request path. Under 5–10x search traffic this adds another hop and per-instance work, which can hurt response time; the effect is feasible to mitigate by sizing the sidecars and communication components."
+}

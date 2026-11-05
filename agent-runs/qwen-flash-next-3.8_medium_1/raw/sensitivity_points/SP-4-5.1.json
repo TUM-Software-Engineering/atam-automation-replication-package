@@ -1,0 +1,7 @@
+{
+	"id": "SP-4-5.1",
+	"decision_id": "ADR-4",
+	"scenario_id": "S-5.1",
+	"impact": 1,
+	"reasoning": "Compared with the considered alternative of the services sharing one database: giving each service its own database removes a common point of failure, so a failed or saturated database can no longer take down all services at once and the blast radius of a single instance failure stays within one service. This supports the scenario's measures of no full outage and recovery within 5 minutes, and independent deployment and restart of each service (no blocking by another service's schema migration) further speeds up automatic recovery. The effect is limited, however, because routing traffic away from the failed instance is not decided by this ADR but handled by the platform: the dapr sidecar of ADR-8 provides service discovery and addresses services by application id, so rerouting to healthy instances works uniformly regardless of the persistence layout. Moreover, the per-service-stack half of the ADR slightly works against the QA, since cross-cutting concerns such as health checks, graceful shutdown and timeout handling must be implemented once per language stack by convention rather than in a shared library, risking inconsistent failure signalling; this too is largely superseded by the dapr sidecar being on the path of every request. Net effect: the ADR supports reliability in this scenario, but the contribution is small relative to the platform-level decisions that dominate the outcome."
+}

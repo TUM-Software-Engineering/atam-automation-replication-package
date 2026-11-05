@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-8.3",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-8.3",
+  "impact": 0,
+  "reasoning": "Compared with REST, GraphQL does not change the service-owned boundaries that allow Catalog capacity to be increased independently of checkout. Both choices retain an API gateway, and architecture/services/gateway.md plus diagrams/component.hyl show routing to distinct services. Combined GraphQL fetching does not establish that this search workload requires scaling any unrelated service; gateway bottleneck and resolver behavior are unspecified. ADR-2 therefore has no foreseeable impact on independent hotspot scaling or its two-minute target."
+}

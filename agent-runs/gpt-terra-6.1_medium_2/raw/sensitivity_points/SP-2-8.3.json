@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-8.3",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-8.3",
+  "impact": 0,
+  "reasoning": "Compared with the considered REST gateway, GraphQL is a client-facing API choice and does not define deployment or scaling boundaries for search and checkout. Selecting fields could affect request load, but the documentation does not establish how that changes independent service scaling or resolving the hotspot within two minutes."
+}

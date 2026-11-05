@@ -1,0 +1,86 @@
+[
+  {
+    "id": "SP-6-2.1",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-2.1",
+    "impact": 0,
+    "reasoning": "Compared with synchronous validation at the owning service, importing referenced entities affects creation of cross-service relations, not the documented product search and filtering read path. No impact on the search latency target is established."
+  },
+  {
+    "id": "SP-6-2.2",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-2.2",
+    "impact": 1,
+    "reasoning": "Compared with a synchronous request to each owning service to validate a referenced entity, imported copies permit local relation validation and avoid those network round trips when checkout creates an order. Order subscribes to events for users, addresses, coupons and shipment methods. This can modestly improve checkout interaction latency, but actual timings, delivery lag and the share of checkout latency due to validation are not documented."
+  },
+  {
+    "id": "SP-6-2.3",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-2.3",
+    "impact": 0,
+    "reasoning": "Compared with synchronously validating entities with their owners, event-imported copies change the validation path, but neither choice specifies detection of a sustained checkout latency regression, tracing, rollback, or mitigation. No effect on the five- and fifteen-minute response targets is established."
+  },
+  {
+    "id": "SP-6-5.1",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-5.1",
+    "impact": 1,
+    "reasoning": "Compared with validating a referenced entity by a synchronous call to its owner, local imported entities let relation creation proceed without waiting for that owner when an owner instance fails, provided an appropriate copy has already arrived. This supports availability for those operations, but routing traffic to healthy instances and recovery within five minutes are separate concerns and the import may be stale."
+  },
+  {
+    "id": "SP-6-5.2",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-5.2",
+    "impact": 0,
+    "reasoning": "Compared with synchronous validation at the owning service, local entity imports decouple the service creating a relation from its owners. The review service imports user and catalog entities; the documentation does not establish that browsing, cart or checkout create relations requiring synchronous validation with Review, nor that this decision controls product-page composition when Review is unavailable. No foreseeable effect on this specific outage response is established."
+  },
+  {
+    "id": "SP-6-5.3",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-5.3",
+    "impact": 0,
+    "reasoning": "Compared with synchronous validation of related entities, importing them through events does not specify detection of a failed deployment, halting a rollout, or shifting traffic to a stable version. Neither choice establishes the scenario\u2019s timing or rollout behavior."
+  },
+  {
+    "id": "SP-6-5.4",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-5.4",
+    "impact": 0,
+    "reasoning": "Compared with synchronous checks with entity owners, event-based copies change the freshness of referenced entity validation, but do not establish duplicate submission detection, order idempotency, or payment deduplication. They do not address whether a retried submission creates a second order or charge."
+  },
+  {
+    "id": "SP-6-5.5",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-5.5",
+    "impact": 0,
+    "reasoning": "Compared with synchronously validating referenced entity IDs with their owners, event imports can be stale, but this decision concerns validity of cross-service entity references. Inventory owns and reserves ProductItems in the checkout saga; neither option specifies how competing stock reservations are serialized or how quickly committed sales are reflected. No impact on the stated oversell measure can be established from this decision."
+  },
+  {
+    "id": "SP-6-5.6",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-5.6",
+    "impact": 0,
+    "reasoning": "Compared with synchronous checks at entity owners, imported entities avoid synchronous validity checks but do not specify how payment failure is detected, how compensation is executed, or whether all order and payment effects end fully rolled back. Those behaviors are described by the checkout failure model, so the decision has no established impact on this specific failure outcome."
+  },
+  {
+    "id": "SP-6-8.1",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-8.1",
+    "impact": 1,
+    "reasoning": "Compared with synchronous validation requests to entity owners, local copies avoid sending each cross-service relation validation to the owner during the surge, reducing a potential shared request bottleneck. Event propagation and local copy maintenance add work, and no load volumes or scaling behavior are documented; the contribution to the two-minute performance target is therefore limited and uncertain."
+  },
+  {
+    "id": "SP-6-8.2",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-8.2",
+    "impact": 0,
+    "reasoning": "Compared with synchronous owner validation, event-imported entities change the distribution of validation and update work, but the documentation gives no basis to determine instance utilization or scaling-down behavior at overnight traffic levels. Neither choice specifies the scaling policy needed for the thirty-minute target."
+  },
+  {
+    "id": "SP-6-8.3",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-8.3",
+    "impact": 0,
+    "reasoning": "Compared with synchronously validating references at entity owners, importing related entities affects relation creation, whereas the scenario concerns a search-read hotspot while checkout is stable. The documentation does not establish that this validation choice determines search scaling boundaries or the two-minute resolution target."
+  }
+]

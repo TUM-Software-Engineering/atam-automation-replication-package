@@ -1,0 +1,7 @@
+{
+	"id": "SP-4-2.1",
+	"decision_id": "ADR-4",
+	"scenario_id": "S-2.1",
+	"impact": 1,
+	"reasoning": "Compared with the considered alternative of one shared database (the option that differs most in this scenario; the prescribed-stack alternative also keeps a database per service, so it differs little for search latency). Positive effects: the catalog service owns its PostgreSQL database (architecture/services/catalog.md), so search and filter queries under 5-10x Black Friday load do not compete for the same database with order, inventory, payment or discount traffic, and the catalog service can be scaled independently as NFR-5.3 demands. With a shared database, heavy checkout writes could degrade search latency and the schema coupling would hinder tuning the catalog schema or its indexes. Negative effects: data from other contexts is only available as imported copies, so any search result that needs data from another context (for example stock or discounts) must rely on these copies or on additional gateway calls; the ADR also lets a service choose its own database technology, which would allow a search-oriented store, but the documentation describes none. The documentation does not describe a search backend, indexing, caching or catalog scaling, so the response time and facet counts under peak load are determined mainly by other factors (the catalog query design, scaling and ADR-5 pagination). The net effect supports performance, but is small and likely superseded by those other decisions."
+}

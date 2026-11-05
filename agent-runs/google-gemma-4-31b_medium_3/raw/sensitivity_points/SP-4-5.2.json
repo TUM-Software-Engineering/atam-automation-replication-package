@@ -1,0 +1,7 @@
+{
+	"id": "SP-4-5.2",
+	"decision_id": "ADR-4",
+	"scenario_id": "S-5.2",
+	"impact": 2,
+	"reasoning": "ADR-4's decision to have each service own its own database provides strong fault isolation. In scenario S-5.2, where the Review service fails during peak load, this isolation prevents the failure from cascading to critical services like browsing or checkout via shared database resources (e.g., connection exhaustion or lock contention). Compared with the considered alternative of a 'Shared database', the chosen approach significantly supports the goal of graceful degradation and ensures that non-critical service outages do not cause complete request failures for critical operations."
+}

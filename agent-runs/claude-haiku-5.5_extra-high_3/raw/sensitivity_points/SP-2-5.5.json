@@ -1,0 +1,7 @@
+{
+	"id": "SP-2-5.5",
+	"decision_id": "ADR-2",
+	"scenario_id": "S-5.5",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternative gRPC Web, the chosen GraphQL API gateway has no foreseeable impact on S-5.5 (concurrent purchase of a low-stock item). Stock limits are enforced by the Inventory service, which reserves the ProductItems of an order and publishes reservation-succeeded or reservation-failed (architecture/checkout.md step 2; architecture/services/inventory.md). The gateway only authenticates and routes requests to the owning service via dapr service invocation (architecture/services/gateway.md; ADR-9), so the oversell protection lies in the reservation path, which is the same whichever API style the gateway exposes. gRPC Web is the alternative with the largest theoretical difference, since its server streaming could push stock changes to the browser, but the corpus documents no stock display or streaming, so this does not change the rating. REST's browser caching, listed in ADR-2, could bear on stale stock in the browser, but the corpus does not say whether stock is shown or cached there, so it is not counted. The corpus is silent on how the reservation itself is made atomic under concurrent checkouts; that lies outside ADR-2 and is not rated here. Net effect: no foreseeable impact."
+}

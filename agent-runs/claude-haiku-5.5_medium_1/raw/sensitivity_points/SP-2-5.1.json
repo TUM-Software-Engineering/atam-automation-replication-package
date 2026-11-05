@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-5.1",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-5.1",
+  "impact": -1,
+  "reasoning": "Compared with the considered alternative of REST, which ADR-2 lists as an option it did not choose. The scenario asks that one failed instance be hidden behind routing to healthy instances, with a user-visible error rate below 1% and recovery within 5 minutes. Instance failover itself is not decided by the API technology: the gateway forwards via dapr service invocation (architecture/services/gateway.md) and the corpus documents no health checks, replica count or retry policy for either option, so the choice of GraphQL does not change the failover mechanism. The effects of the choice in this scenario are negative. First, GraphQL uses a single endpoint and the frontend's queries combine data from several services (ADR-2 consequences), so one user action can fan out to several services; a failing instance in any of them can fail the whole query, whereas REST would isolate the failure to one route. Second, the REST alternative's browser caching (ADR-2, REST pros) could mask short read outages for cacheable requests, which GraphQL POST requests do not get by default. Judged against REST, the net effect is a small-to-moderate hurt. It is feasible to mitigate: the gateway can run as stateless replicas, GraphQL can return partial data with per-field errors, and persisted queries sent as GET could restore cacheability. The corpus is silent on gateway redundancy and on partial-error handling, so this rating assumes those are not yet designed."
+}

@@ -1,0 +1,86 @@
+[
+  {
+    "id": "SP-7-2.1",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-2.1",
+    "impact": 0,
+    "reasoning": "Compared with orchestration, the chosen checkout choreography and retry policy affect the order saga, while this scenario is product search and facet retrieval. Neither the ADR nor the architecture documentation connects checkout coordination to the search response path, so the decision has no foreseeable impact on search latency under peak load."
+  },
+  {
+    "id": "SP-7-2.2",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-2.2",
+    "impact": 1,
+    "reasoning": "Compared with orchestration, choreography avoids synchronous calls between checkout participants and does not make them depend on a coordinator, which can modestly reduce coordination delay for the checkout journey. The documented saga proceeds asynchronously after an order is placed, but the ADR also notes that services are temporarily inconsistent while events and compensation propagate. It therefore offers only small support for the interaction-time target, which also depends on service-level performance."
+  },
+  {
+    "id": "SP-7-2.3",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-2.3",
+    "impact": 0,
+    "reasoning": "Compared with orchestration, the chosen choreography and retry policy do not specify monitoring, latency measurement, regression detection, or rollback procedures. The ADR's distributed process may require inspecting several services to understand failure paths, but it gives no basis to assess detection within five minutes or mitigation within fifteen minutes. There is no foreseeable impact on the stated regression response."
+  },
+  {
+    "id": "SP-7-5.1",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-5.1",
+    "impact": 1,
+    "reasoning": "Compared with orchestration, choreography removes a single coordinator on which every checkout participant depends, modestly supporting availability if one application component fails. Indefinite retries also allow transient participant failures to recover without abandoning a step. However, the scenario concerns routing around a failed instance and meeting a recovery target, which the ADR does not configure; its contribution is small."
+  },
+  {
+    "id": "SP-7-5.2",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-5.2",
+    "impact": 0,
+    "reasoning": "Compared with orchestration, the ADR's choreography and retry policy govern the order saga, while the scenario concerns a product review service outage. The documentation does not place reviews in that saga or make checkout depend on it through this decision. Therefore the decision has no foreseeable impact on graceful degradation when reviews are unavailable."
+  },
+  {
+    "id": "SP-7-5.3",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-5.3",
+    "impact": 0,
+    "reasoning": "Compared with orchestration, the chosen checkout coordination and retry policy do not describe release rollout, deployment health checks, traffic shifting, or rollback. The ADR notes that failure paths are distributed across participating services, but it does not specify how a failed deployment is detected or halted. Thus there is no foreseeable impact on the deployment recovery measures in this scenario."
+  },
+  {
+    "id": "SP-7-5.4",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-5.4",
+    "impact": -1,
+    "reasoning": "Compared with orchestration, choreography distributes processing across event consumers, and the ADR explicitly says consumers must tolerate event redelivery. Indefinite retries can also repeat a step after a transient failure. These behaviors make duplicate order or payment effects harder to rule out unless handlers are idempotent, which is not established by this ADR. The negative effect is feasible to mitigate with idempotent consumers and deduplication, but those safeguards are not documented here."
+  },
+  {
+    "id": "SP-7-5.5",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-5.5",
+    "impact": -1,
+    "reasoning": "Compared with bounded retries, the chosen indefinite retry policy can add load to an unavailable or saturated inventory service, as the ADR itself notes. Under peak contention for the last units, this may prolong pressure on the reservation path and make recovery harder. The inventory service does reserve items as part of the saga, but the ADR does not specify retry backoff or concurrency controls; the effect is feasible to mitigate with such controls."
+  },
+  {
+    "id": "SP-7-5.6",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-5.6",
+    "impact": 1,
+    "reasoning": "Compared with orchestration, the chosen choreography explicitly publishes final failure events and lets affected services compensate their local work; the checkout documentation specifies inventory release after payment failure. This supports eventual resolution of a failed payment without a central coordinator. However, the services remain temporarily inconsistent while compensation propagates, so the ADR provides only small support for the requirement that each transaction end fully confirmed or rolled back."
+  },
+  {
+    "id": "SP-7-8.1",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-8.1",
+    "impact": -1,
+    "reasoning": "Compared with bounded retries, the chosen indefinite retry policy may keep sending work to an unavailable or saturated checkout participant during a 10x traffic surge; the ADR identifies this added load as a drawback. Choreography avoids a central coordinator bottleneck, which helps, but does not offset the risk of retry traffic delaying recovery. Backoff or load controls could mitigate the negative effect, though they are not specified."
+  },
+  {
+    "id": "SP-7-8.2",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-8.2",
+    "impact": 0,
+    "reasoning": "Compared with bounded retries, the ADR's indefinite retries could continue consuming resources when failures persist, but the documentation does not connect such retries to overnight scale-down behavior or the scenario's instance-load thresholds. Choreography also removes a central coordinator but does not specify autoscaling. No foreseeable net impact on scaling resources down is established."
+  },
+  {
+    "id": "SP-7-8.3",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-8.3",
+    "impact": 0,
+    "reasoning": "Compared with orchestration, choreography avoids a checkout coordinator and synchronous dependencies among checkout participants, but the scenario's hotspot is product search while checkout remains stable. The ADR does not connect the order saga to search scaling or specify service autoscaling. Therefore it has no foreseeable impact on independently scaling the search service."
+  }
+]

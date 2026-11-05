@@ -1,0 +1,86 @@
+[
+  {
+    "id": "SP-6-2.1",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-2.1",
+    "impact": 0,
+    "reasoning": "Compared with the considered alternative of sending a request to the owning service to validate a referenced entity, importing entities does not foreseeably change the documented search-and-filter operation. ADR-6 governs creating cross-service relations, whereas FR-2.10/FR-2.11 and diagrams/user-journeys/journey-looking-2.mmd describe reading products and filtering results. Products, variants, categories and filter values are managed within Catalog (architecture/services/catalog.md and diagrams/services/catalogDomainModel.hyl); the corpus does not document foreign-entity validation on each search request. Importing TaxRate or Media for catalog writes therefore cannot be credited with improving this read path's 500-800ms average or p95 target. No search indexing, caching or query-execution mechanism is selected by ADR-6."
+  },
+  {
+    "id": "SP-6-2.2",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-2.2",
+    "impact": 2,
+    "reasoning": "Compared with the considered alternative of synchronously asking each owning service whether a foreign entity is valid, local imported entities remove validation round trips from cart and order relation creation. architecture/services/shoppingcart.md explicitly imports User and ProductVariant for validation, and architecture/services/order.md imports users, product versions, coupons, tax versions, shipment methods and addresses; the corresponding domain-model sources mark imported entities. For already imported entities, adding a cart item or recording checkout references need not wait for their owners, directly supporting the at-most-1s average target. Import maintenance still consumes background communication and a delayed creation event can make a new reference temporarily unavailable, as ADR-6 acknowledges. Those costs do not remove the latency benefit for existing imported entities under the scenario's normal business-hours load. This supports achieving the target without establishing a measured latency guarantee or removing the separate buy-saga work."
+  },
+  {
+    "id": "SP-6-2.3",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-2.3",
+    "impact": 0,
+    "reasoning": "Compared with the considered alternative of synchronous owner validation, event-based imports change how relation checks obtain their data, but do not select a regression detector, alert threshold, trace correlation scheme or rollback mechanism. NFR-6.2, NFR-6.3 and NFR-6.6 require metrics, tracing and slow-response detection; ADR-2 mentions instrumenting gateway requests, while ADR-6 supplies no different detection or mitigation timing. Import lag could affect reference availability, and synchronous validation could appear as a slow dependency, but neither possibility establishes a net difference in detecting an already sustained checkout regression within five minutes and starting mitigation within fifteen minutes. No foreseeable scenario-specific impact is established."
+  },
+  {
+    "id": "SP-6-5.1",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-5.1",
+    "impact": 1,
+    "reasoning": "Compared with the considered alternative of synchronous validation by the owning service, existing local imports let a surviving cart or order service create relations without a successful request to an owner whose application instance has failed. The User/ProductVariant imports in architecture/services/shoppingcart.md and the imported order references in architecture/services/order.md and their domain-model sources make this a concrete reduction in failure coupling. The benefit is limited: it does not restore the failed entry-point instance, route traffic to healthy instances, or make unimported entities available; delayed creation events can still block new references. Instance redundancy, routing and recovery dominate the scenario's error-rate and five-minute recovery measures, and are not specified by ADR-6. The decision therefore provides a small availability contribution rather than guaranteeing those measures."
+  },
+  {
+    "id": "SP-6-5.2",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-5.2",
+    "impact": 0,
+    "reasoning": "Compared with the considered alternative of synchronously validating foreign entities at their owners, importing those entities does not remove a documented dependency of critical shopping operations on Review. architecture/services/review.md and diagrams/services/reviewDomainModel.hyl show Review consuming User and Catalog entities, rather than cart, checkout or Catalog importing Review entities to create their relations. This direction is also shown in diagrams/component.hyl. A failed Review service therefore is not an owner needed by the documented cart/order reference checks under either option. Product-detail composition still needs an explicit response to a failed review fetch, as NFR-2.4 requires; ADR-6 does not choose that gateway/frontend fallback. It has no foreseeable net effect on hiding reviews while the rest of shopping remains operational."
+  },
+  {
+    "id": "SP-6-5.3",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-5.3",
+    "impact": 0,
+    "reasoning": "Compared with the considered alternative of synchronous owner validation, local imports can reduce live coupling to an unavailable entity owner, but do not define the release control mechanisms that this scenario evaluates. ADR-6 selects neither error-rate monitoring nor rollout halting, stable-version routing or rollback. Conversely, its event choice alone does not establish an incompatible event-schema change or a replay problem during this particular deployment; assuming those would add undocumented details. NFR-6.5 requires deployment without customer impact, but neither ADR-6 option supplies the five-minute detection and ten-minute traffic-shift behavior. No net effect on those scenario-specific measures can be established from the corpus."
+  },
+  {
+    "id": "SP-6-5.4",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-5.4",
+    "impact": 0,
+    "reasoning": "Compared with the considered alternative of sending synchronous requests to validate referenced entities, checking local imported copies does not determine whether two customer submissions identify the same order or payment attempt. Both options can validate the same existing user, product or address twice; current existence validation is not duplicate-submission detection. architecture/services/order.md documents order creation and imported references, and architecture/services/payment.md documents payment outcomes, but ADR-6 selects no idempotency key, deduplication constraint or transaction-identity rule. Its acknowledged temporary referential inconsistencies differ from the duplicate-order/no-duplicate-charge measure in NFR-3.1 and scenario D1. Event redelivery in the buy saga is discussed by ADR-7/ADR-8 and cannot by itself be attributed to this relation-validation choice. There is no foreseeable differential effect on this scenario."
+  },
+  {
+    "id": "SP-6-5.5",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-5.5",
+    "impact": 0,
+    "reasoning": "Compared with the considered alternative of synchronously verifying that a foreign entity is valid, imported entity validation does not select the concurrency control or stock reservation operation. architecture/services/inventory.md and diagrams/services/inventoryDomainModel.hyl show ProductVariant as imported but ProductItem inventory status as Inventory-owned; architecture/domain-model.md explicitly requires checking stock when an order is finished rather than reserving it in the cart. architecture/checkout.md places ProductItem reservation at Inventory after order creation. A synchronous ProductVariant existence check would not reserve the last unit or serialize competing purchases, and the chosen import does not document a replicated stock counter used to authorize sales. ADR-6's general stale-reference consequence must not be treated as evidence of stale stock authorization. The 30-second update bound and prevention of overselling depend on reservation and propagation mechanisms outside this decision; there is no foreseeable net impact on the stated low-stock scenario."
+  },
+  {
+    "id": "SP-6-5.6",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-5.6",
+    "impact": 0,
+    "reasoning": "Compared with the considered alternative of synchronous owner validation, importing related entities changes referential freshness but does not decide the compensation response to failed payment confirmation. A successful synchronous check that a user, address or product currently exists would not atomically commit an order and its payment, nor undo work after the provider fails. architecture/checkout.md attributes the general loose coupling to ADR-6 and ADR-7, but specifically describes payment-failed events releasing Inventory and per-participant compensation as the saga failure model. ADR-7 selects choreography and retries; the ADR-6 alternative would leave those choices in place. Its documented stale-reference drawback is real, but this scenario supplies a payment-confirmation failure rather than an entity-deletion race. No differential effect on fully confirming or rolling back all affected transactions is established for the relation-validation choice itself."
+  },
+  {
+    "id": "SP-6-8.1",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-8.1",
+    "impact": 1,
+    "reasoning": "Compared with the considered alternative of synchronously querying entity owners on relation creation, local imports let added cart/order capacity validate already imported references without generating a matching increase in validation requests to User, Catalog and other owners. The concrete imported references are documented in architecture/services/shoppingcart.md, architecture/services/order.md and their domain-model sources. This reduces one source of amplified dependency load when customer transactions rise tenfold, supporting independent capacity growth. Import delivery and storage still consume resources, and ADR-6 explicitly says total communication can increase for entities referenced less than once; it supplies no reference-frequency measurements or new-instance import readiness procedure. Horizontal scaling and the two-minute recovery target depend mainly on deployment capacity and communication infrastructure, which this decision does not select. The net contribution is therefore small and does not prove that the flash-sale measures are met."
+  },
+  {
+    "id": "SP-6-8.2",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-8.2",
+    "impact": 0,
+    "reasoning": "Compared with the considered alternative of synchronous owner validation, event imports change the balance between background replication work and per-reference validation work, but do not define a minimum replica count, utilization trigger or scale-down interval. ADR-6 itself makes the communication balance conditional on how often each imported entity is referenced; the corpus provides no overnight entity-event rate or utilization measurements from which to infer that imports keep services above or below 10% load. Neither option prevents reducing application instance counts, and neither implements NFR-5.2's automatic scaling policy. There is consequently no foreseeable net difference in ensuring that services with more than two active instances do not remain underutilized for over thirty minutes."
+  },
+  {
+    "id": "SP-6-8.3",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-8.3",
+    "impact": 0,
+    "reasoning": "Compared with the considered alternative of synchronous validation of foreign entities when creating relations, local imported copies do not foreseeably change scaling for a threefold increase in read-only search traffic while checkout remains stable. Catalog owns the products, variants, categories and characteristic values involved in filtering (architecture/services/catalog.md and diagrams/services/catalogDomainModel.hyl), and no per-search relation creation or foreign existence check is documented. Thus the search surge does not establish additional owner-validation traffic that this decision would remove. Service-owned scaling boundaries are selected by ADR-4, and neither ADR-6 option specifies a scaling trigger or a two-minute capacity-provisioning mechanism. No scenario-specific independent-scaling benefit or penalty is established."
+  }
+]

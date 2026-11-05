@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-2.3",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-2.3",
+  "impact": -1,
+  "reasoning": "Compared with the considered service mesh for synchronous calls, which the ADR identifies as providing telemetry, Dapr introduces sidecars but the documented decision does not establish equivalent checkout bottleneck telemetry. The additional communication layer can complicate isolating a regression within the scenario’s deadlines. Instrumenting the end-to-end path and sidecars could mitigate this; the corpus does not establish that such monitoring is implemented."
+}

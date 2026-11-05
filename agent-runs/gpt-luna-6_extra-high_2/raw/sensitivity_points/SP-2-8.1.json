@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-8.1",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-8.1",
+  "impact": 1,
+  "reasoning": "Compared with REST, GraphQL's ability to limit returned fields and combine backend data in a single request can reduce avoidable payload and request overhead during a traffic surge. This is a modest potential aid; the ADR does not define gateway capacity, query-cost controls, or autoscaling, so it does not ensure the p95 or two-minute normalization targets."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.4",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.4",
+  "impact": -1,
+  "reasoning": "Compared with direct HTTP or gRPC calls plus per-language broker clients, ADR-8 moves retry and redelivery behaviour from service-controlled clients into Dapr and its configured component; the direct alternative explicitly retains client control. In the documented checkout chain, order creation feeds Inventory and then Payment through events (architecture/checkout.md; architecture/services/order.md; architecture/services/payment.md; diagrams/component.hyl). With a customer resubmission and ambiguous transient outcomes, duplicate-safe processing must account for platform replay as well as the repeated API operation. A unified API reduces stack variation, but no request idempotency, event deduplication or payment idempotency contract is documented. Rate -1 for the additional platform-level retry coordination burden, feasibly mitigated by idempotent operations and a specified delivery policy. Broker clients also can redeliver: this rating does not claim Dapr uniquely creates duplicate delivery or that a duplicate charge is proven."
+}

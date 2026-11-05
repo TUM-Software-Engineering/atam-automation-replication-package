@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-5.6",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-5.6",
+  "impact": 0,
+  "reasoning": "Compared with REST, GraphQL does not change local transaction boundaries or compensation after payment failure. Those are in the event-based checkout participants (architecture/checkout.md; architecture/services/payment.md). ADR-2 only selects the client-facing API, with no atomicity or rollback guarantee, so its foreseeable differential impact on eliminating partial order states is zero."
+}

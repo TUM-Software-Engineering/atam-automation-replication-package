@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-8.2",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-8.2",
+  "impact": 1,
+  "reasoning": "Compared with the considered shared-database alternative, independently owned service persistence allows capacity to be adjusted with each context demand rather than tying all contexts to one database capacity decision. ADR-4 explicitly permits independent scaling, which helps reduce resources in lightly used services during the overnight drop. The common Dapr communication infrastructure in ADR-8 remains, and neither ADR-4 nor the service documentation specifies utilization-based scaling rules, replica floors or a thirty-minute scale-down deadline. Heterogeneous stack operations also add effort. The contribution to this utilization measure is consequently small and positive rather than evidence of automatic scale-down."
+}

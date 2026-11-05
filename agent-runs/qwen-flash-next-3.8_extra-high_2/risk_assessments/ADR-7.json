@@ -1,0 +1,60 @@
+[
+  {
+    "id": "RA-7-2.1",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-7-2.3"
+    ],
+    "risk_level": 1,
+    "description": "After a deployment that slows down one participant of the buy saga, the checkout latency stays elevated longer than the 5-minute detection and 15-minute mitigation-start window of S-2.3, so the cart and checkout targets of RF-2.1 (at most 1s average, p95 at most 2s) are exceeded for an extended period. The cause is that with choreography the process state is not stored anywhere as a whole, so attributing a slow checkout means correlating metrics and logs across Order, Inventory, Discount, Payment and Shipment (architecture/checkout.md), while the indefinite retry policy keeps re-driving events against the service degraded by the new release, which prolongs its slowness and leaves a backlog that drains only after the rollback.",
+    "reasoning": "The impact is real but not decisive. The checkout step itself is a synchronous request that the gateway instruments with tracing metadata (ADR-2), so a sustained latency increase is observable at the request boundary as NFR-6.6 requires, but nothing in the design exposes the asynchronous saga steps as a single process view, so bottleneck attribution is manual work across five or six services, and retry traffic dilutes the slow-response signal. The documented decisions soften the response half: services can be deployed and rolled back without coordinating with others (ADR-4), so mitigation is a single-service rollback, and delivery behaviour including retry and redelivery is a platform-level configuration of the dapr pub/sub component (ADR-8), so retry amplification can be capped without touching the services. Neither restores per-step visibility, and the corpus documents no retry intervals, dead-letter handling or stuck-order view, so the mitigation-start target of this scenario has to be closely monitored rather than assumed to hold.",
+    "mitigating_decision_ids": [
+      "ADR-4",
+      "ADR-8"
+    ]
+  },
+  {
+    "id": "RA-7-5.1",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-5.1",
+    "sensitivity_point_ids": [
+      "SP-7-5.3"
+    ],
+    "risk_level": 1,
+    "description": "A defect shipped in a new version that is neither a transient fault nor one of the three declared final-failure events is absorbed by the indefinite retry policy, because transient errors are not represented as events and do not abort the saga (architecture/checkout.md). During a rolling rollout the resulting checkouts silently stall in intermediate states, for example order PLACED with the reservation still outstanding, instead of appearing as an elevated error rate, so the failure can be detected later than the 5 minutes of S-5.3 and the traffic shift later than 10 minutes; the retry traffic additionally keeps load on the degraded version, and the stalled sagas have no compensation path once traffic is shifted back.",
+    "reasoning": "This is some risk rather than a likely violation: the response of the scenario remains achievable, because no coordinator depends on the new version and each service is independently deployable (ADR-4), so halting the rollout and shifting traffic back is a plain redeploy, and because retry and redelivery behaviour is determined by the dapr component rather than by the services (ADR-8), so capped redelivery with backoff and a dead-letter destination can turn the unanticipated errors into countable failures without changing the services. The uncovered part is detection: no decision provides a single view of the process state or per-step saga metrics, so an error rate hidden inside retries may exceed the 5-minute window, and RF-5.1's automatic recovery within 2-5 minutes is delayed for the affected checkouts. The error rate and consumer lag of the saga participants during rollouts should therefore be monitored.",
+    "mitigating_decision_ids": [
+      "ADR-4",
+      "ADR-8"
+    ]
+  },
+  {
+    "id": "RA-7-5.2",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-7-5.4",
+      "SP-7-5.6"
+    ],
+    "risk_level": 2,
+    "description": "Two documented paths break the exactly-once and all-or-nothing requirement of RF-5.2. First, for a duplicated checkout submission under high latency or transient network issues (S-5.4): no component holds the state of the process as a whole and consumers can receive an event more than once, so no participant can tell that the resubmission or a redelivered event belongs to a saga that has already passed the payment step; with indefinite retries re-executing steps and no documented deduplication or idempotency contract (order/order/created carries no client-supplied checkout or request key, architecture/services/order.md), a redelivered discount/order/validation-succeeded can start the payment process again or produce a second invoice, and a retry whose confirmation was lost can be re-driven against a payment that already succeeded, causing a duplicate order or duplicate charge. Second, when payment confirmation fails finally (S-5.6): compensation is decentralised and only Inventory subscribes to payment/payment/payment-failed to release the product items; Order triggers compensation only on shipment/shipment/creation-failed and Invoice, which created the invoice on discount/order/validation-succeeded, does not react either, so the order stays PLACED with a live invoice and a released reservation, that is, a partial order state that nothing in the design can notice.",
+    "reasoning": "The refinement's measure is absolute: exactly one valid order per checkout, no duplicate charges, and 100 percent of affected transactions ending fully confirmed or fully rolled back (NFR-3.1, NFR-3.3). The failure matrix in architecture/checkout.md together with the subscriber lists in architecture/services/order.md, invoice.md and inventory.md show that the payment-failed path demonstrably leaves a partial state, so the requirement is violated under documented circumstances unless the risk is addressed. No other decision mitigates it: the service-owned databases and per-service stacks (ADR-4) and the event-based entity consistency (ADR-6) are what make distributed compensation necessary and are themselves the source of the temporary inconsistency, and ADR-8 assigns retry and redelivery to the platform while ADR-7 only states that consumers have to tolerate redelivery, without documenting an idempotency contract; the only decision that would provide a central view of the process state and centrally decided compensation, orchestration, was rejected here. Because the ADR itself records that verifying whether every failure path is handled requires inspecting all participating services, the gap cannot be closed by anything already documented.",
+    "mitigating_decision_ids": []
+  },
+  {
+    "id": "RA-7-8.1",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-8.1",
+    "sensitivity_point_ids": [
+      "SP-7-8.2"
+    ],
+    "risk_level": 0,
+    "description": "If a saga dependency is unavailable during the off-peak scale-down window (02:00-06:00), failed steps are retried indefinitely instead of reaching a terminal failure, so those checkouts stay open rather than draining and the retry and redelivery traffic is background load that is not driven by user demand. That load can keep a saga participant nominally above the 10 percent load threshold of S-8.2 and delay releasing instances, so the cost reduction of NFR-5.2 is deferred while capacity is kept for phantom work.",
+    "reasoning": "The impact is small and easy to address in configuration: it only occurs when failures coincide with the low-traffic window, the scenario has Low importance and off-peak downtime explicitly has lower priority (NFR-2.1), and the measure is a cost-efficiency check rather than a user-facing target. ADR-8 places delivery behaviour, including retry and redelivery, in the dapr pub/sub component of the Kubernetes deployment rather than in the services, so capped redelivery with backoff and scaling on consumer lag instead of raw load removes the phantom work without changing service code; ADR-4 confines the effect to the affected service, because each service is scaled on its own and unrelated services are not drawn in. Against the impact, choreography also means no central process-state component has to be kept at a safe replica count overnight.",
+    "mitigating_decision_ids": [
+      "ADR-4",
+      "ADR-8"
+    ]
+  }
+]

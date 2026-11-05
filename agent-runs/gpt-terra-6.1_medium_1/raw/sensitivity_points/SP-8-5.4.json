@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.4",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.4",
+  "impact": -1,
+  "reasoning": "Compared with direct HTTP or gRPC plus broker clients, Dapr moves retry and redelivery behavior into platform and component configuration instead of service-controlled clients. Redelivery can complicate duplicate prevention in the checkout saga; idempotent processing and suitable configuration can mitigate this, but the ADR does not establish exactly-once behavior."
+}

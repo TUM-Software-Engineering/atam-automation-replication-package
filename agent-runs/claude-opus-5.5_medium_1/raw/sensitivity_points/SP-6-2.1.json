@@ -1,0 +1,7 @@
+{
+	"id": "SP-6-2.1",
+	"decision_id": "ADR-6",
+	"scenario_id": "S-2.1",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternative of sending a synchronous request to the owning service to verify a referenced entity ID: ADR-6 only governs how a service validates a foreign entity reference when a relation is created, which is a write path. The peak-time product search in S-2.1 is a read-only query served by the catalog service (architecture/services/catalog.md) that returns ranked results and facet counts; no relation is created, so neither the event-based import nor the synchronous validation runs on the search path. The catalog service imports only TaxRate and Media via creation events, and these imports happen asynchronously and independently of search requests; their volume depends on tax rate and media creation, not on the Black Friday search load, so they do not compete noticeably for catalog resources. The synchronous alternative would add latency and coupling only to write operations such as creating products or variants, which is not part of this scenario. The corpus does not document whether search results rely on the imported replicas at read time, so no read-side benefit can be claimed. The ADR therefore has no foreseeable impact on the search response time or error rate in this scenario."
+}

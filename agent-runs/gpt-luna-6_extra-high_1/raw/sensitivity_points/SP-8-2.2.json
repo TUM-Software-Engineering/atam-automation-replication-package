@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-2.2",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-2.2",
+  "impact": -1,
+  "reasoning": "Compared with the considered alternative of direct HTTP or gRPC calls plus per-language broker clients, Dapr adds a sidecar hop to synchronous calls between the gateway and services in the cart and checkout path. That extra work can consume part of the 1 s average and 2 s p95 budget, especially where checkout traverses several services. No latency measurements establish a larger effect, so the impact is adverse but likely feasible to mitigate."
+}

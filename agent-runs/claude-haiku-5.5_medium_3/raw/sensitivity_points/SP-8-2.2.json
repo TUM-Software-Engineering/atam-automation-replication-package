@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-2.2",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-2.2",
+  "impact": -1,
+  "reasoning": "Compared with the considered alternative of direct HTTP or gRPC calls between services plus a broker client library per language (the option that makes the largest difference here): the chosen Dapr sidecar places a sidecar on the path of every synchronous service-to-service call (ADR-8, Consequences), so each hop of the add-to-cart and checkout-step flow (for example cart to catalog or inventory validation, see architecture/services/shoppingcart.md) incurs an extra local proxy hop. Direct calls would avoid this hop and allow per-call timeouts and retries to be tuned for the 1s average and 2s p95 targets. This hurts the performance of S-2.2, but the effect is small relative to a 1s budget under normal business-hours load and is feasible to mitigate (for example by keeping synchronous hops on the cart and checkout path to a minimum). The checkout saga itself is coordinated through asynchronous pub/sub (architecture/adr/7-saga-and-retry-policy.md, architecture/checkout.md), so the sidecar mainly affects the synchronous hops, and the corpus gives no latency measurements for sidecar overhead, so the magnitude is an estimate. The decision's benefits (one communication API, broker decoupling) do not bear on this scenario's latency measure, so the net effect is negative but mitigable."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.3",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.3",
+  "impact": 1,
+  "reasoning": "Compared with the considered shared-database alternative: the chosen ownership allows a faulty service version to be rolled back or replaced without coordinating a shared schema migration with other services, directly supporting isolation of a bad rollout (architecture/adr/4-service-autonomy.md). The heterogeneous stacks increase the tooling and operations effort, partly offsetting that advantage; choosing one prescribed stack with separate databases would retain the deployment benefit with less overhead. Against shared persistence the net effect is positive but limited: neither architecture/services/README.md nor diagrams/component.hyl specifies gradual rollout, detection or traffic-shift controls, and the five/ten-minute targets are not established."
+}

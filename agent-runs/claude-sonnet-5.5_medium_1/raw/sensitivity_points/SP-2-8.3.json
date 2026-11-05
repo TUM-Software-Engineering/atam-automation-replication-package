@@ -1,0 +1,7 @@
+{
+	"id": "SP-2-8.3",
+	"decision_id": "ADR-2",
+	"scenario_id": "S-8.3",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternative REST (the largest difference in this scenario, since REST would also keep a gateway but proxy per-service routes instead of composing queries): the scenario asks that a 3x search-traffic increase be handled by scaling only the affected services within 2 minutes. In both cases the gateway is a separate, stateless-by-description service (architecture/services/gateway.md) that forwards requests via Dapr service invocation to the respective service, so it can be scaled on its own and the downstream catalog/search services scaled independently of checkout-related services such as payment and order. The API technology does not decide which services scale or how fast. Slight negative effect: GraphQL Mesh composes and resolves queries in the gateway, which makes it somewhat more CPU-heavy per request than REST routing, so the gateway will likely need to scale along with search traffic (it is shared, affected infrastructure rather than an unrelated service). Slight positive effect: GraphQL lets the frontend fetch exactly the needed data in one request, reducing overfetching and request count and thus load on the backing services. These effects roughly cancel and neither is documented as decisive, so the net foreseeable impact on independent hotspot scaling is none."
+}

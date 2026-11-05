@@ -1,0 +1,7 @@
+{
+	"id": "SP-4-5.2",
+	"decision_id": "ADR-4",
+	"scenario_id": "S-5.2",
+	"impact": 2,
+	"reasoning": "Compared with the alternative of a shared database: the architectural decision to separate databases ensures that a failure in the Review service's persistence layer cannot cascade to the critical shopping and checkout paths. With a shared database, a failure or performance collapse in the Review service's data access could consume shared resources (like connection pools), potentially bringing down the entire system even if the Review service itself is non-critical."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-8.2",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-8.2",
+  "impact": 0,
+  "reasoning": "Compared with direct HTTP/gRPC plus broker libraries, Dapr abstracts communication but specifies no autoscaling policy or resource control. No foreseeable impact on scaling down instances."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-8.3",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-8.3",
+  "impact": 1,
+  "reasoning": "Compared with the considered direct HTTP/gRPC calls plus broker clients alternative, Dapr's application-id discovery removes the need for callers to track additional physical Catalog instance addresses as search traffic rises. architecture/services/gateway.md forwards via Dapr invocation; architecture/component-diagram.md and diagrams/componentInteraction.hyl show the communication boundary, while architecture/services/catalog.md and diagrams/services/catalogDomainModel.hyl identify the Catalog unit containing products and categories. This modestly eases scaling the affected logical service without changing callers or unrelated services. Extra sidecar capacity is required, and independent service/database scaling boundaries come from ADR-4 rather than Dapr. No autoscaling policy or 2-minute provisioning result is documented. The net support is therefore limited to instance addressing and communication setup, not proof of independent capacity or timing."
+}

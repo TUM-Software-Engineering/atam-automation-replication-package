@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-2.1",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-2.1",
+  "impact": -1,
+  "reasoning": "Compared with direct HTTP or gRPC service calls and broker clients, Dapr adds a sidecar on synchronous calls from the gateway to services, introducing additional processing and hops on the search path. This can consume some of the latency budget; its magnitude and impact on the 500–800 ms average and 2 s p95 targets are not documented and can be addressed through measurement and capacity tuning."
+}

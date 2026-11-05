@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-2.2",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-2.2",
+  "impact": 1,
+  "reasoning": "Compared with synchronously asking the Catalog service to validate a product variant when a cart relation is created, importing ProductVariant entities from Catalog creation events lets ShoppingCart validate the reference locally. This can avoid a cross-service request on add-to-cart and modestly support the one-second response target. The benefit is limited to relation validation and does not establish the latency of the rest of cart or checkout processing."
+}

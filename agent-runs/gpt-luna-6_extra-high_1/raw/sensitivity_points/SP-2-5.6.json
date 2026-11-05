@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-5.6",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-5.6",
+  "impact": 0,
+  "reasoning": "Compared with REST or gRPC Web, GraphQL does not provide the cross-service transaction or compensation behavior needed when payment fails after order creation. The ADR selects an API protocol and documents no transaction semantics, so its impact on the final order state is not foreseeable."
+}

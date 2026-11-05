@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-5.2",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-5.2",
+  "impact": -1,
+  "reasoning": "Compared with the considered REST alternative of exposing service routes through the gateway, the chosen unified GraphQL API encourages product and review data to be combined in one frontend operation (architecture/adr/2-use-graphql-api-gateway.md). The product-detail requirement includes reviews (requirements/domain-requirements.md FR-2.13), while Review and Catalog remain distinct services reached through the gateway (architecture/services/review.md; architecture/services/catalog.md; diagrams/component.hyl; diagrams/services/reviewDomainModel.hyl). For a combined operation, completion and usable results require handling the failed review portion without discarding or delaying the healthy product portion; separate REST requests would expose that failure independently. That adds a foreseeable but feasible-to-mitigate composition concern for S-5.2, rated -1. This is conditional on combined fetching: the corpus supplies neither actual frontend query shapes nor gateway field-failure and timeout policy, and GraphQL does not inherently require the whole request to fail. The independent cart and event-based checkout paths do not themselves depend on Review."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-8.2",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-8.2",
+  "impact": 1,
+  "reasoning": "Compared with a shared database, service ownership allows capacity for individual services and their stores to be adjusted without coordinating other service schemas. Whether resources actually scale down within 30 minutes depends on scaling policies and minimum instance settings, which this ADR does not specify."
+}

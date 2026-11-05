@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-2.3",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-2.3",
+  "impact": 0,
+  "reasoning": "Compared with the considered alternative of REST, which gives the most different outcome in this scenario (the scenario requires detecting a checkout latency regression within 5 minutes and starting mitigation within 15 minutes, per requirements/atam-scenarios.md, scenario P3). Positive effect: ADR-2 states that requests are instrumented with tracing metadata at the gateway, which helps the team identify the bottleneck the response requires. Negative effect: ADR-2 and architecture/adr/9-authentication-at-the-gateway.md describe a single GraphQL endpoint through which all operations pass, so per-operation traffic cannot be separated at the HTTP route level as REST routes can. This makes it harder to shift traffic or compare latency per checkout operation, and the gateway sits on the critical path of every request, so a regression there affects all journeys. The corpus does not document the monitoring granularity or whether the operations are named for tracing, so the size of the negative effect cannot be confirmed. The rollback itself is a deployment action that does not depend on the API style (see ADR-4 and ADR-8). Net effect: the positive and negative effects roughly cancel out, so the impact is rated 0."
+}

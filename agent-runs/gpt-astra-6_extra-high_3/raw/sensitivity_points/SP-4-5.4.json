@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.4",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.4",
+  "impact": -1,
+  "reasoning": "Compared with the shared-database alternative in ADR-4, separate Order and Payment stores cannot use one cross-context transaction to coordinate recording an order and its payment-processing state when the user retries. A shared database would permit such coordination, although it would not itself supply a deduplication key or prevent a duplicate external charge. The chosen architecture instead records an order locally and advances payment through events (architecture/checkout.md; architecture/services/order.md; architecture/services/payment.md; diagrams/services/orderDomainModel.hyl; diagrams/services/paymentDomainModel.hyl). Stable order identifiers in those events provide correlation context, but no request-idempotency contract is documented. Per-service ownership does not make deduplication impossible; it makes the exactly-one-order/no-duplicate-charge requirement require coordination across local transaction boundaries. This is a feasible-to-mitigate negative impact (-1), without assuming either that idempotency is implemented or that duplicates necessarily occur."
+}

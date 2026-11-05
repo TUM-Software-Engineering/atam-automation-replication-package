@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.4",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.4",
+  "impact": -1,
+  "reasoning": "Compared with orchestration, choreography distributes processing across event consumers, and the ADR explicitly says consumers must tolerate event redelivery. Indefinite retries can also repeat a step after a transient failure. These behaviors make duplicate order or payment effects harder to rule out unless handlers are idempotent, which is not established by this ADR. The negative effect is feasible to mitigate with idempotent consumers and deduplication, but those safeguards are not documented here."
+}

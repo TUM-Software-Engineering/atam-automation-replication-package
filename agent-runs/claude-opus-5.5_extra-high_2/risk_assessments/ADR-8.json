@@ -1,0 +1,66 @@
+[
+	{
+		"id": "RA-8-2.1",
+		"decision_id": "ADR-8",
+		"refinement_id": "RF-2.1",
+		"sensitivity_point_ids": [
+			"SP-8-2.1",
+			"SP-8-2.2"
+		],
+		"risk_level": 0,
+		"description": "Search, cart and checkout requests take longer, and their p95 can rise during Black Friday peaks, because every call from the gateway to a backend service and every synchronous call between services passes through both the caller's and the callee's dapr sidecar. A search that the gateway composes from several services, or a checkout step in which Order makes its synchronous calls to Discount, Inventory, Shipment and ShoppingCart, pays these extra hops several times. Under 5-10x load, sidecars that are not given enough resources compete with their services for CPU and memory and add queueing delay. Timeouts and retries for these calls are set at the dapr platform level rather than per call, and if they are not tuned for interactive requests they can stretch the latency tail.",
+		"reasoning": "The corpus gives no figure for the sidecar overhead, but the extra hops are in-cluster round trips. They use only a small part of the 500-800 ms average for search and the 1 s average for cart and checkout. Those budgets are dominated by the database queries, the GraphQL composition in the gateway and the number of sequential calls. The overhead does not build up in a shared component on the synchronous path: every service instance has its own sidecar, so sidecar capacity grows with the instances that ADR-4 lets each service scale independently. ADR-6 keeps validation of foreign entities off the request path, because services check imported copies instead of calling the owning service, so add-to-cart reaches only ShoppingCart. ADR-7 runs the buy saga after order placement asynchronously, so its steps add no sidecar hops to the checkout response. Giving each sidecar enough resources and setting dapr timeouts and retries for interactive calls are ordinary deployment configuration. The remaining overhead is therefore too small to threaten the latency targets and easy to keep within them in the implementation.",
+		"mitigating_decision_ids": [
+			"ADR-4",
+			"ADR-6",
+			"ADR-7"
+		]
+	},
+	{
+		"id": "RA-8-5.1",
+		"decision_id": "ADR-8",
+		"refinement_id": "RF-5.1",
+		"sensitivity_point_ids": [
+			"SP-8-5.2",
+			"SP-8-5.3"
+		],
+		"risk_level": 1,
+		"description": "During a high-load promotion, an outage of the Review service can delay product detail requests and spill over into browse, cart and checkout. The gateway forwards the review part of the product detail page through dapr service invocation, and how quickly that invocation fails is decided by dapr's retry and timeout behaviour, not by the gateway. If the sidecar retries the unavailable review app id or waits until a timeout, pending requests build up in the gateway and its sidecar. These carry all customer traffic, so the page does not degrade quickly, and other journeys can slow down or fail. A faulty release also cannot be routed around: dapr addresses all instances of a service by one application id regardless of version. The faulty version therefore keeps receiving traffic in proportion to its share of instances until a rollback has replaced them, and each replacement instance can only serve once its sidecar has been injected and started, which depends on the dapr control plane. Both can lead to more than 1% user-visible errors or a traffic shift that takes longer than 10 minutes.",
+		"reasoning": "Other decisions limit how far the failures spread. Review is a leaf service: by ADR-6, services validate users and product variants against imported copies instead of calling other services, and by ADR-7 the checkout saga runs over pub/sub, so no cart or checkout step depends on Review. By ADR-4 a faulty rollout is confined to one independently deployed service, and ADR-7's retries let events that the faulty version rejected be processed by stable instances after the rollback, so no events are lost. These decisions do not cover the synchronous path through the gateway, though. ADR-8 moves timeout and retry behaviour to the platform level, and the documentation defines no timeout, retry bound or circuit breaker for service invocation. It also documents no rollout, traffic-shifting or rollback mechanism, and dapr itself offers no version-aware routing. Whether the product detail page degrades quickly during a peak, and whether a rollback finishes within 10 minutes, therefore depends on configuration that is not documented. The gateway's sidecar is shared by all journeys, so a review invocation that fails slowly is not confined to the product detail page. The requirement can be met with suitable platform configuration, but the latency and error rate of the gateway during partial outages and the duration of rollbacks should be closely monitored.",
+		"mitigating_decision_ids": [
+			"ADR-4",
+			"ADR-6",
+			"ADR-7"
+		]
+	},
+	{
+		"id": "RA-8-5.2",
+		"decision_id": "ADR-8",
+		"refinement_id": "RF-5.2",
+		"sensitivity_point_ids": [
+			"SP-8-5.4",
+			"SP-8-5.5",
+			"SP-8-5.6"
+		],
+		"risk_level": 1,
+		"description": "Under production incident conditions, such as high latency, slow handlers, or an unavailable sidecar or event bus, orders can be processed more than once or left in a partial state. Retry and redelivery of service invocations and saga events are decided by dapr and the Redis pub/sub component, not by the services. A lost response or acknowledgement can therefore repeat an order placement, or redeliver order/order/created or discount/order/validation-succeeded, possibly concurrently to another instance. That can reserve stock twice for one order, which wrongly rejects other customers' attempts on the last units, or start a second payment process. Every saga event, including the compensation events payment-failed and validation-failed, also has to pass through the publisher's sidecar and the Redis instance that serves as both event bus and state store. If either is unavailable after a service has committed locally, for example after Order has recorded a PLACED order or Payment has recorded a failed payment, the event is not published. If Redis restarts without durable storage, events in flight are lost. The order then stays partially processed, for example with items reserved but the payment failed, and while the event bus is down, reservations and releases are not reflected within 30 seconds.",
+		"reasoning": "ADR-7 requires consumers to tolerate redelivery and retries transient failures indefinitely. If the services implement this, it absorbs the duplicates that dapr's redelivery adds, and stalled reservations and releases are processed once the sidecar or event bus is available again. ADR-8 itself provides redelivery uniformly for all three language stacks. These measures only work for events that have reached the event bus, however. The documentation describes no outbox or publish retry for the step between the local commit and the publish through the sidecar. It also describes no persistence setting, dead-letter handling or resiliency policy for the Redis pub/sub component, so the delivery guarantee depends on undocumented platform configuration. Because ADR-7's choreography stores no saga state, a lost event is not detected and the partial state is not corrected. Losing an event requires an incident that affects a sidecar or the shared Redis while events are in flight, so it is not expected in normal operation. The requirement tolerates no partial order state and no duplicate charge, though, so event delivery and orders that stop between saga steps should be closely monitored.",
+		"mitigating_decision_ids": [
+			"ADR-7"
+		]
+	},
+	{
+		"id": "RA-8-8.1",
+		"decision_id": "ADR-8",
+		"refinement_id": "RF-8.1",
+		"sensitivity_point_ids": [
+			"SP-8-8.1"
+		],
+		"risk_level": 1,
+		"description": "During a sudden 10x flash-sale surge, checkout and the other event-driven flows can slow down or stall, and performance may not normalize within 2 minutes. In the Kubernetes deployment, ADR-8 puts one Redis behind both the event bus and the state store, so the buy saga and all entity-import events go through it. Its capacity does not grow when the services scale out. If it saturates, adding service replicas does not help, and redeliveries, which can only be tuned at the platform level, add further load. On the synchronous path, each customer request crosses at least the gateway's sidecar and the target service's sidecar, and a GraphQL query that combines several services crosses several. A sidecar that saturates under the surge slows down every request through it. Every added replica also runs its own sidecar, which increases the resources the scale-out needs, and a new replica can only serve traffic once its sidecar is running, which uses part of the 2-minute window.",
+		"reasoning": "ADR-4 lets each service scale horizontally and independently, and its sidecar scales with it. The per-instance sidecar overhead is therefore a sizing matter and no barrier to scaling, and dapr's addressing by application id lets callers reach new replicas without changes. The shared Redis is not covered by this, because scaling the services does not raise its capacity, and the documentation says nothing about its sizing, replication or limits. The surge is sudden and unexpected, so Redis cannot be scaled up or replaced through dapr component configuration as a reaction within the 2-minute window. It has to be provisioned for the 10x load beforehand, and nothing documented ensures that. ADR-7's indefinite retries make saturation worse, because retries against a saturated dependency add load to it. Browse and search use service invocation and do not depend on Redis, so the core journeys are unlikely to fail completely. The load on Redis and on the sidecars, and the progress of checkout during surges, should still be closely monitored.",
+		"mitigating_decision_ids": [
+			"ADR-4"
+		]
+	}
+]

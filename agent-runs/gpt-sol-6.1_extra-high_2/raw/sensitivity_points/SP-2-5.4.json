@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-5.4",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-5.4",
+  "impact": 0,
+  "reasoning": "Compared with the considered REST alternative, GraphQL does not prevent a user from submitting the same purchase twice. ADR-2 concerns API shape and composition, not purchase identity or replay handling. Orders are recorded in the Order service and payments proceed through the event chain in architecture/checkout.md; architecture/services/order.md and architecture/services/payment.md do not attribute deduplication to the gateway protocol. The exactly-one-order and no-duplicate-charge outcome therefore has no foreseeable differential effect from choosing GraphQL. Missing idempotency documentation is not by itself an effect of this ADR."
+}

@@ -1,0 +1,33 @@
+[
+  {
+    "id": "RA-8-2.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-8-2.1",
+      "SP-8-2.2",
+      "SP-8-2.3"
+    ],
+    "risk_level": 0,
+    "description": "Every customer-facing request (search, cart, checkout step) passes from the GraphQL gateway through at least two dapr sidecars, and every service instance runs an additional sidecar container. Under Black Friday load, undersized or saturated sidecars and platform-level retry settings could add latency to search and cart/checkout calls, and a checkout latency regression caused by the sidecar, the component configuration or redeliveries on the shared event bus could be harder to attribute to a single service, delaying mitigation beyond 15 minutes.",
+    "reasoning": "The added per-hop overhead of a co-located sidecar is small compared with the 500-800ms average and 1s budgets, which are dominated by the search, facet computation and database work in the services; the asynchronous checkout saga steps run after the API response and do not count against the measured latency. Sidecar resources and dapr retry and timeout settings are configuration that can be tuned in the implementation, and capacity can be added per service because services are scaled independently (ADR-4) and addressed by application id. For the regression scenario, requests enter through the gateway, which instruments them with tracing metadata (ADR-2), so latency along the call path, including sidecar hops, can be observed and attributed. The corpus gives no sidecar latency figures, but nothing indicates the overhead is large enough to threaten the targets, so the impact is easy to mitigate in the implementation.",
+    "mitigating_decision_ids": [
+      "ADR-2",
+      "ADR-4"
+    ],
+    "importance": "High"
+  },
+  {
+    "id": "RA-2-2.1",
+    "decision_id": "ADR-2",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-2-2.3"
+    ],
+    "risk_level": 0,
+    "description": "After a release, a checkout latency regression could be detected or attributed late. All client operations pass through one GraphQL endpoint and HTTP method, and the gateway (GraphQL Mesh) resolves each query through several services. Per-route HTTP latency metrics therefore cannot separate checkout operations from other traffic, and a slow nested resolver makes the whole query slow. Detection within 5 minutes and mitigation within 15 minutes could then be missed.",
+    "reasoning": "The impact affects observability, not the response time itself, and it is easy to mitigate in the implementation. ADR-2 states that the gateway exists to instrument requests with tracing metadata, so a single instrumented entry point is part of the decision context. GraphQL operations carry names and a strict schema, so per-operation latency metrics at the gateway are common practice and restore the per-route visibility that REST would give by default. The corpus does not document the monitoring or tracing tooling, so this has to be implemented, but nothing in the decision prevents it. None of the other evaluated decisions documents telemetry: ADR-8 puts the dapr sidecar on every inter-service call, but it does not state that tracing is provided, so it is not counted as a mitigation.",
+    "mitigating_decision_ids": [],
+    "importance": "Medium"
+  }
+]

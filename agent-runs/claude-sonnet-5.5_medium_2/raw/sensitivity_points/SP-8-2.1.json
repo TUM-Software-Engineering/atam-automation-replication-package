@@ -1,0 +1,7 @@
+{
+	"id": "SP-8-2.1",
+	"decision_id": "ADR-8",
+	"scenario_id": "S-2.1",
+	"impact": -1,
+	"reasoning": "Compared with the considered alternative of direct HTTP or gRPC calls between services plus a broker client library per language: in the peak-time product search, the gateway forwards the query through dapr service invocation to the catalog service (architecture/services/gateway.md), so the request passes through the gateway's sidecar and the catalog's sidecar. ADR-8 itself lists the sidecar on the path of every request as a negative consequence. Each hop adds latency and consumes extra CPU and memory per service instance, and under 5-10x Black Friday load the sidecars must scale together with the services, and a degraded sidecar or event bus affects the call. This hurts the 500-800ms average and p95 of 2s targets slightly, and it adds a further failure point against the error rate below 1%. The effect is feasible to mitigate: search involves a single synchronous service hop, the sidecar overhead is typically small compared with the query itself (the catalog database access and GraphQL processing), and sidecar resources, replicas and timeouts can be tuned. The positive effects of dapr (service discovery, broker replaceability, one API across the Kotlin, Rust and TypeScript stacks) do not improve search response time. The documentation gives no measured sidecar overhead, so the magnitude is not established, and other decisions (service-owned databases, the gateway) dominate the response time."
+}

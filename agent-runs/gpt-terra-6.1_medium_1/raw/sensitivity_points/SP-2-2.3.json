@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-2.3",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-2.3",
+  "impact": 0,
+  "reasoning": "Compared with REST, GraphQL does not itself provide the monitoring, detection or rollback required for a checkout latency regression. Both options use a gateway; tracing instrumentation is a gateway requirement rather than a demonstrated advantage of GraphQL (architecture/adr/2-use-graphql-api-gateway.md)."
+}

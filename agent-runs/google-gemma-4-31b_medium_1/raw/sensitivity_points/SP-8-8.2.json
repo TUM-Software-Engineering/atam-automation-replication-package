@@ -1,0 +1,7 @@
+{
+	"id": "SP-8-8.2",
+	"decision_id": "ADR-8",
+	"scenario_id": "S-8.2",
+	"impact": 0,
+	"reasoning": "The use of a dapr sidecar has no foreseeable significant impact on the system's ability to scale down resources during off-peak hours, as the sidecar's resource consumption is proportional to the service it accompanies."
+}

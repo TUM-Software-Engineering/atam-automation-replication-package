@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-5.5",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-5.5",
+  "impact": 0,
+  "reasoning": "Compared with REST, GraphQL does not alter inventory reservation ownership or concurrency control. architecture/services/inventory.md assigns reservation to Inventory after order/order/created, and diagrams/services/inventoryDomainModel.hyl associates product items with order IDs and inventory status. The API format does not determine atomic reservation or propagation within thirty seconds, so no foreseeable impact is established for this low-stock contention scenario."
+}

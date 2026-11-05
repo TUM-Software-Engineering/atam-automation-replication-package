@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-5.6",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-5.6",
+  "impact": 0,
+  "reasoning": "Compared with the considered REST gateway, GraphQL does not determine the order and payment workflow’s failure classification, compensation, or final state. Those behaviors are governed by checkout coordination rather than the gateway API technology, so no foreseeable effect on this scenario follows from this decision."
+}

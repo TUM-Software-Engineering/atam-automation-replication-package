@@ -1,0 +1,7 @@
+{
+	"id": "SP-2-5.1",
+	"decision_id": "ADR-2",
+	"scenario_id": "S-5.1",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternative of a REST gateway (the alternative with the most different request pattern; gRPC Web would behave similarly): S-5.1 asks how traffic is rerouted to healthy instances when one application instance fails, with an error rate below 1% and recovery within 5 minutes. The choice of API technology at the gateway does not determine instance health detection, load balancing, restart or recovery. These depend on the deployment platform and on dapr service invocation (ADR-8), which the gateway uses to reach the services regardless of whether it exposes GraphQL, REST or gRPC Web. The gateway stays the single entry point (architecture/services/gateway.md) with any of the options, so its own failure exposure is the same. The documentation does not state how many gateway replicas exist. Minor effects point in both directions and are unlikely to matter: a GraphQL query that combines several services can fail partially when one backend instance is down, which can spread the effect of an instance failure across operations, while a single GraphQL request replaces several consecutive requests, which reduces the number of calls exposed to a transient failure. The ADR lists the harder authorization implementation as a cost, but that does not affect failover. Net effect: no foreseeable impact on availability in this scenario."
+}

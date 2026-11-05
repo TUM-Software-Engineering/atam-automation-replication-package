@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-8.1",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-8.1",
+  "impact": 1,
+  "reasoning": "Compared with REST, selecting only needed fields and combining requests can reduce client round trips and overfetching during the flash sale (architecture/adr/2-use-graphql-api-gateway.md). This may reduce load, but resolver fan-out, backend capacity and scaling policy remain decisive, and neither the 10x capacity nor the two-minute response is established."
+}

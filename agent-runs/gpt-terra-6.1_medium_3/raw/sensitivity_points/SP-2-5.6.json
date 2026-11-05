@@ -1,0 +1,1 @@
+{"id":"SP-2-5.6","decision_id":"ADR-2","scenario_id":"S-5.6","impact":0,"reasoning":"Compared with REST, GraphQL does not control the event-based checkout saga or its compensations. The gateway protocol does not establish the final state after payment failure."}

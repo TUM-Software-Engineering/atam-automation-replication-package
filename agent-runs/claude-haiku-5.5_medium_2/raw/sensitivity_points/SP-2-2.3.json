@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-2.3",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-2.3",
+  "impact": -1,
+  "reasoning": "Compared with the considered alternative of REST: REST gives every route its own URL, so a latency regression after a release can be attributed to a specific endpoint from standard per-route metrics, and rollback of a single service is straightforward. The chosen GraphQL option funnels all frontend traffic through one endpoint and lets clients define the queries, so per-request metrics do not map cleanly to one business operation, and a regression may be hidden inside one resolver or in the combined data fetch. This hurts the scenario's requirement to identify the bottleneck and start mitigation within 15 minutes. The effect is feasible to mitigate: ADR-2 already requires tracing metadata on requests at the gateway, which supports locating the slow service, and named GraphQL operations can be used to produce per-operation metrics. The corpus does not document either measure, so the mitigation is an assumption. Rolling back the gateway is no harder than rolling back a REST gateway, and the 5-minute detection target is not directly affected by the API style. Net effect: negative, small in size."
+}

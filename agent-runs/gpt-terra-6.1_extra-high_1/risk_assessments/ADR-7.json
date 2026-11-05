@@ -1,0 +1,32 @@
+[
+  {
+    "id": "RA-7-2.1",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": ["SP-7-2.3"],
+    "risk_level": 1,
+    "description": "After a release causes sustained checkout latency, identifying the bottleneck and starting mitigation may take longer than the scenario's 15-minute limit because checkout progress is distributed across independently published events and no component holds the complete process state.",
+    "reasoning": "The linear saga and its documented event sequence make the participants and their order inspectable, but the ADR requires investigation across services and does not document end-to-end event correlation or show that diagnosis and mitigation meet the deadline. The gateway ADR mentions tracing metadata on frontend requests, but does not establish tracing through the asynchronous saga; it therefore does not prevent this risk. The size of the operational delay is unknown, so the response should be monitored rather than presumed to fail. (architecture/adr/7-saga-and-retry-policy.md; architecture/checkout.md; architecture/adr/2-use-graphql-api-gateway.md; requirements/atam-scenarios.md, P3)",
+    "mitigating_decision_ids": []
+  },
+  {
+    "id": "RA-7-5.2",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": ["SP-7-5.4", "SP-7-5.5", "SP-7-5.6"],
+    "risk_level": 2,
+    "description": "During repeated checkout submissions, event redelivery or a persistent payment error, orders or inventory operations may be duplicated or an order may remain partially processed rather than becoming fully confirmed or rolled back. Choreography distributes process state and requires consumers to tolerate redelivery, while indefinitely retrying an error not classified as final can leave earlier local transactions committed indefinitely.",
+    "reasoning": "The requirement calls for exactly-once orders, no oversell and an atomic payment outcome. The documented inventory reservation and compensation for a declared payment failure help, and retries avoid prematurely abandoning a transient failure. They do not establish deduplication, atomic reservation under contention or complete order rollback on payment failure; moreover, a persistent error that is never classified as final continues to retry. Under that condition a partial state can persist, making the required final outcome likely to be missed. The documentation does not establish that duplicate orders, charges or oversells actually occur. No other evaluated decision documents a measure that prevents these impacts. (architecture/adr/7-saga-and-retry-policy.md; architecture/checkout.md; architecture/services/inventory.md; requirements/non-functional-requirements.md, NFR-3.1 through NFR-3.3; requirements/atam-scenarios.md, D1-D3)",
+    "mitigating_decision_ids": []
+  },
+  {
+    "id": "RA-7-8.1",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-8.1",
+    "sensitivity_point_ids": ["SP-7-8.1"],
+    "risk_level": 1,
+    "description": "During a flash sale, retries against a saturated checkout dependency may add load and delay restoration of acceptable performance beyond the two-minute target, because failed steps are retried indefinitely.",
+    "reasoning": "ADR-4 allows services to scale independently and so can relieve a service hotspot, while choreography avoids requiring a shared coordinator. Neither decision documents a bound on retry traffic or shows that extra capacity arrives within two minutes; the actual retry rate, available headroom and resulting recovery time are not specified. This warrants monitoring under the 10x surge rather than a claim that the target will necessarily be missed. (architecture/adr/7-saga-and-retry-policy.md; architecture/adr/4-service-autonomy.md; requirements/atam-scenarios.md, SC1)",
+    "mitigating_decision_ids": ["ADR-4"]
+  }
+]

@@ -1,0 +1,7 @@
+{
+	"id": "SP-6-5.2",
+	"decision_id": "ADR-6",
+	"scenario_id": "S-5.2",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternative of sending a synchronous request to the owning service to verify that a referenced entity is valid: in this scenario the failed service is the Review service, and the outcome hinges on browse, cart and checkout remaining operational. ADR-6 only governs how services validate references to entities owned by other services when creating relations. The Review service is a consumer of imported entities (user/created and catalog/product-variant/created events, see architecture/services/review.md), and no entity owned by the Review service is referenced by relations created in the browse, cart or checkout paths (see the buy saga in architecture/checkout.md). Hence neither the chosen option (local import of related entities) nor the alternative (synchronous verification requests) creates or removes a runtime dependency on the Review service for the core journeys: with either option, checkout would not stall on a synchronous validation call to the Review service, so the scenario outcome does not change. How the product detail page tolerates the review outage when fetching reviews through the GraphQL gateway (architecture/services/gateway.md) is determined by other decisions (ADR-2, ADR-8), not by ADR-6. Therefore ADR-6 has no foreseeable impact on reliability in this scenario."
+}

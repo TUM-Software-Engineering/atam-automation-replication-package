@@ -1,0 +1,41 @@
+[
+  {
+    "id": "RA-7-2.1",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-7-2.3"
+    ],
+    "risk_level": 1,
+    "description": "If a release causes a sustained increase in checkout latency, a checkout step that keeps failing is retried indefinitely (checkout.md, Failure Model; ADR-7, Indefinite Retries). These retries add load to the already slow service and can prolong the regression, which makes the requirement of cart and checkout operations within 1s average and p95 at most 2s harder to restore quickly. The effect is limited to checkout-step services and to regressions that the team has not yet rolled back.",
+    "reasoning": "The negative impact is real but mitigable, and it does not by itself make the requirement fail. The corpus documents monitoring and tracing requirements (NFR-6.6 as cited in the sensitivity point, and the regression scenario S-2.3) that can locate the slow service, and the rollback or mitigation path is described in the scenario. However, the architecture documentation does not state any bound, backoff, or timeout for the indefinite retries, and it does not document the Dapr resiliency settings (ADR-8 leaves delivery and retry behaviour to the platform configuration). Until those settings are documented or verified, the retry amplification during a regression is not controlled, so the latency target should be closely monitored after releases. No documented decision bounds the retries.",
+    "mitigating_decision_ids": []
+  },
+  {
+    "id": "RA-7-5.2",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-7-5.4",
+      "SP-7-5.6"
+    ],
+    "risk_level": 2,
+    "description": "Two mechanisms of the decision can violate the data integrity requirement, which demands exactly one valid order per checkout, no duplicate charges, and that every affected transaction ends fully confirmed or fully rolled back. First, the saga communicates events with at-least-once semantics and no component holds the whole process state, so a duplicate submit or a redelivered event can lead to duplicate processing, for example a second payment, unless consumers deduplicate. Second, payment failures are published as payment/payment/payment-failed, and Inventory releases its items, but the Order service does not subscribe to this event (order.md, Subscribed Events). An order can therefore remain in a placed state after its payment has failed, which is a partial order state. Indefinite retries of a payment failure that is not published as a final failure also never reach a defined end state.",
+    "reasoning": "The requirement is strict (exactly once, no partial order states), and the documented design does not meet it as written. The Order gap is a concrete documented omission: checkout.md lists the compensation for payment-failed as releasing Inventory only, so a payment failure does not roll back the order, and this is likely to occur whenever a payment fails, which is the scenario S-5.6 condition. ADR-7 states that consumers must tolerate redelivery, but neither ADR-7 nor the service documents describe idempotency keys, deduplication, or duplicate-submit detection at the checkout entry point, so the duplicate-charge risk is not mitigated by any documented decision. The corpus is partly ambiguous on compensation: the sensitivity point notes that requirements/business-processes.md describes central compensation while checkout.md states there is no central coordinator, and this conflict is not resolved here. Unless the Order compensation and consumer idempotency are added and documented, the integrity requirement is likely to be violated. No documented decision mitigates these impacts.",
+    "mitigating_decision_ids": []
+  },
+  {
+    "id": "RA-7-8.1",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-8.1",
+    "sensitivity_point_ids": [
+      "SP-7-8.1"
+    ],
+    "risk_level": 1,
+    "description": "During a flash sale surge of 10x concurrent users, checkout-step services that become saturated keep receiving retries of their failed steps, because transient errors are retried indefinitely (checkout.md, Failure Model; ADR-7, Indefinite Retries). This retry load can slow the recovery of the checkout steps, so performance may not normalize within the 2-minute target, and the surge is amplified rather than absorbed in the affected services.",
+    "reasoning": "The risk is limited to the saga services on the checkout path; search and browsing are not part of the saga (checkout.md), and the choreography avoids a central coordinator that would have to scale with the surge. ADR-4 allows each service to be scaled independently, which lets the saturated checkout-step services be scaled without scaling unrelated services, so the scalability requirement can be met in principle. Still, the documentation contains no bound, backoff, or retry limit for the indefinite retries, and no documented mechanism that drains a retry backlog, so retry amplification may delay normalization. The level is 1 rather than 2 because the amplification is a plausible but not documented-as-likely failure under the surge, and the effect could be mitigated in the Dapr delivery configuration, which the corpus does not document. The retry volume of checkout-step services should be closely monitored during surges.",
+    "mitigating_decision_ids": [
+      "ADR-4"
+    ]
+  }
+]

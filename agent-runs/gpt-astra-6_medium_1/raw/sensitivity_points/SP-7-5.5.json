@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.5",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.5",
+  "impact": -1,
+  "reasoning": "Compared with bounded retries followed by an explicit failure outcome, indefinite retry can leave a reservation or downstream checkout step pending during peak contention without a deadline. Inventory does own the ProductItems and publishes reservation success/failure (architecture/services/inventory.md; diagrams/services/inventoryDomainModel.hyl), so choreography does not inherently imply overselling. Nevertheless event-delivery delay and repeated work against a saturated participant make the thirty-second inventory-state target in requirements/atam-scenarios.md D2 harder to meet. Safe local reservation, duplicate handling and appropriate capacity/retry pacing can mitigate this effect, but their guarantees and timing are not documented. Bounded retries would terminate work at a cost of more rejected orders."
+}

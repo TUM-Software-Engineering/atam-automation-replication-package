@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.2",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.2",
+  "impact": 0,
+  "reasoning": "Compared with the considered direct HTTP/gRPC calls plus broker clients alternative, replacing communication with Dapr does not specify a different composition result when Review alone is unavailable. architecture/services/gateway.md documents request forwarding, architecture/services/review.md and diagrams/services/reviewDomainModel.hyl define the Review boundary, and diagrams/component.hyl shows its service connections. ADR-8 documents discovery and pub/sub but no optional-field handling, fallback, timeout or circuit-breaker configuration that would make the product page hide reviews while keeping core journeys operational. The Dapr platform adds possible communication failures, but the scenario does not attribute the Review outage to a shared sidecar/event-bus incident. Neither graceful degradation nor failure propagation for this specific outage follows from the technology choice alone."
+}

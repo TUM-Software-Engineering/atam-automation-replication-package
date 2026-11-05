@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-2.1",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-2.1",
+  "impact": 0,
+  "reasoning": "Compared with the considered alternative of verifying each referenced entity with a synchronous request to the owning service when a relation is created: S-2.1 measures the response time and error rate of a product search with filters under Black Friday load, and the search path does not create relations, so neither option adds or removes a call on that path. ADR-6 only governs how relations between services are created (by importing entities from creation events rather than synchronous validation). The architecture documentation does not describe how search or facet counts are implemented, so no effect on search latency can be traced to ADR-6. The indirect effects are small: importing entities avoids synchronous calls to the catalog service during write-heavy peaks, which might help scalability generally, and the import approach adds event traffic and possible temporary inconsistencies (ADR-6 consequences), but neither affects the search measures in S-2.1. No foreseeable impact on the scenario's QA, so the impact is 0."
+}

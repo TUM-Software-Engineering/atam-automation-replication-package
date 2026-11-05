@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.4",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.4",
+  "impact": -1,
+  "reasoning": "Compared with the shared-database option, the chosen per-service databases prevent a single transaction from spanning order and payment contexts; the ADR explicitly accepts eventual consistency between contexts. This makes exactly-once order and charge handling harder, though the documented event-based saga and compensating actions provide a feasible way to resolve retries and failures."
+}

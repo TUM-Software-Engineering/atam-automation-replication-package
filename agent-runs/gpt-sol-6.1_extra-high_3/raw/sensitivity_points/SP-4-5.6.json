@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.6",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.6",
+  "impact": -2,
+  "reasoning": "Compared with the considered shared-database alternative, service-owned databases remove the possibility of one database transaction covering the internal order, inventory and payment records. ADR-4 explicitly accepts eventual consistency and no transactions spanning contexts; architecture/checkout.md describes separate local commits and inconsistency while compensation propagates. architecture/services/order.md, payment.md and inventory.md and their domain-model sources confirm the separate ownership. Payment failure releases Inventory reservations, but the failure table does not document a corresponding final Order transition for that failure. Consequently the fully-confirmed-or-fully-rolled-back outcome for 100% of affected transactions is harder to achieve and verify through compensating work. A shared database would not itself make the external payment provider transactional or automatically guarantee rollback, but it would permit atomic internal state changes that this decision explicitly excludes."
+}

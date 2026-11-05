@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-8.2",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-8.2",
+  "impact": 0,
+  "reasoning": "Compared with REST, GraphQL does not specify resource scaling policies or minimum instance counts. Its request efficiency could influence resource use, but the ADR provides no evidence that this changes whether services scale down to the stated utilization threshold."
+}

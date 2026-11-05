@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-2.2",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-2.2",
+  "impact": 0,
+  "reasoning": "Compared with the shared-database option, the chosen design avoids database-level cross-service coordination but requires the cart and checkout services to communicate across service boundaries, with context data available as imported copies. Those effects pull in opposite directions for one-second cart and checkout responses, and the architecture does not specify enough latency or query detail to foresee a net impact in this normal-load scenario."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.3",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.3",
+  "impact": 1,
+  "reasoning": "Compared with the considered alternative of the services sharing one database: under the chosen option each service owns its database and is deployed without coordinating with other services (ADR-4 consequences: 'a service can be deployed, scaled and migrated without coordinating with other services'). A failed rollout of one service can therefore be halted and its traffic shifted to the stable version without touching the schema or deployment of other services. With a shared database, a rollback of a version whose schema changes are already applied would be coupled to every other service using that schema, which would endanger the 10-minute rollback/traffic-shift target. The support is small: the corpus documents no rollout tooling, detection mechanism, or rollback policy for schema migrations (services use Flyway migrations, and the corpus does not say whether they are reversible), so the scenario's detection and rollback times are largely determined by deployment mechanisms that are not documented. The chosen option also adds operational effort through multiple language stacks and two database technologies (ADR-4 negative consequences), which slightly offsets the benefit. Net effect: supports the QA, but small."
+}

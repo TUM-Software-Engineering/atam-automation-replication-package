@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-5.5",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-5.5",
+  "impact": 0,
+  "reasoning": "Compared with the considered alternative of synchronously asking entity owners to verify referenced IDs, ADR-6 imports entity references and accepts temporary reference inconsistencies (architecture/adr/6-check-entity-consistency.md). In the documented inventory model the imported entity is ProductVariant, whereas ProductItem and its inventoryStatus/orderId are owned by Inventory itself (architecture/services/inventory.md; diagrams/services/inventoryDomainModel.hyl). Inventory reserves those local ProductItems on order/order/created and publishes reservation success or failure before the subsequent checkout stages (architecture/checkout.md; architecture/component-diagram.md; diagrams/component.hyl). Thus imported product existence is not documented as an authoritative stock counter used to approve competing purchases. Replacing the imports with current existence requests would not serialize concurrent stock reservations or guarantee the 30-second inventory-update limit in S-5.5 (requirements/atam-scenarios.md, D2; requirements/non-functional-requirements.md, NFR-3.2). The reservation concurrency controls and event-delivery timing are not specified, so neither safe atomic reservations nor overselling from stale imported stock may be assumed. Delayed product/deletion events can cause reference problems in general, but their effect on this stock-contention outcome is not established. Impact 0 reflects that distinction."
+}

@@ -1,0 +1,7 @@
+{
+	"id": "SP-2-2.3",
+	"decision_id": "ADR-2",
+	"scenario_id": "S-2.3",
+	"impact": 0,
+	"reasoning": "Compared with REST, where endpoints are more granular and directly map to backend services, GraphQL's abstraction layer can potentially make it harder to pinpoint performance bottlenecks. However, the ADR explicitly requires that requests be instrumented with tracing metadata. With proper distributed tracing implemented, the ability to detect and mitigate performance regressions in the checkout process remains unchanged, resulting in no foreseeable impact on this scenario's outcome."
+}

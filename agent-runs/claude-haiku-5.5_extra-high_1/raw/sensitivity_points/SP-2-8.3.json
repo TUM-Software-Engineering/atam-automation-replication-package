@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-8.3",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-8.3",
+  "impact": -1,
+  "reasoning": "Compared with the considered alternative REST, which makes the largest difference in this scenario: with REST, each endpoint maps to a fixed resource, so the services a search surge reaches are determined by the route, and GET search responses can be cached by browsers and HTTP caches (the advantage the ADR lists for REST). With GraphQL, the client defines the fields of each query and the gateway resolves them by calling several services synchronously (dotted gateway-to-services link in the component diagram); the ADR lists combining data from different sources as a benefit. A search surge can therefore spread to services beyond the catalog if the search query requests fields owned by other services, which conflicts with the measure of no unnecessary scaling. The corpus does not document the fields of the search query, so this is a risk, not a certain effect. The catalog imports tax rates and media via events (catalog.md), so a product search that uses catalog data alone would not fan out. On the positive side, client-selected fields and resolving N+1 queries in one request reduce overfetching and round trips per search, which helps somewhat. Net effect: -1, because the risk is feasible to mitigate by keeping the search query on catalog-owned data and by scaling the gateway, which is on the search path, without scaling checkout services. The corpus is silent on gateway capacity and on the fields of the search query."
+}

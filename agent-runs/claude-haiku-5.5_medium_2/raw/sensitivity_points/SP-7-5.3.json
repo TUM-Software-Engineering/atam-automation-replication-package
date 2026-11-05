@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.3",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.3",
+  "impact": 0,
+  "reasoning": "Compared with the considered alternative of retrying failed steps up to n times and treating exhaustion as an unrecoverable failure (the alternative that differs most in this scenario, since it caps retry load against a faulty service): ADR-7 governs how the checkout saga coordinates its steps (choreography) and how transient errors are retried (indefinitely), and says nothing about deployment, rollout control, error-rate detection or traffic shifting. The scenario's measures (detection within 5 minutes, rollback or traffic shift within 10 minutes) depend on deployment and release mechanisms that the corpus does not document; NFR-6.5 names blue-green or gradual rollouts, but no architecture document describes them. Second-order effect considered: if the new version fails persistently, indefinite retries in the saga keep sending load to it, which the ADR itself lists as a drawback. This does not change how quickly the failure is detected or how traffic is shifted, so the foreseeable net effect on S-5.3 is none."
+}

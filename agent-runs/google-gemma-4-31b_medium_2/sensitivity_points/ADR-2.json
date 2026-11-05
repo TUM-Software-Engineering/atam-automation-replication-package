@@ -1,0 +1,86 @@
+[
+  {
+    "id": "SP-2-2.1",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-2.1",
+    "impact": 1,
+    "reasoning": "Compared with the considered alternative of using REST, GraphQL allows the client to fetch only the required data and combine multiple requests into one. This reduces overfetching and the number of roundtrips, which supports performance under peak load, although the overall performance is more strongly dependent on the backend search implementation."
+  },
+  {
+    "id": "SP-2-2.2",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-2.2",
+    "impact": 0,
+    "reasoning": "Compared with REST, the use of GraphQL has no foreseeable impact on the speed of simple transactional operations like adding a product to the cart, as these typically involve single-purpose requests where the flexibility of GraphQL is not utilized."
+  },
+  {
+    "id": "SP-2-2.3",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-2.3",
+    "impact": 0,
+    "reasoning": "Compared with REST, the choice of GraphQL does not fundamentally change the ability to detect or mitigate performance regressions, as both can be effectively monitored with the tracing metadata mentioned in the ADR."
+  },
+  {
+    "id": "SP-2-5.1",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-5.1",
+    "impact": 0,
+    "reasoning": "Compared with REST, the use of GraphQL has no foreseeable impact on the system's ability to route traffic to healthy instances after an application instance fails."
+  },
+  {
+    "id": "SP-2-5.2",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-5.2",
+    "impact": 2,
+    "reasoning": "Compared with REST, GraphQL natively supports partial responses. This allows the gateway to return data from healthy services while returning null for the failed review service, enabling the UI to degrade gracefully. In REST, the client would need to manage multiple separate request failures to achieve the same effect."
+  },
+  {
+    "id": "SP-2-5.3",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-5.3",
+    "impact": 0,
+    "reasoning": "Compared with REST, the use of GraphQL does not impact the process of halting a rollout and shifting traffic to a stable version during a failed deployment."
+  },
+  {
+    "id": "SP-2-5.4",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-5.4",
+    "impact": 0,
+    "reasoning": "Compared with REST, the API protocol (GraphQL) has no impact on the prevention of duplicate orders, as this is handled by idempotency logic and transaction management in the backend services."
+  },
+  {
+    "id": "SP-2-5.5",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-5.5",
+    "impact": 0,
+    "reasoning": "Compared with REST, the choice of GraphQL does not affect how the system handles concurrent purchases of low-stock items, as this is a data consistency concern handled at the service and database level."
+  },
+  {
+    "id": "SP-2-5.6",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-5.6",
+    "impact": 0,
+    "reasoning": "Compared with REST, the use of GraphQL does not impact the handling of partial failures across order and payment services, as this is managed by the Saga pattern and compensating transactions described in ADR-7."
+  },
+  {
+    "id": "SP-2-8.1",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-8.1",
+    "impact": 1,
+    "reasoning": "Compared with REST, GraphQL reduces the number of requests and the volume of data transferred by eliminating overfetching. This reduces the load on the network and the API gateway, which supports the system's ability to handle sudden traffic surges."
+  },
+  {
+    "id": "SP-2-8.2",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-8.2",
+    "impact": 0,
+    "reasoning": "Compared with REST, the use of GraphQL has no foreseeable impact on the ability to scale down resources during off-peak hours."
+  },
+  {
+    "id": "SP-2-8.3",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-8.3",
+    "impact": 0,
+    "reasoning": "Compared with REST, GraphQL does not hinder or help the ability to scale the search service independently from the checkout service, as both architectures allow for independent scaling of backend microservices."
+  }
+]

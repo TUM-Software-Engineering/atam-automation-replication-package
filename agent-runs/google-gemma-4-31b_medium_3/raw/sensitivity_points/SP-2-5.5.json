@@ -1,0 +1,7 @@
+{
+	"id": "SP-2-5.5",
+	"decision_id": "ADR-2",
+	"scenario_id": "S-5.5",
+	"impact": 0,
+	"reasoning": "The decision to use a GraphQL API Gateway (ADR-2) primarily affects how the frontend interacts with the backend services, such as reducing overfetching and providing a unified API. However, scenario S-5.5 concerns data integrity and consistency during concurrent purchases of low-stock items, which is a backend responsibility handled by the inventory and order services (e.g., through database transactions and concurrency control). Compared with the alternative of using a REST API, the choice of GraphQL has no foreseeable impact on the system's ability to prevent overselling or ensure that inventory is reflected consistently within the required timeframe."
+}

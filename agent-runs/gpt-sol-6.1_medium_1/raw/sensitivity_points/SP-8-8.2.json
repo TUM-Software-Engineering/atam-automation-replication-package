@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-8.2",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-8.2",
+  "impact": 0,
+  "reasoning": "Compared with direct HTTP or gRPC plus broker clients, Dapr adds a sidecar per retained instance, increasing its resource footprint (architecture/adr/8-use-dapr.md). However, the stated measure concerns how long a service retains more than two low-load instances, rather than total memory or container cost. Neither choice specifies autoscaling thresholds, scale-down cooldowns, or minimum replica counts. The sidecar footprint alone does not establish a change to the ability to retire surplus service instances within thirty minutes, so no foreseeable impact on this scenario measure is supported."
+}

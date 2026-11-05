@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-5.2",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-5.2",
+  "impact": 0,
+  "reasoning": "Compared with REST, GraphQL makes it easier to compose data from different backend services, but the ADR and service documentation do not specify partial responses or how a failed review resolver is isolated from product data. The API choice therefore has no documented effect on graceful degradation when Reviews is unavailable."
+}

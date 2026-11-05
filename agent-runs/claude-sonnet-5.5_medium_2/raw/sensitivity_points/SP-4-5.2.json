@@ -1,0 +1,7 @@
+{
+	"id": "SP-4-5.2",
+	"decision_id": "ADR-4",
+	"scenario_id": "S-5.2",
+	"impact": 1,
+	"reasoning": "Compared with the considered alternative of a shared database (the option that differs most in this scenario): with service-owned databases, the review service has its own MongoDB and holds only imported copies of user and product variant data (architecture/services/review.md), so an outage or overload of reviews during the promotional peak cannot lock, exhaust or block the persistence used by catalog, shopping cart, order or payment. With a shared database, the review load and schema would be coupled to the same store as the critical journeys, and a database-level problem would hit browse and checkout too. This fault isolation is a necessary precondition for keeping browse, cart and checkout operational. The effect is nevertheless small: the scenario's actual response, hiding reviews instead of failing the whole product detail page, depends on how the gateway (ADR-2, GraphQL Mesh composition) and the frontend handle a failing review sub-query, and on dapr (ADR-8) on the request path. None of this is part of ADR-4, and the architecture documentation does not describe it. A failure of the review service process itself is also not prevented by the database split. Per-service stacks (the other half of ADR-4) have no foreseeable effect here. The net effect is therefore a small positive, likely superseded by the gateway and frontend degradation handling."
+}

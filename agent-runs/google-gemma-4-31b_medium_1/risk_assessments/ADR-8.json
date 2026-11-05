@@ -1,0 +1,27 @@
+[
+  {
+    "id": "RA-8-2.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-8-2.1",
+      "SP-8-2.2"
+    ],
+    "description": "The introduction of the Dapr sidecar adds a network hop and processing overhead to every synchronous service call, which could accumulate across complex journeys and increase overall response times.",
+    "reasoning": "The added latency of Dapr is typically in the low millisecond range. Given the relatively generous targets (500ms-1s), this overhead is unlikely to be the primary cause of a requirement violation.",
+    "mitigating_decision_ids": [],
+    "risk_level": 0
+  },
+  {
+    "id": "RA-8-5.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-5.1",
+    "sensitivity_point_ids": [
+      "SP-8-5.1"
+    ],
+    "description": "The Dapr sidecar and the underlying event bus introduce new operational dependencies. A failure in the sidecar container or the event bus infrastructure would disrupt communication between services, potentially causing partial or total system unavailability.",
+    "reasoning": "While Kubernetes provides high availability for containers and Redis can be clustered, the sidecar is an additional point of failure in the request path. Any outage of the communication substrate directly impacts the availability of the business processes it supports.",
+    "mitigating_decision_ids": [],
+    "risk_level": 1
+  }
+]

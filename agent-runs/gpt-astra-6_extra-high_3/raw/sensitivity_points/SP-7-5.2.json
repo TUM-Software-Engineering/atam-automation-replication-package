@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.2",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.2",
+  "impact": 0,
+  "reasoning": "Compared with the considered orchestration alternative, the chosen checkout choreography has no foreseeable differential effect when Review becomes unavailable in S-5.2. Review is not a participant in the buy saga listed in architecture/checkout.md; architecture/services/review.md, diagrams/services/reviewDomainModel.hyl and diagrams/component.hyl place it alongside Catalog and the gateway rather than on the order/payment event chain. An orchestrator for the same buy steps would not inherently introduce a Review dependency either. Retry handling for saga participants therefore neither makes product-detail composition degrade gracefully nor forces it to fail on review outage. That behavior depends on the frontend/gateway composition and fault handling, which ADR-7 does not specify. Impact is 0 without assuming any particular review fallback implementation."
+}

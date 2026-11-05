@@ -1,0 +1,1 @@
+{"id":"SP-2-5.5","decision_id":"ADR-2","scenario_id":"S-5.5","impact":0,"reasoning":"Compared with REST, GraphQL does not define inventory reservation atomicity or stock synchronization. The inventory and checkout services determine whether concurrent purchases oversell."}

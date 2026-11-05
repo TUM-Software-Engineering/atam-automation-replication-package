@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.3",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.3",
+  "impact": 0,
+  "reasoning": "Compared with direct HTTP or gRPC plus broker clients, the decision does not prescribe rollout detection, halting, rollback, or traffic shifting. The extra platform can complicate operations, but the documentation does not establish a specific effect on this application-release rollback scenario."
+}

@@ -1,0 +1,182 @@
+[
+  {
+    "id": "RA-4-5.2",
+    "decision_id": "ADR-4",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-4-5.4",
+      "SP-4-5.5",
+      "SP-4-5.6"
+    ],
+    "risk_level": 2,
+    "description": "Order, payment and inventory state are committed in three separate services' databases, so no checkout outcome can be settled or undone in one transaction and the guarantees of RF-5.2 hold only as long as the event-driven saga and its compensation run to completion. In the three scenarios behind this assessment the consequence is concrete: after a final payment failure, or after a reservation that fails because the last units were taken, the order record in the order service's own store stays at PLACED, since architecture/checkout.md has only Inventory release the product items for payment/payment/payment-failed and names no reacting service at all for inventory/product-item/reservation-failed - a partial order state of exactly the kind NFR-3.3 forbids. Under peak contention the order is recorded before Inventory reserves, so avoiding an oversell depends on the rejection event and the compensation landing within the 30-second window while the checkout path sees stock only as previously imported copies that can lag. And when a customer resubmits the checkout during high latency or a transient network fault, a second order and a second charge are possible, because no single store holds both the order and the payment fact, so nothing at the storage layer rejects the second attempt.",
+    "reasoning": "RF-5.2 is measured as exactly one valid order per checkout, no duplicate charge, 100% of affected transactions ending fully confirmed or fully rolled back, and inventory reflecting committed sales within 30 seconds; S-5.4, S-5.5 and S-5.6 are all High importance and the 100% measure leaves no tolerance for a single leftover partial order. The individual impacts are in principle addressable without undoing the decision - one order per submission key could be enforced inside the order service's own store, and ProductItem has exactly one owning service, so a reservation is a single conditional update in Inventory's own MongoDB rather than a distributed lock - but none of this is documented: no deduplication or idempotency key appears anywhere in the corpus, order/order-compensation/created is documented only for shipment/shipment/creation-failed, no subscriber for inventory/product-item/reservation-failed is listed, and architecture/services/inventory.md does not say how concurrent reservations are serialized. The choreography and failure events of ADR-7 are the only documented machinery that softens the impact, and they cover the discount, payment and shipment failures without undoing the order itself for a payment failure, while explicitly accepting temporary inconsistency during compensation and at-least-once delivery; ADR-6 adds imported copies that can lag and ADR-8 moves retry and redelivery behaviour into the dapr component outside the services' control, which are the conditions that produce duplicate submissions and redelivered events. Because cross-context transactions and a shared uniqueness constraint are excluded, no storage-layer mechanism catches the cases the compensation logic misses, so under the documented failure model a violation of NFR-3.1, NFR-3.2 or NFR-3.3 is likely in these scenarios unless the risk is addressed explicitly.",
+    "mitigating_decision_ids": [
+      "ADR-7"
+    ],
+    "importance": "High"
+  },
+  {
+    "id": "RA-7-5.2",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-7-5.4",
+      "SP-7-5.5",
+      "SP-7-5.6"
+    ],
+    "risk_level": 2,
+    "description": "Checkouts can end in a state that the refinement forbids - an order that is neither fully confirmed nor fully rolled back, or a second order and charge for one checkout intent. Three documented paths lead there. (1) A customer resubmits a checkout during a UI delay while transient errors are retried indefinitely and consumers may receive an event more than once: nothing in the saga holds the state of the process as a whole, so a second submission arriving while the first is still in flight cannot be recognised as an already running process, and the corpus documents no deduplication or idempotency key for order creation or for capturing payment (architecture/services/payment.md lists only payment-enabled, payment-processed and payment-failed). (2) Excess checkout attempts for the last units fail their reservation: inventory/product-item/reservation-failed is published by the Inventory service, but no service is documented as subscribing to it, while the Order service has already recorded the order as PLACED in step 1 of the saga, leaving an order without reserved items. (3) Payment fails finally after its retries: the only documented reaction is Inventory releasing the reserved ProductItems, the Order service subscribes solely to shipment/shipment/creation-failed and the Invoice service to no failure event at all, so the order stays PLACED and the already created invoice stays in place. In addition, an error that is neither transient nor published as a final failure is retried for as long as it persists, so a saga can remain in an intermediate state with no defined outcome.",
+    "reasoning": "The refinement's measures - exactly one valid order per checkout, no duplicate charges, 100% of affected transactions ending fully confirmed or fully rolled back (NFR-3.1, NFR-3.3, scenarios S-5.4, S-5.5, S-5.6, all High importance) - are contradicted by the failure model as documented on precisely these paths, and the ADR itself records that verifying that every failure path is handled requires inspecting all participating services, which is how the gaps above become visible. No other decision mitigates them: ADR-4 rules out transactions spanning contexts, ADR-6 accepts temporary inconsistencies from delayed events, and ADR-8 makes delivery, retry and redelivery a platform-level concern the services must tolerate, so all three push in the same direction as the negative impact rather than against it. The requirement model does not cover the gap either - its buy process assumes compensation handled centrally (requirements/business-processes.md), while the implementation triggers it in the detecting service. Only the oversell half of the measure is unaffected, because stock enforcement is a local transaction inside the Inventory service's own database, and the retry-until-success semantics do prevent lost orders. Because the partial-state and duplicate outcomes are likely to occur under the conditions these scenarios describe unless the failure model is completed, the residual risk is high.",
+    "mitigating_decision_ids": [],
+    "importance": "High"
+  },
+  {
+    "id": "RA-2-5.1",
+    "decision_id": "ADR-2",
+    "refinement_id": "RF-5.1",
+    "sensitivity_point_ids": [
+      "SP-2-5.2",
+      "SP-2-5.3"
+    ],
+    "risk_level": 1,
+    "description": "The product detail page is served as one composed client operation that reads browse data from the catalog service and customer reviews from the review service within the same request (FR-2.13, architecture/services/gateway.md), so fault isolation between the critical and the non-critical part of the page is given up in favour of request consolidation. If the review service is unavailable, or merely slow during a promotional event, its resolver sits in the same request as the critical browse data: an error in a non-nullable composed field can remove the whole response body, and the page render waits on the slowest dependency, so gateway requests stay open behind it. S-5.2's measure, no complete request failure caused by the review outage while browse, cart and checkout keep working, is then missed on the browse path. The same shared composition also concentrates the blast radius of a defective new version: a fault inside a composite query that serves several journeys at once lifts the user-visible error rate above the 1% threshold sooner than a single broken endpoint would, and the unit that has to be reverted becomes the gateway and the codegen-generated frontend client rather than one route, which pressures the 10-minute rollback and traffic-shift window of S-5.3.",
+    "reasoning": "RF-5.1 requires the system to tolerate partial failures of non-critical services and states no complete request failure caused by a non-critical service outage, and NFR-2.4 names reviews explicitly as something to degrade or disable rather than fail over. The documented decisions bound the damage but do not decide the case that matters here: ADR-6 keeps cart and checkout free of synchronous calls to the review service, because relations to foreign entities are validated against imported copies, so the outage cannot spread to the order path, and ADR-4 lets the review service and any regressed service be redeployed, restarted and scaled on its own behind a stable gateway schema. Neither states what happens to the composed read that does include reviews: the corpus documents no timeout, retry budget, circuit breaker, nullable-field or fallback policy for the gateway, and ADR-2 itself lists how to combine the services' APIs into one unified schema as an open consequence, so the degradation NFR-2.4 demands depends on gateway behaviour that is currently unspecified. Because a violation is plausible under a review outage or a bad rollout but is not the ordinary outcome of the decision, and standard practice such as nullable fields, per-subgraph timeouts and backward-compatible schema evolution can restore the required behaviour, the risk is some rather than high; the browse path during a non-critical outage and the error rate during rollouts should be closely monitored against the RF-5.1 measure.",
+    "mitigating_decision_ids": [
+      "ADR-4",
+      "ADR-6"
+    ],
+    "importance": "High"
+  },
+  {
+    "id": "RA-6-5.2",
+    "decision_id": "ADR-6",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-6-5.5"
+    ],
+    "risk_level": 1,
+    "description": "During a flash-sale checkout with several attempts for the last units, the checkout commit path accepts a foreign reference from a locally imported copy that dapr creation events bring up to date, so under peak load the order service can record an order with status PLACED against a product variant version, coupon or user address that is stale or not yet imported (architecture/services/order.md), and the mismatch only surfaces later as inventory/product-item/reservation-failed or a discount validation failure (architecture/checkout.md). More checkouts then depend on the asynchronous failure events to reach an outcome: the window in which order, inventory and cart disagree gets longer, and where the failure model names no reacting service at all - inventory/product-item/reservation-failed has none - the order can stay at PLACED, which is the partial order state NFR-3.3 forbids. The oversell case itself is not caused this way: stock is never imported, ProductItem belongs to the Inventory context and the limit is enforced by Inventory's own local reservation when it consumes order/order/created.",
+    "reasoning": "RF-5.2 is measured as exactly one valid order per checkout, no duplicate charge, 100% of affected transactions ending fully confirmed or fully rolled back, and inventory reflecting committed sales within 30 seconds, and S-5.5 is High importance. The scenario's decisive measure, no oversell due to stale inventory in the checkout path, does not rest on the imported copies: no service's Subscribed Events in architecture/services/ import ProductItem or an inventory status, ProductItem is owned by Inventory (diagrams/services/inventoryDomainModel.hyl) and the reservation is a local transaction in that service's own store, so the delayed events ADR-6 accepts cannot by themselves oversell a product or delay the 30-second update. What remains as residual exposure is that relations can be accepted against state that no longer holds at the owner, since the ADR documents no reconciliation for late deletion or update events, and such orders reach their outcome only through the choreographed failure events; ADR-7 softens this with per-service compensation but documents reactions only for discount, payment and shipment failures, so the extra inconsistency window this decision adds is not closed by the documented failure model. Because stock enforcement is independent of the imports, a violation is not likely from this decision alone, but the outcome of rejected checkouts under high contention should be closely monitored so the 100% measure is not missed.",
+    "mitigating_decision_ids": [
+      "ADR-4",
+      "ADR-7"
+    ],
+    "importance": "High"
+  },
+  {
+    "id": "RA-7-8.1",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-8.1",
+    "sensitivity_point_ids": [
+      "SP-7-8.1"
+    ],
+    "risk_level": 1,
+    "description": "During the 10x flash-sale surge, checkout capacity can stay degraded longer than the scenario's 2-minute normalization measure and p95 can be pushed past the 2-3s limit. Saturation, not crashes, is the expected failure mode in this scenario, so timeouts and exhausted connection pools at Order, Inventory, Discount, Payment or Shipment are classified as transient and retried: neither the ADR nor architecture/checkout.md specifies a bound, timeout, backoff, deadline or load-shedding rule for the saga, and the ADR records as a bad consequence that retries against an unavailable or saturated service add load to it. Retry traffic therefore piles on top of the 10x real traffic and hits exactly the service that is the bottleneck, and because the steps of the essentially linear saga keep waiting in the event flow until they succeed, the resulting backlog keeps the checkout chain loaded after the spike subsides.",
+    "reasoning": "The impact does not remove capacity, so the risk is not high: choreography keeps each step on the service that owns it, ADR-4 lets every checkout participant be deployed and scaled independently with its own database, and ADR-8 places delivery behaviour, including retry and redelivery, in the dapr pub/sub component, which is the documented place where intervals and delivery attempts are reasoned about at platform level rather than per service, while the autoscaler adds consumer instances to absorb load. Those mitigations do not remove the amplification, however: the corpus documents no configured bound, backoff, timeout or dead-letter destination for the saga, and the amplification lands on the bottleneck service exactly during the window the measure uses to judge normalization. The checkout chain's behaviour under saturation and the load added by redelivery should therefore be closely monitored during promotional events to avoid violating NFR-5.1 and the S-8.1 measures.",
+    "mitigating_decision_ids": [
+      "ADR-4",
+      "ADR-8"
+    ],
+    "importance": "High"
+  },
+  {
+    "id": "RA-8-2.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-8-2.1",
+      "SP-8-2.2",
+      "SP-8-2.3"
+    ],
+    "risk_level": 1,
+    "description": "Search, browsing, cart and checkout responses drift past the 500-800ms and 1s averages and the 2s p95, and the error rate can pass 1%, when Black Friday load of 5-10x normal traffic makes pod capacity the binding constraint: every inter-service hop of those journeys is proxied twice, through the calling and the receiving dapr sidecar, so the extra hop and the sidecar's CPU and memory come out of the same capacity the response-time measures are judged on, and timeout and retry behaviour on that saturated path is set by the dapr component rather than by the calling service, so a platform-level retry setting can re-send slow calls instead of absorbing them. The same shared path affects recovery after a release: a sustained rise in checkout latency can originate in any per-pod sidecar or in the Redis that the Kubernetes deployment uses for both the event bus and the state store rather than in the newly deployed service, so a plain rollback of that service does not necessarily clear it and the 5-minute detection and 15-minute mitigation of the regression may be missed.",
+    "reasoning": "The impact alone is small: the sidecar is co-located in the pod, so the extra hop is a local one worth milliseconds against a 500ms-1s budget, and the measured journeys make few synchronous hops - the gateway replaces several consecutive round trips with one GraphQL request (ADR-2), checkout-step validation runs against entities imported into the calling service (ADR-6), and the buy saga is choreographed and therefore off the request path (ADR-7). Sidecar resource requests and invocation timeouts are ordinary configuration, which is why this is not a high risk. It is not a non-risk either: under 5-10x load the sidecar consumes exactly the constrained resource, retuning timeout and retry behaviour is a platform-wide change instead of a change to the hot service (a consequence ADR-8 records itself), and neither ADR-8 nor the architecture documents a metrics or distributed-tracing component that would separate a slow service from its sidecar fleet or from the shared Redis, although NFR-6.2, NFR-6.3 and NFR-6.6 require exactly that. Response times during promotional peaks and the time to localise a post-release slowdown should therefore be closely monitored.",
+    "mitigating_decision_ids": [
+      "ADR-2",
+      "ADR-4",
+      "ADR-6"
+    ],
+    "importance": "High"
+  },
+  {
+    "id": "RA-8-5.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-5.1",
+    "sensitivity_point_ids": [
+      "SP-8-5.2"
+    ],
+    "risk_level": 1,
+    "description": "During a high-load promotional event, an unavailable or hanging review service can turn the whole product detail request into an error instead of a page with the reviews section hidden - the complete request failure caused by a non-critical service that the refinement forbids and NFR-2.4 excludes. The gateway fetches reviews synchronously via dapr service invocation, and whether that call is bounded and absorbed falls out as a missing reviews field or fails the request depends on the timeout and retry behaviour of the call, which the configured dapr component determines rather than the gateway; the hanging call also keeps occupying the gateway's sidecar, which the browse, cart and checkout requests share during the 5-10x peak, so the degradation has to be produced by the frontend alone.",
+    "reasoning": "Not a high risk: the review service runs in its own instances with its own database and stack (ADR-4), so its outage does not exhaust shared state or slow other services directly, and the intended behaviour can be restored without a redesign, by a component-level timeout and retry setting for that call plus a partial result for the reviews field. Not a non-risk either: the corpus documents no resiliency configuration for the gateway-to-service calls and no fallback, cached data or circuit breaking for the reviews field, even though NFR-2.4 demands graceful degradation of non-critical services, so on this path the required degradation is unverified exactly when the scenario's peak load puts the shared sidecar under pressure and should be monitored during promotional events.",
+    "mitigating_decision_ids": [
+      "ADR-4"
+    ],
+    "importance": "High"
+  },
+  {
+    "id": "RA-8-5.2",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-8-5.4",
+      "SP-8-5.5"
+    ],
+    "risk_level": 1,
+    "description": "Under transient network faults and high latency, or when several checkouts contend for the last units of a product at peak traffic, one customer submission can be recorded as two orders or charged twice, and reserved stock can be consumed twice or reported late. The hop that turns a submission into the order aggregate and the saga events that drive the process (order/order/created, inventory/product-item/reservation-succeeded and reservation-failed, and the compensating release events) are retried and redelivered according to the configured dapr component rather than by the participating services, so a retry of the order mutation or a redelivered validation-succeeded event repeats work whose commit the retrying component cannot see, and redelivery, duplicate handling, per-item ordering of reserve against release and backpressure against a saturated Inventory service are platform-level settings rather than code the owning service controls. In the same situation the per-pod sidecars and the single Redis event bus are one common dependency for every contending checkout, which can also hold reservation and inventory updates past the 30 seconds the refinement allows.",
+    "reasoning": "Other documented decisions constrain the impact: ProductItem and its reservation stay inside one service with its own database (ADR-4), so enforcing stock limits is a local transaction that no communication choice weakens and the at-least-once setting is not made worse by a missing shared transaction; relations are validated against locally imported entities (ADR-6), so the saga does not add per-step synchronous calls that would be retried on the customer's request; and ADR-7 explicitly records that consumers can receive an event more than once and must tolerate redelivery, and the events carry the order, so an idempotent reservation and release per order is an obligation the architecture already states, while indefinite retries keep a step from being abandoned while a dependency is merely unavailable. That keeps this below a high risk. It is still a risk, because nothing in the corpus documents an idempotency key or duplicate suppression for order creation, nor the component's redelivery, ordering and retry settings, while exactly one order per checkout, no duplicate charge, no overselling and 30-second inventory freshness are strict measures in two high-importance scenarios; the delivery behaviour of these paths must be closely monitored and verified.",
+    "mitigating_decision_ids": [
+      "ADR-4",
+      "ADR-6",
+      "ADR-7"
+    ],
+    "importance": "High"
+  },
+  {
+    "id": "RA-8-8.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-8.1",
+    "sensitivity_point_ids": [
+      "SP-8-8.1"
+    ],
+    "risk_level": 1,
+    "description": "In a flash sale that multiplies concurrent users by 10 within minutes, added replicas may not translate into proportionally added throughput, so the core journeys can fall below the p95 floor of 2-3s and performance may not normalise within 2 minutes: each hop of a journey crosses two sidecar containers, every replica added to absorb the surge must schedule and start its sidecar before it can serve, and the surge concentrates on shared platform components, because all six asynchronous buy saga steps are published and delivered through the Redis that the Kubernetes deployment uses both as event bus and as state store, which adding service replicas does not relieve. Since retry and redelivery are determined by the component rather than the services, surge tuning has to be applied to all services at once instead of only the saturated one, which also keeps the indefinite saga retries hammering the service that is already behind.",
+    "reasoning": "Not a high risk: the independent scaling the measure depends on is established by the decomposition and service-owned databases of ADR-4, and ADR-8's application-id addressing means newly scaled replicas carry traffic without any caller being reconfigured, so capacity can be added; the per-hop overhead is bounded and addressable through sidecar resource requests and limits, an adequately sized event-bus component and scaling thresholds on the deployments, and all considered alternatives also route the saga events through a broker, so the bus dependency is not specific to this choice. It is not a non-risk either: no document specifies the autoscaling configuration, the sidecar resource settings, or the sizing and high availability of the Redis that carries both the event bus and the state store, so whether that shared path keeps up at 10x load cannot be read from the architecture, and the p95 and normalisation time during surges should be closely monitored.",
+    "mitigating_decision_ids": [
+      "ADR-4"
+    ],
+    "importance": "High"
+  },
+  {
+    "id": "RA-2-2.1",
+    "decision_id": "ADR-2",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-2-2.3"
+    ],
+    "risk_level": 1,
+    "description": "When checkout latency rises after a release, the entry-point figure the team sees is the aggregate response time of the single composed endpoint, because the checkout view is resolved by GraphQL Mesh from the cart, catalog, discount, tax, address, shipment and payment services (architecture/services/gateway.md, architecture/checkout.md) instead of one route mapping to one service. The cause then has to be localized somewhere in the gateway's fan-out, in the gateway itself, or in one dependency, so the regression can persist past the 5-minute detection and 15-minute mitigation targets of S-2.3 and the average at most 1s and p95 at most 2s checkout targets of RF-2.1 stay violated for that whole window. Because the client defines which data is fetched, a frontend-only release of the single Vue SPA can also change query shape and multiply the gateway's fan-out, producing the same aggregate latency rise with no backend service redeployed and pointing the search for the bottleneck at the wrong component.",
+    "reasoning": "The impact does not slow the journeys in normal operation; it slows the diagnosis of a slowdown, so RF-2.1 is threatened only for the duration of an incident, which keeps this at some risk rather than high risk. It is not negligible either: architecture/ documents no monitoring or tracing component at all (only NFR-6.1, NFR-6.2, NFR-6.3 and NFR-6.6 demand centralized logs, detailed metrics, distributed tracing and automatic detection of slow responses), and no per-operation or per-resolver metrics, query depth or complexity limits, or persisted queries are documented, so nothing in the architecture as written turns the aggregate endpoint figure into a per-service breakdown. ADR-4 is the only listed decision that helps here: because a service can be deployed, scaled and migrated without coordinating with others, rolling back the regressed service remains a single action once it is identified, but that does not shorten the localization step where the window is lost. Since NFR-6.2 and NFR-6.3 already require metrics and distributed tracing, per-operation gateway metrics and request traces would shrink the residual drag, so the checkout latency trend and the gateway's per-operation metrics should be closely monitored rather than the decision revisited.",
+    "mitigating_decision_ids": [
+      "ADR-4"
+    ],
+    "importance": "Medium"
+  },
+  {
+    "id": "RA-7-2.1",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-7-2.3"
+    ],
+    "risk_level": 1,
+    "description": "A checkout-latency regression introduced by a release may not be localised within the scenario's 5-minute detection and 15-minute mitigation window, so the degraded checkout step keeps running against the 1s average / 2s p95 target for longer than allowed. This happens at steady production traffic after a deployment: the buy saga is carried only by events published and consumed across Order, Inventory, Discount, Payment, Shipment and Invoice plus the event bus, and no component holds the state of the process as a whole (architecture/checkout.md, architecture/adr/7-saga-and-retry-policy.md), so the bottleneck has to be reconstructed from six services. The retry half of the decision makes the regression slightly self-amplifying and harder to see: an error that is neither transient nor published as a final failure is retried for as long as it persists, transient errors are not represented as events, and the ADR records that retries against an unavailable or saturated service add load to it, so the first visible signal is a growing consumer backlog and extra load on the very service that regressed rather than an error signal.",
+    "reasoning": "The latency targets themselves hold in normal operation, because placing an order is one local transaction plus a published event and the remaining saga steps run off the request path. The residual risk is to the response measures of S-2.3 (detection within 5 minutes, mitigation started within 15 minutes), and it is not prevented by the documented architecture: ADR-8 puts delivery, retry and redelivery behaviour in the dapr component rather than in the services, which is where the retry amplification can be bounded at platform level, and ADR-4 keeps the regression inside the regressed service and allows its rollback without coordinating with other services, which supports the mitigation half of the scenario. ADR-2 instruments front-end requests with tracing metadata at the gateway, which helps only on the synchronous entry path. None of these supplies the process-level view or terminal failure signal that attribution across the saga would need; the corpus requires metrics, distributed tracing and automatic detection of slow responses as requirements (NFR-6.1, NFR-6.2, NFR-6.3, NFR-6.6) but no decision provides them. Per-service latency and consumer-lag behaviour of the checkout chain should therefore be closely monitored so the detection and mitigation windows are not violated.",
+    "mitigating_decision_ids": [
+      "ADR-2",
+      "ADR-4",
+      "ADR-8"
+    ],
+    "importance": "Medium"
+  }
+]

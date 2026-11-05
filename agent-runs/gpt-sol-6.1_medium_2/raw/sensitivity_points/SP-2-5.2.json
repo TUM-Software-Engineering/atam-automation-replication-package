@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-5.2",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-5.2",
+  "impact": 0,
+  "reasoning": "Compared with the considered REST alternative: the unified GraphQL API can compose product data and reviews, whereas REST could retrieve those resources separately or compose them in a gateway, both possibilities acknowledged by ADR-2. The actual reliability result depends on whether review failures are isolated and optional data can be omitted. Neither ADR-2 nor architecture/services/gateway.md specifies resolver error handling, nullability, timeouts or fallback behavior. GraphQL composition therefore cannot be assumed either to fail the whole product page or to degrade it gracefully. The service boundaries in diagrams/component.hyl remain the same under either protocol, so no foreseeable net reliability difference can be established for this outage."
+}

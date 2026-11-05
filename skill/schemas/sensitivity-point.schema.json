@@ -1,0 +1,50 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$id": "http://anonymous.example/schemas/sensitivity-point.json",
+	"type": "object",
+	"title": "Sensitivity Point",
+	"description": "The impact of an ADR on the quality attribute in the context of a scenario. Each entry in `examples` is one complete, valid output.",
+	"properties": {
+		"id": {
+			"type": "string",
+			"pattern": "^SP-[0-9]+-[0-9]+\\.[0-9]+$",
+			"description": "A unique ID: SP-<decision>-<scenario> combines the numbers of the decision and the scenario, e.g. SP-4-3.1 for ADR-4 in scenario S-3.1"
+		},
+		"decision_id": {
+			"type": "string",
+			"pattern": "^ADR-[0-9]+$",
+			"description": "The ID of the architectural decision"
+		},
+		"scenario_id": {
+			"type": "string",
+			"pattern": "^S-[0-9]+\\.[0-9]+$",
+			"description": "The ID of the scenario. The scenario determines the quality attribute."
+		},
+		"impact": {
+			"type": "integer",
+			"minimum": -2,
+			"maximum": 2,
+			"description": "The impact of the architectural decision on the quality attribute in the given scenario, compared with the considered alternative, following the anchors in the impact analysis prompt: -2 hurts the QA and makes it harder to achieve; -1 hurts the QA, but the negative effect is feasible to mitigate; 0 no foreseeable impact; 1 supports the QA, but the effect is small and likely superseded by other decisions; 2 supports the QA and helps it to be achieved. 0 is a valid result and must be reported."
+		},
+		"reasoning": {
+			"type": "string",
+			"description": "Explanation for the impact rating, naming the alternative the analysis compares with."
+		}
+	},
+	"required": [
+		"id",
+		"decision_id",
+		"scenario_id",
+		"impact",
+		"reasoning"
+	],
+	"examples": [
+		{
+			"id": "SP-4-7.1",
+			"decision_id": "ADR-4",
+			"scenario_id": "S-7.1",
+			"impact": -1,
+			"reasoning": "Compared with the considered alternative of evaluating the thresholds on the central server: the thresholds are part of each monitor's configuration, so a policy change must be rolled out to every monitor instead of being changed once on the server. This hurts the modifiability of the thresholds, but the effect is feasible to mitigate: the documented rollout tool already reduces the manual effort, and distributing the thresholds as central configuration would remove the delay."
+		}
+	]
+}

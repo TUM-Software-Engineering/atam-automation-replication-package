@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.5",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.5",
+  "impact": -1,
+  "reasoning": "Compared with orchestration with explicit process state, the event-driven saga permits redelivery and transiently inconsistent local states, requiring inventory consumers to handle repeats safely while several orders contend (architecture/adr/7-saga-and-retry-policy.md). Inventory performs the local reservation (architecture/checkout.md); local atomic reservation and idempotent event handling could mitigate the effect, but neither a no-oversell guarantee nor a 30-second bound is specified."
+}

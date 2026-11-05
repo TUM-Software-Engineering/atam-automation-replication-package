@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-5.3",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-5.3",
+  "impact": 1,
+  "reasoning": "Compared with the considered alternative of synchronous requests to entity owners for reference validation, importing entity records lets healthy consumers validate already imported references without calling an owner whose new release is returning elevated errors (architecture/adr/6-check-entity-consistency.md). The ShoppingCart and Order subscriptions and imported entities show this isolation applies to concrete shopping operations (architecture/services/shoppingcart.md; architecture/services/order.md; diagrams/services/shoppingcartDomainModel.hyl; diagrams/services/orderDomainModel.hyl). This can limit cascading user-visible errors during the failed rollout, giving a small availability benefit toward the no-prolonged-outage aspect of S-5.3. The benefit is restricted to existing imports; a faulty consumer release, gateway failure or unavailable fresh imports is not resolved by the decision. ADR-6 defines no rollout halt, alert, stable-version traffic shift or rollback procedure, so it cannot establish the five-minute detection and ten-minute recovery limits (requirements/atam-scenarios.md, A3; requirements/non-functional-requirements.md, NFR-6.5). Those release controls remain the dominant factors. The net impact is therefore +1, reflecting narrower failure propagation rather than a demonstrated deployment recovery guarantee."
+}

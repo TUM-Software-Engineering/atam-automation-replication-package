@@ -1,0 +1,7 @@
+{
+	"id": "SP-2-5.5",
+	"decision_id": "ADR-2",
+	"scenario_id": "S-5.5",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternative REST (the alternative most different from GraphQL at the frontend-backend boundary; gRPC Web would make no greater difference here): ADR-2 only defines the API technology through which the frontend reaches the backend via the gateway (architecture/services/gateway.md). Whether the last units of a low-stock item are oversold is decided behind the gateway: the Order service records the order as PLACED, and the Inventory service reserves the ProductItems on order/order/created and publishes reservation-succeeded or reservation-failed, with releases as compensation (architecture/checkout.md, architecture/services/inventory.md, ADR-7). Stock enforcement under contention therefore depends on how the Inventory service reserves items in its own database and on the event-based saga, not on whether the order is submitted through a GraphQL mutation or a REST call. The 30-second inventory update target likewise depends on event propagation via dapr pub/sub, not on the gateway's API style. GraphQL lets the client choose fields and combine data, but this neither causes nor prevents stale stock data in the checkout path; REST browser caching of stock reads would, if anything, only affect displayed availability, which the reservation step re-checks anyway. The corpus documents no stock check performed in the gateway. The decision therefore has no foreseeable impact on reliability (data integrity) in this scenario."
+}

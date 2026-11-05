@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-5.3",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-5.3",
+  "impact": 0,
+  "reasoning": "Compared with the considered REST alternative, GraphQL does not provide the rollout detection, traffic shifting or rollback mechanism required by this failed-deployment scenario. ADR-2 describes API composition and typing; architecture/services/gateway.md describes request routing. These do not establish a different five-minute detection or ten-minute rollback outcome for an already faulty release. Strict typing may prevent some defects before release, but the given scenario starts after elevated errors appear, and no documented deployment behavior depends on this API protocol."
+}

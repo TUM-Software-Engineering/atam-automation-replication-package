@@ -1,0 +1,7 @@
+{
+	"id": "SP-7-8.3",
+	"decision_id": "ADR-7",
+	"scenario_id": "S-8.3",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternative of orchestration (a dedicated component that drives the checkout steps and holds the process state), the chosen choreography with indefinite retries has no foreseeable impact on scaling the search hotspot in this scenario. The stimulus is a 3x increase in search traffic while checkout is stable. According to architecture/checkout.md, search is not a step of the buy saga, so neither the event flow nor the retry behaviour of ADR-7 is on the path of the bottleneck. The structural benefit of choreography for NFR-5.3 (no central coordinator that must be scaled alongside the participants, and no coordinator that becomes a shared bottleneck) is real, but this scenario does not exercise it, because checkout is not under load. Orchestration would only make a difference here if the coordinator itself were scaled, which SC3's measure (no unnecessary scaling of other components) argues against. The retry alternatives (bounded retries, or indefinite retries) would differ only if a saga-participating service became saturated and retries added load to it, which the scenario excludes. The corpus is silent on how the search service is scaled (instance counts, autoscaling triggers, or search's own data path), so this rating covers only the ADR-7 effect and not the scaling mechanism as a whole."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.2",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.2",
+  "impact": 0,
+  "reasoning": "Compared with central orchestration, the checkout saga does not depend on the Review service in the documented buy chain. The decision does not specify how a product page handles missing reviews, so no effect on this failure scenario is foreseeable. See architecture/checkout.md."
+}

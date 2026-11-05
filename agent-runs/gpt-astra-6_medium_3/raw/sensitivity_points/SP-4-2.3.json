@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-2.3",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-2.3",
+  "impact": -1,
+  "reasoning": "Compared with database per service on one prescribed stack, freely choosing stacks adds heterogeneous runtime, framework and database investigation during a checkout regression. The ADR explicitly identifies multiplied operations effort and reduced developer mobility; Order and ShoppingCart use Rust/MongoDB while Catalog uses Kotlin/PostgreSQL (architecture/services/order.md; architecture/services/catalog.md). Independent rollback remains available in both alternatives. Common telemetry and runbooks could mitigate the diagnostic burden, but are not established here; detection and mitigation deadlines are consequently harder to achieve."
+}

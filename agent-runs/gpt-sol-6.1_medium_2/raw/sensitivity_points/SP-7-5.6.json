@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.6",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.6",
+  "impact": -2,
+  "reasoning": "Compared with the considered alternative of bounded retries that treat exhaustion as final failure, indefinite retries leave an error that is neither transient nor emitted as final without a terminal outcome for as long as it persists. ADR-7 explicitly accepts that case. architecture/checkout.md documents payment-failed releasing Inventory, while Order compensation is listed for shipment-creation failure; it does not establish complete order/payment rollback for every payment-confirmation failure. Choreography helps transient recovery and provides some compensation, but lacks whole-process state and requires inspecting all failure paths. The unbounded stalled-state case directly makes the requirement that every affected transaction ends fully confirmed or fully rolled back harder to achieve. The business BPMN compensation shape is not treated as runtime implementation."
+}

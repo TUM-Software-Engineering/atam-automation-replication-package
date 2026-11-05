@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-8.3",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-8.3",
+  "impact": -1,
+  "reasoning": "Compared with the considered alternative of REST, the decision to use a GraphQL API gateway (ADR-2) hurts the scenario's goal of scaling only the hotspot service (search) without scaling unrelated services. The GraphQL gateway lets the frontend combine data from several backend services in one request, so search traffic may fan out to other services (for example for product details, availability or reviews) and load them as well, which conflicts with 'no unnecessary scaling of other components' (architecture/adr/2-use-graphql-api-gateway.md, Pros and Cons; requirements/atam-scenarios.md, SC3). With REST, a search request would more directly hit the catalog service, so the load would stay with that service. The effect is feasible to mitigate: the gateway is a stateless entry point that can be scaled on its own (architecture/services/gateway.md, routing via dapr service invocation), and GraphQL's field selection lets clients request only the data a search needs, so the fan-out can be kept small. The ADR also gives GraphQL the benefit of reduced overfetching and fewer round trips, which helps performance, but it does not decide how this affects independent scaling. The corpus is silent on how GraphQL resolvers fan out across services and on whether search queries would call other services, so this rating depends on that undocumented design."
+}

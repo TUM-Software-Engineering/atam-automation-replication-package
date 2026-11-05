@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-8.3",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-8.3",
+  "impact": 0,
+  "reasoning": "Compared with the considered alternative of synchronous owner validation, ADR-6 does not change the search-service scaling boundary in this scenario. Catalog owns products, categories and filter characteristics together (architecture/services/catalog.md and diagrams/services/catalogDomainModel.hyl); the additional search traffic is read traffic rather than creation of relations to foreign entities. The decision neither chooses service/database ownership nor supplies scaling triggers. Avoiding owner checks helps relation-creation workloads elsewhere, but no evidence connects it to resolving this threefold search hotspot without scaling checkout."
+}

@@ -1,0 +1,7 @@
+{
+	"id": "SP-7-5.3",
+	"decision_id": "ADR-7",
+	"scenario_id": "S-5.3",
+	"impact": 1,
+	"reasoning": "Compared with orchestration, choreography allows services to be deployed and updated independently without modifying a central process definition. This supports the ability to halt a rollout and shift traffic for a specific service (S-5.3) with less risk of affecting the overall process definition. The effect is small as the infrastructure (e.g. Kubernetes) handles most of the traffic shifting."
+}

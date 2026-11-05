@@ -1,0 +1,7 @@
+{
+	"id": "SP-7-5.1",
+	"decision_id": "ADR-7",
+	"scenario_id": "S-5.1",
+	"impact": 1,
+	"reasoning": "Compared with the considered alternative of orchestration (a dedicated component driving the checkout steps), which makes the largest difference in this scenario: with choreography there is no coordinator whose instance loss would stall in-flight checkouts or add a component to the failure path, and a failed service instance simply leaves its events undelivered until another instance (or the restarted one) consumes them. Together with indefinite retries of transient errors (checkout.md), steps that hit the failed instance are resolved without manual intervention once healthy instances are routed to, so recovery within 5 minutes needs no error handling in the participants and no order is aborted by a short outage. The alternative of bounded retries would risk turning a few minutes of outage into failed orders. Negative effects: retries add load to saturated or unavailable services during the outage, and indefinitely retried non-transient errors are never surfaced. The effect is small, though: the scenario's outcome (routing to healthy instances, error rate below 1%, recovery within 5 minutes) is dominated by instance replication, load balancing and the platform (e.g. ADR-8 dapr sidecar and event bus availability), and a replicated orchestrator would have comparable resilience, so ADR-7 only marginally supports the QA."
+}

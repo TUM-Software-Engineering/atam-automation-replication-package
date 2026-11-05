@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-2.3",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-2.3",
+  "impact": -1,
+  "reasoning": "Compared with one prescribed stack, multiple stacks increase the operational expertise and tooling needed to diagnose checkout regressions, though service isolation can narrow the affected component and the burden is mitigable."
+}

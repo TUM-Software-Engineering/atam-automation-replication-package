@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-2.1",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-2.1",
+  "impact": 1,
+  "reasoning": "Compared with REST, GraphQL lets the client request only required search fields and combine results in one request, reducing overfetching and client round trips (architecture/adr/2-use-graphql-api-gateway.md). However, ranking and facet computation remain backend work; no search execution, batching, caching or query-cost policy is documented. REST browser caching is a countervailing benefit. The net supported benefit is small and cannot establish the 500-800ms average or 2s p95 under peak load."
+}

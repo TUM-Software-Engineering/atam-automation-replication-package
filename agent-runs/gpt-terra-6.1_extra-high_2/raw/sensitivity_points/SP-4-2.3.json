@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-2.3",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-2.3",
+  "impact": -1,
+  "reasoning": "Compared with database per service and one prescribed stack, different languages and database technologies require monitoring and diagnostic practices to be implemented and understood across stacks. Independent deployments can limit rollback scope, but the varied tooling makes tracing a checkout regression and starting mitigation within the stated time harder; common observability practices can mitigate this."
+}

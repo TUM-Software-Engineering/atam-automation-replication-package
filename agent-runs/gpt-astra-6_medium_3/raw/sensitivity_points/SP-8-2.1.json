@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-2.1",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-2.1",
+  "impact": -1,
+  "reasoning": "Compared with direct HTTP or gRPC plus per-language broker clients, Dapr inserts sidecars into the gateway-to-service search request path (architecture/services/gateway.md; architecture/adr/8-use-dapr.md; diagrams/componentInteraction.hyl). At 5-10x load their extra processing consumes part of the 500-800ms average and 2s p95 budget. Logical addressing simplifies routing but does not offset request processing overhead. Capacity provisioning and measurement can feasibly mitigate it; no measured latency or sidecar limits are documented, so a target violation is not asserted."
+}

@@ -1,0 +1,7 @@
+{
+	"id": "SP-7-5.5",
+	"decision_id": "ADR-7",
+	"scenario_id": "S-5.5",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternative of orchestration (the alternative with the largest difference here; the retry-up-to-n alternative differs only for prolonged failures): whether concurrent checkouts of the last units oversell is decided by the atomic reservation of ProductItems in the inventory service's own database (architecture/services/inventory.md, step 2 in architecture/checkout.md), which is a local transaction independent of how the saga is coordinated. Choreography and orchestration would both invoke that same reservation step, so the stock limit is enforced equally. Reservation failures are published as final failure events and rejected orders are compensated, and releases on discount or payment failure return stock via events; an orchestrator would trigger the same releases centrally, so the 30-second inventory visibility is not materially changed. Minor effects: choreography leaves services temporarily inconsistent while a compensation propagates, and indefinite retries add load to a saturated inventory service at peak. These are small and offset by the benefit of no coordinator becoming a bottleneck, so the net foreseeable impact on this scenario is none."
+}

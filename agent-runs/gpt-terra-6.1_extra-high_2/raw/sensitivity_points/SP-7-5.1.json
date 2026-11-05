@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.1",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.1",
+  "impact": 0,
+  "reasoning": "Compared with orchestration, choreography avoids a coordinator dependency for checkout and indefinite retries can resume transiently failed saga steps. However the scenario measures routing web and API traffic after an application instance fails, and the decision specifies neither healthy-instance routing nor a five-minute recovery bound (architecture/adr/7-saga-and-retry-policy.md)."
+}

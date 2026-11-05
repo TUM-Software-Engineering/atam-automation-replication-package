@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-5.2",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-5.2",
+  "impact": -1,
+  "reasoning": "Compared with REST, a unified GraphQL request can combine review data with other product data, making graceful handling of a failed review resolver necessary to preserve the rest of the response. GraphQL can return partial results, but the documented decision does not establish the necessary error handling; this coupling is feasible to mitigate."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-2.2",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-2.2",
+  "impact": -1,
+  "reasoning": "Compared with direct HTTP or gRPC calls plus per-language broker clients, the chosen Dapr sidecars add processing on gateway-to-cart and gateway-to-order requests and on the synchronous order dependencies shown in diagrams/component.hyl. This marginally hurts the 1s average interaction target even at normal load. The event-based checkout chain also passes through Dapr, but its complete execution must not be assumed to block each checkout API response: architecture/checkout.md does not define that response boundary. A common communication API and logical service addressing help implementation, without removing the extra request hops. The latency overhead is feasible to manage, so the impact is -1; no documented timing data supports claiming that these hops alone cause an actual breach. Sources: architecture/adr/8-use-dapr.md; architecture/services/gateway.md; architecture/component-diagram.md; requirements/atam-scenarios.md, P2."
+}

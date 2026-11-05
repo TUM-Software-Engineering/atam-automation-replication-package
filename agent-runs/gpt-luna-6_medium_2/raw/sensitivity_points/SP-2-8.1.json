@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-8.1",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-8.1",
+  "impact": 1,
+  "reasoning": "Compared with REST, GraphQL lets the frontend combine backend data through one unified API and avoid multiple consecutive requests. That can reduce request overhead during a flash-sale surge and modestly support core journey responsiveness. However, the ADR does not specify capacity scaling or gateway throughput, and REST's browser caching could also reduce load. The decision's net support is therefore small relative to the infrastructure and service scaling behavior needed to meet the scenario's targets."
+}

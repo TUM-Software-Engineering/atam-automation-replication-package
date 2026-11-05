@@ -1,0 +1,22 @@
+[
+	{
+		"id": "RA-8-2.1",
+		"decision_id": "ADR-8",
+		"refinement_id": "RF-2.1",
+		"sensitivity_point_ids": ["SP-8-2.1", "SP-8-2.2"],
+		"risk_level": 0,
+		"description": "Every search, cart and checkout request passes through the gateway's dapr sidecar and the target service's sidecar, and placing an order adds further sidecar hops for the Order service's synchronous calls to ShoppingCart, Discount, Inventory and Shipment (diagrams/component.hyl). Under Black Friday load (5-10x), under-provisioned sidecars could add queueing delay on each hop and push average response times above 500-800ms for search or 1s for checkout, or p95 above 2s.",
+		"reasoning": "The overhead per sidecar hop is small compared with the response time budgets of 500-800ms average, 1s average and 2s p95, and the response times are dominated by the gateway composition (ADR-2), the services and their databases. The sidecar runs per instance and scales with each service instance, so its capacity grows with the services under peak load, and sidecar resources can be sized in the deployment. The longest synchronous chain (checkout) still has only a handful of hops. The asynchronous saga steps that follow order creation run over pub/sub and are not part of the measured checkout response (ADR-7, architecture/checkout.md), and ADR-6 avoids synchronous verification calls when relations are created, which keeps the number of synchronous hops on customer-facing paths low. The corpus documents no measured sidecar overhead, but nothing indicates that it could consume a relevant share of the budget, so the impact is too small to threaten the requirement and easy to address through deployment sizing.",
+		"mitigating_decision_ids": ["ADR-6", "ADR-7"]
+	},
+	{
+		"id": "RA-8-5.2",
+		"decision_id": "ADR-8",
+		"refinement_id": "RF-5.2",
+		"sensitivity_point_ids": ["SP-8-5.4", "SP-8-5.5", "SP-8-5.6"],
+		"risk_level": 1,
+		"description": "Under high latency, transient network issues or peak load, dapr and the Redis pub/sub component may redeliver saga events such as order/order/created or discount/order/validation-succeeded. A consumer that is not idempotent could then reserve the same product items twice or start the payment process again, leading to a duplicate charge or wrong inventory. If the sidecar or the shared Redis event bus is unavailable or loses events, compensation events such as payment/payment/payment-failed are delayed or lost, so reservations are not released within 30 seconds and transactions can remain in a partial state. ADR-8 causes this because delivery, retry and redelivery behaviour is determined by dapr and the configured component rather than by the services, and the sidecar and event bus are on the path of every saga and compensation event.",
+		"reasoning": "The refinement is strict: exactly one order, no duplicate charges, and 100% of transactions fully confirmed or fully rolled back. ADR-7 acknowledges that consumers can receive events more than once and requires them to tolerate redelivery, and its indefinite retries mean that a temporary sidecar or event bus outage delays rather than prevents the final state. This softens the impact, but the corpus does not document how Inventory, Payment and Order achieve idempotency, nor the dapr resiliency settings or the durability configuration of the Redis pub/sub component, so neither duplicate processing nor lost compensation events are shown to be prevented. ADR-4 confines each step to a local transaction, which keeps the effect of a duplicate within one service but does not prevent it. The effects are mitigable in the implementation and configuration and only occur under fault conditions, so a violation is not likely in general, but duplicate charges and half-rolled-back transactions should be closely monitored.",
+		"mitigating_decision_ids": ["ADR-7", "ADR-4"]
+	}
+]

@@ -1,0 +1,86 @@
+[
+  {
+    "id": "SP-2-2.1",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-2.1",
+    "impact": 2,
+    "reasoning": "Compared with the considered alternative of using a REST API, GraphQL allows the frontend to fetch all necessary data for the product search and its filters in a single request, effectively eliminating the N+1 request problem at the client level. This reduction in round-trips and the elimination of overfetching are critical for maintaining the required response times (500-800ms average) during peak loads like the Black Friday campaign, as it reduces network congestion and the number of incoming requests the gateway must handle."
+  },
+  {
+    "id": "SP-2-2.2",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-2.2",
+    "impact": 1,
+    "reasoning": "Compared with the considered alternative of using a REST API, GraphQL supports the performance efficiency of the cart and checkout flow by allowing the frontend to fetch all required data for a checkout step in a single request. This reduces the number of network round trips between the client and the backend, which directly helps in achieving the target average response time of 1s. However, the effect is considered small because the overall interaction speed is also significantly influenced by the processing time of the underlying backend services and inter-service communication, which may supersede the gains from reducing round trips during normal business hours load."
+  },
+  {
+    "id": "SP-2-2.3",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-2.3",
+    "impact": -1,
+    "reasoning": "Compared with the considered alternative of using REST: GraphQL uses a single endpoint for all requests, which makes it more difficult to isolate the source of a performance regression (e.g., checkout latency) compared to REST's per-endpoint monitoring. This hinders the speed of identifying the bottleneck, which is a key part of the response in scenario S-2.3. However, this effect is feasible to mitigate by implementing resolver-level monitoring and distributed tracing."
+  },
+  {
+    "id": "SP-2-5.1",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-5.1",
+    "impact": 0,
+    "reasoning": "The choice of GraphQL as the API gateway technology has no foreseeable impact on the system's ability to route traffic to healthy instances when a single application instance fails (Scenario S-5.1). This capability is provided by the infrastructure's load balancer and orchestration layer, which would operate similarly regardless of whether the gateway used GraphQL, REST, or gRPC Web. Compared with the alternative of using a REST API, the impact on availability and reliability in this specific scenario is neutral."
+  },
+  {
+    "id": "SP-2-5.2",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-5.2",
+    "impact": 0,
+    "reasoning": "Compared with the alternative of using a REST API, the use of a GraphQL API Gateway does not significantly change the ability to achieve graceful degradation when a non-critical service fails. While REST naturally isolates failures to separate HTTP requests, GraphQL supports partial results, allowing the gateway to return data for healthy services (like product and cart) while returning an error for the failing Review service. Although GraphQL requires careful implementation of resolvers to prevent a single failure from crashing the entire request, this is a standard practice and does not fundamentally hinder the goal of ensuring that browsing and checkout remain operational during a review service outage."
+  },
+  {
+    "id": "SP-2-5.3",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-5.3",
+    "impact": 0,
+    "reasoning": "The decision to use a GraphQL API Gateway (ADR-2) primarily addresses frontend data fetching and developer efficiency. The scenario S-5.3 describes a failed deployment and the subsequent rollback of traffic to a stable version. This process is an infrastructure and orchestration concern (e.g., using Kubernetes or a service mesh for traffic shifting), which is independent of the API protocol used. Compared with the alternative of using a REST API, GraphQL does not significantly change the ability to detect elevated error rates or the speed of shifting traffic back to a stable version. While REST allows for simpler path-based routing for granular canary rollouts, it provides no substantial advantage for the general rollback scenario described."
+  },
+  {
+    "id": "SP-2-5.4",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-5.4",
+    "impact": 0,
+    "reasoning": "ADR-2 decides to use a GraphQL API Gateway to provide a unified API for the frontend, focusing on data fetching efficiency and developer experience. Scenario S-5.4 is about preventing duplicate orders and charges during checkout, which requires the implementation of idempotency (e.g., using idempotency keys). Whether the API Gateway uses GraphQL, REST, or gRPC Web does not fundamentally change how these keys are transmitted or processed in the backend services. Compared with the considered alternatives of REST or gRPC Web, the choice of GraphQL has no foreseeable impact on the ability to implement the idempotency logic necessary to prevent duplicate submissions in this scenario."
+  },
+  {
+    "id": "SP-2-5.5",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-5.5",
+    "impact": 0,
+    "reasoning": "The decision to use a GraphQL API Gateway (ADR-2) primarily affects how the frontend interacts with the backend services, such as reducing overfetching and providing a unified API. However, scenario S-5.5 concerns data integrity and consistency during concurrent purchases of low-stock items, which is a backend responsibility handled by the inventory and order services (e.g., through database transactions and concurrency control). Compared with the alternative of using a REST API, the choice of GraphQL has no foreseeable impact on the system's ability to prevent overselling or ensure that inventory is reflected consistently within the required timeframe."
+  },
+  {
+    "id": "SP-2-5.6",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-5.6",
+    "impact": 0,
+    "reasoning": "The choice of a GraphQL API Gateway (ADR-2) concerns the interface between the frontend and the backend. Scenario S-5.6 focuses on the data integrity and consistency of a distributed transaction between backend services (Order and Payment) when a partial failure occurs. The ability to execute compensating transactions or rollbacks to avoid partial order states is a backend coordination concern and is not influenced by whether the entry point is GraphQL, REST, or gRPC Web. Compared with the alternative of using a REST API, there is no foreseeable change in the outcome of this scenario."
+  },
+  {
+    "id": "SP-2-8.1",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-8.1",
+    "impact": 1,
+    "reasoning": "Comparing with the considered alternative of using REST, the GraphQL API Gateway supports scalability during a flash sale surge (S-8.1) by allowing the frontend to fetch all necessary data in a single request, thus solving the N+1 request problem. This reduces the overall number of HTTP requests and round-trips, which helps in maintaining the p95 response time target under high load. While REST would provide better native browser caching and gRPC Web would be more efficient due to its binary protocol, the reduction in request volume is a significant benefit. The effect is rated as 1 because the overall scalability in this scenario will be more heavily influenced by the scaling of the backend services and the database."
+  },
+  {
+    "id": "SP-2-8.2",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-8.2",
+    "impact": 0,
+    "reasoning": "The choice of a GraphQL API Gateway (ADR-2) primarily affects the communication between the frontend and the backend. Scaling down resources in response to a traffic drop (S-8.2) is an operational task typically managed by the infrastructure (e.g., using Kubernetes Horizontal Pod Autoscaler) based on resource metrics such as CPU or memory usage. Whether the requests arrive via GraphQL or the considered alternative of REST does not fundamentally change the ability of the system to scale down backend services. While GraphQL can reduce backend load by avoiding overfetching, this does not significantly impact the mechanism or feasibility of scaling down resources when total traffic drops."
+  },
+  {
+    "id": "SP-2-8.3",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-8.3",
+    "impact": 0,
+    "reasoning": "The decision to use a GraphQL API Gateway (ADR-2) concerns the communication protocol and data fetching strategy between the frontend and the backend. The scenario S-8.3 focuses on the ability to scale backend services independently when one service (Search) experiences a traffic spike while others (Checkout) remain stable. Independent scaling is achieved through the deployment architecture (e.g., microservices deployed in containers with independent auto-scaling policies) and is not dependent on whether the gateway uses GraphQL, REST, or gRPC Web. Compared with the considered alternative of using a REST API, the choice of GraphQL has no foreseeable impact on the ability to achieve independent hotspot scaling."
+  }
+]

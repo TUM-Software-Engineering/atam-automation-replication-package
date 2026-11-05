@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.6",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.6",
+  "impact": -1,
+  "reasoning": "Compared with direct HTTP or gRPC plus broker libraries, Dapr places delivery, retry and redelivery behavior at the platform and component level, and an unavailable sidecar or event bus interrupts communication. Payment failure and compensation depend on events traversing this path, making the all-confirmed-or-rolled-back outcome harder to establish. Suitable delivery configuration and duplicate-tolerant consumers may mitigate this, but neither the exact delivery guarantees nor end-to-end compensation completion are established (architecture/adr/8-use-dapr.md; architecture/checkout.md)."
+}

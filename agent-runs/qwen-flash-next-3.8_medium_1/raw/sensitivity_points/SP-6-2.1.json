@@ -1,0 +1,7 @@
+{
+	"id": "SP-6-2.1",
+	"decision_id": "ADR-6",
+	"scenario_id": "S-2.1",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternative of sending a synchronous verification request to the owning service: ADR-6 governs only how referential validity is checked when a relation between entities of different services is created (the write path, e.g., importing TaxRate and Media into the catalog via Dapr creation events, see architecture/services/catalog.md). Scenario S-2.1 is a read-heavy path: a product search with filters travels frontend -> GraphQL gateway -> catalog service (architecture/services/gateway.md) and is answered from the catalog's own service-owned database (ADR-4), where products and categories already live together (ADR-3). The search request itself creates no cross-service relations and performs no entity-validity checks, so the response-time targets (avg 500-800ms, p95 <= 2s) are dominated by other decisions (gateway aggregation, service-owned databases, pagination), not by ADR-6. Under the alternative, the synchronous verification calls would likewise sit on the relation-creation write path, which is negligible during Black Friday search traffic, so the QA outcome in this scenario would be essentially unchanged. The ADR's noted delayed-event inconsistencies could surface slightly stale search results, but that affects correctness, not performance. Hence no foreseeable impact on performance efficiency in this scenario."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-2.2",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-2.2",
+  "impact": -1,
+  "reasoning": "Compared with the considered direct HTTP or gRPC calls plus per-language broker clients, ADR-8 puts additional Dapr processing on the normal cart and checkout request path. This alternative creates a larger transport difference than the service-mesh alternative, which also intermediates synchronous calls. Gateway forwards requests through Dapr (architecture/services/gateway.md); diagrams/componentInteraction.hyl shows the sidecar invocation path, and diagrams/component.hyl also shows synchronous Order interactions with ShoppingCart, Inventory, Discount and Shipment. These calls consume extra processing and hop time within the 1s average and 2s p95 interaction budget in requirements/atam-scenarios.md P2. Event-driven checkout steps also pass through the Dapr pub/sub delivery path, although architecture/checkout.md does not establish that the UI waits for the entire saga before each confirmation. The common communication API and logical service addressing are useful, but no documented latency improvement offsets the added path. ADR-6 already avoids some synchronous entity-validation calls, limiting the number exposed to this overhead. At normal business load, no quantitative evidence makes the overhead inherently prohibitive, so its negative effect is assessed as feasible to mitigate (-1), with target attainment unproven."
+}

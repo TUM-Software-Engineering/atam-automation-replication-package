@@ -1,0 +1,7 @@
+{
+	"id": "SP-7-5.2",
+	"decision_id": "ADR-7",
+	"scenario_id": "S-5.2",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternatives (orchestration, and retrying failed steps up to n times with exhaustion treated as unrecoverable): in this scenario the review service fails during a promotional peak, but the review service is not a participant in the buy saga. The saga chain covers Order, Inventory, Discount, Payment and Shipment only (architecture/checkout.md), and the review service subscribes solely to user/user/created and catalog/product-variant/created (architecture/services/review.md), so checkout never depends on the review service under any of the coordination or retry options ADR-7 considered. Graceful degradation of the reviews on the product detail page (NFR-2.4, FR-2.13) is realized in the frontend/GraphQL gateway layer, not by the saga coordination or retry policy decided here. The ADR's risk that indefinite retries add load to a saturated service applies only to saga participants, not to the failing review service in this scenario; conversely, the bounded-retry alternative would change nothing for review outage either and could even turn ordinary outages of saga dependencies into failed orders, so it would not improve the outcome here. Overall, ADR-7 has no foreseeable impact on reliability in this scenario: browse, cart and checkout continue regardless of which option was chosen."
+}

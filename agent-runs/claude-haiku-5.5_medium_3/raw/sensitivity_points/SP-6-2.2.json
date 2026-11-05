@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-2.2",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-2.2",
+  "impact": 1,
+  "reasoning": "Compared with the considered alternative of sending a synchronous request to the owning service (catalog) to verify each product variant ID: the chosen option imports product-variant entities into the ShoppingCart service via dapr events (shoppingcart.md, subscribed event catalog/product-variant/created), so adding a variant to the cart needs no synchronous call to catalog. This removes one service-invocation hop and the dependency on catalog's current latency from the add-to-cart path, which supports the S-2.2 measure of an average of at most 1s and p95 of at most 2s. The effect is small: under normal business-hours load one sidecar round trip is a small share of the budget, the corpus gives no latency figures to quantify it, and the dominant latency is not documented as coming from this decision. The checkout step is not documented as creating cross-service entity relations, so the decision has no foreseeable effect there. The known downside (delayed deletion events can leave a temporarily stale imported variant, per ADR-6 consequences) affects correctness rather than the response-time measure in this scenario, so the net effect for S-2.2 is a small positive."
+}

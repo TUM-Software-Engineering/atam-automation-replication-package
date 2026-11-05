@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-2.3",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-2.3",
+  "impact": -1,
+  "reasoning": "Compared with the considered service-mesh-plus-broker-client alternative, whose documented advantages explicitly include synchronous telemetry without changing services, the chosen Dapr option leaves the operational view needed to diagnose a checkout regression unspecified. It additionally moves retry/delivery behavior to the platform and introduces sidecar processing that the team must understand (architecture/adr/8-use-dapr.md; diagrams/componentInteraction.hyl). This adds an operational investigation burden when separating application, transport and retry delays, working against identifying the bottleneck and starting mitigation within 15 minutes. The uniform communication API across stacks is a countervailing simplification, and the gateway ADR calls for tracing metadata (architecture/adr/2-use-graphql-api-gateway.md), so the net disadvantage is rated -1 and is feasible to address in implementation/operations. This does not assert that Dapr lacks telemetry; the corpus does not document the configured telemetry or alert pipeline, and neither option establishes the required 5-minute detection time."
+}

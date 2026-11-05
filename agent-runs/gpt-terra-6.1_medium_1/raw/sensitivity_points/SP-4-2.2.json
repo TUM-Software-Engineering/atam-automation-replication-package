@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-2.2",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-2.2",
+  "impact": -1,
+  "reasoning": "Compared with a shared database, service-owned databases prevent cross-context queries and transactions; checkout spans multiple services and imported copies, potentially adding communication and consistency work to interactions. The cost can be mitigated through local data and scaling, but the ADR does not quantify latency (architecture/adr/4-service-autonomy.md; architecture/checkout.md)."
+}

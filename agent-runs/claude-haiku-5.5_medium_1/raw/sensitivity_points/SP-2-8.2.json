@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-8.2",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-8.2",
+  "impact": 0,
+  "reasoning": "Compared with the considered alternative REST (the option with the largest difference in this scenario that the ADR lists; gRPC Web is the other alternative): S-8.2 is about scaling resources down during off-peak hours (no service with more than 2 active instances may stay below 10% load for more than 30 minutes). The choice of API technology at the gateway does not foreseeably change how instances are added or removed, how load is distributed, or how quickly idle instances are released, so no measurable effect on this QA is expected. The ADR's consequences concern client-side data fetching, the type system, and authorization complexity, none of which bear on this scenario. Gateway-side effects are not documented: the corpus does not state the gateway's instance count, scale-down mechanism, or whether the GraphQL aggregation layer changes per-request load compared with REST routes (architecture/services/gateway.md only names GraphQL Mesh as the framework). Rated 0 on that basis; the corpus is silent on any scale-down-specific gateway behavior."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-8.1",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-8.1",
+  "impact": -1,
+  "reasoning": "Compared with the considered bounded retries, indefinite retries against a saturated or unavailable checkout service can add load during a 10x surge and delay recovery of the affected journey. Choreography avoids a single coordinator dependency, but the ADR itself identifies retry load; backoff and other operational controls could mitigate it. No capacity or retry timing is documented to show the two-minute target will be met."
+}

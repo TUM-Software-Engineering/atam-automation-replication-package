@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-2.3",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-2.3",
+  "impact": -1,
+  "reasoning": "Compared with database-per-service using one prescribed stack, allowing each service its own stack increases build, upgrade, and operations effort and makes developers less interchangeable. That can make diagnosing a checkout regression harder within the response window. Independent deployment can help isolate a change, but no monitoring or rollback process is documented; the net effect is a modest negative."
+}

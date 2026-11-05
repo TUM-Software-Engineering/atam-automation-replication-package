@@ -1,0 +1,69 @@
+[
+  {
+    "id": "RA-8-2.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-8-2.1",
+      "SP-8-2.2",
+      "SP-8-2.3"
+    ],
+    "risk_level": 0,
+    "description": "Every synchronous service-to-service call passes the caller's sidecar and the callee's sidecar, and the documented component interaction additionally places an Experiment Config Sidecar in front of each service. If the sidecars are undersized during the 5-10x Black Friday load, or the platform-level timeout and retry settings are not aligned with the latency targets, search, add-to-cart and checkout responses could exceed the 500-800ms, 1s or 2s p95 targets. After a release, a latency increase could also originate in the sidecars or in the event bus instead of in a service, which would delay locating the bottleneck.",
+    "reasoning": "The additional hops run next to the service instance and each add only a small amount of time against budgets of 500ms to 1s on average and 2s at p95, so the impact is too small to threaten the targets in normal operation. The documentation gives no sidecar latency figures, but nothing indicates that the overhead is comparable to the budget. The call chains behind the gateway are short: ADR-6 imports foreign entities through events, so creating relations needs no further synchronous call, and ADR-7 runs the remaining checkout steps asynchronously, so they are not on the response path of the checkout step the customer waits for. The response time is dominated by the gateway composition and the services' own database access rather than by the sidecar. The scaling and monitoring needs are standard implementation concerns: sidecars are deployed per instance and scale with their service (ADR-4), and the metrics and distributed tracing already required by NFR-6.2, NFR-6.3 and NFR-6.6 can be extended to the sidecars and the event bus. Because the sidecar overhead is small and easy to mitigate in the implementation, the performance requirement is not threatened by this decision.",
+    "mitigating_decision_ids": [
+      "ADR-4",
+      "ADR-6",
+      "ADR-7"
+    ],
+    "importance": "High"
+  },
+  {
+    "id": "RA-2-2.1",
+    "decision_id": "ADR-2",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-2-2.3"
+    ],
+    "risk_level": 0,
+    "description": "After a release, a sustained increase in checkout latency may be detected later than the 5-minute target, or be harder to attribute to the responsible service, because every customer-facing operation (search, browsing, cart, checkout) reaches the backend through the single GraphQL endpoint of the gateway. Latency series taken at the gateway without a split per operation are dominated by the far more frequent browse and search queries, so a checkout-specific regression is diluted in the aggregate. Because clients define the shape of each query and one request can fan out to several services, a slow request does not by itself point to the service that caused it.",
+    "reasoning": "The impact concerns only how well latency can be separated by operation for detection and first attribution; it does not make the customer-facing operations slower. The gateway already attaches tracing metadata to requests (ADR-2 context), and NFR-6.2, NFR-6.3 and NFR-6.6 require per-operation metrics, distributed tracing and automatic detection of slow responses, so recording latency per GraphQL operation and resolver at the gateway is a configuration task that is easy to mitigate in the implementation. A checkout interaction is also one gateway request and one trace instead of several consecutive requests (ADR-2 consequences), which keeps the trace of a slow checkout easy to follow. Service-owned deployment (ADR-4) lets each service be released and rolled back on its own, so after detection only a small set of changed components has to be examined and the 15-minute mitigation window is not threatened by the API style. The architecture documentation is silent on the monitoring and alerting tooling, so nothing documented guarantees the per-operation metrics, but the negative effect is too small and too easy to address in the implementation to threaten the detection and mitigation targets.",
+    "mitigating_decision_ids": [
+      "ADR-4"
+    ],
+    "importance": "Medium"
+  },
+  {
+    "id": "RA-4-2.1",
+    "decision_id": "ADR-4",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-4-2.3"
+    ],
+    "risk_level": 0,
+    "description": "After a release that slows down checkout, the regression may be detected later than 5 minutes or the bottleneck attributed later than the 15-minute mitigation target, because the services on the checkout path run on three languages and two database technologies. Latency metrics, trace propagation and error context have to be instrumented once per stack, so a service may expose missing, differently named or differently sampled metrics, and diagnosing a slow query or deciding on a rollback may need stack-specific expertise that is not available at that moment.",
+    "reasoning": "The negative impact only concerns how uniformly the services are instrumented and how quickly the cause is diagnosed, not whether a release can be rolled back. The per-service databases keep a regression local to the released service and avoid contention through a shared schema. The gateway already instruments requests with tracing metadata (ADR-2), and every synchronous call and event between services passes through a dapr sidecar with one communication mechanism for all stacks (ADR-8), which offers a language-independent place to collect latency and trace data along the checkout path. Per-stack instrumentation is a one-time, routine implementation task for each of the few stacks, and the scenario has medium importance. The documentation is silent on the monitoring and alerting tooling, but that gap is not caused by this decision. The impact is therefore small and easy to mitigate in the implementation.",
+    "mitigating_decision_ids": [
+      "ADR-2",
+      "ADR-8"
+    ],
+    "importance": "Medium"
+  },
+  {
+    "id": "RA-7-2.1",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-7-2.3"
+    ],
+    "risk_level": 0,
+    "description": "After a release, a sustained checkout latency increase could take longer to attribute to the responsible service, because the buy saga is a chain of events across Order, Inventory, Discount, Payment, Shipment and Invoice and no component records the duration of the process as a whole. Transient errors are retried and not represented as events, so a regressed consumer shows up as delayed saga steps rather than as failure events or an elevated error rate, which could push the start of mitigation beyond the 15-minute target.",
+    "reasoning": "The scenario concerns the latency of the checkout API, which is observed at the gateway where requests are instrumented with tracing metadata (ADR-2) and which the saga's asynchronous steps do not extend. Detection within 5 minutes therefore does not depend on the coordination style. Only attribution of the slow step is made harder, because the state of the process is not stored as a whole (ADR-7, architecture/checkout.md). ADR-7 neither prevents nor decides on monitoring, and carrying a trace context over pub/sub, correlating events by order ID and recording per-step durations or backlog are ordinary implementation measures on the single communication layer that all services use (ADR-8). Independent deployment (ADR-4) lets the suspect service be rolled back without coordinating with others. The impact is indirect, affects a medium-importance scenario and should be easy to mitigate in the implementation, so it is not rated as a risk. The documentation is silent on whether trace context is propagated through the event bus.",
+    "mitigating_decision_ids": [
+      "ADR-2",
+      "ADR-4",
+      "ADR-8"
+    ],
+    "importance": "Medium"
+  }
+]

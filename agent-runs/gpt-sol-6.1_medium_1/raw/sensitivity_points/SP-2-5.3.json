@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-5.3",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-5.3",
+  "impact": 0,
+  "reasoning": "Compared with REST, GraphQL does not select the release pipeline, health-based traffic shifting or rollback mechanism needed for the five-minute detection and ten-minute recovery targets. The gateway implementation uses GraphQL Mesh (architecture/services/gateway.md), but no schema rollout coupling or deployment strategy is specified. Attributing a failed rollout outcome to GraphQL would infer undocumented behavior."
+}

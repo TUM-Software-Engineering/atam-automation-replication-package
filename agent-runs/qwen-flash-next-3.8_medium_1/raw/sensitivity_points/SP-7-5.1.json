@@ -1,0 +1,7 @@
+{
+	"id": "SP-7-5.1",
+	"decision_id": "ADR-7",
+	"scenario_id": "S-5.1",
+	"impact": 1,
+	"reasoning": "Compared with the considered alternative of orchestration: the chosen choreography means no central coordinator exists that all checkout participants depend on (architecture/checkout.md confirms coordination is purely event-based), so the failure of one application instance only interrupts that one service's step instead of jeopardizing the whole buy process, which helps keep the user-visible error rate below 1% and avoids a full checkout outage. The indefinite-retry option also fits this scenario: a step whose target instance died is retried until it succeeds once a healthy instance takes over, absorbing the temporary failure automatically, consistent with NFR-2.3's 2-5 minute recovery; the alternative of retrying up to n times could turn an ordinary several-minute instance outage into failed orders, as the ADR itself notes. The net effect is rated 1 rather than 2 because the mechanism that actually satisfies the scenario - routing traffic to healthy instances and redelivering in-flight events - is provided by other decisions (ADR-8's dapr sidecars with service discovery and pub/sub redelivery, plus deployment-level redundancy), and the corpus documents no instance-level failover of its own. ADR-7 also has a mild counter-effect in this scenario: the ADR admits retries add load to an unavailable or saturated service, so a retry burst after the instance fails can pressure the surviving instances, and no backoff is documented to mitigate this."
+}

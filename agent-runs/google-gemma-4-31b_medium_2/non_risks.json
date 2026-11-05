@@ -1,0 +1,77 @@
+[
+  {
+    "id": "RA-4-5.2",
+    "decision_id": "ADR-4",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-4-5.5",
+      "SP-4-5.6"
+    ],
+    "risk_level": 0,
+    "description": "The lack of distributed transactions across services prevents atomic updates to orders, payments, and inventory, potentially leading to partial order states (e.g., payment taken but inventory not reserved).",
+    "reasoning": "While ADR-4 prevents ACID transactions, ADR-7 implements a choreographed Saga pattern. This ensures that any failure in the checkout process triggers compensating transactions to undo previous steps, thereby preventing permanent partial order states and ensuring eventual consistency.",
+    "mitigating_decision_ids": [
+      "ADR-7"
+    ],
+    "importance": "High"
+  },
+  {
+    "id": "RA-6-5.2",
+    "decision_id": "ADR-6",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-6-5.5"
+    ],
+    "risk_level": 0,
+    "description": "Asynchronous import of related entity data may result in services relying on stale information, potentially leading to attempts to process orders for entities that no longer exist or are invalid.",
+    "reasoning": "The risk of inconsistent data during the initial check is mitigated by the Saga process (ADR-7). The actual state change (e.g., inventory reservation) is performed by the service owning the data, which acts as the final authority. If the entity is invalid or unavailable, the reservation fails and the Saga triggers the necessary compensations to ensure data integrity.",
+    "mitigating_decision_ids": [
+      "ADR-7"
+    ],
+    "importance": "High"
+  },
+  {
+    "id": "RA-7-5.2",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-7-5.4",
+      "SP-7-5.5"
+    ],
+    "risk_level": 0,
+    "description": "The use of choreography and asynchronous events introduces risks of duplicate event processing and temporary inconsistency between services during the checkout process.",
+    "reasoning": "Duplicate processing is mitigated by implementing idempotency within each service's logic and data store. Temporary inconsistencies are an inherent part of the Saga pattern, but the combination of choreography and indefinite retries (ADR-7) ensures that the system eventually reaches a fully consistent state, avoiding permanent partial order states.",
+    "mitigating_decision_ids": [],
+    "importance": "High"
+  },
+  {
+    "id": "RA-8-2.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-8-2.1",
+      "SP-8-2.2"
+    ],
+    "risk_level": 0,
+    "description": "The use of Dapr sidecars introduces additional network hops for every inter-service request, which increases cumulative latency for complex journeys.",
+    "reasoning": "While the sidecars add overhead, the individual latency per hop is small. Given the generous p95 response time target of 2 seconds, the cumulative overhead of a few sidecar hops is too small to realistically cause a violation of the performance requirement.",
+    "mitigating_decision_ids": [],
+    "importance": "High"
+  },
+  {
+    "id": "RA-7-2.1",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-7-2.3"
+    ],
+    "risk_level": 0,
+    "description": "The distributed nature of a choreographed saga makes it harder to identify performance bottlenecks compared to a centralized orchestrator, as there is no single log for the entire process.",
+    "reasoning": "This is mitigated by the requirement for distributed request tracing (NFR-6.3) and the use of tracing metadata (ADR-2) and Dapr (ADR-8). These ensure that the entire journey across services can be traced, allowing the team to identify bottlenecks as effectively as they could with an orchestrator.",
+    "mitigating_decision_ids": [
+      "ADR-2",
+      "ADR-8"
+    ],
+    "importance": "Medium"
+  }
+]

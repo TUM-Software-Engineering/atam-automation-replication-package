@@ -1,0 +1,7 @@
+{
+	"id": "SP-8-8.1",
+	"decision_id": "ADR-8",
+	"scenario_id": "S-8.1",
+	"impact": -1,
+	"reasoning": "Compared with the considered alternative of direct HTTP/gRPC calls plus a broker client library per language (the largest difference in a 10x surge). Positive effects: the sidecar runs with every service instance, so it scales together with the instance, and dapr service invocation addresses targets by application id, so new replicas are found without service-side changes; the broker is a replaceable dapr component, so the event bus could be swapped or scaled without touching services. These support independent scaling of the services under load. Negative effects: the sidecar is on the path of every inter-service request (extra hop and latency against the p95 target of 2-3s), every instance needs an additional container (higher capacity needed per unit of scale-up and slower or costlier scale-out), and the shared event bus (Redis, per ADR-8) is a single shared component for pub/sub and state whose capacity does not scale with the services and is also an availability dependency; the architecture documentation does not describe how it is scaled. Retry/redelivery being determined at platform level (together with indefinite retries from ADR-7) can add load to saturated services during the surge. The net effect is slightly negative but feasible to mitigate by sizing and scaling the sidecars and the event bus, configuring dapr resiliency policies and tuning resources, since the documentation does not show a fundamental obstacle to scaling."
+}

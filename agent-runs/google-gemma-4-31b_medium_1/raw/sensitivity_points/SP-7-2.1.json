@@ -1,0 +1,7 @@
+{
+	"id": "SP-7-2.1",
+	"decision_id": "ADR-7",
+	"scenario_id": "S-2.1",
+	"impact": 0,
+	"reasoning": "The decision in ADR-7 concerns the coordination of the checkout process. Product search (S-2.1) is a read-only operation and does not involve the checkout saga. Therefore, the choice between choreography and orchestration has no foreseeable impact on the performance of product search."
+}

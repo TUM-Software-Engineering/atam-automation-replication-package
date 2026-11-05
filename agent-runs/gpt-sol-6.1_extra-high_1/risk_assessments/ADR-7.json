@@ -1,0 +1,59 @@
+[
+  {
+    "id": "RA-7-2.1",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-7-2.3"
+    ],
+    "risk_level": 1,
+    "description": "A checkout latency regression after release can remain unidentified beyond five minutes or delay mitigation beyond fifteen minutes when its bottleneck spans event handlers and retrying steps: distributed saga state obscures progress, while indefinite retries can keep loading the slow participant.",
+    "reasoning": "SP-7-2.3 concerns incident response rather than proving that ordinary checkout calls exceed the RF-2.1 latency target. The documented linear chain limits diagnostic complexity: its position follows from the last published event, and it has no predecessor joins (architecture/adr/7-saga-and-retry-policy.md; architecture/checkout.md). ADR-2 identifies tracing metadata at the unified gateway as an architectural concern, and ADR-4 permits individual services to be changed/deployed without coordinating schema changes; these soften entry-point diagnosis and targeted mitigation. Their scope is limited: architecture/services/gateway.md describes routing through Dapr, but no document establishes end-to-end correlation of asynchronous steps, alerts on stalled/retried work, or detection/mitigation timings. Centralized logs, detailed metrics and tracing in requirements/non-functional-requirements.md, NFR-6.1 through NFR-6.3, are requirements rather than demonstrated controls. ADR-8 places retries/redelivery at the Dapr/component level without a specified retry schedule or operational latency budget (architecture/component-diagram.md; diagrams/component.hyl; diagrams/componentInteraction.hyl). Against the five-minute detection and fifteen-minute mitigation-start measures in requirements/atam-scenarios.md, P3, the residual burden warrants risk level 1. The documented linearity and independent service operation prevent a stronger claim that the deadlines are likely to be missed on every regression, but the supplied architecture does not establish that this incident-response risk is negligible.",
+    "mitigating_decision_ids": [
+      "ADR-2",
+      "ADR-4"
+    ]
+  },
+  {
+    "id": "RA-7-5.1",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-5.1",
+    "sensitivity_point_ids": [
+      "SP-7-5.3"
+    ],
+    "risk_level": 1,
+    "description": "A defective checkout release can keep work retrying and sustain elevated errors or load while operators locate the failed participant, delaying the rollout halt or stable-version recovery required during business hours.",
+    "reasoning": "The causal exposure in SP-7-5.3 is documented: errors that are neither transient nor published as final failures are retried for as long as they persist, and retries add load to unavailable or saturated services (architecture/adr/7-saga-and-retry-policy.md). The linear choreography and last-event position make a single failing stage easier to locate, while retrying genuine transient faults preserves work and can resume it after recovery (architecture/checkout.md). ADR-4 is a partial mitigation because services can be deployed independently without another services schema migration, limiting the coordination needed to restore one participant (architecture/adr/4-service-autonomy.md). It does not supply release health checks, automated rollout halt, traffic shifting, rollback completion timing or an outcome for a persistently retrying step. The component and interaction models describe service communication, not those release controls (architecture/component-diagram.md; diagrams/component.hyl; diagrams/componentInteraction.hyl). The NFR-6.5 deployment objective and the five-minute detection/ten-minute recovery measures of requirements/atam-scenarios.md, A3, therefore remain exposed; NFR-2.1 and NFR-2.3 also constrain business-hours availability and recovery (requirements/non-functional-requirements.md). Level 1 reflects an operational risk requiring close attention under a faulty rollout, rather than inevitable extended downtime: the record provides neither failure rates nor timing evidence supporting level 2.",
+    "mitigating_decision_ids": [
+      "ADR-4"
+    ]
+  },
+  {
+    "id": "RA-7-5.2",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-7-5.4",
+      "SP-7-5.5",
+      "SP-7-5.6"
+    ],
+    "risk_level": 2,
+    "description": "A persisting or ambiguously classified payment failure can leave an order indefinitely in a partial state instead of fully confirmed or fully rolled back. Duplicate submissions/redeliveries can repeat order or payment effects, and overload-driven retries can delay inventory updates beyond thirty seconds.",
+    "reasoning": "The strongest exposure is SP-7-5.6: ADR-7 explicitly permits an error outside its transient/final classification to be retried for as long as it persists, without a terminal outcome. Under that stated condition the RF-5.2 demand that 100% of affected transactions finish confirmed or fully rolled back is likely to fail, independently of a chosen time bound (architecture/adr/7-saga-and-retry-policy.md; requirements/non-functional-requirements.md, NFR-3.3; requirements/atam-scenarios.md, D3). The architecture contains useful compensating behavior: payment-failed releases Inventory reservations and shipment creation failure triggers order compensation, while Inventory owns ProductItem reservation and publishes reservation success/failure (architecture/checkout.md; architecture/services/inventory.md; diagrams/services/inventoryDomainModel.hyl). These are scoped reactions to recognized final events, not a documented complete outcome for an unclassified error or ambiguous provider timeout. The Payment REST status callback likewise does not document reconciliation, and no supplied source establishes duplicate-submission, repeated-capture or redelivery deduplication (architecture/services/payment.md; diagrams/services/paymentDomainModel.hyl; architecture/services/order.md; diagrams/services/orderDomainModel.hyl). SP-7-5.4 and SP-7-5.5 add exposure against NFR-3.1/D1 and NFR-3.2/D2, although duplicate charges and overselling cannot be asserted as observed behavior. The intended BPMN compensation flow is not evidence of runtime central control: requirements/business-processes.md explicitly distinguishes it from the implemented linear choreography (diagrams/bpmn/buyBPMN.bpmn; architecture/checkout.md). None of the other evaluated decisions prevents this impact: ADR-4 provides no cross-context transaction, ADR-6 validates references, ADR-2 routes requests, and ADR-8 describes delivery infrastructure without exactly-once business effects or a termination guarantee. No mitigating decision IDs therefore apply. Residual level 2 is justified by the documented indefinitely unresolved failure class; it does not assume that the undocumented safeguards are absent from an implementation.",
+    "mitigating_decision_ids": []
+  },
+  {
+    "id": "RA-7-8.1",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-8.1",
+    "sensitivity_point_ids": [
+      "SP-7-8.1"
+    ],
+    "risk_level": 1,
+    "description": "During a tenfold flash-sale surge, repeated checkout attempts against a saturated participant can consume added capacity and keep a backlog growing, delaying return to normal performance beyond two minutes or pushing core journeys beyond their peak latency target.",
+    "reasoning": "SP-7-8.1 is grounded in ADR-7s explicit warning that retries add load to saturated services; indefinite retries can retain outstanding attempts while new demand continues to arrive (architecture/adr/7-saga-and-retry-policy.md). Choreography removes a common coordinator bottleneck and preserves transactions through transient overload, so the decision also supports eventual completion. ADR-4 is a concrete partial mitigation because a bottleneck service and its owned persistence can be scaled independently rather than requiring unrelated services to scale (architecture/adr/4-service-autonomy.md). The linear saga and its interaction model identify successive Inventory, Discount and Payment dependencies, but no load, retry-rate, backlog or scaling-response measurements establish how quickly additional capacity catches up (architecture/checkout.md; architecture/component-diagram.md; diagrams/component.hyl; diagrams/componentInteraction.hyl). ADR-8 standardizes delivery through Dapr, while expressly leaving retry/redelivery behavior to the configured component; it documents no control that prevents retry amplification in this surge. Consequently the tenfold-load availability, p95 2-3-second and two-minute normalization measures of requirements/atam-scenarios.md, SC1, remain exposed alongside requirements/non-functional-requirements.md, NFR-2.2, NFR-5.1 and NFR-5.2. Level 1 reflects a capacity risk contingent on actual saturation and retry behavior; the corpus does not establish inevitable overload or enough measurements for level 2.",
+    "mitigating_decision_ids": [
+      "ADR-4"
+    ]
+  }
+]

@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-8.3",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-8.3",
+  "impact": 0,
+  "reasoning": "Compared with the considered alternative of direct HTTP or gRPC calls plus a broker client library per language, which is the option that makes the largest difference here: the scenario requires that only the search service is scaled out while checkout stays unchanged, and ADR-8 does not change which services can be scaled independently. Every service instance runs its own dapr sidecar (ADR-8), so scaling the search service adds sidecars only for search instances, and unrelated services are not scaled as a side effect. Service invocation addresses targets by application id, so the new search instances are reachable without changing callers; the direct-call alternative would also reach them through logical addresses (e.g. a service name in the platform), so this gives no clear advantage in this scenario. Pub/sub decouples producers from subscribers, but that does not affect the scaling boundary of the hotspot. The sidecar on every request path (ADR-8, bad consequence) adds per-request overhead rather than a scaling constraint. The corpus does not document the autoscaling mechanism, the scaling triggers, or the load-balancing behaviour of dapr, so this rating does not assume them. The ADR is therefore neutral for S-8.3: no foreseeable impact."
+}

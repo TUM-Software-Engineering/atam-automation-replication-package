@@ -1,0 +1,3 @@
+[
+{"id":"RA-2-5.1","decision_id":"ADR-2","refinement_id":"RF-5.1","sensitivity_point_ids":["SP-2-5.1","SP-2-5.2"],"risk_level":0,"description":"A gateway fault could interrupt customer requests, and a review resolver could make page requests fail during a review outage.","reasoning":"The concern is limited to gateway availability and optional review resolution. Resolver error handling is an implementation-level mitigation; no documented decision establishes a broader threat to the availability target.","mitigating_decision_ids":[]}
+]

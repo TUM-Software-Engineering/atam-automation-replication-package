@@ -1,0 +1,7 @@
+{
+	"id": "SP-4-5.1",
+	"decision_id": "ADR-4",
+	"scenario_id": "S-5.1",
+	"impact": 1,
+	"reasoning": "Compared with the considered alternative of a shared database (the alternative that differs most for availability): the scenario is the failure of one application instance, which is handled by running several instances per service and routing traffic to healthy ones. That mechanism is provided by the deployment and the Dapr sidecar (ADR-8), not by ADR-4, so ADR-4 is largely orthogonal to the failover itself. The positive effect is containment: with service-owned databases, a failing or overloaded instance, a stuck schema migration or a database problem of one service stays within that service's bounded context, whereas one shared database would be a common dependency and single point of failure for all services and would couple their recovery. The effect is small because an instance failure does not touch the database in either option, and instance redundancy and routing dominate the 5-minute recovery and below-1% error rate. The per-service technology stacks (versus the prescribed single stack alternative) have no foreseeable effect on instance failover, apart from a minor negative: more stacks and two database technologies multiply the operations effort, which can make health checking and restart configuration less uniform. This is feasible to mitigate and does not change the net rating."
+}

@@ -1,0 +1,7 @@
+{
+	"id": "SP-7-2.3",
+	"decision_id": "ADR-7",
+	"scenario_id": "S-2.3",
+	"impact": -1,
+	"reasoning": "Compared with the alternative of orchestration, where the process state is explicit and managed centrally, choreography distributes the state across events. This makes it harder to identify the exact bottleneck in a checkout latency regression (S-2.3) as there is no single place to inspect the entire process state. This hurts the observability of performance regressions, but the effect is feasible to mitigate using distributed tracing."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-2.1",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-2.1",
+  "impact": 0,
+  "reasoning": "Compared with orchestration, the chosen checkout choreography and retry policy affect the order saga, while this scenario is product search and facet retrieval. Neither the ADR nor the architecture documentation connects checkout coordination to the search response path, so the decision has no foreseeable impact on search latency under peak load."
+}

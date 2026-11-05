@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-5.1",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-5.1",
+  "impact": 0,
+  "reasoning": "Compared with REST, GraphQL does not foreseeably affect routing traffic away from a failed application instance or meeting the recovery target. The ADR selects an API style and notes added authorization complexity, but instance health handling and failover are not specified as consequences of that choice."
+}

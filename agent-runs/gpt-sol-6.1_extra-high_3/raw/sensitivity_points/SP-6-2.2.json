@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-2.2",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-2.2",
+  "impact": 2,
+  "reasoning": "Compared with the considered alternative of synchronously asking each owning service whether a foreign entity is valid, local imported entities remove validation round trips from cart and order relation creation. architecture/services/shoppingcart.md explicitly imports User and ProductVariant for validation, and architecture/services/order.md imports users, product versions, coupons, tax versions, shipment methods and addresses; the corresponding domain-model sources mark imported entities. For already imported entities, adding a cart item or recording checkout references need not wait for their owners, directly supporting the at-most-1s average target. Import maintenance still consumes background communication and a delayed creation event can make a new reference temporarily unavailable, as ADR-6 acknowledges. Those costs do not remove the latency benefit for existing imported entities under the scenario's normal business-hours load. This supports achieving the target without establishing a measured latency guarantee or removing the separate buy-saga work."
+}

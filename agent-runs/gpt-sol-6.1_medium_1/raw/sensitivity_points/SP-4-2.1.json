@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-2.1",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-2.1",
+  "impact": 1,
+  "reasoning": "Compared with a shared database, service-owned persistence isolates catalog search resource demand from checkout writes and permits a persistence model suited to its context (architecture/adr/4-service-autonomy.md). That modestly supports peak search performance by removing a common shared database contention point. Imported copies and multiple stacks add work elsewhere, and no search index or query plan is specified, so the 500-800ms target cannot be inferred; the supporting effect is small."
+}

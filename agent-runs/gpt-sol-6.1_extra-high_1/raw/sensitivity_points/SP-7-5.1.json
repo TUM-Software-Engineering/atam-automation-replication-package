@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.1",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.1",
+  "impact": 1,
+  "reasoning": "Compared with the considered alternative of a dedicated orchestrator, choreography removes a common coordination component whose unavailability could stop all buy-process participants; each participant instead reacts to the preceding event (architecture/adr/7-saga-and-retry-policy.md; architecture/checkout.md). Compared with the considered bounded-retry alternative, indefinite retries retain work through an instance outage classified as transient, rather than fail the order simply because a retry bound is reached. These are concrete but limited benefits for maintaining checkout continuity during S-5.1. They do not make the failed application instance healthy, route entry-point traffic to surviving instances, or define a five-minute recovery bound (requirements/atam-scenarios.md, A1; requirements/non-functional-requirements.md, NFR-2.1 and NFR-2.3). The saga pauses at an unavailable participant, communication still depends on Dapr/event infrastructure, and retries can add load while recovery is in progress (architecture/component-diagram.md; diagrams/component.hyl; diagrams/componentInteraction.hyl; architecture/adr/7-saga-and-retry-policy.md). No replication, retry schedule or recovery deployment is specified. Net impact is +1: fault isolation and preservation of transiently blocked work support availability, while routing and recovery decisions dominate the no-full-outage and less-than-1% user-error measures."
+}

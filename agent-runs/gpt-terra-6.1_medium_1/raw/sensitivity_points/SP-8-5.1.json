@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.1",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.1",
+  "impact": -1,
+  "reasoning": "Compared with direct HTTP or gRPC plus broker clients, a sidecar per instance introduces an additional communication dependency that can fail alongside an application instance. Logical discovery helps address services but the ADR does not specify health-aware routing or recovery within five minutes; redundant instances and operational measures can mitigate the added dependency."
+}

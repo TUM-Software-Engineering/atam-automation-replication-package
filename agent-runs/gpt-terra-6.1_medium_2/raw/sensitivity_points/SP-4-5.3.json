@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.3",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.3",
+  "impact": 1,
+  "reasoning": "Compared with the considered shared database, owned databases reduce cross-service schema migration coupling and allow an affected service to be deployed or rolled back independently. This can limit the scope of a failed release. Multiple stacks increase operational complexity, and the decision does not define detection, rollout halting, traffic shifting, or backward-compatible migrations; those remain necessary to meet the time limits. Sources: architecture/adr/4-service-autonomy.md; requirements/atam-scenarios.md (A3)."
+}

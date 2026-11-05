@@ -1,0 +1,39 @@
+[
+  {
+    "id": "RA-7-2.1",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-7-2.3"
+    ],
+    "description": "The distributed nature of process state in choreography makes it harder to pinpoint the cause of latency regressions in the checkout process, potentially delaying the resolution of performance issues that could violate the <1s response time target.",
+    "reasoning": "Distributed tracing (standard practice) can effectively mitigate the loss of central state observability. The choreography itself does not inherently introduce significant latency.",
+    "mitigating_decision_ids": [],
+    "risk_level": 0
+  },
+  {
+    "id": "RA-7-5.2",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-7-5.4",
+      "SP-7-5.5"
+    ],
+    "description": "If idempotency is not strictly and correctly implemented in every participating service of the choreography, redelivered events (due to the indefinite retry policy) could result in duplicate order processing or charges. Additionally, temporary inconsistency during the saga could lead to order cancellations in high-contention scenarios.",
+    "reasoning": "Idempotency is critical in a choreographed saga with retries. While the decision acknowledges the need for idempotency, any single omission in any service would violate the data integrity requirement. The reservation pattern is a proposed mitigation but not a mandated architectural constraint.",
+    "mitigating_decision_ids": [],
+    "risk_level": 1
+  },
+  {
+    "id": "RA-7-8.1",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-8.1",
+    "sensitivity_point_ids": [
+      "SP-7-8.1"
+    ],
+    "description": "The indefinite retry policy for transient failures could trigger 'retry storms' during traffic spikes (e.g., flash sales), where repeated attempts to call a saturated service exacerbate its load and potentially lead to a systemic collapse, violating scalability targets.",
+    "reasoning": "This is a classic risk of unbounded retries. While exponential backoff and jitter can mitigate this, they must be correctly configured across all services to be effective.",
+    "mitigating_decision_ids": [],
+    "risk_level": 1
+  }
+]

@@ -1,0 +1,1 @@
+{"id":"SP-2-8.3","decision_id":"ADR-2","scenario_id":"S-8.3","impact":0,"reasoning":"Compared with REST, the GraphQL gateway still routes to separate backend services; API technology alone does not define service scaling boundaries or scaling policies. The ability to scale search independently is not established by this choice."}

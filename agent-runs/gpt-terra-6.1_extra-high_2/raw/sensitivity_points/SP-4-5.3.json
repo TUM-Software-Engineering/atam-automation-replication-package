@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.3",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.3",
+  "impact": 1,
+  "reasoning": "Compared with a shared database, service-owned schemas allow a service to deploy or migrate without coordinating with other services, helping contain a failed rollout and restore a stable service version. Multiple stacks increase operational effort, and traffic shifting and rollback mechanisms are not specified; the net benefit is limited."
+}

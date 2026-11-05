@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-2.3",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-2.3",
+  "impact": -1,
+  "reasoning": "Compared with the considered orchestration alternative, choreography distributes the checkout process state across participant outcomes instead of keeping an explicit whole-process state in one component (architecture/adr/7-saga-and-retry-policy.md). Locating a latency regression can therefore require correlating progress across Order, Inventory, Discount, Payment and Shipment, which adds diagnostic work before mitigation can start in S-2.3. The effect is limited: architecture/checkout.md says the saga is essentially linear, with no joins, and ADR-7 says its position follows from the last event; the documented event chain provides a usable route to identify the stalled step. Indefinite retries can also keep a failing step pending without a final-failure event, unlike the considered bounded-retry alternative, but no monitoring implementation or retry timing is specified. Impact is -1: a feasible-to-mitigate diagnostic burden against five-minute detection and fifteen-minute mitigation start, not proof that either deadline is violated."
+}

@@ -1,0 +1,7 @@
+{
+	"id": "SP-6-5.4",
+	"decision_id": "ADR-6",
+	"scenario_id": "S-5.4",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternative of sending a synchronous request to the owning service to verify a referenced entity: ADR-6 governs only how the Order service validates references to entities owned by other services (users, addresses, coupons, shipment methods, tax rates, product variant versions) when an order is created, by checking imported copies that were received via dapr creation events. Scenario S-5.4 is about a customer re-submitting the payment/checkout, and its measure (exactly one valid order, no duplicate charge) depends on deduplicating the submission and on idempotent order creation and payment handling. Neither the chosen option nor the alternative addresses this: both validate references, neither identifies a repeated request. The documentation (architecture/checkout.md, architecture/services/order.md, ADR-7) does not describe an idempotency key or deduplication at all, so this gap exists regardless of ADR-6. The stale-import weakness noted in ADR-6 (delayed deletion events) concerns referenced entities that no longer exist, not duplicate submissions. The local validation also removes one synchronous dependency during order creation, which marginally shortens the latency window in which a customer might retry, but this effect is negligible. The net foreseeable impact on this scenario is therefore none."
+}

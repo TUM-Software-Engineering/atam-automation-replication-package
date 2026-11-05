@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-2.3",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-2.3",
+  "impact": 0,
+  "reasoning": "Compared with the considered REST alternative, whose documented ease of use for operations offers the clearest possible contrast for diagnosing a regression, choosing GraphQL has no foreseeable effect on the specific detection and mitigation deadlines in S-2.3. ADR-2's requirement to instrument requests with tracing metadata motivates having a gateway for any of its API options; it does not document GraphQL-specific tracing, latency alerts, deployment controls or rollback. GraphiQL and the type system aid API exploration, while REST's operational simplicity may aid investigation, but neither establishes detection within 5 minutes or mitigation beginning within 15 minutes. The gateway remains a routing and authentication component forwarding calls through Dapr (architecture/services/gateway.md; diagrams/component.hyl and diagrams/componentInteraction.hyl), and the checkout work remains distributed among services (architecture/checkout.md). Requirements/non-functional-requirements.md NFR-6.2, NFR-6.3 and NFR-6.6 call for metrics, tracing and slow-response detection, but the corpus does not show how those requirements are implemented. That evidence gap is not attributable to the GraphQL-versus-REST choice and does not justify a positive or negative protocol impact for this scenario."
+}

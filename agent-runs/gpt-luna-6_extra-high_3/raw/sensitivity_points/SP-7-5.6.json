@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.6",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.6",
+  "impact": -2,
+  "reasoning": "Compared with orchestration, choreography has no central process state or compensation decision maker, and the ADR explicitly accepts temporary inconsistency while compensation propagates. A payment failure can leave local work awaiting a failure event and compensation, making a fully confirmed-or-fully-rolled-back outcome harder to assure."
+}

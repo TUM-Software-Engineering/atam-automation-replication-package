@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.4",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.4",
+  "impact": -1,
+  "reasoning": "Compared with the considered alternative of the services sharing one database (the option that makes the largest difference here, since it would allow queries and transactions across contexts): with service-owned databases there are no transactions spanning order and payment, so consistency between contexts is only eventual (ADR-4 consequences; architecture/checkout.md notes that services are inconsistent with each other while the saga runs). A retried payment submission can therefore leave the order and payment records briefly out of step, and preventing duplicate order creation cannot rely on one atomic transaction across services. This hurts the QA. The effect is feasible to mitigate: the duplicate check can be placed inside the order service's own database, which is a single local transaction, and ADR-7 already requires consumers to tolerate redelivered events, so retried messages are expected. The corpus does not explicitly document an idempotency key or duplicate-submit handling, so the mitigation is implied rather than specified. The rating is therefore -1 rather than -2."
+}

@@ -1,0 +1,36 @@
+[
+  {
+    "id": "RA-4-2.1",
+    "decision_id": "ADR-4",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-4-2.2",
+      "SP-4-2.3"
+    ],
+    "risk_level": 1,
+    "description": "Cart and checkout confirmations can exceed the 1-second average and 2-second p95 targets when composing state across service-owned stores adds coordination delay. After a checkout release regression, the team may also take longer than 5 minutes to detect it or 15 minutes to begin mitigation because diagnosis crosses different language, framework and database stacks.",
+    "reasoning": "RF-2.1 and scenarios S-2.2/S-2.3 set tight response and operational reaction measures (requirements/non-functional-requirements.md, NFR-1.2 and NFR-6.6; requirements/atam-scenarios.md, P2/P3). ADR-4 removes cross-context queries/transactions and explicitly multiplies cross-cutting and operations work across stacks. ADR-6 softens request-path cost by importing references: ShoppingCart locally holds User and ProductVariant references, and Order imports data it needs (architecture/services/shoppingcart.md; architecture/services/order.md; diagrams/services/shoppingcartDomainModel.hyl; diagrams/services/orderDomainModel.hyl). ADR-2 supports fetching composed data in one client request, and ADR-8 provides a common communication API across the stacks. ADR-7 permits local commits in the event-based workflow instead of requiring a common transaction (architecture/checkout.md). These reduce coupling and communication work but do not bound checkout completion time or establish uniform runtime/database diagnostics. The corpus does not specify whether API confirmation waits for saga completion, nor show latency measurements or detection/rollback automation. The effects therefore warrant level 1: a plausible requirement threat to monitor, without enough evidence of an inevitable violation or of a documented measure that prevents it. Independent deployment under ADR-4 helps mitigation once the faulty service is found but does not remove the diagnostic burden.",
+    "mitigating_decision_ids": [
+      "ADR-2",
+      "ADR-6",
+      "ADR-7",
+      "ADR-8"
+    ]
+  },
+  {
+    "id": "RA-4-5.2",
+    "decision_id": "ADR-4",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-4-5.4",
+      "SP-4-5.5",
+      "SP-4-5.6"
+    ],
+    "risk_level": 2,
+    "description": "When payment fails after an order is recorded, independently committed order, inventory and payment state can remain only partly completed instead of ending fully confirmed or fully rolled back. Under retries or delayed cross-service updates, the same transaction boundary also complicates preventing duplicate orders or charges and reflecting committed stock within 30 seconds.",
+    "reasoning": "The strongest residual threat is S-5.6 and NFR-3.3: RF-5.2 requires every affected transaction to end fully confirmed or fully rolled back, while ADR-4 expressly prohibits transactions spanning contexts. architecture/checkout.md records the Order as PLACED before Inventory reservation and Payment processing and explicitly accepts temporary inconsistency. ADR-7 provides retries for transient errors and final-failure compensation; Inventory releases items on payment/payment/payment-failed (architecture/services/inventory.md; diagrams/services/inventoryDomainModel.hyl). This softens the failure, but the documented reaction does not establish reversal or terminal resolution of the already recorded Order and all earlier local effects. Order documents compensation triggered by shipment failure, not a payment-failure subscription (architecture/services/order.md; diagrams/services/orderDomainModel.hyl). A persistently failing step that never publishes a final failure can also continue retrying under ADR-7. Thus a payment incident can plausibly leave a partial state under the documented failure model, making violation likely in those circumstances: level 2. The rating does not treat all temporary saga states as permanent failure, assume absence of undocumented code, or claim a shared database could itself atomically include an external provider. For S-5.4, order identifiers provide correlation but no documented submission-idempotency guarantee; for S-5.5, Inventory is the reservation authority and payment follows reservation success, which constrains overselling, but no concurrency rule or 30-second propagation bound is stated (architecture/services/payment.md; diagrams/services/paymentDomainModel.hyl; architecture/checkout.md). These narrower concerns reinforce uncertainty rather than independently proving duplicates or overselling. The business-process BPMN shows intended centralized compensation, but requirements/business-processes.md explicitly distinguishes it from the runtime saga, so diagrams/bpmn/buyBPMN.bpmn does not supply the missing runtime guarantee.",
+    "mitigating_decision_ids": [
+      "ADR-7"
+    ]
+  }
+]

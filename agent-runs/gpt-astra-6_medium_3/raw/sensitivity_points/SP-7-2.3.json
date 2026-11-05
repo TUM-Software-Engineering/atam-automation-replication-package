@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-2.3",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-2.3",
+  "impact": -1,
+  "reasoning": "Compared with orchestration with explicit process state, choreography disperses checkout progress across participant events. Locating a post-release bottleneck requires correlating these events, making the fifteen-minute mitigation-start target harder. The linear chain limits complexity and correlated tracing can mitigate the burden, but such tracing is a requirement rather than documented implementation (architecture/adr/7-saga-and-retry-policy.md; architecture/checkout.md; NFR-6.3)."
+}

@@ -1,0 +1,22 @@
+[
+  {
+    "id": "RA-2-5.1",
+    "decision_id": "ADR-2",
+    "refinement_id": "RF-5.1",
+    "sensitivity_point_ids": ["SP-2-5.3"],
+    "risk_level": 1,
+    "description": "During a business-hours rollout of a faulty service version, the elevated error rate may not be detected within 5 minutes, or may be attributed late, because all operations pass through one GraphQL endpoint. Failed downstream calls can be returned as HTTP 200 responses with partial errors inside the GraphQL payload, so error-rate monitoring on HTTP status or per route does not show them. A new service version with a changed API can also break the composed schema or gateway queries, and the gateway's own rollout sits on the critical path of every request, which prolongs the user-visible impact and the rollback.",
+    "reasoning": "The scenario requires detection within 5 minutes and a traffic shift within 10 minutes. ADR-2 does not decide the release or traffic-shifting mechanism, and the documentation describes no monitoring, canary or rollback process, so the negative effect is not covered. Per-operation or per-downstream-call error metrics at the gateway could close the gap, and the effect is moderate rather than structural. ADR-4 allows services to be deployed independently, which limits the blast radius of one faulty service, but it does not help detect errors hidden inside GraphQL responses. The detection time against the 5-minute target should therefore be closely monitored.",
+    "mitigating_decision_ids": ["ADR-4"]
+  },
+  {
+    "id": "RA-2-8.1",
+    "decision_id": "ADR-2",
+    "refinement_id": "RF-8.1",
+    "sensitivity_point_ids": ["SP-2-8.3"],
+    "risk_level": 0,
+    "description": "When search traffic triples, the shared GraphQL gateway has to absorb the surge and parse, plan and merge each query, and a query that fans out to several services makes the load harder to attribute to individual services. Without HTTP caching of repeated search responses, the load could trigger more scaling than a REST gateway would, including scaling of components that are not the bottleneck.",
+    "reasoning": "The gateway is a single stateless routing component that forwards requests via Dapr service invocation, so scaling it together with search traffic is necessary and not unnecessary scaling of unrelated services. ADR-4 states that each service can be deployed and scaled without coordinating with other services, so the checkout path does not have to be scaled with the search surge. Query complexity limits and response caching are implementation measures at the gateway. The impact is a small additional cost per request and one extra component to scale, which is too small and easy to handle to threaten the 2-minute resolution and the no-unnecessary-scaling targets.",
+    "mitigating_decision_ids": ["ADR-4", "ADR-8"]
+  }
+]

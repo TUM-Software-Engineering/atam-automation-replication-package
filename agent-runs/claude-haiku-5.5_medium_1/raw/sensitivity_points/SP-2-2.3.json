@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-2.3",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-2.3",
+  "impact": 0,
+  "reasoning": "Compared with the considered alternatives REST and gRPC Web (the alternative with the largest difference here is REST, the option the ADR lists as easiest to implement and operate). Scenario S-2.3 requires that a sustained rise in checkout latency after a deployment is detected within 5 minutes and that mitigation starts within 15 minutes (requirements/atam-scenarios.md, P3; NFR-6.6 requires automatic detection of increases in slow responses). The corpus documents that the gateway is the single entry point and that requests are instrumented with tracing metadata (architecture/adr/2-use-graphql-api-gateway.md; architecture/services/gateway.md), and that synchronous calls get telemetry through dapr (architecture/adr/8-use-dapr.md). Those mechanisms do not depend on the choice of GraphQL, so the ADR has no foreseeable effect on detection or on identifying the bottleneck in this scenario. A possible negative effect was considered: with a single GraphQL endpoint, HTTP-level latency is aggregated across operations, so a checkout regression would be harder to attribute unless operation names are used in monitoring. The corpus is silent on how GraphQL operations are monitored or named, so this effect cannot be established from the documents and is not counted. The corpus also does not document the monitoring stack or the rollback mechanism for S-2.3, so this rating covers only the ADR's own effect."
+}

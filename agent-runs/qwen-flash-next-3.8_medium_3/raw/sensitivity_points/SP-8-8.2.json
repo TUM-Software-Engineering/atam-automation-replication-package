@@ -1,0 +1,7 @@
+{
+	"id": "SP-8-8.2",
+	"decision_id": "ADR-8",
+	"scenario_id": "S-8.2",
+	"impact": 1,
+	"reasoning": "Compared with the considered alternative of direct HTTP or gRPC calls between services plus a broker client library per language: using dapr supports the scalability QA in this scale-down scenario, because dapr's service discovery lets services address one another by application id rather than host and port, so replicas can be removed overnight without reconfiguring callers or the broker, and because each service declares its own pub/sub subscriptions, so consumer instances can be reduced without an infrastructure change (architecture/adr/8-use-dapr.md). This helps scale the system down while maintaining availability as required by NFR-5.2 and keeps the measured condition (no idle multi-instance service) achievable. There is a counter-effect: every remaining instance still runs an additional dapr sidecar container, a fixed per-instance resource baseline independent of traffic that slightly raises the cost floor at minimal capacity, and the sidecar sits on the path of every inter-service request. The net effect is positive but small: the actual scale-down mechanism (Kubernetes autoscaling of deployments, Redis-backed components as a deployment concern) is not determined by this ADR, and the independent per-service scaling that the scenario depends on is primarily established by ADR-4 (service autonomy), so the effect is likely superseded by other decisions."
+}

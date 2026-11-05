@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-5.5",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-5.5",
+  "impact": 0,
+  "reasoning": "Compared with the considered alternative of synchronously asking an entity owner to validate a foreign reference, ADR-6 does not change the documented authority for reserving the last available units. Inventory imports ProductVariant identity from Catalog but owns the ProductItems and their IN_STORAGE/RESERVED states (architecture/services/inventory.md; diagrams/services/inventoryDomainModel.hyl). It reserves those items on order/order/created and emits reservation-succeeded or reservation-failed; architecture/checkout.md places this reservation before discount validation and payment. Thus a stale imported ProductVariant reference is not documented as an available-stock count or as authorization to bypass Inventory reservation. Conversely, a synchronous entity-existence check would not itself make concurrent reservations atomic. Neither the no-oversell concurrency mechanism nor a 30-second event-propagation guarantee is specified by ADR-6. The general consistency drawback of delayed reference-import events therefore does not establish a net impact on the specific low-stock reservation outcome in requirements/atam-scenarios.md D2; attributing the saga event delay or a reservation race to this reference-validation choice would conflate separate decisions."
+}

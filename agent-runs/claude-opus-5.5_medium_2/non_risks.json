@@ -1,0 +1,19 @@
+[
+  {
+    "id": "RA-8-2.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-8-2.1",
+      "SP-8-2.2"
+    ],
+    "risk_level": 0,
+    "description": "Search, browsing, add-to-cart and checkout-step requests pass from the GraphQL gateway to the target services via dapr service invocation, so each request and each additional backend call the gateway makes to compose a response crosses two extra sidecar hops. Under Black Friday load of 5-10x, sidecars that are under-provisioned or saturated alongside the gateway and catalog instances could add latency and errors, pushing average response times beyond 500-800ms (search, browsing) or 1s (cart, checkout), or p95 beyond 2s.",
+    "reasoning": "The per-hop sidecar overhead is small relative to the 500-800ms and 1s targets, and response time is dominated by the catalog query and the gateway composition. The sidecar runs per instance, so it scales with its service, and sizing it together with the service is ordinary implementation and deployment work. Other decisions keep the synchronous path short: with ADR-6 the shopping cart validates users and product variants against imported copies instead of calling their owners synchronously, and with ADR-7 the checkout saga runs asynchronously over pub/sub, outside the measured step response. The negative impact is therefore too small to threaten the requirement and easy to mitigate in the implementation. The corpus does not quantify the sidecar overhead, which is the only uncertainty in this rating.",
+    "mitigating_decision_ids": [
+      "ADR-6",
+      "ADR-7"
+    ],
+    "importance": "High"
+  }
+]

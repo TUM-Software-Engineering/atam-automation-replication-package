@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-5.3",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-5.3",
+  "impact": 0,
+  "reasoning": "Compared with REST, the GraphQL choice does not specify rollout halting, stable-version traffic routing or rollback. Its type system can aid contract checks, but no such deployment checks are documented in architecture/adr/2-use-graphql-api-gateway.md or architecture/services/gateway.md. The scenario already assumes a deployed version raises errors; there is no documented differential mechanism for achieving detection in five minutes and rollback in ten."
+}

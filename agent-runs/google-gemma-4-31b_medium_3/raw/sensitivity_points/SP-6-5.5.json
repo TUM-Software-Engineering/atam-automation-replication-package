@@ -1,0 +1,7 @@
+{
+	"id": "SP-6-5.5",
+	"decision_id": "ADR-6",
+	"scenario_id": "S-5.5",
+	"impact": -2,
+	"reasoning": "Compared with the considered alternative of sending a request to the owning service to verify that the entity with a given ID is valid, the chosen approach of importing related entities via events introduces eventual consistency. For scenario S-5.5, which requires strict consistency to prevent overselling low-stock items, relying on potentially stale imported inventory data hurts the reliability (data integrity) and makes it harder to ensure that stock limits are strictly enforced. This increases the risk of overselling during high-contention peak traffic."
+}

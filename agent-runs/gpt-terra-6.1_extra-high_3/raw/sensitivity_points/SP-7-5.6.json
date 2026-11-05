@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.6",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.6",
+  "impact": -2,
+  "reasoning": "Compared with bounded retries and treating exhaustion as final failure, indefinite retries avoid aborting recoverable outages but an unanticipated persistent payment error may never produce a final event, leaving the saga pending. Choreographed compensation also propagates asynchronously; the documented payment failure reaction releases inventory but does not demonstrate complete order rollback. The 100% final-outcome requirement is therefore difficult to establish. See architecture/adr/7-saga-and-retry-policy.md and architecture/checkout.md."
+}

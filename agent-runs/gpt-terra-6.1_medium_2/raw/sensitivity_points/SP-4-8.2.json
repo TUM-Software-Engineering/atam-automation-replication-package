@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-8.2",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-8.2",
+  "impact": 1,
+  "reasoning": "Compared with the considered shared database, independent service-owned stores and service deployments allow capacity choices to follow individual service demand rather than requiring a shared persistence tier to accommodate all services as one. This can modestly support efficient scale-down, but multiple technology stacks add operational overhead and the decision does not specify automatic scale-down or instance utilization thresholds. Sources: architecture/adr/4-service-autonomy.md; requirements/atam-scenarios.md (SC2)."
+}

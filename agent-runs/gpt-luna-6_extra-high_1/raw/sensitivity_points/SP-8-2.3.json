@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-2.3",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-2.3",
+  "impact": 0,
+  "reasoning": "Compared with direct HTTP or gRPC calls plus per-language broker clients, Dapr adds a communication layer that could itself be involved in a checkout latency regression. However, neither this ADR nor the architecture documentation specifies performance monitoring, tracing, alerting, or rollback behavior for Dapr, and it gives no basis to conclude that choosing Dapr changes the five-minute detection or fifteen-minute mitigation measure. The effect on this scenario is not foreseeable from the documented design."
+}

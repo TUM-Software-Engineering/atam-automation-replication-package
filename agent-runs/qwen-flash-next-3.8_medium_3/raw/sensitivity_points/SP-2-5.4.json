@@ -1,0 +1,7 @@
+{
+	"id": "SP-2-5.4",
+	"decision_id": "ADR-2",
+	"scenario_id": "S-5.4",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternative REST (the option whose request semantics differ most from GraphQL among those considered in ADR-2): ADR-2 only fixes the API technology of the synchronous frontend-to-gateway path (architecture/services/gateway.md), while the data-integrity outcome in this scenario - preventing duplicate order creation and duplicate charges when the customer resubmits during a transient delay - is realized entirely downstream in the event-based buy saga (architecture/checkout.md) and the choreography/retry decisions of ADR-7. Neither GraphQL nor REST nor gRPC Web provides or precludes request-level idempotency or deduplication for order placement: placing an order is a non-idempotent write (a GraphQL mutation or a REST POST) in every option, and the corpus documents no idempotency key, deduplication, or duplicate detection at the gateway for any of them. GraphQL's stated advantages (unified API, reduced overfetching, N+1 solving) act on performance, not on exactly-once processing, and ADR-7 explicitly assigns redelivery tolerance to the event consumers, not to the gateway. The duplicate-submit outcome is therefore dominated by other decisions, and this ADR has no foreseeable impact on reliability/data integrity in this scenario; 0 is a valid result."
+}

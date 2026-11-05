@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.4",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.4",
+  "impact": -1,
+  "reasoning": "Compared with a shared database, service-owned persistence prevents using a single cross-context transaction or shared uniqueness check to tie duplicate order submissions to payment state (architecture/adr/4-service-autonomy.md). The checkout instead commits locally across Order and Payment (architecture/checkout.md). A shared database would not automatically deduplicate a client retry either, and local idempotency keys with cross-service correlation can mitigate the chosen design. Those mechanisms are undocumented, making the added consistency burden a mitigable negative impact on exactly one order and charge."
+}

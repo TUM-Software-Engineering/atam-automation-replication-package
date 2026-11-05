@@ -1,0 +1,30 @@
+[
+  {
+    "id": "RA-7-5.2",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-7-5.4",
+      "SP-7-5.5",
+      "SP-7-5.6"
+    ],
+    "risk_level": 2,
+    "description": "When payment confirmation fails after checkout has created the order and reserved inventory, the order can remain in a partial state while failure events and compensation propagate. The documented payment-failed path releases inventory, but the order service is documented to compensate only on shipment-creation failure; customers or operators may therefore see an order that is neither fully confirmed nor fully rolled back, contrary to the exactly-once and atomic-order requirement.",
+    "reasoning": "The requirement is strict: each checkout must produce one valid order with payment and inventory consistent, or be fully rolled back. ADR-7 chooses local transactions coordinated by events, explicitly accepts inconsistency during the saga and compensation, and leaves process state distributed. The checkout failure model documents inventory release after payment failure but does not document order compensation for that event; the order service subscribes to shipment-creation failure for compensation. ADR-6 relies on imported event copies and ADR-8 supplies pub/sub transport, but neither establishes a cross-service transaction or guarantees the missing order-state compensation. The documented design therefore leaves a plausible path to violate the atomic outcome, so this is a high residual risk.",
+    "mitigating_decision_ids": []
+  },
+  {
+    "id": "RA-7-8.1",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-8.1",
+    "sensitivity_point_ids": [
+      "SP-7-8.1"
+    ],
+    "risk_level": 1,
+    "description": "During a 10x flash-sale surge, if a participating checkout service is unavailable or saturated, indefinitely retrying failed steps can add work to that service and extend the overload, delaying recovery and degrading core journeys beyond the scenario’s performance and availability targets.",
+    "reasoning": "ADR-7 explicitly identifies added load from retries against unavailable or saturated services. This can undermine surge handling and recovery, but ADR-4 permits services to be scaled independently, which can soften the impact on the affected participant. The documentation does not specify automatic scaling or retry back-pressure that would ensure the two-minute normalization target, so the effect should be monitored during surges rather than treated as prevented.",
+    "mitigating_decision_ids": [
+      "ADR-4"
+    ]
+  }
+]

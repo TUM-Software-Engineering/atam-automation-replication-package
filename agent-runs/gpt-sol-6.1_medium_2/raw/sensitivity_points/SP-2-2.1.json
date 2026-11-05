@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-2.1",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-2.1",
+  "impact": 1,
+  "reasoning": "Compared with the considered REST alternative: ADR-2 permits the client to select only the search result and facet fields it needs in a unified request, reducing overfetching and potentially consecutive frontend requests. This is a small performance benefit during the 5-10x search peak. REST has the documented advantage of browser caching; the corpus specifies neither a cache policy nor measured resolver costs, so that advantage cannot be quantified. Catalog already contains products, categories and characteristic values (architecture/services/catalog.md; diagrams/services/catalogDomainModel.hyl), and neither protocol supplies ranking, facet computation or query optimization. Consequently the positive effect is limited and does not establish the 500-800ms average or 2s p95."
+}

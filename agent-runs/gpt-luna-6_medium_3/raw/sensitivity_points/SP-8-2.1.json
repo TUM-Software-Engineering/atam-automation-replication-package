@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-2.1",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-2.1",
+  "impact": 1,
+  "reasoning": "Compared with direct HTTP/gRPC plus broker libraries, Dapr adds a sidecar hop to each service call, which can add latency under peak search load. The effect is small because search work and other architecture choices dominate overall response time."
+}

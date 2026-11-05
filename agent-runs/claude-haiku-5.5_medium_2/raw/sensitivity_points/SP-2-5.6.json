@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-5.6",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-5.6",
+  "impact": 0,
+  "reasoning": "Compared with the considered alternative of REST (the option the ADR contrasts most with GraphQL on the frontend-to-backend path; gRPC Web would give the same result). S-5.6 requires that a payment confirmation failure after the order workflow starts leaves no partial order state and triggers compensation. This is determined by the checkout saga: ADR-7 chose choreography with indefinite retries and final-failure events, and the saga is documented in architecture/checkout.md. The saga steps are local transactions coordinated by events between services (for example shipment/shipment/creation-failed triggers order/order-compensation/created in architecture/services/order.md), not by the API gateway or the frontend-facing API technology. ADR-2 decides only how the frontend sends requests to the gateway (tracing, authentication, one unified API), and its consequences (combining the services' APIs, authorization complexity) do not change whether the saga compensates correctly. Neither GraphQL nor REST affects the compensation path, so the foreseeable impact is 0. The corpus does not document how the frontend learns the final outcome of a checkout mutation (confirmed or rolled back) when the saga runs asynchronously, so any effect of the chosen API style on that client-side reporting is not covered by the documentation and is not rated."
+}

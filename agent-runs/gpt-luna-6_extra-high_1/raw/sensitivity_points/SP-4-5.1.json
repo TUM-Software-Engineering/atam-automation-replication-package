@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.1",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.1",
+  "impact": 0,
+  "reasoning": "Compared with a shared database, separate service-owned databases isolate persistence ownership, but this ADR does not specify multiple application instances, health checks, or traffic routing. It therefore has no foreseeable effect on routing around one failed application instance."
+}

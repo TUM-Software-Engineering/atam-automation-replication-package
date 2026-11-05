@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-2.1",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-2.1",
+  "impact": -1,
+  "reasoning": "Compared with the considered alternative of REST (the option the ADR credits with good browser caching and simple, cacheable GET requests). The scenario is read-heavy under Black Friday load (5-10x), with many repeated popular search and filter combinations, so HTTP-level caching of search responses would reduce backend load and help meet the 500-800ms average and p95 at most 2s targets. The GraphQL gateway (ADR-2, GraphQL Mesh per architecture/services/gateway.md) sends queries as POST requests by default, which standard HTTP and browser caches do not cache; this hurts the QA in this scenario. The ADR itself records this trade-off as REST being good for browser caching and GraphQL offering no such benefit. The effect is feasible to mitigate, for example with GET-based persisted queries or caching at the gateway, but neither is documented in the corpus. On the positive side, GraphQL lets the client request only the needed search fields and returns ranked results and facet counts in one request, which reduces payload size somewhat. The search results and facets both come from the catalog service, so a single REST endpoint could return them in one call as well, and the gain is therefore small. The corpus is silent on GraphQL query cost limits and on gateway capacity under peak load. Net effect: negative but mitigable."
+}

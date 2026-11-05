@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-2.1",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-2.1",
+  "impact": 1,
+  "reasoning": "Compared with the considered REST alternative, GraphQL lets the frontend request only the product, variant and category fields needed for the filtered search result and combine related data in one client request. ADR-2 explicitly identifies less overfetching and fewer consecutive client requests; the catalog model contains the associated product, variant and category data (architecture/services/catalog.md; diagrams/services/catalogDomainModel.hyl), so this is a small support for the 500-800ms average target under peak load. REST has the countervailing browser-caching advantage stated in ADR-2, and gRPC Web has a more efficient binary protocol, but neither is documented with a workload-specific cache policy or measured advantage here. REST is the comparison with the clearest documented difference in fetching shape. The net support is limited: GraphQL does not itself establish efficient database queries, resolver batching, ranking, facet computation or bounded gateway work, and its single client request must not be equated with elimination of backend N+1 queries. The response-time target remains dependent on those undocumented details."
+}

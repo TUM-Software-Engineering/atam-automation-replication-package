@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-8.3",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-8.3",
+  "impact": 0,
+  "reasoning": "Compared with the considered REST alternative, GraphQL does not change the documented unit of backend scaling for a search-only hotspot. architecture/services/catalog.md and diagrams/services/catalogDomainModel.hyl place search-relevant products, categories and characteristics in Catalog; architecture/adr/4-service-autonomy.md establishes service-owned persistence and independent scaling. Selecting GraphQL in architecture/adr/2-use-graphql-api-gateway.md combines API views without merging Catalog with Order, Payment or their databases. architecture/services/gateway.md and diagrams/component.hyl retain a common gateway under the chosen design, but a gateway is also assumed for REST, so any shared entry-path capacity demand is not unique to GraphQL. Client-selected fields can change request work, yet the corpus does not specify query shapes or measurements that would cause this threefold search increase to require scaling unrelated checkout services. Neither API option provides the two-minute scaling response itself. Accordingly there is no foreseeable differential effect on the independent-hotspot outcome in requirements/atam-scenarios.md (SC3) and NFR-5.3; zero does not establish that the operational time bound is met."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-2.3",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-2.3",
+  "impact": -1,
+  "reasoning": "Compared with the considered database-per-service, one-prescribed-stack alternative, choosing a different stack per service makes checkout regression diagnosis and mitigation harder: Order and ShoppingCart use Rust/axum/MongoDB, Payment uses TypeScript/NestJS/MongoDB, and Catalog uses Kotlin/Spring Boot/PostgreSQL (architecture/services/order.md, shoppingcart.md, payment.md and catalog.md, with their domain-model sources). ADR-4 explicitly says cross-cutting concerns must be implemented once per stack and that developers must learn additional stacks. This increases the effort to maintain consistent latency instrumentation and interpret service-specific evidence within the 5-minute detection and 15-minute mitigation windows. Both compared options retain independent deployment, so rollback autonomy is not an offsetting difference. The effect is feasible to mitigate through consistent instrumentation and operational preparation; the corpus does not establish that those mitigations or the target timings are already achieved."
+}

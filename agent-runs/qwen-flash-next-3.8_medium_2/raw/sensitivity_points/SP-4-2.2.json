@@ -1,0 +1,7 @@
+{
+	"id": "SP-4-2.2",
+	"decision_id": "ADR-4",
+	"scenario_id": "S-2.2",
+	"impact": 1,
+	"reasoning": "Compared with the considered alternative of the services sharing one database (the option that makes the largest difference here; the prescribed-stack alternative would barely change this scenario): because each service owns its database and other contexts' data exists only as previously imported local copies (architecture/adr/4-service-autonomy.md), add-to-cart and checkout-step requests touch only the small local store of the handling service, with no cross-context joins or schema contention, and each service can pick and tune the persistence technology that fits its workload. This avoids a single shared database becoming a contention point on the checkout hot path and supports the average 1s / p95 2s targets. However, during normal business-hours load the effect is small: the latency of the checkout step is dominated by other decisions, namely the Dapr sidecar on the path of every inter-service request (ADR-8), the purely event-based saga coordination (ADR-7, architecture/checkout.md) and the GraphQL gateway (ADR-2), while the per-service databases themselves are not the bottleneck at normal load. The decision also carries no downside for this scenario, since the eventual consistency it accepts (a consequence relevant to data integrity, not to the response time measured here) does not affect how quickly the confirmation is shown."
+}

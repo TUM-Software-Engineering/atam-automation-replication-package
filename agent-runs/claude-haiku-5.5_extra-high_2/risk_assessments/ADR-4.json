@@ -1,0 +1,18 @@
+[
+  {
+    "id": "RA-4-5.2",
+    "decision_id": "ADR-4",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-4-5.4",
+      "SP-4-5.5",
+      "SP-4-5.6"
+    ],
+    "risk_level": 2,
+    "description": "RF-5.2 requires that every checkout yields exactly one valid order without duplicate charges, and that every affected transaction ends either fully confirmed or fully rolled back, with no partial order state. ADR-4 means there are no transactions spanning the Order, Inventory, Payment, Shipment and Invoice services, so these outcomes can only converge through events and compensations, and the documented compensations have gaps. When a payment finally fails (payment-failed), only Inventory reacts, by releasing the product items. The Order service subscribes to no payment event and keeps the order in status PLACED. Shipment creates shipments on payment-enabled, which precedes the capture, and has no documented reaction to a later payment failure. Invoice is created on validation-succeeded and likewise has no documented reaction. A checkout whose payment fails can thus leave a placed order with a shipment and an invoice behind. When stock reservation fails (reservation-failed), no service subscribes to the event, so the order is neither rejected nor backordered and stays PLACED. Because events can be redelivered and retries continue until success, an event may be processed twice, which could create duplicate orders or duplicate charges. No idempotency, deduplication or uniqueness mechanism is documented.",
+    "reasoning": "The documented architecture does not adequately meet RF-5.2. NFR-3.3 states that partial order states are unacceptable, and the metric requires 100 percent of affected transactions to end fully confirmed or fully rolled back. A final payment failure is an ordinary checkout outcome, not a rare incident, and the documented design leaves the order PLACED in that case, so the requirement is likely to be violated unless the risk is addressed. ADR-7 is the closest mitigating decision: it provides event-based compensation, retries transient errors until they succeed, and covers the Inventory side of a payment failure. Its order compensation applies only to shipment creation failure, and order-compensation/created is published with no documented consumer, so it does not close the order gap. The same gap applies to reservation failure. The intended buy process in diagrams/bpmn/buyBPMN.bpmn shows an order rejection after a reservation error, but architecture/checkout.md, which describes the runtime coordination, has no such step, so the prose was followed. The corpus also does not describe how the stock check is made atomic in Inventory, and NFR-3.2 sets a 30-second bound without a documented mechanism. On its own, the duplicate order and duplicate charge concern would rate 1: ADR-7 states that consumers must tolerate redelivery and ADR-8 leaves redelivery to Dapr, but no document describes how consumers do this. The overall level is 2 because of the partial-state gaps, which affect a normal outcome of checkout.",
+    "mitigating_decision_ids": [
+      "ADR-7"
+    ]
+  }
+]

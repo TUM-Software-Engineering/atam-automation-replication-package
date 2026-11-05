@@ -1,0 +1,7 @@
+{
+	"id": "SP-6-8.3",
+	"decision_id": "ADR-6",
+	"scenario_id": "S-8.3",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternative of sending a synchronous request to the owning service to verify a referenced entity: ADR-6 only governs how relations between entities of different services are validated when they are created (import via Dapr creation events instead of synchronous lookups). In S-8.3 the stimulus is a 3x increase in search traffic (a read path) while checkout is stable, and the response is to scale only the affected services within 2 minutes. Search and browsing reads do not create cross-service relations, so neither option adds load to or couples the scaling of the services on this path. A small positive effect exists in principle: because relation creation needs no synchronous call, scaling one service does not force capacity changes in the owning services of referenced entities, which avoids unnecessary scaling of other components. The alternative's synchronous verification would only matter for write traffic, which is stable in this scenario. The documented consequences (delayed deletion events causing temporary inconsistencies, import overhead depending on reference frequency) are not relevant to scaling the search path. The decision has no foreseeable impact on independent hotspot scaling here; the outcome is dominated by other decisions such as service autonomy and the deployment and autoscaling setup."
+}

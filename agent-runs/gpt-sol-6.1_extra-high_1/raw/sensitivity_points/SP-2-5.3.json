@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-5.3",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-5.3",
+  "impact": 0,
+  "reasoning": "Compared with the considered REST alternative, the GraphQL gateway choice has no documented mechanism that detects a failed rollout, halts deployment or shifts traffic back to a stable version. ADR-2's strict type system can help expose API mismatches during development, but it is not a production error-rate monitor or rollback controller, and the scenario concerns an elevated error rate after rollout has already started (architecture/adr/2-use-graphql-api-gateway.md; requirements/atam-scenarios.md, A3). The gateway description specifies GraphQL Mesh, authentication and Dapr forwarding, while the component sources describe communication paths rather than release controls or stable-version routing (architecture/services/gateway.md; architecture/component-diagram.md; diagrams/component.hyl; diagrams/componentInteraction.hyl). REST is described as easier for developers and operations, but the corpus provides no evidence that this changes the five-minute detection or ten-minute rollback target for the given deployment failure. Schema-composition compatibility could require care, yet no rollout ordering, schema-version policy or actual failure is documented, so such a difference cannot be asserted. The attributable impact is zero; compliance with the release recovery requirement remains a separate, undocumented operational concern (requirements/non-functional-requirements.md, NFR-6.5)."
+}

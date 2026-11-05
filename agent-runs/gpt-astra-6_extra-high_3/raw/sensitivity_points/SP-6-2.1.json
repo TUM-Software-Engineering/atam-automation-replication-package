@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-2.1",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-2.1",
+  "impact": 0,
+  "reasoning": "Compared with the considered alternative of synchronously asking the owning service to validate a referenced entity (architecture/adr/6-check-entity-consistency.md), importing entities changes validation when a cross-service relation is created. S-2.1 is a read-only search/filter request. Catalog owns products, categories and characteristics (architecture/services/catalog.md; diagrams/services/catalogDomainModel.hyl), and neither that description nor diagrams/component.hyl documents foreign-entity validation on the search request path. The decision does not specify search indexing, query planning or facet computation. Therefore no foreseeable difference in the 500-800 ms average or 2 s p95 search outcome is attributable to ADR-6; a search cache or synchronous validation on every read must not be inferred."
+}

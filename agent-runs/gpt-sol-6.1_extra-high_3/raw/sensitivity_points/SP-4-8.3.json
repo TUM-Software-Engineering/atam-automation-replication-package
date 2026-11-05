@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-8.3",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-8.3",
+  "impact": 2,
+  "reasoning": "Compared with the considered shared-database alternative, Catalog can increase its own service and persistence capacity for the search hotspot without scaling Payment's or Order's persistence. ADR-4 explicitly selects independent deployment and scaling; architecture/services/catalog.md and diagrams/services/catalogDomainModel.hyl group search-relevant products, variants and categories in Catalog, and architecture/component-diagram.md with diagrams/componentInteraction.hyl establishes per-service databases. A shared database would retain a common persistence capacity boundary even if application instances scaled separately. This directly supports the scenario's independent hotspot scaling measure. It does not imply a separately documented search microservice: the affected unit is Catalog. Autoscaling control and provisioning duration are unspecified, so resolving the bottleneck within 2 minutes is not proven."
+}

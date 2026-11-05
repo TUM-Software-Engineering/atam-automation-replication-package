@@ -1,0 +1,50 @@
+{
+  "candidates": [
+    {
+      "decision_id": "ADR-2",
+      "refinements": [
+        {
+          "refinement_id": "RF-5.1",
+          "sensitivity_point_ids": [
+            "SP-2-5.1",
+            "SP-2-5.2"
+          ]
+        }
+      ]
+    },
+    {
+      "decision_id": "ADR-4",
+      "refinements": [
+        {
+          "refinement_id": "RF-5.1",
+          "sensitivity_point_ids": [
+            "SP-4-5.3"
+          ]
+        },
+        {
+          "refinement_id": "RF-5.2",
+          "sensitivity_point_ids": [
+            "SP-4-5.4",
+            "SP-4-5.5",
+            "SP-4-5.6"
+          ]
+        }
+      ]
+    },
+    {
+      "decision_id": "ADR-6",
+      "refinements": [
+        {
+          "refinement_id": "RF-5.2",
+          "sensitivity_point_ids": [
+            "SP-6-5.5"
+          ]
+        }
+      ]
+    }
+  ],
+  "not_analyzed": [
+    "ADR-7",
+    "ADR-8"
+  ]
+}

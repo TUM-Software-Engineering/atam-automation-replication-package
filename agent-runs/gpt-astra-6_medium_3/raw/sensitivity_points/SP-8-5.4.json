@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.4",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.4",
+  "impact": -1,
+  "reasoning": "Compared with direct HTTP or gRPC plus per-language broker clients, which explicitly offer direct control over retries and timeouts, Dapr delegates delivery and redelivery behavior to platform configuration (architecture/adr/8-use-dapr.md). In a delayed checkout, that adds a separate retry source to reason about alongside the customer resubmission and the saga consumers that must tolerate redelivery (architecture/adr/7-saga-and-retry-policy.md; architecture/checkout.md). It does not itself deduplicate orders or charges. This complicates exactly-once effects, but application idempotency and verified delivery configuration are feasible mitigations. Duplicate effects are a concern, not documented observed behavior."
+}

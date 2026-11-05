@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.4",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.4",
+  "impact": -1,
+  "reasoning": "Compared with orchestration, choreography exposes participants to event redelivery and distributes process state. Duplicate handling is required to prevent duplicate effects, but the decision does not establish idempotency for orders or payments; it can be mitigated by participant-level safeguards."
+}

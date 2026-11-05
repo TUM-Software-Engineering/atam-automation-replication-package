@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-5.4",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-5.4",
+  "impact": 0,
+  "reasoning": "Compared with the considered alternative REST, which makes the largest difference here: scenario S-5.4 (duplicate payment submit during checkout) depends on whether a second checkout submission creates a second order or charge. ADR-2 says nothing about idempotency, duplicates or retries, and the architecture corpus does not document how the order or payment services detect or reject a repeated submit (NFR-3.1 requires duplicates to be prevented or detected, but no component is assigned this). The protocol difference is small: GraphQL sends all mutations as POST to one endpoint, so HTTP method semantics give no retry safety, whereas REST could expose a PUT on a client-generated checkout identifier. In practice, however, checkout is a POST in a typical REST design too, and an idempotency key or deduplication in the order service would be needed with either style. The gateway (ADR-2, ADR-9) is the single entry point for both options, so a duplicate guard could sit there regardless of style. Retries between the gateway and the services are governed by dapr (ADR-8) and the saga retry policy (ADR-7), not by the API style. No foreseeable positive effect either. Net effect: no foreseeable impact."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-8.2",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-8.2",
+  "impact": 0,
+  "reasoning": "Compared with the considered REST alternative: neither API protocol defines when idle service replicas are removed or how remaining capacity is protected. architecture/services/gateway.md and diagrams/component.hyl specify routing and service topology, not autoscaling metrics, minimum replicas or downscale stabilization. Reduced GraphQL overfetching could change utilization, but does not itself trigger or inhibit the thirty-minute downscale rule. There is no supported differential effect on this scaling-down scenario."
+}

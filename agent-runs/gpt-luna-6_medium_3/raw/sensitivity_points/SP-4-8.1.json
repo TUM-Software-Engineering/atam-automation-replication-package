@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-8.1",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-8.1",
+  "impact": 2,
+  "reasoning": "Compared with a shared database, independent ownership and deployment allow services to scale separately during a 10x surge without scaling unrelated contexts."
+}

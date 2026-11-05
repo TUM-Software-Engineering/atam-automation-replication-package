@@ -1,0 +1,7 @@
+{
+	"id": "SP-4-5.1",
+	"decision_id": "ADR-4",
+	"scenario_id": "S-5.1",
+	"impact": 1,
+	"reasoning": "Compared with the considered alternative of one shared database (the alternative with the largest difference in this scenario): the scenario stimulus is the unexpected failure of one application instance, and routing to healthy instances, no full outage and recovery within 5 minutes are mainly determined by instance redundancy, load balancing and restart mechanisms, which ADR-4 does not address. ADR-4 has a small supporting effect: with service-owned databases, a failing instance or its data store only affects its own bounded context, so there is no shared database acting as a common single point of failure or a shared schema/resource that a failing or recovering instance could lock or overload for all other services. This helps to avoid a full outage. The negative effects (eventual consistency between contexts, higher operational effort from multiple stacks and two database technologies, meaning more heterogeneous recovery procedures) are not triggered by a single instance failure and are mostly irrelevant here. The net effect is small and likely superseded by decisions on replication and routing (e.g. the gateway and Dapr)."
+}

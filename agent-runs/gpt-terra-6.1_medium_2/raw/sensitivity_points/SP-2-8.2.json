@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-8.2",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-8.2",
+  "impact": 0,
+  "reasoning": "Compared with the considered REST gateway, GraphQL does not specify autoscaling thresholds, minimum instance counts, or scale-down behavior. Reduced overfetching might change resource usage, but there is no documented workload or capacity relationship establishing a foreseeable effect on the overnight scale-down measure."
+}

@@ -1,0 +1,7 @@
+{
+	"id": "SP-6-5.1",
+	"decision_id": "ADR-6",
+	"scenario_id": "S-5.1",
+	"impact": 1,
+	"reasoning": "Compared with the considered alternative of sending a synchronous verification request to the owning service: because services validate related entities against locally imported copies (e.g., the order service imports users, addresses, coupons, tax rates and shipment methods via Dapr creation events, see architecture/services/order.md), creating a relation never blocks on another service being reachable. In this scenario, where one instance fails during business hours, this keeps checkout-critical request handling insulated from the failing or degraded owning service and thus helps keep the user-visible error rate below 1% with no full outage; under the alternative, relation creation would fail whenever the synchronous call hits the unavailable instance (the ADR itself notes the tight coupling), propagating the instance failure as user-visible errors. The positive effect is, however, small and largely superseded by other decisions: Dapr service invocation provides service discovery and load balancing across healthy instances (ADR-8) and the indefinite retry policy (ADR-7) would already absorb a transient single-instance failure, so the synchronous alternative would likely still succeed in this scenario. The ADR's known downside of delayed events causing temporary inconsistencies is a data-integrity concern (RF-5.2), not an availability one here, so there is no negative effect on availability in this scenario."
+}

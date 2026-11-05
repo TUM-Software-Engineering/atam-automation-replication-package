@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-8.2",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-8.2",
+  "impact": 0,
+  "reasoning": "Compared with the considered alternative of REST (the alternative whose characteristics are most relevant here; gRPC Web differs only in protocol encoding and does not change scale-down behavior): the scenario requires that no service with more than 2 active instances stays below 10% load for more than 30 minutes during off-peak hours, and that resources are reduced without hurting availability. The GraphQL gateway is a stateless routing and authentication component (architecture/services/gateway.md; architecture/adr/9-authentication-at-the-gateway.md), so it can be scaled down by instance count like a REST gateway would be. The choice of GraphQL does not change how many instances are needed at low load, and the ADR's documented drawbacks (harder implementation, authorization complexity, combining services in the gateway) do not bear on scale-down. The one indirect effect is that a GraphQL query can fan out to several backend services per client request, so gateway load tracks the aggregate of backend traffic rather than a one-to-one request mapping; this does not change the scale-down outcome at 10% load. The corpus does not document the autoscaling mechanism or the instance counts, so the effect cannot be judged more precisely than no foreseeable impact."
+}

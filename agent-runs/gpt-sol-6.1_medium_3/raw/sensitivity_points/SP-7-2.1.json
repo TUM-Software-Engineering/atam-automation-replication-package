@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-2.1",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-2.1",
+  "impact": 0,
+  "reasoning": "Compared with centralized orchestration and bounded retries, the chosen checkout choreography and indefinite retries do not alter the read-only catalog search/filter path. The saga starts with order placement and involves inventory, discounts, payment and shipment (architecture/checkout.md); search is not a saga step. No shared-resource contention caused by checkout retries is established for this search scenario."
+}

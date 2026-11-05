@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-5.6",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-5.6",
+  "impact": 0,
+  "reasoning": "Compared with the considered REST alternative, GraphQL does not change the local database commits or the compensation events used after payment failure. architecture/checkout.md describes a distributed event-based saga, and architecture/services/payment.md publishes payment-failed irrespective of the frontend gateway protocol. ADR-2 provides no cross-service transaction or rollback semantics. The ability to finish every transaction fully confirmed or fully rolled back therefore has no foreseeable differential impact from this API choice."
+}

@@ -1,0 +1,7 @@
+{
+	"id": "SP-4-8.1",
+	"decision_id": "ADR-4",
+	"scenario_id": "S-8.1",
+	"impact": 2,
+	"reasoning": "Compared with the alternative of a shared database: per-service databases are essential for horizontal scalability. During a flash sale, the search and product services can be scaled out along with their respective databases without being limited by the capacity of a single, monolithic database. A shared database would inevitably become the primary bottleneck, limiting the system's ability to handle a 10x increase in concurrent users."
+}

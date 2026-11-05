@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.1",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.1",
+  "impact": 1,
+  "reasoning": "Compared with a shared database, service-owned databases reduce shared persistence coupling, which can limit the reach of a persistence fault. The scenario is an application instance failure, however, and routing to healthy instances depends mainly on deployment and traffic management."
+}

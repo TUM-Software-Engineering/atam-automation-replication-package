@@ -1,0 +1,7 @@
+{
+	"id": "SP-7-5.1",
+	"decision_id": "ADR-7",
+	"scenario_id": "S-5.1",
+	"impact": 1,
+	"reasoning": "Compared with the considered alternative of orchestration with a dedicated coordinator: in S-5.1 one application instance fails on a weekday at 10:00. With choreography (docs: architecture/checkout.md) there is no orchestrator component that every checkout depends on, so the failure of one instance of any participant does not add a single point of failure to the buy process. Together with indefinite retries of transient errors, a step that hits the failed instance is retried until a healthy or restarted instance handles it, and the failure does not abort the saga or become a user-visible error. This supports the availability measure (no full outage, error rate below 1%, recovery within 5 minutes). The effect is small and likely superseded by other decisions: the scenario is about routing traffic to healthy instances and recovering the instance, which depends on deployment, replication and load balancing, not on checkout coordination. An orchestrator could also be replicated and would be exposed to the same instance failure handling. Negative effects exist but are minor here: indefinite retries add load to a saturated or unavailable service, and event redelivery requires idempotent consumers. A single-instance failure is a short transient outage that the retry policy tolerates, so these effects do not outweigh the benefit."
+}

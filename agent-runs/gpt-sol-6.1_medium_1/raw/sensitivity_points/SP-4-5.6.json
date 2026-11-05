@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.6",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.6",
+  "impact": -2,
+  "reasoning": "Compared with a shared database, service-owned databases remove the option of a single database transaction spanning order and payment (architecture/adr/4-service-autonomy.md). architecture/checkout.md instead commits locally and compensates via failure events, explicitly accepting temporary inconsistency. Achieving 100% confirmed-or-rolled-back outcomes after payment failure therefore requires reliable compensation and convergence across independent stores, with no common atomic boundary. Independent availability is beneficial but does not resolve that integrity burden; this directly makes the scenario harder to achieve. A shared database would still not atomically cover an external payment provider, but could atomically cover the internal context records."
+}

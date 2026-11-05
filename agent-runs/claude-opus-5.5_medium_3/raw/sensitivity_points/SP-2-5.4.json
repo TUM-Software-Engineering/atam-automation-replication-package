@@ -1,0 +1,7 @@
+{
+	"id": "SP-2-5.4",
+	"decision_id": "ADR-2",
+	"scenario_id": "S-5.4",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternative REST, the alternative that would differ most in this scenario. ADR-2 chooses the API technology of the gateway (GraphQL Mesh, see architecture/services/gateway.md), which forwards frontend mutations via dapr service invocation to the services. Whether a retried payment submission creates a second order or a second charge depends on how the Order service records orders (step 1 of the buy saga in architecture/checkout.md) and how the Payment service deduplicates payment attempts, not on the API protocol. A REST API would offer HTTP conventions such as idempotent PUT or an Idempotency-Key header, but order placement would still be a non-idempotent POST unless the services implement deduplication; with GraphQL the same idempotency key can be passed as a mutation argument. Neither option prevents or causes duplicate orders by itself, and gRPC Web is no different in this respect. The corpus does not document an idempotency mechanism for order placement in the gateway or the services, so the scenario's outcome rests on the Order and Payment services and the saga and retry design (ADR-7), not on ADR-2. No foreseeable impact."
+}

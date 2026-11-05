@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-8.1",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-8.1",
+  "impact": 1,
+  "reasoning": "Compared with REST, GraphQL lets clients select the needed fields and combine backend data behind one API, which can reduce overfetching and request fan-out during a flash sale. This is modest support only: the ADR provides no load or autoscaling evidence, and gRPC Web is described as having a more efficient binary protocol."
+}

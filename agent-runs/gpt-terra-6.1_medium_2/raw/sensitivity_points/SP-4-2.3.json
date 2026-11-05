@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-2.3",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-2.3",
+  "impact": -1,
+  "reasoning": "Compared with the considered database-per-service option using one prescribed stack, allowing different stacks requires cross-cutting monitoring and tracing capabilities to be implemented and maintained separately per stack. A team investigating a checkout regression may therefore need to understand multiple instrumentation and operational environments, making the five-minute detection and fifteen-minute mitigation targets harder. Independent service deployment can limit the scope of a rollback, but that benefit also exists with the one-stack alternative; consistent instrumentation and operational practices can feasibly mitigate the added burden. Sources: architecture/adr/4-service-autonomy.md; architecture/checkout.md; requirements/atam-scenarios.md (P3)."
+}

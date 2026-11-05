@@ -1,0 +1,7 @@
+{
+	"id": "SP-7-8.2",
+	"decision_id": "ADR-7",
+	"scenario_id": "S-8.2",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternative that differs most in this scenario, orchestration (with retries bounded to n attempts): the scenario's measure (no service with more than 2 active instances below 10% load for more than 30 minutes) depends on the autoscaling mechanism and its policy, which the corpus does not document; ADR-7 neither enables nor prevents scaling down. Its effects here are minor and pull in both directions. On the positive side, choreography adds no orchestrator that would have to be kept running and sized separately, and indefinite retries let a checkout step whose target instance is removed during scale-down be retried instead of failing the order, which helps keep availability while capacity is reduced (architecture/checkout.md). On the negative side, retries against a temporarily saturated or unavailable service add load to it (ADR-7 consequences), which could keep an instance above the load threshold or trigger re-scaling, but at 10% overnight traffic the number of in-flight checkout sagas is small. Redelivery and per-instance scaling are also governed by ADR-8 (Dapr) and ADR-4 (independent scalability) rather than by this ADR. The net effect on scaling down is therefore not foreseeable."
+}

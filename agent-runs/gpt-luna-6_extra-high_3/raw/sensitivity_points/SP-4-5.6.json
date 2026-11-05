@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.6",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.6",
+  "impact": -1,
+  "reasoning": "Compared with the considered shared-database option, service-owned databases remove cross-service transactions, so an order and payment can temporarily disagree while the checkout workflow runs. The separate services can compensate locally, but this makes the fully-confirmed-or-rolled-back outcome harder to guarantee; the saga mitigations make the impact feasible to manage."
+}

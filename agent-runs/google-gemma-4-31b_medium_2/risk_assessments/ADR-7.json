@@ -1,0 +1,42 @@
+[
+  {
+    "id": "RA-7-2.1",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-7-2.3"
+    ],
+    "risk_level": 0,
+    "description": "The distributed nature of a choreographed saga makes it harder to identify performance bottlenecks compared to a centralized orchestrator, as there is no single log for the entire process.",
+    "reasoning": "This is mitigated by the requirement for distributed request tracing (NFR-6.3) and the use of tracing metadata (ADR-2) and Dapr (ADR-8). These ensure that the entire journey across services can be traced, allowing the team to identify bottlenecks as effectively as they could with an orchestrator.",
+    "mitigating_decision_ids": [
+      "ADR-2",
+      "ADR-8"
+    ]
+  },
+  {
+    "id": "RA-7-5.1",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-5.1",
+    "sensitivity_point_ids": [
+      "SP-7-5.3"
+    ],
+    "risk_level": 1,
+    "description": "Indefinite retries of transient errors can mask bugs introduced during deployment, potentially delaying the detection of failures and the initiation of a rollback.",
+    "reasoning": "Because the system relies on choreography, there is no central switch to pause the checkout process during a rollback. If a bug is misclassified as a transient error, it will be retried indefinitely, which could delay the recovery of the system beyond the targeted 2-5 minutes.",
+    "mitigating_decision_ids": []
+  },
+  {
+    "id": "RA-7-5.2",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-7-5.4",
+      "SP-7-5.5"
+    ],
+    "risk_level": 0,
+    "description": "The use of choreography and asynchronous events introduces risks of duplicate event processing and temporary inconsistency between services during the checkout process.",
+    "reasoning": "Duplicate processing is mitigated by implementing idempotency within each service's logic and data store. Temporary inconsistencies are an inherent part of the Saga pattern, but the combination of choreography and indefinite retries (ADR-7) ensures that the system eventually reaches a fully consistent state, avoiding permanent partial order states.",
+    "mitigating_decision_ids": []
+  }
+]

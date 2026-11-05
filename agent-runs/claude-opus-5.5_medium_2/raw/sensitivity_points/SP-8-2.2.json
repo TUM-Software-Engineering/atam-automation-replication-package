@@ -1,0 +1,7 @@
+{
+	"id": "SP-8-2.2",
+	"decision_id": "ADR-8",
+	"scenario_id": "S-2.2",
+	"impact": -1,
+	"reasoning": "Compared with the considered alternative that differs most in this scenario, direct HTTP or gRPC calls between services plus a broker client library per language: with dapr, every add-to-cart and checkout-step request travels from the GraphQL gateway through the gateway's dapr sidecar and the target service's dapr sidecar via service invocation (architecture/services/gateway.md, architecture/component-diagram.md), so ADR-8 itself notes that the sidecar is on the path of every request between services. Direct calls would avoid these extra hops and give the services full control over timeouts and retries. This adds a per-request latency overhead to the measured cart and checkout APIs, which hurts the response-time target (average at most 1s, p95 at most 2s). The effect is small and feasible to mitigate: the shopping cart service validates users and product variants against data it receives via subscribed events (architecture/services/shoppingcart.md), so the synchronous path in this scenario consists mainly of the gateway-to-service hop, and the downstream checkout saga runs asynchronously via pub/sub (architecture/checkout.md) outside the measured step response. On the positive side, dapr's logical addressing and service discovery remove the need for per-language client code but do not make the requests faster. The corpus gives no measured sidecar overhead, so the size of the effect is not documented; the net effect is a mild, mitigable negative."
+}

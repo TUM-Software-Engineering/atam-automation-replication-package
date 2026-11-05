@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-5.1",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-5.1",
+  "impact": 1,
+  "reasoning": "Compared with the considered alternative of synchronously asking the owning service to validate each foreign entity, ADR-6 reduces the propagation of an application-instance failure through relation-creation requests. If the failed instance serves an entity owner and its invocation path is temporarily disrupted, healthy consuming services can still validate already imported entities locally rather than failing or waiting for that owner. ShoppingCart imports users and product variants for exactly this purpose, and Order imports several foreign references (architecture/services/shoppingcart.md; architecture/services/order.md; diagrams/services/shoppingcartDomainModel.hyl; diagrams/services/orderDomainModel.hyl). This gives a limited availability benefit toward the below-1% error target of requirements/atam-scenarios.md A1. It does not route requests away from a failed gateway or application instance, restart it, or ensure the 5-minute recovery target; the documented Dapr invocation topology (architecture/adr/8-use-dapr.md; diagrams/componentInteraction.hyl) supplies addressing but does not establish those guarantees. New references may also be unavailable until imports arrive. Thus failure isolation supports the scenario only modestly, while instance failover and recovery determine most of its outcome."
+}

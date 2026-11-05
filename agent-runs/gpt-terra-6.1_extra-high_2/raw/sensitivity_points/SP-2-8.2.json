@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-8.2",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-8.2",
+  "impact": 0,
+  "reasoning": "Compared with REST, GraphQL does not specify how instances are measured, removed, or kept available overnight. Scaling down and the 30-minute utilization objective depend on deployment and scaling controls, which are not determined by the gateway API choice."
+}

@@ -1,0 +1,7 @@
+{
+	"id": "SP-8-8.2",
+	"decision_id": "ADR-8",
+	"scenario_id": "S-8.2",
+	"impact": 1,
+	"reasoning": "Compared with the considered alternative of direct HTTP or gRPC calls plus a broker client library per language, which makes the largest difference here: with dapr, services address each other by application id and dapr handles service discovery, and pub/sub delivery to subscribers is handled by the sidecar and the configured component (Redis in Kubernetes). Removing instances overnight is therefore transparent to callers and publishers, which need no address or broker reconfiguration, so the dapr choice makes scale-down without loss of availability easier than direct calls, where services are coupled to each other's addresses. There is also a negative effect: every instance runs an additional sidecar container, a fixed per-instance overhead that slightly reduces the cost saved by scaling down, and the sidecar and Redis event bus are shared operational dependencies that have to stay available at minimum capacity. The overall effect is small because the scenario's outcome depends mainly on an autoscaling mechanism and minimum-replica policy, which the corpus does not document (ADR-4 only states that services can be scaled independently); ADR-8 neither provides nor prevents automatic scale-down."
+}

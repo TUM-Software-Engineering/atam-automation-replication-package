@@ -1,0 +1,18 @@
+[
+	{
+		"id": "RA-4-5.2",
+		"decision_id": "ADR-4",
+		"refinement_id": "RF-5.2",
+		"sensitivity_point_ids": [
+			"SP-4-5.4",
+			"SP-4-5.5",
+			"SP-4-5.6"
+		],
+		"risk_level": 2,
+		"description": "When a payment fails after the order has been recorded, or when a customer retries a slow checkout submission, orders, reservations and payments can end up in partial or duplicated states. Because each service owns its database and no transaction spans the Order, Inventory and Payment contexts, the order is committed as PLACED in the Order service before inventory is reserved and payment is attempted, and every later failure has to be undone by separate compensations in each service. For a payment-failed event, only Inventory releases the reserved items; the Order service does not subscribe to it, so the PLACED order stays without a documented rollback. A retried submission can likewise create a second order whose events start a second reservation and payment, unless each service deduplicates on its own. Under peak contention, the time until inventory reflects a committed sale also depends on event delivery and retries rather than on a single commit.",
+		"reasoning": "The refinement requires exactly one valid order per checkout, no duplicate charges, 100% of affected transactions ending fully confirmed or fully rolled back, and inventory reflected within 30 seconds. ADR-4 rules out the atomic cross-context transaction that would satisfy NFR-3.3 by construction, so the requirement depends entirely on the saga and its compensations. ADR-7 provides this mechanism (choreographed saga, final-failure events, compensating actions), which softens the impact, but the documented compensation table (architecture/checkout.md, architecture/services/order.md) leaves the order in PLACED state on payment-failed, so a partial order state on payment failure is a documented gap rather than an implementation detail. ADR-7 also states that consumers can receive events more than once and that errors that are neither transient nor published as final failures are retried indefinitely, and the corpus documents no idempotency key for order placement, no event deduplication and no concurrency guard for reservations (NFR-3.1 and scenario D1 state the requirement only). ADR-8 delivers the events but adds platform-level redelivery behaviour rather than consistency guarantees, and ADR-6 only validates references through imported copies. With these gaps, the 'fully confirmed or fully rolled back' and 'exactly once' targets are likely to be violated in the payment-failure and duplicate-submit circumstances unless the risk is addressed.",
+		"mitigating_decision_ids": [
+			"ADR-7"
+		]
+	}
+]

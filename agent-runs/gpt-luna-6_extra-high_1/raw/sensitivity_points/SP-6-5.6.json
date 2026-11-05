@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-5.6",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-5.6",
+  "impact": 0,
+  "reasoning": "Compared with synchronous owner-service validation, event imports can leave related-entity data temporarily stale, but the documented order/payment failure path is handled by saga events and compensation. ADR-6 does not change payment confirmation or the compensation sequence, so it has no foreseeable net impact on this scenario."
+}

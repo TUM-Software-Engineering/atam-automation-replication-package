@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.4",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.4",
+  "impact": -1,
+  "reasoning": "Compared with direct calls and broker clients, where clients control retry behavior, Dapr component configuration determines event delivery and redelivery across the checkout saga. Redelivery can duplicate downstream processing unless consumers are idempotent; the same concern exists with broker clients, but the selected option makes delivery behavior a separate platform-level concern. Idempotency can mitigate this and is not established here."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.4",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.4",
+  "impact": -1,
+  "reasoning": "Compared with direct HTTP or gRPC calls plus broker clients whose retry behavior is controlled by each service, Dapr makes pub/sub delivery, retry, and redelivery behavior depend on Dapr and the configured component rather than the services. A repeated delivery in the checkout flow can therefore exercise a consumer more than once and complicate the exactly-once order and no-duplicate-charge outcome. The ADR does not document deduplication; consumers can still be implemented to tolerate redelivery, so the adverse effect is limited."
+}

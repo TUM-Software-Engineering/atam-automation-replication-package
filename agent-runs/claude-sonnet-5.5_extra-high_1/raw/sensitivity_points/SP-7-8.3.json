@@ -1,0 +1,7 @@
+{
+	"id": "SP-7-8.3",
+	"decision_id": "ADR-7",
+	"scenario_id": "S-8.3",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternative that makes the largest difference here, orchestration (a dedicated component that drives the checkout steps), and, for the retry policy, bounded retries (up to n times): in this scenario search traffic triples while checkout is stable, and the bottleneck lies in the search path (gateway, frontend, catalog). The buy saga (architecture/checkout.md) runs through Order, Inventory, Discount, Payment, Shipment and Invoice, and none of these is on the search path, so ADR-7 does not touch the services that have to be scaled. Choreography means there is no orchestrator whose instances would have to be sized with checkout load. With orchestration, the orchestrator would exist as an additional component, but it would only see checkout traffic, which is unchanged, so it would not need to be scaled in this scenario either; the independence of the scaling boundaries required by NFR-5.3 is neither helped nor hurt. The indefinite-retry policy has the known downside that retries add load to an unavailable or saturated service. This would only matter if a saga participant were saturated, but the scenario does not load any saga participant, and a bounded-retry alternative would not change the time to resolve the search bottleneck (2 minutes). Any shared effect via the event bus or sidecars belongs to ADR-8, not to this decision. The ADR therefore has no foreseeable impact on the scenario's Flexibility (scalability) outcome."
+}

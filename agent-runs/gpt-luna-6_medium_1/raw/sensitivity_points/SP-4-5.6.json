@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.6",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.6",
+  "impact": -1,
+  "reasoning": "Compared with a shared database, service-owned databases rule out transactions spanning order and payment and explicitly make cross-context consistency eventual, making the fully confirmed-or-rolled-back outcome harder. Saga compensation is a feasible mitigation documented elsewhere in the architecture."
+}

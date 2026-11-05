@@ -1,0 +1,7 @@
+{
+	"id": "SP-2-2.2",
+	"decision_id": "ADR-2",
+	"scenario_id": "S-2.2",
+	"impact": 1,
+	"reasoning": "Compared with the considered alternative REST, which makes the largest difference in this scenario (gRPC-Web's more efficient binary protocol matters little for a 1s latency budget under normal load): GraphQL supports the performance QA for cart and checkout steps because a single request can fetch and combine all data a checkout step needs (cart items, product variants, addresses, discounts) from the respective services, eliminating additional frontend round-trips, and because field selection reduces overfetching; the ADR explicitly credits GraphQL with solving the N+1 problem of consecutive requests, while it lists REST's difficulty in combining data from different sources as a con. REST's advantage for browser caching is largely irrelevant here since cart and checkout data is mutable and not cacheable. Offsetting effects: the gateway hop itself exists in all options (the gateway is needed for tracing and authentication and forwards via Dapr service invocation per architecture/services/gateway.md), and the GraphQL Mesh gateway adds query-planning and resolution fan-out overhead on the critical path, which REST would have avoided. The remaining checkout latency is dominated by other decisions (Dapr communication per ADR-8 and the event-based saga per ADR-7), so this ADR's net contribution to meeting the average 1s / p95 2s targets in S-2.2 is positive but small and likely superseded by those decisions."
+}

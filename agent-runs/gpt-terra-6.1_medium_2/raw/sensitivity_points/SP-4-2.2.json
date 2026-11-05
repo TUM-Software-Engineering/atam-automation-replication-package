@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-2.2",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-2.2",
+  "impact": 1,
+  "reasoning": "Compared with the considered shared database, service-owned databases and locally imported data allow cart and order services to choose suitable persistence and avoid a shared cross-context database workload, potentially supporting the response time of the cart and checkout interactions. Separate contexts also prevent a single cross-context query or transaction, and the actual call and query costs are undocumented. These effects do not establish the one-second target, so the expected net benefit is modest. Sources: architecture/adr/4-service-autonomy.md; architecture/services/shoppingcart.md; architecture/services/order.md; requirements/atam-scenarios.md (P2)."
+}

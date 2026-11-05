@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-8.1",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-8.1",
+  "impact": 2,
+  "reasoning": "Compared with the considered shared-database alternative, service-owned persistence removes a shared schema and storage boundary that would couple capacity changes across Catalog, cart, orders and payments. ADR-4 expressly makes services independently scalable and permits context-appropriate persistence; architecture/services/catalog.md, architecture/services/shoppingcart.md and architecture/services/payment.md document distinct stacks, and diagrams/componentInteraction.hyl shows a service-owned database. These boundaries materially help add capacity where the tenfold surge lands rather than forcing all work through one shared database. Multiple stacks increase operating effort, and autoscaling policies and provisioning times are not documented, so this supports the requirement without demonstrating the two-minute response or actual tenfold capacity."
+}

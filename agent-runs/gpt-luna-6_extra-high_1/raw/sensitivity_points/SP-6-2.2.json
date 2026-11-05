@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-2.2",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-2.2",
+  "impact": 1,
+  "reasoning": "Compared with sending a synchronous request to the owning service, the chosen event-import approach can avoid validation calls when checkout creates relations to users, addresses, product variants, or other foreign entities. Reused imported copies can reduce checkout-path calls, so it gives a small performance benefit under normal load; delayed updates can offset it in some cases."
+}

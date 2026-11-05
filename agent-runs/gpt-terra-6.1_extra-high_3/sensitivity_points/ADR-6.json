@@ -1,0 +1,86 @@
+[
+  {
+    "id": "SP-6-2.1",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-2.1",
+    "impact": 0,
+    "reasoning": "Compared with synchronous validation by the owning service, importing related entities affects creation of cross-service relations, not the documented product search and facet path. No impact on search response time is foreseeable. See architecture/adr/6-check-entity-consistency.md."
+  },
+  {
+    "id": "SP-6-2.2",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-2.2",
+    "impact": 2,
+    "reasoning": "Compared with synchronous requests to each owning service, imported entities let the cart or order validate references locally, avoiding round trips in relation creation. Order imports users, addresses and product versions, supporting the checkout response target, although delayed events can leave copies stale. See architecture/adr/6-check-entity-consistency.md and architecture/services/order.md."
+  },
+  {
+    "id": "SP-6-2.3",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-2.3",
+    "impact": 0,
+    "reasoning": "Compared with synchronous validation by the owning service, event-imported entities change how references are checked but do not specify latency monitoring, bottleneck detection or rollback. No foreseeable impact on the detection and mitigation timing. See architecture/adr/6-check-entity-consistency.md."
+  },
+  {
+    "id": "SP-6-5.1",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-5.1",
+    "impact": 0,
+    "reasoning": "Compared with synchronous validation by the owning service, imported references can reduce dependency on an owner when a relation is created, but this scenario concerns routing around a failed customer-facing instance. The decision does not specify routing or instance recovery. See architecture/adr/6-check-entity-consistency.md."
+  },
+  {
+    "id": "SP-6-5.2",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-5.2",
+    "impact": 0,
+    "reasoning": "Compared with synchronous validation by an owning service, locally imported references help when an owner of a referenced entity is down. The failing Review service is not documented as an owner that checkout must query for reference validation, and this decision does not define product page degradation. See architecture/adr/6-check-entity-consistency.md and architecture/services/order.md."
+  },
+  {
+    "id": "SP-6-5.3",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-5.3",
+    "impact": 0,
+    "reasoning": "Compared with synchronous validation by the owning service, imported entity checks do not define rollout detection, traffic shifting, or rollback. No foreseeable effect on this deployment response. See architecture/adr/6-check-entity-consistency.md."
+  },
+  {
+    "id": "SP-6-5.4",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-5.4",
+    "impact": 0,
+    "reasoning": "Compared with synchronous validation by an owning service, imported reference data affects validity of related entities, not detection of repeated payment submissions or deduplication of orders and charges. No foreseeable effect on this measure. See architecture/adr/6-check-entity-consistency.md."
+  },
+  {
+    "id": "SP-6-5.5",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-5.5",
+    "impact": 0,
+    "reasoning": "Compared with checking related entity IDs synchronously with their owners, importing references does not decide how Inventory reserves its own ProductItems under concurrent checkout. It does not establish stock reservation atomicity or propagation time. See architecture/adr/6-check-entity-consistency.md and architecture/services/inventory.md."
+  },
+  {
+    "id": "SP-6-5.6",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-5.6",
+    "impact": 0,
+    "reasoning": "Compared with synchronous validation of related entity IDs, imported references do not determine how a failed payment is compensated or whether a transaction reaches a final state. See architecture/adr/6-check-entity-consistency.md and architecture/checkout.md."
+  },
+  {
+    "id": "SP-6-8.1",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-8.1",
+    "impact": 1,
+    "reasoning": "Compared with synchronous validation at each owner, local imported references remove owner calls when creating relations and reduce coupling during checkout load, which can help capacity under a surge. Event distribution and other bottlenecks still govern scaling and response, so the contribution is limited. See architecture/adr/6-check-entity-consistency.md."
+  },
+  {
+    "id": "SP-6-8.2",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-8.2",
+    "impact": 0,
+    "reasoning": "Compared with synchronous validation by owning services, imported references do not prescribe instance counts, scaling policies or low-load thresholds. No foreseeable impact on scale-down timing. See architecture/adr/6-check-entity-consistency.md."
+  },
+  {
+    "id": "SP-6-8.3",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-8.3",
+    "impact": 0,
+    "reasoning": "Compared with synchronous validation by owning services, importing entities changes relation creation, not the service scaling boundary or the handling of a search-only hotspot. See architecture/adr/6-check-entity-consistency.md."
+  }
+]

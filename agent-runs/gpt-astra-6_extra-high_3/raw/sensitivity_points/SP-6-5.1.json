@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-5.1",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-5.1",
+  "impact": 1,
+  "reasoning": "Compared with synchronous owner validation, imported references let a healthy consuming service create relations to entities it already knows without contacting a failing owner instance. This is a limited containment benefit for cart and order reference validation, as documented in architecture/services/shoppingcart.md and architecture/services/order.md and their domain-model diagram sources. However S-5.1 concerns customer-facing entry-point failover after one instance fails; ADR-6 neither routes traffic to healthy instances nor restarts a failed service, and it cannot make a failed gateway or consuming service available. Consequently the net availability benefit is small and secondary to failover and recovery behavior. Delayed creation events can prevent use of newly created references while the owner or delivery path is unavailable; no 5-minute recovery guarantee is documented."
+}

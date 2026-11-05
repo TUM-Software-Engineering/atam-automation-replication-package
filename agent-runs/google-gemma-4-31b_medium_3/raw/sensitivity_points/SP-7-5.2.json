@@ -1,0 +1,7 @@
+{
+	"id": "SP-7-5.2",
+	"decision_id": "ADR-7",
+	"scenario_id": "S-5.2",
+	"impact": 0,
+	"reasoning": "The Review service is a non-critical service used for displaying customer reviews on product detail pages. ADR-7 defines the coordination and retry policy for the checkout process (Saga), which involves services for inventory, discounts, payment, invoicing, and shipping. The Review service is not a participant in this checkout saga, nor is it a dependency for any of the critical steps defined in the saga. Therefore, comparing the chosen options (choreography and indefinite retries) with the alternatives (orchestration or limited retries), there is no foreseeable impact on the system's ability to gracefully degrade by hiding reviews when the Review service becomes unavailable, as requested in Scenario S-5.2."
+}

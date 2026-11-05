@@ -1,0 +1,7 @@
+{
+	"id": "SP-6-8.2",
+	"decision_id": "ADR-6",
+	"scenario_id": "S-8.2",
+	"impact": 1,
+	"reasoning": "Compared with the alternative of sending synchronous requests to the owning service, the chosen approach of importing related entities via events increases service autonomy. This supports the goal of scaling down resources to reduce costs (S-8.2) because the owning service can be scaled down more aggressively without creating a synchronous bottleneck for other services that need to verify entity consistency. However, the effect is small as the primary drivers of scaling are overall traffic levels rather than these specific verification requests."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-8.2",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-8.2",
+  "impact": 0,
+  "reasoning": "Compared with the considered orchestrated saga, this decision does not define autoscaling thresholds, minimum instance counts, or scale-down policy. Its checkout event processing is not documented to cause a specific difference in the overnight utilization measure."
+}

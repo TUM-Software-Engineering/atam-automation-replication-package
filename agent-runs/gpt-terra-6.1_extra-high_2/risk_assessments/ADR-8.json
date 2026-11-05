@@ -1,0 +1,47 @@
+[
+  {
+    "id": "RA-8-2.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-8-2.1",
+      "SP-8-2.2",
+      "SP-8-2.3"
+    ],
+    "risk_level": 1,
+    "description": "Search, cart or checkout may exceed their response targets under load, and a checkout latency regression may take longer to diagnose, when sidecar processing or communication becomes a bottleneck. The decision places sidecars on inter-service paths and does not specify the telemetry needed to isolate their contribution.",
+    "reasoning": "The additional processing consumes an unquantified part of the 500–800 ms search and one-second cart/checkout budgets; neither its magnitude nor the detection and mitigation times are demonstrated. ADR-6 avoids synchronous owner validation for imported references, and ADR-2 reduces overfetching and calls, but neither removes every sidecar hop or establishes end-to-end timing and diagnosis. Monitor performance and regression response; the available documentation does not establish that violations are likely.",
+    "mitigating_decision_ids": [
+      "ADR-2",
+      "ADR-6"
+    ]
+  },
+  {
+    "id": "RA-8-5.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-5.1",
+    "sensitivity_point_ids": [
+      "SP-8-5.3"
+    ],
+    "risk_level": 1,
+    "description": "An error-producing business-hours rollout could remain in service beyond the detection or rollback window when the extra sidecar layer complicates diagnosis and its telemetry and release controls are unspecified.",
+    "reasoning": "The scenario calls for detection within five minutes and rollback or traffic shifting within ten. The decision does not establish sidecar observability or traffic-shifting behavior, so the target should be monitored; it also does not establish that a prolonged outage is likely. No evaluated decision documents a measure that assures these deadlines.",
+    "mitigating_decision_ids": []
+  },
+  {
+    "id": "RA-8-5.2",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-8-5.4",
+      "SP-8-5.5",
+      "SP-8-5.6"
+    ],
+    "risk_level": 2,
+    "description": "During delayed, unavailable or repeated delivery of checkout events, inventory may not be reflected within 30 seconds, repeated processing may affect orders or payments, and compensation may leave an order temporarily partial. Delivery and redelivery depend on Dapr and its configured component, while the documented architecture does not establish bounded delivery or safe handling of repeats.",
+    "reasoning": "ADR-7 retries transient failures and specifies compensating reactions for final failures, which can help eventual recovery, but retries can continue indefinitely, compensation itself must propagate, and consumers are required to tolerate redelivery without documented guarantees that they do so. The 30-second inventory target can therefore be violated during a sufficiently long delivery interruption, and the exact-once and no-partial-state outcomes are not assured. This rates the conditional risk, not a finding that duplicate charges or permanent loss have occurred.",
+    "mitigating_decision_ids": [
+      "ADR-7"
+    ]
+  }
+]

@@ -1,0 +1,7 @@
+{
+	"id": "SP-6-5.1",
+	"decision_id": "ADR-6",
+	"scenario_id": "S-5.1",
+	"impact": 1,
+	"reasoning": "Compared with the considered alternative of sending a synchronous request to the owning service to verify the referenced entity: ADR-6 imports related entities via Dapr creation events, so creating a relation needs no synchronous call to another service and does not fail if the owning service is degraded or restarting. In S-5.1 (one application instance fails at 10:00 on a weekday), this slightly supports availability, because a failing instance of an owning service cannot propagate as relation-creation errors in dependent services and the user-visible error rate stays lower. The effect is small and likely superseded by other decisions: recovery within 5 minutes and rerouting to healthy instances are determined by replication, load balancing and orchestration, not by this ADR, and with several healthy instances of the owning service a synchronous check would usually succeed after retry anyway. The ADR also has a minor negative side effect, temporary inconsistencies from delayed events such as deletions, but this does not affect availability in this scenario. Net effect: small positive."
+}

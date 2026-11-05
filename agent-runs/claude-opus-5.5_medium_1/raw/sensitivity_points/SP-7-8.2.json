@@ -1,0 +1,7 @@
+{
+	"id": "SP-7-8.2",
+	"decision_id": "ADR-7",
+	"scenario_id": "S-8.2",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternative of orchestration, which would make the largest difference here because it adds a dedicated component: S-8.2 requires that, when overnight traffic drops to 10% of normal load, no service with more than 2 active instances stays below 10% load for more than 30 minutes. Whether instances are removed depends on scaling and deployment mechanisms that the corpus does not document (NFR-5.2 only requires automatic scale-down; ADR-4 makes each service independently scalable). ADR-7 decides how the checkout saga is coordinated and how failed steps are retried, not how capacity follows load. Choreography avoids an additional orchestrator that would itself have to be scaled down, and saga traffic shrinks with order volume in either option, so this difference is negligible. Indefinite retries add load to an unavailable or saturated service (ADR-7, Consequences), which could in principle keep a few instances busy during a long outage at night, but this is an edge case unrelated to a normal load drop and does not hinder removing idle instances. Compared with bounded retries, the steady-state load profile at off-peak is the same. The decision therefore has no foreseeable impact on scaling down in this scenario; the corpus is silent on autoscaling policies, so the outcome is governed by other decisions and the deployment platform."
+}

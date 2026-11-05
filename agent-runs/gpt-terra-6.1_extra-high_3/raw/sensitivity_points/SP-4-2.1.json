@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-2.1",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-2.1",
+  "impact": 1,
+  "reasoning": "Compared with a shared database, service-owned stores permit a catalog persistence model suited to its context and avoid cross-service schema coupling. Local imported copies may reduce cross-context access, although staleness and search workload remain relevant and the response-time target is not assured."
+}

@@ -1,0 +1,44 @@
+[
+  {
+    "id": "RA-7-2.1",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-7-2.3"
+    ],
+    "risk_level": 1,
+    "description": "During a performance regression in the checkout path, the choreographed saga makes it harder to locate the slow step, because the process state is not held in one place and must be reconstructed from events across services. The indefinite retry policy can also prolong the degradation: if the regression produces failures in a downstream service, retries add load to that service and can keep checkout latency above the 1s average and 2s p95 targets for longer than the regression itself would.",
+    "reasoning": "A negative impact on its own is not a risk. Here the effect is that diagnosis and mitigation of a checkout regression may take longer, and retry load can amplify failures. The documented saga is essentially linear with a fixed step order, which narrows the search, and rollback does not depend on the coordination style. However, no documented distributed tracing covers the event chain: ADR-2 only describes tracing metadata at the gateway, and the architecture documents do not show how a slow order is traced across services. No bounded retry or per-step monitoring is documented either. The effect is therefore not prevented by documented decisions and should be monitored closely, so the level is 1 rather than 2.",
+    "mitigating_decision_ids": [
+      "ADR-8"
+    ]
+  },
+  {
+    "id": "RA-7-5.2",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-7-5.4",
+      "SP-7-5.5",
+      "SP-7-5.6"
+    ],
+    "risk_level": 2,
+    "description": "Three consequences threaten the requirement of exactly-once, consistent order processing. (1) Consumers may receive events more than once and the documentation does not describe how redelivery is made harmless, so duplicate orders or duplicate payment handling can occur, for example on a resubmitted checkout. (2) When a payment fails, payment/payment/payment-failed is consumed by Inventory only; the Order service has no subscription to it and no documented compensating action, so the order can remain in status PLACED, a partial order state. (3) A reservation held by a saga step that keeps failing is not released by the failure path, so low-stock units can remain blocked for an unbounded time while the 30-second inventory target is violated.",
+    "reasoning": "The refinement requires exactly one valid order per checkout, no duplicate charges, no partial order states and inventory reflected within 30 seconds, all as hard targets. The architecture documents contain no idempotency key, deduplication or duplicate-order check (checked across architecture/ and the ADRs), so nothing prevents the duplicate-processing case. The partial state after payment failure is directly visible in checkout.md, which lists only Inventory as reacting to payment-failed, and in order.md, which does not subscribe to it. Payment failure after its bounded retries is an ordinary outcome, so the target of 100% fully confirmed or fully rolled back transactions is likely to be violated unless the gap is addressed. ADR-8 (Dapr pub/sub) delivers events and buffers them but does not provide deduplication or compensation, so it does not mitigate these effects. No documented decision prevents the impact, so the level is 2.",
+    "mitigating_decision_ids": []
+  },
+  {
+    "id": "RA-7-8.1",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-8.1",
+    "sensitivity_point_ids": [
+      "SP-7-8.1"
+    ],
+    "risk_level": 1,
+    "description": "During a flash-sale surge of 10x concurrent users, indefinite retries of failed checkout steps add load to services that are already saturated. If the overload persists while capacity scales up, this retry load can prolong the saturation, so performance may not normalize within 2 minutes and the checkout services may need more scaling than the surge alone would require.",
+    "reasoning": "The retry policy is a bad consequence the ADR itself names (retries against saturated services add load), so the impact on the scalability target is real. The choreography has no central coordinator that must scale with the surge, and the event-based saga does not describe the checkout request as waiting for the saga to finish, which limits the effect on user-facing requests. ADR-8 provides event buffering in pub/sub, which absorbs bursts between services, but it does not bound retries; the architecture documents state that retry behaviour is set at the platform level and do not document a bound, backoff, or retry-rate monitoring. The impact is therefore not prevented by documented decisions, but it is manageable and should be monitored, so the level is 1.",
+    "mitigating_decision_ids": [
+      "ADR-8"
+    ]
+  }
+]

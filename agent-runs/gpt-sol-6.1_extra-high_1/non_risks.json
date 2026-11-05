@@ -1,0 +1,18 @@
+[
+  {
+    "id": "RA-2-5.1",
+    "decision_id": "ADR-2",
+    "refinement_id": "RF-5.1",
+    "sensitivity_point_ids": [
+      "SP-2-5.2"
+    ],
+    "risk_level": 0,
+    "description": "During a Review-service outage, a product-detail operation that combines catalog data and reviews could return a complete error instead of retaining the product information, because the unified GraphQL composition makes the response boundary shared. That would violate the requirement to keep browsing operational while the non-critical review feature degrades.",
+    "reasoning": "The sensitivity point identifies a limited request-composition obligation rather than an architectural requirement for all-or-nothing page failure. ADR-2 explicitly permits the client to select fields; neither its unified API nor the gateway documentation mandates that every product-detail operation depend on successful Review data (architecture/adr/2-use-graphql-api-gateway.md; architecture/services/gateway.md). Product and Review responsibilities and data remain separate, with independent service-owned databases under ADR-4, which softens propagation into the core catalog; the component and domain sources show those boundaries (architecture/adr/4-service-autonomy.md; architecture/services/catalog.md; diagrams/services/catalogDomainModel.hyl; architecture/services/review.md; diagrams/services/reviewDomainModel.hyl; architecture/component-diagram.md; diagrams/component.hyl; diagrams/componentInteraction.hyl). ADR-7's documented checkout saga contains no Review participant, which further limits the scope of this concern for cart and checkout continuity (architecture/adr/7-saga-and-retry-policy.md; architecture/checkout.md; architecture/services/shoppingcart.md; diagrams/services/shoppingcartDomainModel.hyl). ADR-6 and ADR-8 do not supply a documented product-page fallback, and none is assumed. The remaining negative effect is confined to routine query/response error handling without changing service coordination or persistence boundaries. It therefore meets the skill's level-0 anchor for an impact that should be easy to mitigate in implementation. Actual query shape, nullability, timeout and error mapping are unspecified, so this non-risk classification is an assessment of implementation difficulty, not confirmation that graceful degradation has already been implemented or tested against NFR-2.4 and scenario A2 (requirements/non-functional-requirements.md; requirements/atam-scenarios.md; requirements/domain-requirements.md, FR-2.13).",
+    "mitigating_decision_ids": [
+      "ADR-4",
+      "ADR-7"
+    ],
+    "importance": "High"
+  }
+]

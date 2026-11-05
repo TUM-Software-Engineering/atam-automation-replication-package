@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-8.3",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-8.3",
+  "impact": 0,
+  "reasoning": "Compared with the considered REST alternative, a unified GraphQL gateway retains the same service boundaries and does not require scaling Payment when Catalog search becomes a hotspot. architecture/services/gateway.md and diagrams/component.hyl show the gateway routing to distinct services; ADR-2 does not merge their deployments or persistence. The ability to scale only the search-related components, and its two-minute operating deadline, therefore has no foreseeable differential effect from this protocol choice. A shared gateway remains in both alternatives."
+}

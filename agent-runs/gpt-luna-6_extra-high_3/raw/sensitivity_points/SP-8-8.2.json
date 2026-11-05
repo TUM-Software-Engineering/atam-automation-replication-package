@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-8.2",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-8.2",
+  "impact": -1,
+  "reasoning": "Compared with direct HTTP or gRPC plus broker clients, every service instance has an additional Dapr sidecar container. That fixed per-instance overhead can make scale-down less efficient at low traffic, though reducing sidecar resources or scaling components can mitigate the effect."
+}

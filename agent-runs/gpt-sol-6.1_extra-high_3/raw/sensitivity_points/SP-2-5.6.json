@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-5.6",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-5.6",
+  "impact": 0,
+  "reasoning": "Compared with the considered REST alternative, GraphQL has no foreseeable effect on whether a failed payment eventually leaves a fully confirmed or fully compensated order. architecture/checkout.md documents local commits, event propagation and service-specific compensation, independent of the frontend API technology. ADR-2 does not alter that coordination or introduce a transaction spanning Order and Payment. Its ability to combine fields in one request must not be interpreted as atomicity across services. REST and gRPC Web would expose the same underlying workflow, and none of the three API alternatives determines the completeness of the documented failure handling."
+}

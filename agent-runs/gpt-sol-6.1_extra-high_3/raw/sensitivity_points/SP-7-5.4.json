@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.4",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.4",
+  "impact": -1,
+  "reasoning": "Compared with the considered orchestration alternative with explicit whole-process state, event choreography distributes the obligation to tolerate repeated processing across independent handlers. ADR-7 explicitly states that consumers can receive an event more than once; the chain in architecture/checkout.md reaches payment after local order and reservation work, so repeated execution can affect the exactly-once-order and no-duplicate-charge response when submissions and deliveries are retried under network ambiguity. Indefinite retries further retain that execution pressure rather than terminating it after a finite number of attempts. The effect is feasible to mitigate with stable checkout identities and idempotent local handlers, but neither these mechanisms nor a payment-provider idempotency contract is documented in architecture/services/order.md or architecture/services/payment.md. An orchestrator does not inherently deduplicate two client submissions or make payment exactly-once either, so the rating concerns the additional distributed handling burden and is -1, not a claim that the alternative guarantees correctness or that duplication is proven to occur."
+}

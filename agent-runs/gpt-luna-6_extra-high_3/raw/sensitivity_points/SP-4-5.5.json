@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.5",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.5",
+  "impact": -1,
+  "reasoning": "Compared with a shared database, service-owned databases cannot transactionally validate and update state across contexts, and imported copies may be temporarily stale. That can complicate low-stock decisions; the impact is mitigable if the Inventory service remains authoritative for reservations, but the ADR does not establish that checkout guarantee."
+}

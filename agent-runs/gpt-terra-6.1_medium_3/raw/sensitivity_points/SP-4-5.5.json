@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.5",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.5",
+  "impact": -1,
+  "reasoning": "Compared with a shared database, separate inventory and order stores cannot enforce a single cross-context transaction and imported state can be stale. Inventory owns reservations, which can mitigate overselling if concurrency is enforced locally; the precise concurrency mechanism is not documented."
+}

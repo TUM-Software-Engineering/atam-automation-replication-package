@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.4",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.4",
+  "impact": -1,
+  "reasoning": "Compared with the considered shared-database alternative: Order and Payment cannot use one cross-context transaction to coordinate a repeated submission with existing order/payment state. They keep independent local state and exchange outcomes through the buy saga (architecture/checkout.md; architecture/services/order.md; architecture/services/payment.md; corresponding domain diagrams). This makes end-to-end duplicate detection and safe reuse of an in-progress transaction more involved than with a shared transactional persistence boundary. A shared database would not itself supply idempotency either, and local atomic keys plus propagated request identity could mitigate the distributed case. ADR-4 documents no such implementation, so this is a feasible-to-mitigate negative impact, not a claim that duplicates necessarily occur."
+}

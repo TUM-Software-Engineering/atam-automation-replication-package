@@ -1,0 +1,7 @@
+{
+	"id": "SP-7-5.6",
+	"decision_id": "ADR-7",
+	"scenario_id": "S-5.6",
+	"impact": 2,
+	"reasoning": "The chosen combination of choreography and indefinite retries is specifically designed to handle this scenario. By ensuring that transient failures are retried and final failures trigger compensating events, the system guarantees that no partial order states remain. Compared with an alternative like bounded retries, which might leave a process in an ambiguous state upon exhaustion, this approach strongly supports the reliability and integrity of the checkout process."
+}

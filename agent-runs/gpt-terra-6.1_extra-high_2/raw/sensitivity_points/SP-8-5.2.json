@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.2",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.2",
+  "impact": 0,
+  "reasoning": "Compared with direct HTTP or gRPC plus broker clients, Dapr provides invocation and discovery but the ADR does not specify a fallback when Review is unavailable. Review failure can still propagate to a composed page; neither option by itself establishes hiding reviews or preserving the rest of the request. No foreseeable difference in the stated graceful-degradation response is documented."
+}

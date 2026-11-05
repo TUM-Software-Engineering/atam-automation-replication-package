@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.2",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.2",
+  "impact": -1,
+  "reasoning": "Compared with direct HTTP/gRPC plus broker libraries, the sidecar and pub/sub component add operational dependencies that could affect graceful behavior when the review service fails. The system can mitigate this with timeouts and graceful degradation, though those are not specified in this ADR."
+}

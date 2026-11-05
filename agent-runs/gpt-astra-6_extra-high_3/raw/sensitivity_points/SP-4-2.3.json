@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-2.3",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-2.3",
+  "impact": -1,
+  "reasoning": "Compared with ADR-4's database-per-service, one-prescribed-stack alternative, permitting Kotlin/Spring, Rust/axum and TypeScript/NestJS plus PostgreSQL and MongoDB makes bottleneck diagnosis and cross-cutting instrumentation span different stacks. ADR-4 explicitly states that cross-cutting concerns must be implemented per stack and that operational and learning effort increases. The checkout crosses these stacks (architecture/services/order.md; architecture/services/inventory.md; architecture/services/payment.md; architecture/checkout.md), so correlating a regression and choosing mitigation within 5 and 15 minutes becomes harder. The alternative retains independent databases and deployment, so those benefits do not offset the stack difference in this comparison. ADR-8's common communication API and ADR-2's tracing-metadata context reduce some variation but do not document common runtime/database diagnostics or a completed monitoring implementation. This is a manageable operational impediment (-1), not proof that detection will miss the deadline."
+}

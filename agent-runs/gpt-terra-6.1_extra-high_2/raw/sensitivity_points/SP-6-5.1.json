@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-5.1",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-5.1",
+  "impact": 1,
+  "reasoning": "Compared with synchronous validation requests to the owning service, previously imported entities let a receiving service create relations without depending on that owner being reachable. This can limit an owner instance failure's impact, but does not route traffic or establish recovery timing, and depends on imported data being available."
+}

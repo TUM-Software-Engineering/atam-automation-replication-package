@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-8.3",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-8.3",
+  "impact": 0,
+  "reasoning": "Compared with REST, the unified GraphQL entry point does not remove the separate Catalog and checkout services shown in diagrams/component.hyl. Backend service and database independence is governed elsewhere; GraphQL supplies no scaling controller or two-minute capacity rule. A shared gateway can need capacity with either API, so this choice alone has no foreseeable effect on independent search-hotspot scaling."
+}

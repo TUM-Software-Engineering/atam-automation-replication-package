@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.5",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.5",
+  "impact": -1,
+  "reasoning": "Compared with the considered alternative of retrying failed steps up to n times and treating exhaustion as final failure, indefinite retries can leave a checkout-related step pending for as long as saturation or an unclassified error persists (architecture/adr/7-saga-and-retry-policy.md). Under S-5.5 peak contention, retries add work to the affected participant and can delay reservation outcomes or subsequent inventory-status updates beyond the required 30 seconds. architecture/checkout.md and architecture/services/inventory.md document local ProductItem reservation, failure outcomes and release on discount/payment failure; diagrams/services/inventoryDomainModel.hyl shows item status and order ownership. These constrain the downside: choreography does not itself imply overselling or bypass the Inventory owner, and a bounded retry policy alone would not prove 30-second completion either. The net impact is -1 because unbounded pending/retry work makes timely consistent resolution harder but is a feasible-to-mitigate processing concern; no particular retry rate, backoff or reservation locking is assumed."
+}

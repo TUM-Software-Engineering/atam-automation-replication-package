@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.3",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.3",
+  "impact": 0,
+  "reasoning": "Compared with orchestration, this ADR does not define deployment rollout, health detection, or traffic shifting. The failed-deployment response is outside the documented saga coordination, so there is no foreseeable impact."
+}

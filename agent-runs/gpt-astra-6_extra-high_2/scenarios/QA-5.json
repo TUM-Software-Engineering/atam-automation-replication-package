@@ -1,0 +1,100 @@
+[
+	{
+		"id": "S-5.1",
+		"title": "Business-hours service outage",
+		"quality_attribute_id": "QA-5",
+		"refinement_id": "RF-5.1",
+		"stimulus": "One application instance fails unexpectedly",
+		"environment": "10:00 on a normal weekday",
+		"response": "Traffic is routed to healthy instances with minimal user-visible impact",
+		"measure": "No full outage; user-visible error rate remains below 1%; service recovers within 5 minutes",
+		"importance": "High",
+		"difficulty": "Medium",
+		"sources": [
+			"requirements/atam-scenarios.md, scenario A1",
+			"requirements/non-functional-requirements.md, NFR-2.1 and NFR-2.3"
+		]
+	},
+	{
+		"id": "S-5.2",
+		"title": "Non-critical service failure during peak",
+		"quality_attribute_id": "QA-5",
+		"refinement_id": "RF-5.1",
+		"stimulus": "Review service becomes unavailable",
+		"environment": "High-load promotional event",
+		"response": "Page degrades gracefully (reviews hidden/unavailable) while shopping and checkout continue",
+		"measure": "Browse, cart, and checkout remain operational; no complete request failure caused by review outage",
+		"importance": "High",
+		"difficulty": "Medium",
+		"sources": [
+			"requirements/atam-scenarios.md, scenario A2",
+			"requirements/non-functional-requirements.md, NFR-2.4",
+			"requirements/domain-requirements.md, FR-2.13 (customer reviews on product detail page)"
+		]
+	},
+	{
+		"id": "S-5.3",
+		"title": "Failed deployment in business hours",
+		"quality_attribute_id": "QA-5",
+		"refinement_id": "RF-5.1",
+		"stimulus": "New version introduces elevated error rate after rollout starts",
+		"environment": "Business hours, live production",
+		"response": "Rollout is halted and traffic shifted to stable version",
+		"measure": "Detection within 5 minutes; rollback/traffic shift completed within 10 minutes; no prolonged outage",
+		"importance": "Medium",
+		"difficulty": "High",
+		"sources": [
+			"requirements/atam-scenarios.md, scenario A3",
+			"requirements/non-functional-requirements.md, NFR-6.5"
+		]
+	},
+	{
+		"id": "S-5.4",
+		"title": "Duplicate submit during checkout",
+		"quality_attribute_id": "QA-5",
+		"refinement_id": "RF-5.2",
+		"stimulus": "Customer retries payment submission due to temporary UI delay",
+		"environment": "High latency or transient network issues",
+		"response": "System prevents duplicate order creation and either reuses or safely resolves existing transaction state",
+		"measure": "Exactly one valid order recorded; no duplicate charge",
+		"importance": "High",
+		"difficulty": "Medium",
+		"sources": [
+			"requirements/atam-scenarios.md, scenario D1",
+			"requirements/non-functional-requirements.md, NFR-3.1"
+		]
+	},
+	{
+		"id": "S-5.5",
+		"title": "Concurrent purchase of low-stock item",
+		"quality_attribute_id": "QA-5",
+		"refinement_id": "RF-5.2",
+		"stimulus": "Several checkout attempts for last available units",
+		"environment": "Peak traffic with high contention on inventory",
+		"response": "System enforces stock limits and rejects or backorders excess attempts safely",
+		"measure": "No oversell due to stale inventory in checkout path; inventory reflects committed sales within 30 seconds",
+		"importance": "High",
+		"difficulty": "High",
+		"sources": [
+			"requirements/atam-scenarios.md, scenario D2",
+			"requirements/non-functional-requirements.md, NFR-3.2",
+			"requirements/domain-requirements.md, FR-2.7 and FR-3.1 (stock-limited purchase at checkout)"
+		]
+	},
+	{
+		"id": "S-5.6",
+		"title": "Partial failure across order and payment",
+		"quality_attribute_id": "QA-5",
+		"refinement_id": "RF-5.2",
+		"stimulus": "Payment confirmation fails after order workflow starts",
+		"environment": "Production incident conditions",
+		"response": "System leaves no partial order state and executes compensating/rollback behavior",
+		"measure": "100% of affected transactions end in either fully confirmed order or fully rolled back state",
+		"importance": "High",
+		"difficulty": "High",
+		"sources": [
+			"requirements/atam-scenarios.md, scenario D3",
+			"requirements/non-functional-requirements.md, NFR-3.3"
+		]
+	}
+]

@@ -1,0 +1,7 @@
+{
+	"id": "SP-8-8.3",
+	"decision_id": "ADR-8",
+	"scenario_id": "S-8.3",
+	"impact": 1,
+	"reasoning": "Compared with the considered alternative of direct HTTP or gRPC calls plus a broker client library per language (the alternative that differs most here): the scaling boundary in this scenario is the service, which ADR-4 and the component diagram already fix, so the decision does not determine whether search can be scaled without checkout. Dapr supports the scenario slightly: services address each other by application id and dapr handles discovery, so additional search-related instances are reachable by callers without reconfiguration or per-caller address changes. The sidecar runs inside every instance, so each new instance brings its own communication runtime and no separate communication tier has to be scaled for it. Dapr pub/sub also lets new subscribers join without infrastructure changes. Against that, every instance carries an additional sidecar container, the sidecar is on every inter-service request path, and the Redis event bus and state store are shared by all services, so a search hotspot could load shared infrastructure that is not scaled per service. The documents do not state how sidecar resources or Redis are scaled. These costs are small for a 3x search increase with stable checkout, and autoscaling policy, search/catalog implementation and the deployment platform dominate the 2-minute resolution target. The net effect is a small positive one."
+}

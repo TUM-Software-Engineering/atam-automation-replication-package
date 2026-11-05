@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-2.3",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-2.3",
+  "impact": 0,
+  "reasoning": "Compared with REST, the GraphQL API choice has no foreseeable direct effect on detecting a sustained latency regression within five minutes or starting mitigation within fifteen minutes. The gateway context requires tracing metadata regardless of API technology (architecture/adr/2-use-graphql-api-gateway.md), and architecture/services/gateway.md specifies routing rather than monitoring thresholds or rollback control. Those mechanisms, rather than the query language, determine this scenario."
+}

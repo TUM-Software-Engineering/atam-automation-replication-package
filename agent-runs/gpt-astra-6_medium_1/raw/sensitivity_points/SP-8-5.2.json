@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.2",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.2",
+  "impact": 0,
+  "reasoning": "Compared with direct HTTP or gRPC plus broker clients, Dapr changes how requests reach Review but does not decide whether a failed review lookup invalidates a product-page response. The component diagram shows Review separate from the checkout participants; neither architecture/adr/8-use-dapr.md nor architecture/services/gateway.md specifies optional-field handling, fallback responses or review-specific timeout isolation. Both alternatives require those application policies. The general additional sidecar failure surface is not the stimulus here: the scenario specifically makes Review unavailable. No differential effect on graceful review degradation is established by the documented transport choice."
+}

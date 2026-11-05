@@ -1,0 +1,7 @@
+{
+	"id": "SP-6-5.1",
+	"decision_id": "ADR-6",
+	"scenario_id": "S-5.1",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternative of sending a synchronous request to the owning service to verify the referenced entity: S-5.1 covers the failure of a single application instance, with traffic routed to healthy instances and recovery within 5 minutes. ADR-6 only governs how relations to foreign entities are validated when they are created (local imported copy fed by Dapr creation events versus a synchronous validation call). With the synchronous alternative, a failed instance of the owning service would be bypassed by routing to its healthy instances, so the call would normally still succeed; with the chosen option, relation creation does not depend on the owning service at all. The chosen option therefore removes a small coupling-induced risk during the failover window, but the routing to healthy instances dominates the outcome, so this effect is negligible. The documented downside (delayed events can cause temporary inconsistencies) concerns data consistency, not instance-failure availability, and is not triggered by this stimulus. The ADR has no foreseeable impact on the user-visible error rate or recovery time in this scenario."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-2.2",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-2.2",
+  "impact": 1,
+  "reasoning": "Compared with a dedicated orchestrator driving synchronous steps, the chosen event choreography avoids making each checkout participant depend on a central coordinator and avoids synchronous calls between participants. That can help keep an interaction responsive, but checkout still waits on a sequence of event-driven work and indefinite retries can extend completion time, so the net support for the 1-second target is small."
+}

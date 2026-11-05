@@ -1,0 +1,7 @@
+{
+	"id": "SP-4-5.2",
+	"decision_id": "ADR-4",
+	"scenario_id": "S-5.2",
+	"impact": 1,
+	"reasoning": "Compared with the considered alternative of a shared database (the option making the largest difference in this scenario): because each service owns its database, the review service's MongoDB is its own failure domain, so a review outage or datastore saturation during a high-load promotional event cannot exhaust or corrupt a shared store used by catalog, cart, order and payment; the review service can also be restarted and recovered independently without coordinating deployments with the shopping and checkout services. This directly supports RF-5.1's tolerance of partial failures and the measure that browse, cart and checkout remain operational (NFR-2.4). The alternative of one prescribed stack would instead have allowed the graceful-degradation and resilience behavior to be solved once in a shared library; ADR-4's per-service stacks mean such cross-cutting behavior must be implemented per stack, a mild negative that the uniform Dapr sidecars (ADR-8) largely mitigate. Net positive: the ADR supports Reliability by containing the failure blast radius, but the effect is moderate and superseded in this scenario by the gateway/frontend layer (GraphQL gateway, ADR-2), which establishes the actual request-level degradation (hiding reviews instead of failing the whole request) that the measure of S-5.2 tests."
+}

@@ -1,0 +1,19 @@
+[
+	{
+		"id": "RA-4-5.2",
+		"decision_id": "ADR-4",
+		"refinement_id": "RF-5.2",
+		"sensitivity_point_ids": [
+			"SP-4-5.4",
+			"SP-4-5.5",
+			"SP-4-5.6"
+		],
+		"risk_level": 2,
+		"description": "Two things can go wrong at checkout. If a payment finally fails after the order saga has started, the checkout can be left half-done: the order stays PLACED, and its invoice and shipments remain although the payment failed. If a customer resubmits checkout under high latency, a second order is created with its own reservation and its own charge. The cause is that the order, the cart, the inventory reservation, the invoice, the shipments and the payment are committed in separate service databases: Order, Invoice and ShoppingCart on Rust/MongoDB, Inventory and Payment on TypeScript/MongoDB, Shipment on Kotlin/PostgreSQL. No transaction can span these databases. A duplicate submit is not rejected atomically against an already consumed cart, because the cart is emptied only later, when ShoppingCart consumes order/order/created. A failed payment cannot roll back the local commits of the other services, so each owning service has to deduplicate and undo its own work, and this logic has to be written separately in three stacks. Also, reserving the last units is not part of the checkout commit. Excess orders are accepted first and rejected later by event. Whether committed sales show up in inventory within 30 seconds depends on event delivery under peak load, not on a commit.",
+		"reasoning": "RF-5.2 requires exactly one order per checkout, no duplicate charges, and 100% of affected transactions fully confirmed or fully rolled back (NFR-3.1, NFR-3.3). ADR-4 gives up the cross-context transactions that would provide these guarantees directly. The documented replacement is ADR-7: a choreographed saga with failure events and indefinite retries, carried over dapr pub/sub (ADR-8). These decisions soften the impact. Steps are not abandoned while a service is unavailable, final failures are published so the owning services can undo their local work, and one communication API serves all three stacks. But the documented compensation does not cover the state that ADR-4 spreads across databases. According to architecture/checkout.md, only Inventory reacts to payment/payment/payment-failed and discount/order/validation-failed. The Order service subscribes to neither event, nor to inventory/product-item/reservation-failed, so a failed or rejected order stays PLACED. Invoice keeps the invoice it created on discount/order/validation-succeeded. Shipment creation and Inventory's hand-over to fulfillment both happen on payment/payment/payment-enabled, before the payment outcome is known, and no undo is documented for either. No document describes an idempotency key or uniqueness constraint for placing an order. Nor does any document describe Payment deduplicating duplicate orders, or the events that ADR-7 and ADR-8 may redeliver. ADR-6's imported copies validate references, but they cannot recognize a resubmitted checkout. These gaps are visible in the documentation itself. The logic that would close them has to be built in Rust, TypeScript and Kotlin by convention, without shared code (ADR-4). Payment failures and resubmits under latency are ordinary production conditions, so the requirement is likely to be violated unless the risk is addressed. The oversell part alone would be a smaller risk. Inventory is the only owner of the ProductItems and reserves them against its own authoritative store, so an atomic local reservation can prevent overselling. Its 30-second bound depends on event latency and retries under peak load and would only need close monitoring.",
+		"mitigating_decision_ids": [
+			"ADR-7",
+			"ADR-8"
+		]
+	}
+]

@@ -1,0 +1,86 @@
+[
+  {
+    "id": "SP-8-2.1",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-2.1",
+    "impact": -1,
+    "reasoning": "Compared with direct HTTP/gRPC calls, the Dapr sidecar adds an additional network hop for every inter-service request. Under peak load (5-10x normal), this cumulative latency can increase the response time and make it harder to meet the p95 target of 2s, although the individual overhead per hop is small and can be mitigated by efficient sidecar configuration."
+  },
+  {
+    "id": "SP-8-2.2",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-2.2",
+    "impact": -1,
+    "reasoning": "Similar to S-2.1, the use of Dapr sidecars for synchronous service invocation introduces additional latency compared to direct service-to-service communication. This negatively impacts the average and p95 response time targets for cart and checkout operations, though the effect is likely manageable."
+  },
+  {
+    "id": "SP-8-2.3",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-2.3",
+    "impact": 0,
+    "reasoning": "While the Dapr sidecar adds a layer of overhead, it also provides standardized telemetry and observability for all inter-service communication regardless of the language stack. This offsets the latency penalty by making it easier for the team to detect and locate bottlenecks during a performance regression compared to using disparate client libraries."
+  },
+  {
+    "id": "SP-8-5.1",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-5.1",
+    "impact": 0,
+    "reasoning": "Dapr provides built-in service discovery and load balancing, which supports routing traffic to healthy instances. However, the sidecar itself and the Dapr control plane introduce new points of failure. These effects balance out when compared to a manual or custom service discovery implementation."
+  },
+  {
+    "id": "SP-8-5.2",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-5.2",
+    "impact": 1,
+    "reasoning": "Compared with implementing timeouts and retries in each of the three language stacks (Kotlin, Rust, TypeScript), Dapr allows these resilience policies to be configured centrally. This ensures a consistent implementation of graceful degradation (e.g., timing out requests to the review service), making the system more robust against non-critical service failures."
+  },
+  {
+    "id": "SP-8-5.3",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-5.3",
+    "impact": 0,
+    "reasoning": "The use of Dapr does not significantly alter the process of halting a rollout or shifting traffic back to a stable version of a service. The resilience of the communication layer is independent of the versioning of the application code."
+  },
+  {
+    "id": "SP-8-5.4",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-5.4",
+    "impact": 0,
+    "reasoning": "Dapr's pub/sub component typically provides at-least-once delivery guarantees, which can lead to duplicate event processing. However, this is a characteristic of most distributed message brokers and would also be present if using direct broker client libraries. The requirement for idempotency in the services remains unchanged."
+  },
+  {
+    "id": "SP-8-5.5",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-5.5",
+    "impact": 1,
+    "reasoning": "Dapr's state store API provides a standardized way to implement optimistic concurrency control (using ETags) across different language stacks. This supports the enforcement of stock limits more consistently than implementing custom locking or concurrency logic for each language's database client."
+  },
+  {
+    "id": "SP-8-5.6",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-5.6",
+    "impact": 2,
+    "reasoning": "Implementing the Saga pattern for distributed transactions across multiple services in different languages is complex. Dapr's pub/sub significantly simplifies the plumbing for asynchronous event exchange and compensating transactions. Compared to implementing broker clients in three different languages, Dapr provides a unified, reliable mechanism that directly supports the achievement of data consistency in partial failure scenarios."
+  },
+  {
+    "id": "SP-8-8.1",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-8.1",
+    "impact": 0,
+    "reasoning": "Dapr sidecars introduce some resource overhead (CPU/Memory), which could slightly increase the cost of scaling. However, the decoupling of the service from the concrete broker allows the broker infrastructure to be scaled independently and transparently, which is a benefit for handling sudden surges. These effects largely cancel each other out."
+  },
+  {
+    "id": "SP-8-8.2",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-8.2",
+    "impact": 0,
+    "reasoning": "Since Dapr sidecars are deployed as part of the service instance (one sidecar per pod in K8s), they scale linearly with the service. While they add to the total resource footprint, they do not hinder the ability to scale down services during off-peak hours."
+  },
+  {
+    "id": "SP-8-8.3",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-8.3",
+    "impact": 0,
+    "reasoning": "Dapr's architecture allows each service and its corresponding sidecar to be scaled independently based on demand. This provides the same level of flexibility as direct communication or a service mesh, without introducing significant drawbacks for this specific scenario."
+  }
+]

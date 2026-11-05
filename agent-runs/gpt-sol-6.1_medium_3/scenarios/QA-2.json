@@ -1,0 +1,52 @@
+[
+	{
+		"id": "S-2.1",
+		"title": "Peak-time product search",
+		"quality_attribute_id": "QA-2",
+		"refinement_id": "RF-2.1",
+		"stimulus": "Customer submits a product search query with filters",
+		"environment": "Black Friday campaign traffic (5-10x normal load)",
+		"response": "System returns ranked results and facet counts",
+		"measure": "Average response time 500-800ms; p95 at most 2s; error rate below 1%",
+		"importance": "High",
+		"difficulty": "High",
+		"sources": [
+			"requirements/atam-scenarios.md, scenario P1",
+			"requirements/non-functional-requirements.md, NFR-1.1",
+			"requirements/domain-requirements.md, FR-2.10 and FR-2.11 (search and filters)"
+		]
+	},
+	{
+		"id": "S-2.2",
+		"title": "Cart and checkout interaction speed",
+		"quality_attribute_id": "QA-2",
+		"refinement_id": "RF-2.1",
+		"stimulus": "Customer adds a product variant to cart and proceeds one checkout step",
+		"environment": "Normal business hours load",
+		"response": "Cart updates and checkout step confirmation are shown",
+		"measure": "Average at most 1s for add-to-cart and checkout step APIs; p95 at most 2s",
+		"importance": "High",
+		"difficulty": "Medium",
+		"sources": [
+			"requirements/atam-scenarios.md, scenario P2",
+			"requirements/non-functional-requirements.md, NFR-1.2",
+			"requirements/domain-requirements.md, FR-3.1 and FR-3.5 (cart and checkout)"
+		]
+	},
+	{
+		"id": "S-2.3",
+		"title": "Performance regression after release",
+		"quality_attribute_id": "QA-2",
+		"refinement_id": "RF-2.1",
+		"stimulus": "DevOps monitoring system detects sustained increase in checkout latency after deployment",
+		"environment": "Production, steady traffic",
+		"response": "Team identifies bottleneck and rolls back or mitigates before major business impact",
+		"measure": "Regression detected within 5 minutes; mitigation started within 15 minutes",
+		"importance": "Medium",
+		"difficulty": "Medium",
+		"sources": [
+			"requirements/atam-scenarios.md, scenario P3",
+			"requirements/non-functional-requirements.md, NFR-6.6"
+		]
+	}
+]

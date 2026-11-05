@@ -1,0 +1,7 @@
+{
+	"id": "SP-8-8.1",
+	"decision_id": "ADR-8",
+	"scenario_id": "S-8.1",
+	"impact": 1,
+	"reasoning": "Compared with direct communication, Dapr's logical addressing and service discovery simplify the process of scaling services to handle a traffic surge (S-8.1). While the sidecar adds some resource overhead, the operational simplicity of not having to manage service addresses manually supports the system's scalability. The effect is small because the underlying container orchestrator (Kubernetes) handles the actual resource scaling."
+}

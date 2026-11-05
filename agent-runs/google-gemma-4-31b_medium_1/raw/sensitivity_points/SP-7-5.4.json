@@ -1,0 +1,7 @@
+{
+	"id": "SP-7-5.4",
+	"decision_id": "ADR-7",
+	"scenario_id": "S-5.4",
+	"impact": -1,
+	"reasoning": "Compared with orchestration, where a central coordinator can more easily track if a request has already been processed, choreography relies on each participating service to handle redelivery (as mentioned in ADR-7). This increases the risk of duplicate processing if idempotency is not strictly implemented in every service. While this hurts data integrity, the effect is feasible to mitigate through the use of idempotency keys."
+}

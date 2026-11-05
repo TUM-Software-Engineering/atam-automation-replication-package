@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-8.2",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-8.2",
+  "impact": 1,
+  "reasoning": "Compared with a shared database, independent services and persistence allow resources to be adjusted by context without coordinating other services. Automatic scale-down and instance load thresholds depend on deployment policy, not this decision."
+}

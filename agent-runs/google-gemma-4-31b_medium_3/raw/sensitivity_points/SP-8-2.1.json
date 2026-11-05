@@ -1,0 +1,7 @@
+{
+	"id": "SP-8-2.1",
+	"decision_id": "ADR-8",
+	"scenario_id": "S-2.1",
+	"impact": -1,
+	"reasoning": "Compared with the alternative of using direct HTTP or gRPC calls between services, the decision to use Dapr sidecars (ADR-8) introduces additional network hops for every inter-service request. In the context of S-2.1, this affects the communication from the Gateway to the Search service. While the architecture minimizes the impact by ensuring the Search service avoids further inter-service calls during the critical path (as per ADR-6), the added latency of the sidecars still slightly hurts the performance efficiency, although the effect is feasible to mitigate through infrastructure tuning."
+}

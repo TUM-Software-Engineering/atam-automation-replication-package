@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.2",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.2",
+  "impact": 0,
+  "reasoning": "Compared with orchestration, the checkout choreography does not determine whether the product page can hide unavailable reviews. The review service is not a documented buy-saga participant."
+}

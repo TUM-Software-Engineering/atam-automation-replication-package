@@ -1,0 +1,7 @@
+{
+	"id": "SP-7-8.3",
+	"decision_id": "ADR-7",
+	"scenario_id": "S-8.3",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternative of orchestration (a dedicated component driving the checkout saga): the scenario is a 3x increase in search traffic while checkout load is stable. ADR-7 only governs how the buy process (inventory, discounts, payment, invoice, shipping) is coordinated and how failed steps are retried. Search and browsing do not take part in the saga, so neither choreography nor an orchestrator would change which services must scale or how quickly the search bottleneck is resolved. Independent scaling of only the affected services follows from the service-per-database structure (ADR-4) and the Dapr sidecar deployment (ADR-8), not from this ADR. A minor theoretical effect exists: choreography avoids an additional orchestrator component that would have to be sized, but since checkout load is stable in this scenario, that component would not need scaling anyway. The indefinite-retry policy adds load only to saturated services in the checkout path, which is not stressed here. No foreseeable impact."
+}

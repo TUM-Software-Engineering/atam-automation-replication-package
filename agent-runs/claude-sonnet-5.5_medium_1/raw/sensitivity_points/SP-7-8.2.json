@@ -1,0 +1,7 @@
+{
+	"id": "SP-7-8.2",
+	"decision_id": "ADR-7",
+	"scenario_id": "S-8.2",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternative of orchestration (the alternative that differs most here), with the retry policy as a secondary factor (retry up to n times): the scenario measures whether services with more than 2 instances stay under 10% load for more than 30 minutes at night, which is determined by the autoscaling configuration and the per-service scaling independence of ADR-4, not by how the checkout saga is coordinated. Choreography avoids a central orchestrator that would be one more component to scale down and would need to remain available, a small positive effect, but the orchestrator would be a single lightweight component and the architecture documentation specifies no scaling mechanism that depends on it. Indefinite retries add a small negative effect: if a service is scaled down or briefly unavailable, retries add load to it and could keep instances busy, but at 10% overnight traffic the checkout volume is tiny and the retry load is negligible compared with the scale-down threshold. The two effects roughly cancel, so no foreseeable net impact on scale-down."
+}

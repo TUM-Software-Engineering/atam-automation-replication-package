@@ -1,0 +1,45 @@
+[
+  {
+    "id": "RA-7-2.1",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-7-2.3"
+    ],
+    "risk_level": 1,
+    "description": "After a release slows a checkout participant, distinguishing slow local work from delayed event delivery or repeated processing may consume the fifteen-minute mitigation-start budget. Checkout state is distributed across participants and their events, so there is no complete process record from which to identify the bottleneck directly.",
+    "reasoning": "S-2.3/P3 requires regression detection within five minutes and mitigation to start within fifteen minutes, supporting RF-2.1's checkout responsiveness requirement. SP-7-2.3 identifies additional diagnosis effort relative to orchestration, not an inevitable latency violation. The documented essentially linear chain, the ability to infer its position from the last published event, and the absence of joins substantially limit that effort (architecture/adr/7-saga-and-retry-policy.md; architecture/checkout.md). ADR-4 also permits independent service deployment, which softens the subsequent mitigation burden once a faulty participant has been identified. Nevertheless, identifying an event position does not by itself distinguish a slow service from its Dapr or event-bus path, shown in diagrams/component.hyl and diagrams/componentInteraction.hyl. No documented cross-service execution record or timing/correlation behavior demonstrates that this distinction can always be made within the narrow budget. ADR-2 mentions tracing metadata as a need, while NFR-6.1 through NFR-6.3 and NFR-6.6 require logging, metrics, tracing, and detection; these statements are not evidence of implemented end-to-end instrumentation. ADR-6's local imports and ADR-8's communication abstraction do not reconstruct the complete saga state. The constrained workflow makes this some residual risk rather than a likely unavoidable failure: diagnosis and mitigation-start times require monitoring, and the corpus supplies no measured duration from which a target breach could be asserted.",
+    "mitigating_decision_ids": [
+      "ADR-4"
+    ]
+  },
+  {
+    "id": "RA-7-5.2",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-7-5.4",
+      "SP-7-5.5",
+      "SP-7-5.6"
+    ],
+    "risk_level": 2,
+    "description": "If a payment-confirmation error neither resolves nor is classified and published as a final failure, an order can retain earlier committed work indefinitely without reaching full confirmation or rollback. Repeated submissions during an uncertain outcome additionally require reconciliation across distributed state, and technical failures during inventory contention can sustain retry work and delay the required inventory update.",
+    "reasoning": "The high residual risk is driven by SP-7-5.6 against S-5.6/D3 and NFR-3.3: every affected transaction must end fully confirmed or fully rolled back. ADR-7 expressly permits an error that never resolves and never becomes a final-failure event to be retried for as long as it persists. Under that condition, nontermination follows from the policy itself, rather than merely from missing implementation detail. Order placement and inventory reservation commit before payment, invoicing begins on discount validation, and fulfillment and shipment creation can start on payment-enabled before payment-processed confirms capture (architecture/checkout.md; architecture/services/order.md, inventory.md, invoice.md, payment.md, shipment.md). Recognized final payment failures do publish a failure event and release inventory, and genuinely transient failures can recover through retries. These documented protections do not cover the unclassified persistent-failure case. Payment's wording 'after its retries' establishes no retry bound. The service domain diagrams show local entities and statuses, not a guaranteed terminal transition or a complete compensation protocol. The intended buy BPMN cannot supply that guarantee because requirements/business-processes.md explicitly distinguishes it from runtime choreography. ADR-4 preserves local transactions but supplies no transaction spanning the participants; ADR-6 validates imported entity references, and ADR-8 delegates delivery behavior without documenting a terminal-failure policy. ADR-2 adds no relevant reconciliation guarantee. For SP-7-5.4, request identity and deduplication are unspecified, so actual duplicate orders or charges are not established. For SP-7-5.5, explicit reservation-success/failure events constrain stock handling; ordinary insufficient stock is not documented as infinitely retried, and concurrent reservation atomicity and retry cadence are unknown. Those two points warrant concern but do not independently establish the high rating. Their documentary limits do not remove the explicit nontermination threat to the 100% terminal-state requirement. The S-5.5 source annotations for FR-2.7 and FR-3.1 misdescribe the current price and add-to-cart requirements; the inventory assessment instead rests on explicit D2 and NFR-3.2, including the thirty-second checkout target.",
+    "mitigating_decision_ids": []
+  },
+  {
+    "id": "RA-7-8.1",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-8.1",
+    "sensitivity_point_ids": [
+      "SP-7-8.1"
+    ],
+    "risk_level": 1,
+    "description": "During a tenfold traffic surge that saturates a checkout participant, retained failed work and continuing retries can compete with new orders for added capacity. The resulting backlog can keep checkout degraded beyond the two-minute normalization target even while the affected service is being scaled.",
+    "reasoning": "S-8.1/SC1 requires core journeys to remain available at tenfold demand, p95 to stay within two to three seconds, and performance to normalize within two minutes; NFR-2.2 and NFR-5.1 establish the corresponding peak-load and horizontal-scaling requirements. SP-7-8.1 identifies a strong sensitivity because ADR-7 explicitly states that indefinite retries add load to unavailable or saturated services. However, that sensitivity is not by itself proof that retry demand exceeds added capacity in this deployment. ADR-4 materially softens the threat by allowing the constrained service and its persistence to scale independently. ADR-6 removes synchronous owner lookups for imported-reference validation, reducing that source of live dependency work, although it does not remove all synchronous interactions or the buy-event chain. The linear choreography also avoids a dedicated coordinator dependency and can continue preserved work after a transient interruption (architecture/checkout.md; diagrams/component.hyl; diagrams/componentInteraction.hyl). These measures make recovery plausible, but none establishes a bound on retained retry work or its consumption of new capacity. ADR-8 places retry/redelivery behavior in Dapr and the configured component; it specifies no cadence, backoff, concurrency limit, backlog limit, or scaling timing that resolves the concern. ADR-2's client query flexibility does not control saga retries. With those parameters and capacity headroom undocumented, a two-minute breach is a credible residual risk requiring monitoring rather than a demonstrated or quantitatively likely outcome. The rating is therefore 1 despite the -2 sensitivity: independent scaling mitigates the pressure, and the corpus does not establish that retries will sustain saturation after capacity is added.",
+    "mitigating_decision_ids": [
+      "ADR-4",
+      "ADR-6"
+    ]
+  }
+]

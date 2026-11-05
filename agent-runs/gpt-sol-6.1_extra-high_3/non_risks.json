@@ -1,0 +1,15 @@
+[
+  {
+    "id": "RA-7-2.1",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-7-2.3"
+    ],
+    "risk_level": 0,
+    "description": "After a checkout release causes a latency regression, reconstructing progress from several services could delay identification of the slow stage and the start of mitigation beyond the fifteen-minute target in S-2.3, because choreography does not keep the whole process state in a coordinator.",
+    "reasoning": "The incremental diagnostic burden identified by SP-7-2.3 is too limited in this documented process to classify choreography itself as a residual risk to the fifteen-minute mitigation-start target. architecture/checkout.md explicitly defines an essentially linear chain with no joins or step waiting for several predecessors, and ADR-7 states that the position follows from the last event. The Order object carried through the reservation, discount and payment events includes the order identity (architecture/services/order.md, inventory.md, discount.md and payment.md), so interpreting one order's progression does not require reconstructing an arbitrary distributed graph. This makes the additional implementation burden of observing that progression modest rather than an architectural obstacle. No other evaluated decision is credited with a complete tracing solution: ADR-2 mentions tracing metadata as a motivation and ADR-8 supplies a common communication API, but neither documents the five-minute detector or per-stage timing. The level-0 assessment applies only to the negative effect of ADR-7; it does not certify that the overall monitoring and release targets are already implemented, and does not treat unspecified telemetry as a documented mitigation.",
+    "mitigating_decision_ids": [],
+    "importance": "Medium"
+  }
+]

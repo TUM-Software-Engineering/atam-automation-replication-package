@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-8.3",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-8.3",
+  "impact": 0,
+  "reasoning": "Compared with the considered REST alternative: the GraphQL gateway exposes a unified client API, but the Catalog, Order and Payment services remain separate deployable components under either choice (architecture/services/gateway.md; diagrams/component.hyl). GraphQL does not require those services to scale together; equally it provides no hotspot autoscaler or two-minute scaling policy. Protocol overhead and request shaping are not quantified in the corpus and do not establish a search-specific capacity limit. Independent hotspot scaling is governed by service and persistence boundaries rather than this API choice, so the impact is zero."
+}

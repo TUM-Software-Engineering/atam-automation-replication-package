@@ -1,0 +1,7 @@
+{
+	"id": "SP-4-5.5",
+	"decision_id": "ADR-4",
+	"scenario_id": "S-5.5",
+	"impact": 1,
+	"reasoning": "Compared with the alternative of a shared database: allowing the inventory service to choose its own stack enables the use of specialized high-concurrency persistence (e.g., Redis for atomic decrements) to handle stock limits without blocking. While a shared relational database could also handle this with locking, the per-service approach prevents this high-contention operation from impacting the performance of unrelated services."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.3",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.3",
+  "impact": -1,
+  "reasoning": "Compared with a service mesh plus broker clients, which the ADR describes as providing synchronous telemetry, the selected Dapr decision does not specify telemetry to detect elevated errors during a rollout. Dapr also adds sidecars whose versions and failures can complicate operations. Monitoring and release controls can mitigate this; the ADR does not specify traffic shifting or rollback."
+}

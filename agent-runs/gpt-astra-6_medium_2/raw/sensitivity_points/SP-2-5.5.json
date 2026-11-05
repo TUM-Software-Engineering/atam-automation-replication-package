@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-5.5",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-5.5",
+  "impact": 0,
+  "reasoning": "Compared with REST, GraphQL changes the client API and data selection but not inventory reservation concurrency or freshness. Inventory reserves ProductItems in response to order creation and emits reservation success or failure (architecture/services/inventory.md; diagrams/services/inventoryDomainModel.hyl); the buy process is event based (architecture/checkout.md). No stock-locking, reservation uniqueness or propagation deadline is specified by ADR-2. Therefore choosing GraphQL has no foreseeable effect on the no-oversell and 30-second update measures."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-2.2",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-2.2",
+  "impact": 0,
+  "reasoning": "Compared with orchestration, choreography removes coordinator exchanges but introduces event delivery waits; both perform the same local checkout transactions. Normal-load service and bus timings are unspecified, so no defensible directional net effect on the one-second cart/step confirmation target is established. Indefinite versus bounded retries is not activated by the normal-load stimulus (architecture/checkout.md)."
+}

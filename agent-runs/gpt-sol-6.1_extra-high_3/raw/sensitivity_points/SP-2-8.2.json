@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-8.2",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-8.2",
+  "impact": 0,
+  "reasoning": "Compared with the considered REST alternative, choosing GraphQL has no foreseeable impact on removing underutilized instances within thirty minutes overnight. ADR-2 specifies the frontend API and data-selection contract, not replica minima, utilization metrics or scale-down control. architecture/services/gateway.md and diagrams/component.hyl retain a gateway and separate services under either option. Neither GraphQL nor REST or gRPC Web determines how many instances remain active or whether low-load services can be consolidated. A possible payload-efficiency difference does not establish any material change to the scenario measure without a documented utilization or scaling policy."
+}

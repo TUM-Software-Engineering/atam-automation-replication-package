@@ -1,0 +1,7 @@
+{
+	"id": "SP-4-5.6",
+	"decision_id": "ADR-4",
+	"scenario_id": "S-5.6",
+	"impact": -2,
+	"reasoning": "Compared with the alternative of a shared database: ADR-4 explicitly removes the possibility of distributed ACID transactions across contexts. This makes the requirement for '100% of affected transactions end fully confirmed or fully rolled back' significantly harder to implement, necessitating complex patterns like Sagas or compensating transactions. A shared database would have allowed a simple atomic transaction to guarantee this integrity, making the chosen option a significant detriment to this specific quality attribute."
+}

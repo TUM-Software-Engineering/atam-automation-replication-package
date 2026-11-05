@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-2.1",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-2.1",
+  "impact": 1,
+  "reasoning": "Compared with REST, GraphQL lets the client request only required product/filter fields and combine backend data in one request, reducing overfetching and consecutive client requests under peak search load (architecture/adr/2-use-graphql-api-gateway.md). Catalog still performs product queries in its PostgreSQL store (architecture/services/catalog.md); no search plan, gateway batching, caching or measured throughput is specified. REST offers browser caching, which can offset this gain. The net architectural benefit is small and does not establish the 500–800ms target."
+}

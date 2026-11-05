@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-8.2",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-8.2",
+  "impact": 0,
+  "reasoning": "Compared with the considered alternative of orchestration, choreography removes a dedicated coordinator but does not specify any service replica floor, utilization trigger, drain procedure or scale-down timing. Indefinite retries generate extra work only when failures occur; the given overnight scenario specifies a traffic drop and does not posit a persistent failure or backlog. No foreseeable differential on the stated low-utilization/more-than-two-instances condition follows from ADR-7 without inventing deployment and autoscaling behavior."
+}

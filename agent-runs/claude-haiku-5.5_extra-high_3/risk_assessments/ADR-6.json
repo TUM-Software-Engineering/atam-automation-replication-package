@@ -1,0 +1,16 @@
+[
+  {
+    "id": "RA-6-5.2",
+    "decision_id": "ADR-6",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-6-5.6"
+    ],
+    "risk_level": 1,
+    "description": "An order can pass validation at placement against an imported copy that the owning service has already changed. The Order service checks users, user addresses, coupons, shipment methods, tax rate versions and product variant versions against copies built from creation events (services/order.md). It subscribes to address archival but not to shipment method archival, which the Shipment service publishes. If the checkout then fails at payment, which is the trigger of S-5.6, the documented failure model names only Inventory as reacting to payment-failed and releases the reserved product items (checkout.md). No documented step updates the Order record after that failure. The transaction can then end in neither a fully confirmed nor a fully rolled back state, or an order can be confirmed on a reference the owner had already invalidated. Both outcomes conflict with the requirement of exactly one valid order per checkout and no partial order states.",
+    "reasoning": "RF-5.2 requires that 100% of affected transactions end fully confirmed or fully rolled back (S-5.6), and NFR-3.3 states that partial order states are unacceptable, so even rare cases matter. The path needs an invalidation that the local copy has not yet received. This happens either because the event is still in transit, which ADR-6 names as a consequence and which is more likely under the production incident conditions of S-5.6, or because the Order service does not subscribe to that event type at all. The corpus gives no delay figures, so the frequency cannot be quantified. Under normal operation the window is short, which keeps the risk below high. ADR-7 softens part of the consequence: it retries transient errors until they succeed, tolerates redelivery, and releases the reserved product items on payment-failed. It does not compensate the Order record, the Invoice or the Shipment on payment failure, because checkout.md lists no such reaction, and ADR-4 accepts only eventual consistency between contexts. No documented measure prevents an order from being accepted on a stale reference. ADR-6 itself notes that the synchronous alternative always validates the current state, and that alternative would reject such orders before any partial state exists. The risk is therefore not level 0. It is not level 2 either. The stale-copy case needs a specific coincidence of an in-transit or unsubscribed invalidation and a checkout that then fails, and the payment-failure gap in the failure model applies to any payment failure regardless of how the order was validated. That gap originates in the saga design of ADR-7 rather than in ADR-6 and is not rated here. The residual risk from ADR-6 should be monitored.",
+    "mitigating_decision_ids": [
+      "ADR-7"
+    ]
+  }
+]

@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-5.3",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-5.3",
+  "impact": -1,
+  "reasoning": "Compared with the considered alternative REST, which makes the largest difference in this scenario: with REST each resource has its own route, so traffic can be shifted and error rates read per route with standard HTTP status codes, which localizes a faulty version quickly. GraphQL exposes one endpoint for all operations (ADR-2, ADR-9), so traffic shifting and the error rate are aggregated over the whole API. Because GraphQL commonly reports resolver errors inside a successful response body, a failing service can also be hidden from a status-code based detection; the corpus does not say which signal drives detection. The unified schema combines the services' APIs in the gateway (ADR-2), so errors from one faulty service propagate into every composed query that includes it, widening the blast radius of a bad release. These effects make detection within 5 minutes and rollback within 10 minutes harder. Mitigating factors: the gateway as single entry point is common to all options, so the release control point does not change; the typed schema allows compatibility checks in the release pipeline before rollout; GraphQL can return partial data alongside errors, which can limit user-visible impact while a rollback runs. The corpus does not describe the deployment, traffic-shifting or monitoring mechanisms, so the net effect is rated -1: negative, but feasible to mitigate with per-service error monitoring and schema checks."
+}

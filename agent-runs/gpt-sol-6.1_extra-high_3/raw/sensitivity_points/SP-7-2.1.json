@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-2.1",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-2.1",
+  "impact": 0,
+  "reasoning": "Compared with the considered orchestration alternative, ADR-7 has no foreseeable impact on filtered product-search response time. architecture/checkout.md limits the event chain to placed orders, inventory reservation, discount validation, payment and shipment; the search journey in diagrams/user-journeys/journey-looking-2.mmd precedes placing an order. Changing that checkout coordination to orchestration, or changing its indefinite retries to a finite retry limit, does not change the documented Catalog search path. No shared resource saturation between checkout retries and search is specified, so cross-service interference must not be assumed merely to assign a negative rating."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.2",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.2",
+  "impact": 1,
+  "reasoning": "Compared with the shared database, separate service-owned persistence reduces shared-resource coupling between reviews and core shopping (architecture/adr/4-service-autonomy.md; diagrams/component.hyl). This is a small availability benefit for a review outage under peak load: the stimulus is a review-service failure, not necessarily a database failure, and isolating gateway review fields still determines graceful page degradation. ADR-4 does not establish that partial-response handling or guarantee that all requests continue."
+}

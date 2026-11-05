@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.3",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.3",
+  "impact": 2,
+  "reasoning": "Compared with the considered alternative of a shared database, ADR-4 allows for independent deployment and rollback of service-specific database schemas. This significantly reduces the risk that a failed deployment in one service causes a widespread outage or makes rollback impossible without impacting other services."
+}

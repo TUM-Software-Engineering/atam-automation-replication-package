@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.2",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.2",
+  "impact": 1,
+  "reasoning": "Compared with a shared database, service-owned persistence limits coupling through storage and schema, so a Review persistence fault or disruptive migration is less likely to affect shopping services (architecture/adr/4-service-autonomy.md; diagrams/component.hyl). The stated stimulus is Review becoming unavailable, not necessarily its database failing, and graceful composition at the gateway is not specified (architecture/services/gateway.md). Thus the isolation provides a small availability benefit, without establishing that every product-page request degrades gracefully."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.5",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.5",
+  "impact": -1,
+  "reasoning": "Compared with direct calls and broker clients, Dapr makes pub/sub delivery and redelivery behavior dependent on the sidecar and configured component. In a last-stock contention scenario, duplicate or delayed event handling could complicate the inventory result; the ADR requires reasoning about this at platform level but supplies no reservation guarantees. The negative effect is limited because concurrency control is not specified by this decision."
+}

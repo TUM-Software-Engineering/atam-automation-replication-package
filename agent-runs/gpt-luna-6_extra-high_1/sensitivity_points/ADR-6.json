@@ -1,0 +1,86 @@
+[
+  {
+    "id": "SP-6-2.1",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-2.1",
+    "impact": 0,
+    "reasoning": "Compared with sending a synchronous request to the owning service, importing related entities through creation events does not foreseeably change peak product-search performance: the search path uses the Catalog context and does not create cross-service relations."
+  },
+  {
+    "id": "SP-6-2.2",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-2.2",
+    "impact": 1,
+    "reasoning": "Compared with sending a synchronous request to the owning service, the chosen event-import approach can avoid validation calls when checkout creates relations to users, addresses, product variants, or other foreign entities. Reused imported copies can reduce checkout-path calls, so it gives a small performance benefit under normal load; delayed updates can offset it in some cases."
+  },
+  {
+    "id": "SP-6-2.3",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-2.3",
+    "impact": 0,
+    "reasoning": "Compared with synchronous owner-service validation, imported copies can avoid some relation-creation calls, but the scenario measures detecting and responding to a checkout latency regression. ADR-6 adds no monitoring or diagnosis mechanism, so it has no foreseeable net effect on that response."
+  },
+  {
+    "id": "SP-6-5.1",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-5.1",
+    "impact": 1,
+    "reasoning": "Compared with requiring a synchronous validation call to the owning service, a service can create a relation using its imported copy while the owner instance is unavailable. This modestly supports continued operation during an instance failure, although delayed events can leave the copy stale."
+  },
+  {
+    "id": "SP-6-5.2",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-5.2",
+    "impact": 0,
+    "reasoning": "Compared with synchronous owner-service validation, event imports do not change whether the product-detail page can omit unavailable reviews or keep checkout running when the Review service is down. This scenario concerns review-page composition, not creation of cross-service relations."
+  },
+  {
+    "id": "SP-6-5.3",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-5.3",
+    "impact": 0,
+    "reasoning": "Compared with synchronous owner-service validation, event imports do not provide deployment health checks, rollout controls, or rollback behavior. The ADR has no foreseeable effect on detecting and reversing a bad deployment."
+  },
+  {
+    "id": "SP-6-5.4",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-5.4",
+    "impact": 0,
+    "reasoning": "Compared with synchronous owner-service validation, importing related entities does not provide duplicate-submit protection or payment idempotency. It changes how a referenced entity is checked, not whether a retry creates a second order or charge."
+  },
+  {
+    "id": "SP-6-5.5",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-5.5",
+    "impact": 0,
+    "reasoning": "Compared with synchronous owner-service validation, imported entity copies can be temporarily stale, but this scenario concerns inventory quantities and reservation contention managed by Inventory. The ADR does not change the stock reservation rule or provide evidence that stale stock counts are introduced."
+  },
+  {
+    "id": "SP-6-5.6",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-5.6",
+    "impact": 0,
+    "reasoning": "Compared with synchronous owner-service validation, event imports can leave related-entity data temporarily stale, but the documented order/payment failure path is handled by saga events and compensation. ADR-6 does not change payment confirmation or the compensation sequence, so it has no foreseeable net impact on this scenario."
+  },
+  {
+    "id": "SP-6-8.1",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-8.1",
+    "impact": 1,
+    "reasoning": "Compared with synchronous owner-service validation, using imported copies avoids some cross-service calls as checkout creates relations during a traffic surge; repeated references can therefore reduce communication overhead. That supports capacity modestly, while event-delivery and copy-update work remains."
+  },
+  {
+    "id": "SP-6-8.2",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-8.2",
+    "impact": 0,
+    "reasoning": "Compared with synchronous owner-service validation, event imports do not define autoscaling or service instance targets. The ADR has no foreseeable effect on the stated overnight utilization threshold."
+  },
+  {
+    "id": "SP-6-8.3",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-8.3",
+    "impact": 0,
+    "reasoning": "Compared with synchronous owner-service validation, importing related entities does not affect the search-service hotspot in this scenario. The documented search path does not create the cross-service relations addressed by ADR-6."
+  }
+]

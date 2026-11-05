@@ -1,0 +1,7 @@
+{
+	"id": "SP-4-8.2",
+	"decision_id": "ADR-4",
+	"scenario_id": "S-8.2",
+	"impact": 1,
+	"reasoning": "Compared with the considered alternative of a shared database (the alternative with the largest difference here): S-8.2 asks that services with more than 2 instances do not idle below 10% load for more than 30 minutes. ADR-4 states that a service can be deployed and scaled without coordinating with other services, so each service's instance count can follow its own load, and no service is held at higher capacity by a shared schema or by the needs of other services. This mildly supports the scenario. The effect is small: the scale-down itself is driven by the autoscaling and orchestration mechanism (NFR-5.2), which no ADR in the corpus describes, and stateless instances could be scaled down with a shared database as well. The negative effects are minor in this scenario: the per-service databases (relational and document) are stateful and are not shown to scale down with load, and the multiple language stacks have different startup times and memory footprints, which may complicate uniform scale-down thresholds. The corpus is silent on the autoscaling configuration, so the net effect is a small positive one."
+}

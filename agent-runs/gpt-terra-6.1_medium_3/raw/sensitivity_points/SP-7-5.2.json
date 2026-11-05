@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.2",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.2",
+  "impact": 0,
+  "reasoning": "Compared with orchestration, choreography concerns the order saga; review service unavailability and graceful product-page degradation are outside its documented participants and failure handling."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.2",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.2",
+  "impact": 0,
+  "reasoning": "Compared with direct calls and broker clients, Dapr changes the communication mechanism, but neither choice establishes fallback behavior when the Review service itself is unavailable. Review-specific failure handling and gateway composition determine whether the page and checkout remain usable; those behaviors are not specified by ADR-8."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-2.1",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-2.1",
+  "impact": 1,
+  "reasoning": "Compared with a shared database, a catalog-owned database isolates search workload from unrelated contexts and can be sized or optimized for catalog access. That can reduce contention during a surge, but search indexing, query design, and capacity determine whether the stated latency is met; the ADR does not establish those details."
+}

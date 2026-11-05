@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.1",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.1",
+  "impact": 1,
+  "reasoning": "Compared with direct calls tied to host and port addresses, Dapr service discovery lets callers address services by application ID, which modestly supports routing as instances change. The ADR does not document health-aware failover or instance recovery, so it cannot establish the full five-minute recovery target."
+}

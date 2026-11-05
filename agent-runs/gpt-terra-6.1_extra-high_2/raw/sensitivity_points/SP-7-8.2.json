@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-8.2",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-8.2",
+  "impact": 0,
+  "reasoning": "Compared with orchestration, choreography and indefinite retry do not prescribe instance counts or utilization-based scaling down. The overnight utilization target depends on infrastructure scaling controls rather than the specified checkout coordination (architecture/adr/7-saga-and-retry-policy.md)."
+}

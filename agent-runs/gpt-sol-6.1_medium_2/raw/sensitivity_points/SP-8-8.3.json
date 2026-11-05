@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-8.3",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-8.3",
+  "impact": 1,
+  "reasoning": "Compared with direct HTTP or gRPC calls plus per-language broker clients, Dapr logical application ids remove the caller address changes that ADR-8 identifies for the direct alternative when the search-serving Catalog capacity grows. The gateway invokes services through Dapr and the component diagram keeps Catalog separate from checkout participants (architecture/services/gateway.md; architecture/services/catalog.md; diagrams/component.hyl). This modestly supports adding only affected service instances while leaving Payment and other unrelated services unchanged. The fundamental independent service/database boundaries come from other decisions; Dapr also adds per-replica container overhead and does not define scaling detection or response time. Rate 1: useful discovery support, with no evidence that it alone resolves the hotspot within two minutes or removes a shared infrastructure bottleneck."
+}

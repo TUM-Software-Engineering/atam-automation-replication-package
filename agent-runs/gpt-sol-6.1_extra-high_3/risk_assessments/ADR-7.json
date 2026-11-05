@@ -1,0 +1,41 @@
+[
+  {
+    "id": "RA-7-2.1",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-7-2.3"
+    ],
+    "risk_level": 0,
+    "description": "After a checkout release causes a latency regression, reconstructing progress from several services could delay identification of the slow stage and the start of mitigation beyond the fifteen-minute target in S-2.3, because choreography does not keep the whole process state in a coordinator.",
+    "reasoning": "The incremental diagnostic burden identified by SP-7-2.3 is too limited in this documented process to classify choreography itself as a residual risk to the fifteen-minute mitigation-start target. architecture/checkout.md explicitly defines an essentially linear chain with no joins or step waiting for several predecessors, and ADR-7 states that the position follows from the last event. The Order object carried through the reservation, discount and payment events includes the order identity (architecture/services/order.md, inventory.md, discount.md and payment.md), so interpreting one order's progression does not require reconstructing an arbitrary distributed graph. This makes the additional implementation burden of observing that progression modest rather than an architectural obstacle. No other evaluated decision is credited with a complete tracing solution: ADR-2 mentions tracing metadata as a motivation and ADR-8 supplies a common communication API, but neither documents the five-minute detector or per-stage timing. The level-0 assessment applies only to the negative effect of ADR-7; it does not certify that the overall monitoring and release targets are already implemented, and does not treat unspecified telemetry as a documented mitigation.",
+    "mitigating_decision_ids": []
+  },
+  {
+    "id": "RA-7-5.2",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-7-5.4",
+      "SP-7-5.6"
+    ],
+    "risk_level": 2,
+    "description": "If a payment-stage error persists without being classified as a final failure, an order already recorded as PLACED and its reserved inventory can remain in an intermediate state indefinitely instead of reaching the fully confirmed or fully rolled-back outcome required by S-5.6 and NFR-3.3. Under repeated client submissions or event redelivery, the independently retried handlers can also repeat order or payment effects unless they recognize the same operation, threatening the exactly-one-order and no-duplicate-charge response in S-5.4.",
+    "reasoning": "The high residual risk is driven by the explicit non-termination condition, not merely by temporary inconsistency or the existence of duplicate deliveries. ADR-7 says that errors neither transient nor published as final are retried as long as they persist. In architecture/checkout.md the Order commit and inventory reservation precede payment, so this documented policy can leave the transaction without either required terminal outcome under that condition. Known final failures do have compensations: payment/payment/payment-failed and discount/order/validation-failed release inventory, and shipment failure triggers Order compensation. These measures constrain recognized failures but do not cover an error that never produces the final-failure event. architecture/services/payment.md states that payment-failed is published after final failure following retries, but supplies neither a finite bound nor exhaustive classification that overrides the explicit indefinite-retry case. The linear chain avoids join bookkeeping but does not supply terminality. For SP-7-5.4, the corpus also does not document checkout deduplication or idempotent payment effects; an Order id in an event is not proof that a handler deduplicates it. ADR-2's API typing, ADR-4's local ownership, ADR-6's imported entity validation and ADR-8's pub/sub do not establish either exactly-once business effects or a final outcome for unclassified persistent failures. No other evaluated ADR provides a documented mitigating guarantee. The requirement that 100% of affected transactions finish in one of the two allowed states is therefore likely to be violated in the explicitly admitted persistent-error circumstance, even though routine transient faults may eventually recover.",
+    "mitigating_decision_ids": []
+  },
+  {
+    "id": "RA-7-8.1",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-8.1",
+    "sensitivity_point_ids": [
+      "SP-7-8.1"
+    ],
+    "risk_level": 1,
+    "description": "During the sudden tenfold traffic surge in S-8.1, repeated attempts against a saturated checkout participant can consume capacity needed for new work and prolong the backlog, leaving core journeys slower than p95 two to three seconds or delaying normalization beyond two minutes.",
+    "reasoning": "SP-7-8.1 identifies a load-amplification mechanism explicitly acknowledged in ADR-7, so the negative effect can matter to NFR-2.2, NFR-5.1 and the two-minute S-8.1 target. It is a level-1 residual risk rather than a demonstrated or structurally inevitable overload: choreography avoids a coordinator bottleneck, and ADR-4 explicitly permits scaling each service and its owned persistence independently, which softens the capacity pressure on a hot participant. Those boundaries are also reflected in diagrams/component.hyl and diagrams/componentInteraction.hyl. However, independent scalability is not evidence that capacity arrives within two minutes or that retries remain small relative to incoming demand. ADR-8 puts delivery behaviour in Dapr and its configured component; it does not document a retry rate, backoff, concurrency limit or end-to-end capacity bound, so it is not credited as a mitigating decision. No measured workload or autoscaling policy establishes a violation, but nothing documented prevents amplification from delaying the surge response. Consequently this scenario requires close observation of its response-time and normalization measures; the residual uncertainty is material but does not justify assuming a retry storm already occurs.",
+    "mitigating_decision_ids": [
+      "ADR-4"
+    ]
+  }
+]

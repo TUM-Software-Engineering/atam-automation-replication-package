@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-8.2",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-8.2",
+  "impact": -1,
+  "reasoning": "Compared with direct HTTP or gRPC plus broker libraries, every remaining service instance also runs a Dapr sidecar, adding resource overhead when traffic falls. Scaling the service down also removes its sidecar, but the extra container reduces the achievable resource savings; its size is not specified and capacity tuning can mitigate the cost (architecture/adr/8-use-dapr.md)."
+}

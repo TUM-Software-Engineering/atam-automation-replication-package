@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-2.3",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-2.3",
+  "impact": -1,
+  "reasoning": "Compared with orchestration, which explicitly stores process state and defines the workflow in one place, choreography spreads checkout progress over participants and events. ADR-7 says no complete process state is stored, and architecture/checkout.md shows the multi-service chain. Locating which step regressed after a release therefore requires correlating distributed evidence, making the five-minute detection/fifteen-minute mitigation target in requirements/atam-scenarios.md P3 harder. The chain is essentially linear, so event correlation and the logging/tracing required by NFR-6 can feasibly mitigate this burden; their implemented coverage is not documented."
+}

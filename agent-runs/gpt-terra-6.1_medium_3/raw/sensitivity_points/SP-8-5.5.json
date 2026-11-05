@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.5",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.5",
+  "impact": -1,
+  "reasoning": "Compared with direct HTTP or gRPC and per-language broker clients, component-controlled event delivery and redelivery complicate reasoning about timely inventory updates. This can be mitigated by robust consumer and reservation handling; ADR-8 does not itself enforce stock limits or guarantee the 30-second target (architecture/adr/8-use-dapr.md, architecture/checkout.md)."
+}

@@ -1,0 +1,35 @@
+[
+  {
+    "id": "RA-8-2.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-8-2.1",
+      "SP-8-2.2"
+    ],
+    "risk_level": 0,
+    "description": "Every customer request on the search, browsing, cart and checkout paths passes through two dapr sidecars, the gateway's and the target service's, because the gateway forwards all requests via dapr service invocation. Every further synchronous call crosses another pair of sidecars, for example the calls from Order to Discount, Inventory, Shipment and ShoppingCart shown in diagrams/component.hyl. Under Black Friday load of 5-10x, undersized or saturated sidecars on gateway or catalog instances could add latency or fail requests. Because dapr, not the services, applies timeouts and retries, slow calls could also take longer. Search could then exceed the p95 bound of 2s or the error rate of 1%, and cart and checkout operations could exceed their 1s average.",
+    "reasoning": "The impact is too small to threaten the targets and easy to mitigate in the implementation. Both sensitivity points rate it as a small negative. A sidecar hop costs little compared with average budgets of 500-800ms and 1s and a p95 of 2s, which more likely depend on the catalog's query and facet computation and on the gateway's composition. The corpus does not quantify the sidecar overhead. Other decisions keep the number of hops per request low. Under ADR-6, a service validates references against imported copies, so adding a product variant to the cart needs no synchronous call to the catalog (architecture/services/shoppingcart.md). Under ADR-7, the steps of the buy saga run asynchronously after the order is recorded (architecture/checkout.md), so the checkout response does not wait for their sidecar and event bus hops. The sidecars run per instance and scale together with the gateway and catalog instances, which ADR-4 lets scale independently, so no shared component on the synchronous path saturates under peak load. Sizing the sidecar resources with their instances and setting timeouts and retries for service invocation are routine deployment tasks. The corpus documents neither, but neither requires a change to the architecture.",
+    "mitigating_decision_ids": [
+      "ADR-4",
+      "ADR-6",
+      "ADR-7"
+    ],
+    "importance": "High"
+  },
+  {
+    "id": "RA-4-8.1",
+    "decision_id": "ADR-4",
+    "refinement_id": "RF-8.1",
+    "sensitivity_point_ids": [
+      "SP-4-8.2"
+    ],
+    "risk_level": 0,
+    "description": "When traffic drops to 10% of normal load overnight, the infrastructure may not shrink as far as the cost goal of NFR-5.2 intends, because the 16 service-owned databases (8 PostgreSQL, 7 MongoDB, 1 MinIO) remain provisioned regardless of load, where a shared database would leave a single baseline. In addition, scale-down settings such as load metrics, readiness and graceful shutdown have to be configured separately for the Kotlin, Rust and TypeScript stacks, so a service whose stack is tuned less carefully could keep more instances running than its load requires. Both effects follow from each service owning its database and choosing its own technology stack.",
+    "reasoning": "The measure of S-8.2 concerns service instances: no service with more than 2 active instances may stay below 10% load for more than 30 minutes. The service-owned databases do not count against this measure, and the stateless service instances can be scaled down under any of the options in ADR-4, so the decision has little influence on whether the measure is met. The corpus also does not state that each service-owned database runs on a dedicated server; component-diagram.md only says that each service has an associated database. The per-stack effort is easy to mitigate in the implementation: instance scaling on the Kubernetes deployment named in ADR-8 is commonly done at the container level, independently of the language stack, and dapr service discovery (ADR-8) addresses services by application id, so removing instances requires no change in the calling services. The remaining fixed database baseline is a cost concern rather than a violation of the measure, and the scenario has low importance. The corpus does not document the autoscaling configuration, but ADR-4 neither provides nor prevents it, so the negative impact is too small to threaten the refinement.",
+    "mitigating_decision_ids": [
+      "ADR-8"
+    ],
+    "importance": "Low"
+  }
+]

@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.3",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.3",
+  "impact": 0,
+  "reasoning": "Compared with direct HTTP or gRPC calls plus per-language broker clients, Dapr introduces sidecars and a platform component that also have to be operated. The ADR does not define application rollout, health evaluation, traffic shifting, or rollback behavior, so it does not establish a change to the scenario’s five-minute detection or ten-minute rollback measure. The effect on this deployment scenario is not foreseeable from the documented design."
+}

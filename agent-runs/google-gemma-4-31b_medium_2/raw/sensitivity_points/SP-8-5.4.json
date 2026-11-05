@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.4",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.4",
+  "impact": 0,
+  "reasoning": "Dapr's pub/sub component typically provides at-least-once delivery guarantees, which can lead to duplicate event processing. However, this is a characteristic of most distributed message brokers and would also be present if using direct broker client libraries. The requirement for idempotency in the services remains unchanged."
+}

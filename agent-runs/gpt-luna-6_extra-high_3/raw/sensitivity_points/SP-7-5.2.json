@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.2",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.2",
+  "impact": 0,
+  "reasoning": "Compared with orchestration, this ADR changes coordination of the buy saga, while the scenario concerns an unavailable review service and graceful product-page degradation. The review service is not a buy-saga participant, so there is no foreseeable impact."
+}

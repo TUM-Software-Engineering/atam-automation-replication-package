@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-5.4",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-5.4",
+  "impact": 0,
+  "reasoning": "Compared with synchronous validation of referenced entities by their owner, importing entities changes reference checks, not deduplication of payment submissions. Neither option establishes exactly-once order creation or charge handling."
+}

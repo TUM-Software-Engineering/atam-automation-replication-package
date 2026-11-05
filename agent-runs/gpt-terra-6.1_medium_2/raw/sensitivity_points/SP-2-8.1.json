@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-8.1",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-8.1",
+  "impact": 1,
+  "reasoning": "Compared with the considered REST gateway, GraphQL enables clients to select needed fields and combine data in a single request, potentially reducing transferred data and client round trips during a surge. REST may benefit from browser caching, and GraphQL execution and backend work can still consume capacity; neither scaling policy nor throughput is established by the ADR. The support for handling 10x load is therefore limited and does not demonstrate the two-minute or latency targets."
+}

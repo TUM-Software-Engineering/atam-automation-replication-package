@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-8.1",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-8.1",
+  "impact": -1,
+  "reasoning": "Compared with direct service calls and language-specific broker clients, Dapr runs an additional sidecar for every service instance and places it on inter-service request paths. At a 10x traffic surge, these sidecars add resource demand and communication overhead that can make it harder to maintain latency and availability targets. This effect is feasible to mitigate with capacity planning; the ADR does not quantify it or specify autoscaling behavior."
+}

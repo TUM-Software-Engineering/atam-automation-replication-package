@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.2",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.2",
+  "impact": 0,
+  "reasoning": "Compared with orchestration, the ADR's choreography and retry policy govern the order saga, while the scenario concerns a product review service outage. The documentation does not place reviews in that saga or make checkout depend on it through this decision. Therefore the decision has no foreseeable impact on graceful degradation when reviews are unavailable."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-2.3",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-2.3",
+  "impact": 0,
+  "reasoning": "Compared with the considered alternative of synchronously requesting validity checks from owning services, ADR-6 replaces cross-service relation validation with event-maintained local imports (architecture/adr/6-check-entity-consistency.md; architecture/services/order.md; diagrams/services/orderDomainModel.hyl). This changes the latency sources in checkout, but does not specify latency measurements, regression alerts, request tracing, rollback controls or a release mitigation procedure. S-2.3 evaluates detecting a production checkout latency regression within 5 minutes and beginning mitigation within 15 minutes, rather than the baseline latency of a relation-creation request (requirements/atam-scenarios.md, P3; requirements/non-functional-requirements.md, NFR-6.2, NFR-6.3 and NFR-6.6). Removing synchronous checks can reduce one source of latency, while import processing can introduce a different background dependency; neither establishes a documented improvement or impediment to those detection and response deadlines. The corpus does not describe instrumentation or operational procedures for either validation option, so no foreseeable scenario-specific net effect on the regression response can be assigned beyond 0."
+}

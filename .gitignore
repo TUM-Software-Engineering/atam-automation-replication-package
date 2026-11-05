@@ -1,0 +1,13 @@
+# Internal notes, not part of the package
+TODO.md
+
+# IDE settings
+.idea/
+
+# Expert ratings: never commit them unencrypted (only the encrypted archive)
+expert-ratings/round-1-survey-export.csv
+expert-ratings/round-2/
+
+# Generated files
+analysis/__pycache__/
+analysis/output/

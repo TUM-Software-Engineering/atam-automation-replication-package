@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-2.3",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-2.3",
+  "impact": 0,
+  "reasoning": "Compared with the considered service mesh plus broker-client alternative, ADR-8 documents one communication API but no configured tracing, latency alerts, dashboards or release rollback integration. The mesh alternative explicitly offers telemetry; the corpus does not specify either option’s end-to-end telemetry configuration or an integration that would establish a material difference in detecting a checkout regression within five minutes or starting mitigation within fifteen (architecture/adr/8-use-dapr.md; requirements/non-functional-requirements.md NFR-6.6). Sidecars add a possible latency source but do not themselves establish a different detection response, so no foreseeable net effect on this response measure is evidenced."
+}

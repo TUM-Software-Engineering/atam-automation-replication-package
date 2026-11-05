@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-5.2",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-5.2",
+  "impact": 0,
+  "reasoning": "Compared with REST, GraphQL's unified API can combine backend data sources, but the ADR does not specify how resolver errors or unavailable review data are handled. It therefore provides no documented basis to conclude that browse, cart, and checkout will degrade gracefully when the review service is down."
+}

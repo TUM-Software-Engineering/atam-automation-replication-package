@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-2.2",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-2.2",
+  "impact": -1,
+  "reasoning": "Compared with retrying failed steps up to n times, indefinite retries can keep a transiently slow checkout step pending rather than produce a bounded failed outcome. Choreography removes a coordinator dependency, but the documented essentially linear event chain still incurs step delivery delays (architecture/checkout.md). This hurts checkout confirmation speed when faults arise; retry pacing and explicit pending responses can feasibly mitigate it. The corpus does not say the API waits for the full saga, so an inevitable violation of the 1s API bound is not claimed."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-2.1",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-2.1",
+  "impact": 1,
+  "reasoning": "Compared with REST, GraphQL lets the frontend request only needed fields and combine data, potentially reducing transferred data and client round trips for product search. Search execution, peak capacity and caching still dominate; REST offers browser caching, so meeting the timing targets is not assured (architecture/adr/2-use-graphql-api-gateway.md)."
+}

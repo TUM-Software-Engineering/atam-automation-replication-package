@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-2.3",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-2.3",
+  "impact": -1,
+  "reasoning": "Compared with a service mesh plus broker clients, whose stated synchronous-traffic benefits include telemetry, the Dapr decision does not document equivalent telemetry for identifying a checkout bottleneck. Its additional sidecar also adds a possible bottleneck to investigate. Monitoring can mitigate the resulting diagnostic difficulty; the ADR does not establish that Dapr lacks telemetry."
+}

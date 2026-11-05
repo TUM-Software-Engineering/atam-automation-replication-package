@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.6",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.6",
+  "impact": -2,
+  "reasoning": "Compared with bounded retries that treat exhaustion as a final failure, indefinite retries leave a persistent fault that is not classified as final unresolved, so an order can remain partially processed indefinitely. Final payment failure releases inventory, but the documented compensation table does not establish complete order and payment rollback for every failure (architecture/adr/7-saga-and-retry-policy.md; architecture/checkout.md). Retries help truly transient faults recover, yet the required fully confirmed or fully rolled back outcome is harder to ensure."
+}

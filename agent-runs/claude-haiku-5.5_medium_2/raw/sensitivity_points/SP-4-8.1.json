@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-8.1",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-8.1",
+  "impact": 1,
+  "reasoning": "Compared with the considered alternative of the services sharing one database: the chosen option lets each service (and its database) be deployed and scaled without coordinating with other services (ADR-4, Consequences), so the services that absorb the 10x flash-sale surge can be scaled up individually, and the shared-database alternative would couple all services through one schema and one database that must scale together. This supports the scalability QA. The effect is small, however: ADR-4 does not itself provide capacity, the corpus (architecture/) does not document how per-service databases are scaled under load, and the bad consequences of ADR-4 (eventual consistency, multiple stacks to operate) do not affect this scenario directly. The decision's benefit is likely superseded by the deployment and scaling mechanisms decided elsewhere (e.g. ADR-8 Dapr), so the rating is 1 rather than 2."
+}

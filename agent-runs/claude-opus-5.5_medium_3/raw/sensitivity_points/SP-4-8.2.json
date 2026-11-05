@@ -1,0 +1,7 @@
+{
+	"id": "SP-4-8.2",
+	"decision_id": "ADR-4",
+	"scenario_id": "S-8.2",
+	"impact": 1,
+	"reasoning": "Compared with the considered alternative of a shared database, which makes the largest difference here: ADR-4 states that a service can be scaled without coordinating with other services and without a shared schema, so each service, and its own database, can be reduced to the overnight load (10% of normal) on its own. With a shared database, the services would still be scalable at the application tier, but the single database would have to be sized for all contexts together and could not shrink per context. The decision therefore supports scaling down to meet the measure (no service with more than 2 instances under 10% load for more than 30 minutes). The effect is small: the measure concerns application instances, and whether instances are actually removed depends on an autoscaling mechanism that the corpus does not document (NFR-5.2 only requires it; ADR-8 names a Kubernetes deployment, but no autoscaling policy). There is also a negative side: ADR-4 multiplies the stacks and database instances to operate, which sets a baseline of per-service infrastructure that cannot be scaled away overnight and makes uniform autoscaling configuration more effort. This is feasible to manage and does not conflict with the measure, so the net effect is a small positive that other deployment decisions supersede."
+}

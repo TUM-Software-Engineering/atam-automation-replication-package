@@ -1,0 +1,7 @@
+{
+	"id": "SP-6-2.2",
+	"decision_id": "ADR-6",
+	"scenario_id": "S-2.2",
+	"impact": 2,
+	"reasoning": "Compared with the considered alternative of sending synchronous requests to the owning service to verify entity validity, ADR-6's decision to import related entities asynchronously via events enables the Cart service to perform consistency checks locally. This eliminates inter-service network latency and removes a synchronous dependency on other services (e.g., Product Service) during the add-to-cart and checkout processes. This significantly reduces the response time for these critical operations, directly supporting the performance efficiency (QA-2) and helping to achieve the target response time of 1s in scenario S-2.2."
+}

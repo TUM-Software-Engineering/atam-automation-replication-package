@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.3",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.3",
+  "impact": -1,
+  "reasoning": "Compared with database-per-service on one prescribed stack, heterogeneous stacks multiply build and operations effort and can complicate coordinated rollout or rollback. This hurts safe deployment, though can be mitigated by service-specific rollout practices not detailed here."
+}

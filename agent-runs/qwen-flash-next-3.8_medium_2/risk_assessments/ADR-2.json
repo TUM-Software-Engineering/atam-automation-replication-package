@@ -1,0 +1,30 @@
+[
+  {
+    "id": "RA-2-5.1",
+    "decision_id": "ADR-2",
+    "refinement_id": "RF-5.1",
+    "sensitivity_point_ids": [
+      "SP-2-5.2",
+      "SP-2-5.3"
+    ],
+    "risk_level": 1,
+    "description": "If a non-critical service such as reviews becomes unavailable during a high-load promotional event, the composed product-detail request that fetches catalog and review data within one page render (NFR-1.3) through the unified GraphQL API can fail as a whole or exceed its response-time budget when the review resolver fails or blocks, instead of degrading gracefully, which is exactly what the RF-5.1 measure ('no complete request failure caused by a non-critical service outage', NFR-2.4) forbids. In addition, when a new version starts erroring during a business-hours rollout (S-5.3), the unified schema couples the gateway, the frontend and the combined service APIs into one shared contract, so a faulty gateway version may require paired rollback of several components rather than an isolated revert, and partial field failures reported inside otherwise-successful GraphQL response bodies make error-rate based alerting less direct, endangering the 5-minute detection and 10-minute traffic-shift targets.",
+    "reasoning": "The refinement requires 99%+ uptime and tolerance of non-critical service outages without complete request failures. GraphQL's built-in error semantics (a nullable review field can resolve to null with a per-field error while the rest of the response succeeds), per-resolver timeouts in the gateway, or issuing reviews as a separate operation from the frontend would restore the required graceful degradation, and additive-only schema evolution with a version-compatibility policy plus alerting on GraphQL error payloads would restore rollback isolation, so a likely violation (level 2) is not established: these are feasible, standard implementation measures. However, they are not documented anywhere: ADR-2 itself leaves the aggregation mechanism open ('requires us to find a way how to combine API of different services into one unified GraphQL API') and flags GraphQL as more difficult to implement, in particular regarding authorization, and the architecture documentation (architecture/services/gateway.md, architecture/component-diagram.md, requirements/non-functional-requirements.md NFR-6.5) records no resolver timeout, fallback, caching or schema-versioning mechanism. With the error-isolation and rollback behaviour unspecified and scenario S-5.2 of high importance, the availability and recovery targets should be closely monitored and the graceful-degradation path verified, which corresponds to level 1.",
+    "mitigating_decision_ids": []
+  },
+  {
+    "id": "RA-2-8.1",
+    "decision_id": "ADR-2",
+    "refinement_id": "RF-8.1",
+    "sensitivity_point_ids": [
+      "SP-2-8.1"
+    ],
+    "risk_level": 1,
+    "description": "During a flash-sale surge to 10x concurrent users, every request passes through the GraphQL gateway, which resolves and stitches data from several services per request, so one client request fans out into multiple synchronous dapr service invocations and the load seen by the backend services no longer scales linearly with user requests just when the autoscaling must react within 2 minutes. At the same time, choosing GraphQL gives up the standard HTTP/browser caching that ADR-2 explicitly credits to REST, and the architecture documents no caching layer, so the read-heavy browsing/search traffic that dominates a flash sale hits the gateway and backend in full instead of being partly absorbed; together these effects can push the core journeys past the p95 2-3s target and delay performance normalization under the surge.",
+    "reasoning": "The refinement requires core journeys to remain available at 10x concurrent users with performance normalizing within 2 minutes. A likely violation is not established: the gateway is a stateless TypeScript service (architecture/services/gateway.md) that can be scaled horizontally like the other services (NFR-5.1), independent per-service scaling is enabled by service-owned autonomy (ADR-4) and distributed by dapr service discovery on the platform (ADR-8), and GraphQL's own consequences in this decision (single composed request instead of N+1 round trips, client-selected fields reducing payload) partially offset the extra load. Query depth/complexity limits, persisted queries and gateway-side response caching are common, feasible implementation measures. But no such measure is documented, and no other decision compensates for the lost HTTP-cache surge absorption or the fan-out amplification, so gateway capacity, fan-out amplification and the autoscaling response during surges should be closely monitored to avoid violating the scalability targets, which corresponds to level 1.",
+    "mitigating_decision_ids": [
+      "ADR-4",
+      "ADR-8"
+    ]
+  }
+]

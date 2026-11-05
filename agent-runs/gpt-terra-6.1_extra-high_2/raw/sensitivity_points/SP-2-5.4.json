@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-5.4",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-5.4",
+  "impact": 0,
+  "reasoning": "Compared with REST, GraphQL mutations provide a way to submit checkout requests but do not themselves guarantee idempotency or deduplication. Exactly-once order creation and charging depend on transaction handling in the order and payment workflow (architecture/checkout.md), not on this API selection."
+}

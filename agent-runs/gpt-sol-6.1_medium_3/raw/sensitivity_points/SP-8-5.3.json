@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.3",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.3",
+  "impact": 0,
+  "reasoning": "Compared with direct HTTP or gRPC plus per-language broker clients, Dapr application-id discovery removes host-address configuration, but ADR-8 documents no version-aware traffic shifting, rollout checks or error-triggered rollback. The additional platform must be operated, yet no specific failed-release mechanism is documented that makes this scenario’s five-minute detection and ten-minute rollback materially different. Requirements NFR-6.5 state the objective rather than an implementation (requirements/non-functional-requirements.md). No foreseeable differential impact is established on these release-control measures."
+}

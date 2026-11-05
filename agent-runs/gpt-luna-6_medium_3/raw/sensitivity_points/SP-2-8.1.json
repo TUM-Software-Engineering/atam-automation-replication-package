@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-8.1",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-8.1",
+  "impact": 1,
+  "reasoning": "Compared with REST, GraphQL lets clients request a unified payload and reduces overfetching during traffic surges; actual capacity and autoscaling are chiefly determined by service and infrastructure decisions."
+}

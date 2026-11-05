@@ -1,0 +1,7 @@
+{
+	"id": "SP-4-2.2",
+	"decision_id": "ADR-4",
+	"scenario_id": "S-2.2",
+	"impact": 1,
+	"reasoning": "Compared with the considered alternative of a shared database (the alternative that differs most in this scenario; the one-prescribed-stack alternative would change little for request latency). Add-to-cart and a checkout step under normal load are served by the ShoppingCart service from its own MongoDB. Validation data (users, product variants) is held as imported copies filled by events (architecture/services/shoppingcart.md), so the request path needs no synchronous cross-service call or cross-context query. Cart reads/writes cannot be slowed by other contexts' load or schema migrations, and the cart can use a document model and a lean stack (Rust/axum) that fit its access pattern. This supports the 1s average / 2s p95 target. The effect is small and likely superseded by other decisions: a shared database would also be fast at normal load, and response time is dominated by the API gateway (ADR-2), the GraphQL layer, and Dapr hops (ADR-8). Checkout steps beyond the order being placed run asynchronously as an event-based saga (architecture/checkout.md, ADR-7), so ADR-4's eventual consistency does not lengthen the user-facing step. Negative effects are minor here: imported copies may be briefly stale, and heterogeneous stacks make uniform performance tuning harder, but neither noticeably hurts latency in this scenario."
+}

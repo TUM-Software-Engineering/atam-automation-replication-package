@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-8.1",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-8.1",
+  "impact": 2,
+  "reasoning": "Compared with a shared database, service-owned databases and per-context stacks permit each heavily loaded context and its persistence to be scaled without coordinating unrelated services (architecture/adr/4-service-autonomy.md). This removes a shared persistence bottleneck and supports distributing tenfold browsing/cart/checkout demand across independent capacity boundaries. Multiple stacks increase tooling effort and imported-copy traffic still consumes capacity, but the net architectural support for surge scaling is substantial. Autoscaler settings and the two-minute target remain unproven."
+}

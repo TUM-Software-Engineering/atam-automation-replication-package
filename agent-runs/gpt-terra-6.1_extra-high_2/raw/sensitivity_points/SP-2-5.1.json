@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-5.1",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-5.1",
+  "impact": 0,
+  "reasoning": "Compared with REST at the gateway, the GraphQL API choice does not specify replica health checks, routing to healthy instances, or recovery after an instance fails. The ADR assumes an API gateway for either option (architecture/adr/2-use-graphql-api-gateway.md), so the availability outcome depends on deployment and traffic management."
+}

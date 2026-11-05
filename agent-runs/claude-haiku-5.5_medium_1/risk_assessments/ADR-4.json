@@ -1,0 +1,18 @@
+[
+  {
+    "id": "RA-4-5.2",
+    "decision_id": "ADR-4",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-4-5.4",
+      "SP-4-5.5",
+      "SP-4-5.6"
+    ],
+    "risk_level": 1,
+    "description": "Because each service owns its database and there are no transactions spanning contexts (ADR-4), the order, payment and inventory steps of a checkout can only be made consistent through the event-based saga. In three conditions this could leave the data integrity requirement unmet: (a) a duplicate submit during checkout (S-5.4) could create a second order or a second charge if no duplicate check is applied at the Order or Payment service; (b) several checkout attempts for the last units (S-5.5) could oversell if the stock check and decrement are not atomic within the Inventory service, because the stock check runs asynchronously after the order is recorded as PLACED; (c) a payment failure after the order workflow has started (S-5.6) could leave an order in a partial state, because the documented compensation for payment-failed releases inventory but does not document an order compensation step.",
+    "reasoning": "RF-5.2 requires exactly-once order processing, no duplicate charges, no partial order states and no oversell, and NFR-3.3 calls payment atomicity mandatory. ADR-4 removes the option of one atomic transaction spanning order, payment and inventory, so these properties must be achieved by other means. The sensitivity points rate the effect as mildly negative (-1) each, because the mechanisms that would prevent the problems (a duplicate check and an atomic reservation inside a single service) are not prevented by ADR-4 and can be placed within a single service. The corpus does not document any of these mechanisms: no idempotency or deduplication design, no conditional stock decrement, and no order compensation for payment failure. The documented mitigation is the saga in ADR-7, which compensates final failures through events and retries transient errors until they succeed. ADR-7 covers part of S-5.6, but the checkout documentation (checkout.md, Failure Model) shows a gap for the payment-failed path, and ADR-7 states that consumers receive events more than once and must tolerate redelivery, which the corpus does not describe for these services. The requirement is therefore not clearly violated, but the consistency properties depend on undocumented implementation measures and the impact on them should be closely monitored. The residual risk is rated 1, not 2, because the sensitivity points rate the impact as small and feasible to mitigate within the services, and the corpus does not show that a violation is likely. The gap that lies in the saga design itself is attributed to ADR-7 and is not counted here.",
+    "mitigating_decision_ids": [
+      "ADR-7"
+    ]
+  }
+]

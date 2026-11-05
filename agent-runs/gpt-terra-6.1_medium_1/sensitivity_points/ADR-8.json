@@ -1,0 +1,86 @@
+[
+  {
+    "id": "SP-8-2.1",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-2.1",
+    "impact": -1,
+    "reasoning": "Compared with direct HTTP or gRPC plus broker clients, Dapr adds a sidecar on every inter-service request path, adding a potential latency contribution during peak search traffic. The size of the overhead is undocumented and can be mitigated through capacity and measurement, so meeting the target remains feasible."
+  },
+  {
+    "id": "SP-8-2.2",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-2.2",
+    "impact": -1,
+    "reasoning": "Compared with direct HTTP or gRPC plus broker clients, the Dapr sidecar adds a hop to inter-service calls involved in cart and checkout. This can increase latency, although its actual size and the resulting response time are not documented and mitigation remains feasible."
+  },
+  {
+    "id": "SP-8-2.3",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-2.3",
+    "impact": -1,
+    "reasoning": "Compared with a service mesh plus broker clients, whose stated synchronous-traffic benefits include telemetry, the Dapr decision does not document equivalent telemetry for identifying a checkout bottleneck. Its additional sidecar also adds a possible bottleneck to investigate. Monitoring can mitigate the resulting diagnostic difficulty; the ADR does not establish that Dapr lacks telemetry."
+  },
+  {
+    "id": "SP-8-5.1",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-5.1",
+    "impact": -1,
+    "reasoning": "Compared with direct HTTP or gRPC plus broker clients, a sidecar per instance introduces an additional communication dependency that can fail alongside an application instance. Logical discovery helps address services but the ADR does not specify health-aware routing or recovery within five minutes; redundant instances and operational measures can mitigate the added dependency."
+  },
+  {
+    "id": "SP-8-5.2",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-5.2",
+    "impact": 0,
+    "reasoning": "Compared with direct HTTP or gRPC plus broker clients, the Dapr communication API does not itself specify how a product page handles an unavailable review service. Graceful degradation and continued checkout depend on client behavior and failure isolation, neither guaranteed by this decision."
+  },
+  {
+    "id": "SP-8-5.3",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-5.3",
+    "impact": 0,
+    "reasoning": "Compared with direct HTTP or gRPC plus broker clients, the decision does not prescribe rollout detection, halting, rollback, or traffic shifting. The extra platform can complicate operations, but the documentation does not establish a specific effect on this application-release rollback scenario."
+  },
+  {
+    "id": "SP-8-5.4",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-5.4",
+    "impact": -1,
+    "reasoning": "Compared with direct HTTP or gRPC plus broker clients, Dapr moves retry and redelivery behavior into platform and component configuration instead of service-controlled clients. Redelivery can complicate duplicate prevention in the checkout saga; idempotent processing and suitable configuration can mitigate this, but the ADR does not establish exactly-once behavior."
+  },
+  {
+    "id": "SP-8-5.5",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-5.5",
+    "impact": 0,
+    "reasoning": "Compared with direct HTTP or gRPC plus broker clients, the Dapr communication choice does not specify the inventory reservation concurrency control or guarantee the 30-second consistency target. Those outcomes depend on inventory operations and workflow behavior, not the choice of communication API alone."
+  },
+  {
+    "id": "SP-8-5.6",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-5.6",
+    "impact": -1,
+    "reasoning": "Compared with direct HTTP or gRPC plus broker clients, Dapr makes delivery and redelivery a platform/component concern and adds a sidecar and event-bus dependency to the event-driven compensation path. This complicates ensuring completion of every compensation during failures; configured retries, monitoring and idempotent consumers can mitigate it, but completion is not guaranteed by the ADR."
+  },
+  {
+    "id": "SP-8-8.1",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-8.1",
+    "impact": -1,
+    "reasoning": "Compared with direct HTTP or gRPC plus broker clients, each scaled service instance needs an additional Dapr sidecar and every inter-service request traverses it. This adds resource and startup overhead during the surge; capacity planning can mitigate it, and no overhead measurement or autoscaling policy is documented."
+  },
+  {
+    "id": "SP-8-8.2",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-8.2",
+    "impact": -1,
+    "reasoning": "Compared with direct HTTP or gRPC plus broker clients, running a sidecar with every service instance consumes extra resources even at low traffic and can complicate cost reduction. The impact is likely mitigable through instance and resource sizing; the ADR does not define the autoscaling policy or prove a breach of the stated measure."
+  },
+  {
+    "id": "SP-8-8.3",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-8.3",
+    "impact": 1,
+    "reasoning": "Compared with direct HTTP or gRPC plus broker clients coupled to service addresses, Dapr application-ID addressing and service discovery reduce the need for callers to track changing instance addresses when a hotspot scales. This supports independent scaling, but autoscaling and bottleneck resolution depend on other mechanisms not specified in the ADR."
+  }
+]

@@ -1,0 +1,32 @@
+[
+  {
+    "id": "RA-8-2.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": ["SP-8-2.1", "SP-8-2.2", "SP-8-2.3"],
+    "risk_level": 1,
+    "description": "Peak search and normal cart or checkout responses could miss their latency targets, or a checkout slowdown could take longer to diagnose, when sidecar processing consumes scarce resources or the extra communication platform complicates tracing the bottleneck.",
+    "reasoning": "ADR-8 puts a sidecar on inter-service request paths, including gateway-to-service calls, and adds an operating platform. ADR-2's client-selected fields can reduce overfetching, and ADR-6's locally imported entities can avoid some synchronous validation requests. These do not establish the latency overhead, sidecar capacity, or configured telemetry, and thus cannot demonstrate the 500–800 ms search, one-second cart/checkout, or scenario detection and mitigation targets. No measurements show a breach, so the residual performance concern should be monitored. See architecture/adr/8-use-dapr.md, architecture/adr/2-use-graphql-api-gateway.md, architecture/adr/6-check-entity-consistency.md, architecture/services/gateway.md and requirements/atam-scenarios.md, P1–P3.",
+    "mitigating_decision_ids": ["ADR-2", "ADR-6"]
+  },
+  {
+    "id": "RA-8-5.2",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": ["SP-8-5.4", "SP-8-5.5", "SP-8-5.6"],
+    "risk_level": 1,
+    "description": "During delayed delivery, sidecar outages, or event redelivery, inventory updates or compensation can arrive too late, and repeated processing can threaten the exactly-once order and payment outcome, because checkout events depend on the sidecars and configured pub/sub delivery behavior.",
+    "reasoning": "ADR-7 retries transient failures and provides compensating actions for final failures, and inventory reserves and releases items; these can reduce the consequences of temporary delivery failures. However, retries are indefinite rather than bounded to 30 seconds, final payment failure is documented as releasing inventory rather than guaranteeing complete order rollback, and the documentation does not establish idempotency for each consumer. Delivery and redelivery depend on the Dapr component configuration; it is unknown whether duplicate charges, oversell, or missed timing actually occur. These outcomes and delivery delays require monitoring against the integrity requirements. See architecture/adr/8-use-dapr.md, architecture/adr/7-saga-and-retry-policy.md, architecture/checkout.md, architecture/services/inventory.md and requirements/non-functional-requirements.md, NFR-3.1–NFR-3.3.",
+    "mitigating_decision_ids": ["ADR-7"]
+  },
+  {
+    "id": "RA-8-8.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-8.1",
+    "sensitivity_point_ids": ["SP-8-8.1"],
+    "risk_level": 1,
+    "description": "During a sudden tenfold surge, core journeys could fail to return to the required performance within two minutes if the additional sidecar per scaled instance consumes capacity needed to support the increased load.",
+    "reasoning": "ADR-4 permits services and their persistence to scale independently, which can direct resources toward the affected contexts. It does not remove the additional sidecar for each instance, and the documentation provides no capacity measurements or autoscaling behavior showing that the extra resource demand can be met within two minutes. Provisioning may mitigate the overhead, but the stated surge target warrants monitoring rather than an assumption that it is met or missed. See architecture/adr/8-use-dapr.md, architecture/adr/4-service-autonomy.md and requirements/atam-scenarios.md, SC1.",
+    "mitigating_decision_ids": ["ADR-4"]
+  }
+]

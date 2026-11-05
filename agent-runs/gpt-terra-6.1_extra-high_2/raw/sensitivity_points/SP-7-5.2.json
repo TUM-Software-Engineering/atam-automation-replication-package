@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.2",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.2",
+  "impact": 0,
+  "reasoning": "Compared with orchestration, the checkout choreography and retry policy do not determine whether an unavailable review service causes a product page request to fail. Review is outside the documented buy saga (architecture/checkout.md); page fallback and review-service isolation are not specified by this decision."
+}

@@ -1,0 +1,7 @@
+{
+	"id": "SP-2-5.6",
+	"decision_id": "ADR-2",
+	"scenario_id": "S-5.6",
+	"impact": 0,
+	"reasoning": "The choice of a GraphQL API Gateway (ADR-2) concerns the interface between the frontend and the backend. Scenario S-5.6 focuses on the data integrity and consistency of a distributed transaction between backend services (Order and Payment) when a partial failure occurs. The ability to execute compensating transactions or rollbacks to avoid partial order states is a backend coordination concern and is not influenced by whether the entry point is GraphQL, REST, or gRPC Web. Compared with the alternative of using a REST API, there is no foreseeable change in the outcome of this scenario."
+}

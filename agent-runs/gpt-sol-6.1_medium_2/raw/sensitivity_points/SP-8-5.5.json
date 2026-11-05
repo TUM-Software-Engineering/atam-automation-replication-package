@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.5",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.5",
+  "impact": 0,
+  "reasoning": "Compared with direct HTTP or gRPC calls plus per-language broker clients, Dapr changes transport, discovery and where delivery settings are controlled, but not the documented owner or semantics of stock reservation. Inventory reserves ProductItems following order/order/created; its domain model contains local inventory status and orderId (architecture/checkout.md; architecture/services/inventory.md; diagrams/services/inventoryDomainModel.hyl). Both alternatives require safe local concurrency control and timely event handling to prevent oversell and reflect sales within 30 seconds. ADR-8 states no queue delay bound, ordering guarantee, locking rule or reservation algorithm, so neither faster propagation nor weaker inventory safety can be established from its choice. Rate 0 for the specific integrity outcome; the general sidecar overhead is not evidence that this 30-second bound is violated."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.3",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.3",
+  "impact": -1,
+  "reasoning": "Compared with the considered alternative of bounded retries that publish exhaustion as a final failure, the chosen indefinite retry policy can keep failing checkout steps pending after a defective release when their error is not classified and published as final. ADR-7 explicitly acknowledges this class, and architecture/checkout.md omits transient failures from the event stream. This makes the checkout impact less explicit during the five-minute detection/ten-minute rollback window and can leave work queued against the defective participant. Metrics and alerts on retries, backlog and step age could feasibly mitigate the effect. Neither option itself supplies rollout halting or healthy-version traffic routing."
+}

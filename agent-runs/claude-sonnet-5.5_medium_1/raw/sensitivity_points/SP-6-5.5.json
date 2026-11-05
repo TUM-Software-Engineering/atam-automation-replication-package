@@ -1,0 +1,7 @@
+{
+	"id": "SP-6-5.5",
+	"decision_id": "ADR-6",
+	"scenario_id": "S-5.5",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternative of synchronously requesting the owning service to verify a referenced entity ID: ADR-6 only governs how relations between entities of different services are validated (import via dapr creation events instead of a synchronous check). The scenario's outcome depends on the stock count itself, which is owned by the Inventory service and updated by its local reservation step, triggered by order/order/created in the buy saga (architecture/checkout.md); the reservation outcome and the release on failure are governed by the saga and retry decision (ADR-7), not by entity-existence checks. Neither option changes how the last units are reserved or how quickly committed sales are reflected in inventory (30-second target). The only effect is a minor theoretical one: delayed creation/deletion events can leave Inventory with a briefly stale imported reference (e.g., a deleted variant), which the ADR lists as a downside, but this does not cause overselling of stock. No foreseeable impact on the QA in this scenario."
+}

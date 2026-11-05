@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.1",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.1",
+  "impact": 1,
+  "reasoning": "Compared with orchestration, choreography avoids a coordinator whose unavailability would affect all saga participants, and indefinite retries can recover transient participant failures. Instance routing and the five-minute recovery target remain dependent on other mechanisms."
+}

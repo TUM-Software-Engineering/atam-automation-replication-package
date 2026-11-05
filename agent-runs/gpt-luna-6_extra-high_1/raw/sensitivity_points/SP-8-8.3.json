@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-8.3",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-8.3",
+  "impact": 1,
+  "reasoning": "Compared with direct HTTP or gRPC calls that require callers to know service locations, Dapr service invocation uses logical application IDs and service discovery, modestly supporting changes in the number of instances for a hot service without changing callers. Each service instance has its own sidecar, so scaling the search service does not inherently require scaling unrelated services. The ADR does not describe autoscaling or guarantee the two-minute response measure; the independent-scaling benefit is therefore small."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.1",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.1",
+  "impact": 1,
+  "reasoning": "Compared with the considered direct HTTP or gRPC calls plus broker clients, ADR-8 provides a modest advantage when an application instance fails: callers address the service by application id and Dapr handles discovery, instead of coupling callers to its host and port. This is the largest documented difference for replacing an instance; the service-mesh alternative already mediates synchronous traffic. Logical addressing permits the invocation path to follow available service instances without changing callers, supporting recovery and traffic continuity (architecture/adr/8-use-dapr.md; architecture/services/gateway.md; diagrams/componentInteraction.hyl). However, the corpus does not specify health detection, replica counts, routing policy or restart timings, so discovery must not be equated with guaranteed failover to a healthy instance. The sidecar is an additional operational dependency, although the stimulus here is an application-instance failure rather than a bus or platform outage. On balance, the documented discovery abstraction provides a small positive contribution, while deployment and routing measures determine whether the below-1% errors and 5-minute recovery targets in requirements/atam-scenarios.md A1 are met."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.5",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.5",
+  "impact": -1,
+  "reasoning": "Compared with a shared database, separately owned Order and Inventory persistence cannot atomically commit order creation and stock reservation together; copies and event propagation add freshness concerns under contention (architecture/adr/4-service-autonomy.md; architecture/checkout.md). Inventory remains the sole owner of ProductItems and reserves them before payment, with explicit reservation-failed events (architecture/services/inventory.md; diagrams/services/inventoryDomainModel.hyl). Correct local atomic reservations can prevent oversell, so this is mitigable rather than an inevitable failure; reservation concurrency control and the thirty-second propagation bound are not documented."
+}

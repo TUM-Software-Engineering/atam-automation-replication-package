@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-5.3",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-5.3",
+  "impact": 0,
+  "reasoning": "Compared with the considered REST gateway, the GraphQL API choice does not prescribe deployment monitoring, rollout control, routing to a stable version, or rollback. Either gateway could be deployed with such mechanisms, so the decision has no foreseeable effect on this scenario’s detection and rollback targets."
+}

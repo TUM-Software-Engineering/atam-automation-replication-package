@@ -1,0 +1,44 @@
+[
+  {
+    "id": "RA-7-2.1",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-7-2.3"
+    ],
+    "risk_level": 0,
+    "description": "After a production release, the team may take longer to isolate a checkout latency regression because the saga has no single process state and must be reconstructed from events across services, allowing the regression to affect checkout performance for longer than intended.",
+    "reasoning": "The scenario is steady traffic and the checkout saga is documented as a linear sequence with named events and participants. ADR-2 requires tracing metadata at the gateway, and requirement NFR-6.3 calls for distributed tracing that identifies the service responsible for slow checkout; NFR-6.6 also requires automatic detection of slow-response increases. These documented observability measures address the main diagnostic difficulty. The remaining work of following the event sequence is limited and should not threaten the performance refinement after accounting for the required 5-minute detection and 15-minute mitigation window.",
+    "mitigating_decision_ids": [
+      "ADR-2"
+    ]
+  },
+  {
+    "id": "RA-7-5.2",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-7-5.4",
+      "SP-7-5.5",
+      "SP-7-5.6"
+    ],
+    "risk_level": 2,
+    "description": "During a duplicate checkout submission, concurrent reservations, or a final payment failure, redelivered events and independently committed saga steps can repeat order, payment, or inventory work and leave services with conflicting transaction states. In particular, the documented payment-failure compensation releases inventory but does not document an order compensation or a rollback of the payment/order state, so an affected checkout may remain partial or cause duplicate charges or reservations.",
+    "reasoning": "The refinement requires exactly one valid order, no duplicate charge, no oversell, and every affected transaction to end fully confirmed or fully rolled back. ADR-7 explicitly requires consumers to tolerate redelivery and accepts temporary inconsistency while compensation propagates. The checkout failure model names inventory release after payment failure but does not document complete rollback across order and payment; the service-owned databases in ADR-4 also rule out a transaction spanning those contexts. ADR-6 concerns imported-entity consistency and ADR-8 selects the communication platform, but neither documents idempotency or a complete compensation path that prevents these outcomes. Because the documented design leaves the critical exactly-once and all-or-nothing outcomes dependent on unspecified consumer behavior and incomplete compensation, the strict requirement is likely to be violated under the identified failures unless the risk is addressed.",
+    "mitigating_decision_ids": []
+  },
+  {
+    "id": "RA-7-8.1",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-8.1",
+    "sensitivity_point_ids": [
+      "SP-7-8.1"
+    ],
+    "risk_level": 1,
+    "description": "During a sudden 10x traffic surge, if checkout participants become saturated or temporarily unavailable, their failed saga steps are retried indefinitely. The added retry load can prolong saturation and delay checkout responses or recovery, threatening the availability and performance targets during the promotional event.",
+    "reasoning": "ADR-7 states that retries against an unavailable or saturated service add load, and it does not document a retry limit or a recovery control for that condition. ADR-4 allows services to be scaled independently, which can soften the impact, but the architecture does not specify how quickly capacity is added or how retry load is bounded. The surge scenario therefore warrants close monitoring of retry rates and checkout capacity against the 2-minute normalization and p95 targets; the available scaling boundary reduces, but does not remove, the residual risk.",
+    "mitigating_decision_ids": [
+      "ADR-4"
+    ]
+  }
+]

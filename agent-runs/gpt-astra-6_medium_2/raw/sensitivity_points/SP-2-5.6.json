@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-5.6",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-5.6",
+  "impact": 0,
+  "reasoning": "Compared with REST, GraphQL does not change the order/payment commit boundaries or the compensation chain. Order placement, payment processing and failure events occur in separate services, and the payment provider reports status through a REST API (architecture/services/order.md; architecture/services/payment.md; architecture/checkout.md). ADR-2's strict types and unified fetching do not supply distributed atomicity or rollback. Hence no foreseeable effect on fully confirmed versus fully rolled-back transactions is attributable to GraphQL."
+}

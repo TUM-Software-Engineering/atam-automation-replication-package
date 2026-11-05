@@ -1,0 +1,18 @@
+[
+  {
+    "id": "RA-2-5.1",
+    "decision_id": "ADR-2",
+    "refinement_id": "RF-5.1",
+    "sensitivity_point_ids": [
+      "SP-2-5.1",
+      "SP-2-5.2"
+    ],
+    "risk_level": 1,
+    "description": "When a business-hours service becomes unavailable, the GraphQL gateway may fail requests that the scenarios require to keep working. A single GraphQL operation can fan out to several backend services through dapr service invocation, so an outage in one of them (a failed instance in S-5.1, or the review service in S-5.2) can fail the whole combined response instead of only the affected part. This would give a user-visible error rate above the 1% limit and a complete request failure, which NFR-2.4 excludes for non-critical services such as reviews. The consequence depends on the gateway schema and error handling, which the corpus does not document.",
+    "reasoning": "The requirement (99%+ uptime, error rate below 1% during an instance failure, no complete failure from a non-critical outage) is not clearly violated by ADR-2 alone. The negative impacts are small-to-moderate and the ADR does not determine failover, which is handled by the infrastructure. The risk is therefore not level 2. It is not level 0 either, because the corpus does not document a mechanism that prevents the failure from propagating: it describes no health checks, replica counts, retry policy for synchronous calls, nullable fields, or per-field error handling in the gateway. The one documented mitigation is partial: ADR-8 provides service discovery by application id, so the gateway does not depend on fixed instance addresses, and ADR-4 gives each service its own database and independent deployment, which keeps a review data-store failure from affecting other services' data. Neither documents failover to healthy instances or partial responses, so the requirement should be closely monitored. ADR-7's retries apply to asynchronous checkout steps and do not cover synchronous product-detail or browsing queries.",
+    "mitigating_decision_ids": [
+      "ADR-4",
+      "ADR-8"
+    ]
+  }
+]

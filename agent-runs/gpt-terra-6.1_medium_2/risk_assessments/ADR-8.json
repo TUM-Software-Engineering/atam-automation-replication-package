@@ -1,0 +1,56 @@
+[
+  {
+    "id": "RA-8-2.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-8-2.1",
+      "SP-8-2.2",
+      "SP-8-2.3"
+    ],
+    "risk_level": 1,
+    "description": "Search or checkout response times may exceed their targets under load, or a checkout latency regression may persist, if processing through Dapr sidecars consumes a material share of the latency budget or makes the bottleneck difficult to isolate.",
+    "reasoning": "Dapr is on synchronous inter-service paths and adds a layer whose overhead is not quantified. The documented decision does not establish end-to-end timing or sufficient sidecar-aware diagnostics for the scenario’s response and recovery windows. The impact might be small, but without measurements it merits monitoring; the documented architecture does not prove a target violation is likely.",
+    "mitigating_decision_ids": []
+  },
+  {
+    "id": "RA-8-5.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-5.1",
+    "sensitivity_point_ids": [
+      "SP-8-5.1"
+    ],
+    "risk_level": 1,
+    "description": "An unhealthy Dapr sidecar can make an otherwise running application instance unable to communicate, increasing user-visible errors or delaying recovery if traffic continues to reach that instance.",
+    "reasoning": "Each service instance depends on its sidecar for communication. The documentation does not establish health checks, routing, or recovery behavior that includes sidecar failures and meets the under-one-percent error and five-minute recovery targets. This additional failure path should be monitored, but the corpus does not show that such a failure necessarily causes an outage.",
+    "mitigating_decision_ids": []
+  },
+  {
+    "id": "RA-8-5.2",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-8-5.6"
+    ],
+    "risk_level": 1,
+    "description": "Following a payment failure, a sidecar outage or unsuitable event delivery behavior may delay compensation and leave order-related services in partial states while failure events are not processed.",
+    "reasoning": "The checkout saga relies on event delivery and Dapr places retries and redelivery under platform configuration. ADR-7 retries transient errors and publishes final failure events, which can help the workflow recover after temporary failures, but it does not establish a bound on delivery or guarantee complete compensation for every affected transaction. The residual outcome requires monitoring; the corpus does not establish the likelihood or duration of a sidecar or delivery failure.",
+    "mitigating_decision_ids": [
+      "ADR-7"
+    ]
+  },
+  {
+    "id": "RA-8-8.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-8.1",
+    "sensitivity_point_ids": [
+      "SP-8-8.1"
+    ],
+    "risk_level": 1,
+    "description": "During a tenfold traffic surge, added sidecar processing and resource demand per service instance could contribute to delayed scale-up or sustained latency above the required range.",
+    "reasoning": "The architecture places a sidecar with every service instance, but provides no measured overhead, capacity headroom, or demonstrated time to scale. Independent service scaling under ADR-4 helps target demand, but it does not establish that sidecar capacity and deployment overhead meet the two-minute normalization target. Monitoring is warranted; a likely breach cannot be concluded without workload and capacity evidence.",
+    "mitigating_decision_ids": [
+      "ADR-4"
+    ]
+  }
+]

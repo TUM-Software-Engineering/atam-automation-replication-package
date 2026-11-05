@@ -1,0 +1,7 @@
+{
+	"id": "SP-6-2.1",
+	"decision_id": "ADR-6",
+	"scenario_id": "S-2.1",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternative of sending a synchronous request to the owning service to verify that a referenced entity ID is valid (instead of importing the entity from the owning service's creation events): scenario S-2.1 is a read-only peak-time product search (ranked results, facet counts, filters) served by the catalog service. It creates no relations, so ADR-6's write-time validation mechanism is not on its path, and the alternative would leave the search path unchanged, so the impact is 0. The catalog's documented subscribed events are only tax-rate and media events (architecture/services/catalog.md), and category filtering is local to the catalog after the merge in ADR-3 (architecture/adr/3-merge-category-and-product-service.md), so the search does not depend on ADR-6-imported entities as documented. The ADR's documented downside, temporary inconsistencies from delayed events, concerns the freshness of cross-service references rather than the latency or error-rate measures of this scenario. The corpus does not document whether search results render the imported Media or TaxRate copies. If they do, importing could avoid a cross-service lookup on the read path, a small benefit, but since this is not documented it is not counted."
+}

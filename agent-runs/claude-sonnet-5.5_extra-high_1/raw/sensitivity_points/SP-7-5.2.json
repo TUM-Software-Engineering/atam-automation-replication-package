@@ -1,0 +1,7 @@
+{
+	"id": "SP-7-5.2",
+	"decision_id": "ADR-7",
+	"scenario_id": "S-5.2",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternative that makes the largest difference here, orchestration of the buy process (and, on the retry side, bounded retries): neither changes the outcome of a review outage. The review service takes no part in the buy saga described in architecture/checkout.md: the saga steps involve only Order, Inventory, Discount, Payment, Shipment and Invoice, and Review subscribes only to user/user/created and catalog/product-variant/created (architecture/services/review.md), publishes nothing the saga consumes, and is not referenced by any saga step. The scenario's degradation concerns the product detail page composition via the gateway (ADR-2, NFR-2.4, FR-2.13), which is outside the scope of the checkout coordination and retry decision. Checkout would continue during a review outage under choreography, and also under an orchestrator, because an orchestrator would not coordinate or call the review service either. The indefinite-retry policy only applies to steps between saga participants, so no saga step retries against the unavailable review service and no extra retry load lands on it. The only indirect link is that choreography avoids a central coordinator that could itself fail under the promotional peak, but that is not triggered by a review outage and is relevant to other scenarios (service outages affecting saga participants), not to this one. No foreseeable positive or negative effect of ADR-7 on this scenario."
+}

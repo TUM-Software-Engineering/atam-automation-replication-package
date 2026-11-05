@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.5",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.5",
+  "impact": -1,
+  "reasoning": "Compared with direct HTTP or gRPC plus broker clients, Dapr adds a sidecar and pub/sub component to inter-service communication during the high-contention reservation flow. This extra dependency and delivery path can delay inventory updates or add load at peak, although local inventory reservation and adequate component capacity can mitigate the effect."
+}

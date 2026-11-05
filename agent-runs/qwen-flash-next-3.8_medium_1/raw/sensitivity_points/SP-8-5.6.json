@@ -1,0 +1,7 @@
+{
+	"id": "SP-8-5.6",
+	"decision_id": "ADR-8",
+	"scenario_id": "S-5.6",
+	"impact": 1,
+	"reasoning": "Compared with the considered alternative of direct HTTP or gRPC calls plus a broker client library per language: in this scenario the rollback depends on the payment-failed event (architecture/checkout.md) being reliably delivered to the reacting services via dapr pub/sub. The Dapr choice modestly supports reliability: delivery, retry and redelivery are configured once uniformly at the platform level instead of being implemented once per Kotlin, Rust and TypeScript stack, so the risk that a divergent or misconfigured client-side retry in one language loses a compensation event is reduced, and the broker-backed subscription keeps the failure event durable while a reacting service is temporarily down, helping transactions end fully confirmed or fully rolled back (NFR-3.3). Against this, the ADR itself notes that the sidecar is on the path of every request and that sidecar or event-bus unavailability affects both synchronous and asynchronous communication, which can stall a compensation propagating under incident conditions; the at-least-once redelivery also forces consumers to be idempotent. Both weaknesses largely exist in the alternative as well (it shares the same broker), and whether every failure path ends in full rollback is dominated by other decisions (ADR-7's choreography and retry model, ADR-6's consistency checks), so the net effect of this ADR is a small supporting one."
+}

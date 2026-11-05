@@ -1,0 +1,7 @@
+{
+	"id": "SP-6-2.3",
+	"decision_id": "ADR-6",
+	"scenario_id": "S-2.3",
+	"impact": 1,
+	"reasoning": "Compared with the considered alternative of sending a synchronous verification request to the owning service when creating entity relations: the chosen option of importing related entities via Dapr creation events keeps validation local, so no synchronous inter-service call sits on the checkout request path. In this scenario, a post-release checkout latency regression is therefore attributable to the checked-out code of the services on the hot path, which shortens bottleneck identification and makes a rollback an effective mitigation within the 15-minute target. With the synchronous alternative, checkout latency would depend at runtime on the current state and responsiveness of the owning service; a slowdown there could masquerade as a regression that rolling back the checkout deployment does not fix, complicating both detection and mitigation. The effect is positive but small: the verification call is only one hop in the checkout flow (ADR-2 GraphQL gateway, ADR-7 saga coordination and ADR-8 Dapr dominate the checkout latency path and the monitoring surface), and the event-driven imports add background event-processing load and acknowledged temporary inconsistencies that the team must also account for when diagnosing latency. Overall the ADR supports performance efficiency in this scenario, but the contribution is modest and likely superseded by other decisions."
+}

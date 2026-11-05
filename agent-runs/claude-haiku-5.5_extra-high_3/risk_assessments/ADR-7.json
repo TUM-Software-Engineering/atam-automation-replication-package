@@ -1,0 +1,44 @@
+[
+  {
+    "id": "RA-7-2.1",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-7-2.3"
+    ],
+    "risk_level": 1,
+    "description": "When checkout latency regresses after a release, the team may take longer to locate the slow step and to roll it back, so checkout and cart response times can stay above their targets (average at most 1 s, p95 at most 2 s) for longer. The choreography holds no process state in one place, so the bottleneck has to be reconstructed by correlating events across Order, Inventory, Discount, Payment, Shipment and Invoice. Indefinite retries can also add load to a degraded saga service, so a regression in one saga step may spread instead of being contained.",
+    "reasoning": "The effect on the response-time measures is indirect and not fully documented. checkout.md places the order in status PLACED before the saga steps run, which suggests that the checkout response does not wait for them, but the corpus does not state this explicitly, so it is ambiguous whether saga-side slowness reaches the checkout response times. Detection of a regression is covered by response-time monitoring (NFR-6.6), and each service is deployed without coordinating with the others (ADR-4), so a regressed service can be rolled back on its own. The gateway's tracing metadata (ADR-2) applies to synchronous requests and does not reach the events, so it does not soften the saga part. The corpus does not show that distributed tracing (NFR-6.3) covers pub/sub events, and retry behaviour is not documented, so the team's ability to locate a saga-side regression within the 15-minute window cannot be confirmed from the documentation. The level is 1: the risk should be closely monitored, not treated as a likely violation.",
+    "mitigating_decision_ids": [
+      "ADR-4"
+    ]
+  },
+  {
+    "id": "RA-7-5.2",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-7-5.4",
+      "SP-7-5.5",
+      "SP-7-5.6"
+    ],
+    "risk_level": 2,
+    "description": "Orders and payments may end in partial or duplicate states, so the requirement of exactly one valid order per checkout, no duplicate charges, and 100% of affected transactions ending fully confirmed or fully rolled back is not met. Three documented paths lead there. First, when a payment capture fails finally after payment-enabled, shipments have already been created and Inventory has already sent the items to fulfillment, but payment-failed only triggers the release of product items in Inventory; Order, Shipment and Invoice have no subscription to any payment event, so the order stays partly fulfilled. Second, when a reservation fails under contention for a low-stock item, reservation-failed has no documented subscriber, and the order recorded as PLACED is never rejected or cancelled, so no payment or shipment is undone and the customer's order remains in an unresolved state. Third, because no process state is held anywhere, and because retries and redelivery repeat steps, a repeated submit or a redelivered event can create a second order or repeat a payment step, and no documented idempotency key or duplicate check prevents this.",
+    "reasoning": "The decision causes these gaps directly. ADR-7 records that the process state is not stored anywhere as a whole, that consumers can receive an event more than once and must tolerate redelivery, and that transient errors are retried until they succeed. The compensation for payment and stock failures stays local to the service that detects them, and checkout.md's failure table has no Order-side reaction to payment failure and no consumer for reservation failure. The conditions are not rare under the scenarios' own stimuli: stock contention during peak traffic is the situation the reservation-failed event exists for, and a final payment failure is a documented path (payment.md publishes payment-failed after its retries). NFR-3.3 states that partial order states are unacceptable and NFR-3.1 requires duplicate orders to be prevented or detected, so the documented design is likely to violate these requirements under these circumstances. No documented decision addresses the gaps: ADR-4 and ADR-6 accept eventual consistency and delayed events as known trade-offs, and ADR-8 leaves delivery, redelivery and retry configuration to the platform without describing any duplicate handling. The no-oversell property rests on Inventory's local reservation, which ADR-7 does not change, so the risk concerns the rejection and failure handling rather than overselling. The corpus is silent on idempotency keys, duplicate detection and any Order-side handling of payment-failed, so an implementation could cover these gaps, but this cannot be verified from the documentation. Because the gaps are documented and no measure is in place, the level is 2.",
+    "mitigating_decision_ids": []
+  },
+  {
+    "id": "RA-7-8.1",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-8.1",
+    "sensitivity_point_ids": [
+      "SP-7-8.1"
+    ],
+    "risk_level": 1,
+    "description": "During a flash sale at 10x traffic, indefinite retries of transient errors keep re-sending failed saga work to services that are already saturated. The extra load can slow the scaling of those services and delay the return to normal performance, so performance may not normalize within 2 minutes and the saga-side services may remain under load for longer than the surge itself.",
+    "reasoning": "ADR-7 explicitly records that retries against a saturated service add load to it, and checkout.md states that transient errors are retried until they succeed, with no documented backoff, retry interval or capacity limit. The flash sale is the scenario's stimulus, so the condition is realistic, and the extra load falls on services that are already saturated. The bounded alternative would reduce this amplification but would turn overload into failed orders during the surge, which is why the net effect is not rated higher. Each service can be scaled without coordinating with others (ADR-4), so operators can add capacity to the saturated services without changing unrelated ones, which supports the normalization target and softens the effect. Retry behaviour is determined by Dapr and its configured component (ADR-8), and the documentation does not describe that configuration for these services, so the size of the amplification cannot be quantified from the corpus. The core browse and search journeys are not on the saga path, so the core-journey availability part of the requirement is less exposed. The level is 1: the normalization time and saga-side load should be closely monitored during a surge.",
+    "mitigating_decision_ids": [
+      "ADR-4"
+    ]
+  }
+]

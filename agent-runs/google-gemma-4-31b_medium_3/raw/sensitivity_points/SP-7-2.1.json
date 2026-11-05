@@ -1,0 +1,7 @@
+{
+	"id": "SP-7-2.1",
+	"decision_id": "ADR-7",
+	"scenario_id": "S-2.1",
+	"impact": 0,
+	"reasoning": "Compared with the alternative of using orchestration for the checkout process, the decision to use choreography and indefinite retries (ADR-7) has no foreseeable impact on the performance of product search (S-2.1). The checkout saga involves services such as Order, Inventory, and Payment to coordinate a transaction, while product search is a separate read-oriented operation. Neither the coordination mechanism nor the retry policy of the checkout process affects the request path or resource utilization of the search service during a peak-time search scenario."
+}

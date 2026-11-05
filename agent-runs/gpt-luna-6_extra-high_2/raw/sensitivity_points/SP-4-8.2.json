@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-8.2",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-8.2",
+  "impact": 1,
+  "reasoning": "Compared with a shared database, service-owned persistence lets each service and its data tier be operated independently as demand falls. This modestly supports scaling down capacity, but the ADR does not establish automatic scaling rules or the utilization thresholds in the scenario."
+}

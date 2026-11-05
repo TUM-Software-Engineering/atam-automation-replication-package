@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.4",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.4",
+  "impact": -1,
+  "reasoning": "Compared with orchestration, choreography leaves process state distributed across events and requires participants to tolerate redelivery. A retried checkout submission can therefore expose duplicate event handling unless each participant makes processing idempotent; that is a real but feasible mitigation, and this ADR does not itself provide exactly-once processing."
+}

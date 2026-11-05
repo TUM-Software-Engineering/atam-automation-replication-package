@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-5.3",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-5.3",
+  "impact": 0,
+  "reasoning": "Compared with the considered REST alternative: GraphQL strict types may catch some API mistakes, but the given scenario starts after a defective release has already produced errors. ADR-2 does not choose staged deployment, release monitoring, traffic shifting or rollback mechanisms. architecture/services/gateway.md likewise describes routing and authentication rather than release control. Both protocols would need the same operational controls to meet five-minute detection and ten-minute rollback. No differential impact on recovery from this already-failed deployment is documented."
+}

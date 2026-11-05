@@ -1,0 +1,65 @@
+[
+  {
+    "id": "RA-8-2.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-8-2.1",
+      "SP-8-2.2",
+      "SP-8-2.3"
+    ],
+    "risk_level": 1,
+    "description": "Under Black Friday load (S-2.1, 5-10x normal) and on the add-to-cart and checkout step APIs (S-2.2), average response times creep above the 500-800ms and 1s targets, the p95 tail stretches toward and beyond 2s, and the error rate approaches the 1% limit. The condition is a peak at which the request path itself is already the constraint: every hop between services is a dapr service invocation and every service instance runs a dapr sidecar (architecture/services/gateway.md, architecture/adr/8-use-dapr.md, architecture/component-diagram.md), so each customer request crosses two additional in-pod hops plus a dapr-mediated serialization step, and every replica brings an extra container whose resource requests consume node capacity and whose baseline work competes with the service process exactly when the fleet is saturated. The same mechanism hurts the regression scenario S-2.3 (NFR-6.6): after a deployment raises checkout latency, the per-instance sidecars and the shared Redis event bus are additional candidate bottlenecks that a rollback of the service image does not fix, and timeout, retry and redelivery behaviour is decided by dapr and the configured component at platform level rather than in the service whose API is measured, so a communication-level mitigation cannot be shipped as an ordinary per-service change within the 15-minute window.",
+    "reasoning": "The requirement is a response-time target on the customer journeys, and the impact is added per-request overhead and resource contention, not a structural blocker, so level 2 is not warranted. The added hops are localhost hops of millisecond scale, while the peak search budget is dominated by the catalog service's PostgreSQL work for ranked results, facet counts and the totalCount count query of the offset pagination contract (architecture/adr/5-pagination.md); the measured checkout steps are essentially a single gateway-to-service call because ADR-6 validates relations against imported entity copies instead of synchronous calls to owning services and ADR-7 keeps the inventory, discount, invoice, payment and shipment work out of the request (architecture/checkout.md), and the merged catalog service keeps the browse and search path from hopping between a separate category service and a product service (architecture/adr/3-merge-category-and-product-service.md, architecture/services/catalog.md). Those structural choices bound how many sidecar hops a journey pays, which keeps the averages within reach. It is not level 0 either: no document sizes the sidecar or states its resource requests, no decision caps its retry behaviour, and no caching decision absorbs the peak - ADR-8 explicitly records the sidecar on the path of every inter-service request as a bad consequence, and the gateway additionally retrieves the Keycloak signing keys through a dapr service invocation on every authenticated request (architecture/adr/9-authentication-at-the-gateway.md). The overhead is therefore real but unquantified in the documentation, so response times, sidecar CPU share and error rates in S-2.1 and S-2.2 under peak load, and the time to isolate a communication-level regression in S-2.3, should be closely monitored.",
+    "mitigating_decision_ids": [
+      "ADR-6",
+      "ADR-7"
+    ]
+  },
+  {
+    "id": "RA-8-5.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-5.1",
+    "sensitivity_point_ids": [
+      "SP-8-5.2",
+      "SP-8-5.3"
+    ],
+    "risk_level": 1,
+    "description": "Two availability outcomes can slip. First, during a promotional peak with the review service unavailable (S-5.2), the product detail page fails as a whole instead of hiding the reviews, violating NFR-2.4's rule that a non-critical outage must never cause a complete request failure: the gateway resolves reviews synchronously inside the page request via dapr service invocation (architecture/services/gateway.md, architecture/component-diagram.md), so the failing sub-call runs on a path this decision puts a sidecar on, and its timeout, retry and redelivery behaviour is a platform-level dapr/component property rather than gateway-controlled client behaviour, so a generous default timeout or retry on the reviews sub-call consumes the request budget and turns a missing page section into a failed page, while the whole journey additionally depends on the shared sidecar and event bus that the ADR names as a joint failure domain. Second, for a rollout that raises the error rate in business hours (S-5.3), the traffic shift back to the stable version cannot be done as a routing decision: dapr service invocation addresses a target only by its application id and load-balances over all instances registered under it, so old and new pods serve requests and events alike and halting the rollout means removing or scaling down pods, and because subscription declarations and the component configuration are deployment-time platform state, a failing version that changed them is not reverted by redeploying the previous image, which pressures the 10-minute rollback measure and NFR-6.5.",
+    "reasoning": "The measures at stake are explicit and nothing documented guarantees them, which rules out level 0: the corpus records no timeout, circuit-breaker or fallback configuration for the composed product detail request, and no version-aware traffic control anywhere, while ADR-8 makes delivery behaviour a platform concern and adds a failure domain shared by synchronous and asynchronous traffic. Level 2 is not justified, because the outcome is largely decided elsewhere and the residual exposure is narrow. The graceful degradation itself is delivered by the GraphQL composition at the gateway and the frontend rather than by the transport (ADR-2), the review context is isolated in its own service with its own database (ADR-4), and no other journey depends on it synchronously because relations are validated from imported entity copies and the review service only subscribes to user and product-variant events (ADR-6, architecture/services/review.md), so browse, cart and checkout stay operational during the outage. Dapr's per-application and per-component configuration is a documented lever that can make the reviews invocation fail fast, and because callers address services by application id while dapr performs discovery, removing the failing version's pods restores the previous behaviour without reconfiguring any caller; the indefinite retries of ADR-7 additionally absorb a briefly unavailable instance on the event-driven half. What is not bounded by the documentation is the failure-handling configuration and the fact that the dapr component and subscription state does not roll back with the service image, so the degradation behaviour of the reviews sub-call at peak and the rollback path in S-5.3 should be closely monitored.",
+    "mitigating_decision_ids": [
+      "ADR-2",
+      "ADR-4",
+      "ADR-6"
+    ]
+  },
+  {
+    "id": "RA-8-5.2",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-8-5.4"
+    ],
+    "risk_level": 1,
+    "description": "A customer who submits again after a slow checkout response, or a redelivered discount/order/validation-succeeded event, can start the payment step twice for the same order or leave more than one order record, so NFR-3.1's exactly-one-valid-order and no-duplicate-charge measure is missed. The condition is high latency or transient network trouble combined with a duplicate delivery on the checkout path: dapr and the configured component, not the Order, Discount and Payment services, determine delivery, retry and redelivery (architecture/adr/8-use-dapr.md), ADR-7 records that consumers can receive an event more than once and must tolerate redelivery, and the sidecar sits on the order-creation request path together with the shared Redis bus, adding overhead in exactly the latency spikes that make customers press submit again. The exposure is also environment dependent: the Kubernetes deployment backs pub/sub with Redis while local development uses an in-memory pub/sub component (architecture/adr/8-use-dapr.md), so duplicate delivery is not exercised where the services are built, and no document in the corpus specifies an idempotency key, a deduplication store or an outbox pattern that would absorb a repeated trigger.",
+    "reasoning": "Level 1 rather than 2 because the decision is not what creates the duplicate-delivery possibility - neither the chosen option nor the considered alternative of direct calls plus per-language broker clients supplies deduplication, so the difference is who controls delivery and retry - and the exposure is contained by the shape of the saga: every step is triggered by an event that carries the order (architecture/checkout.md), the whole buy chain is keyed by the order id, each step commits a single local transaction in the service that owns the data (ADR-4), and ADR-7 makes tolerating redelivery an explicit property of the choreography, so a duplicate submission or redelivered event can be recognised and absorbed within one service's local transaction; dapr's retry and redelivery behaviour is configurable per subscription, which bounds repeated triggering. It is not level 0, because the protection depends on measures the documentation never commits to: ADR-7 states only that consumers have to tolerate redelivery without naming a mechanism, no service description declares idempotent handling of order/order/created or discount/order/validation-succeeded, and the platform-level ownership of delivery semantics means the service cannot reason about redelivery per critical path. Duplicate order and duplicate charge rates in the checkout path, and redelivery of the saga events that start the payment step, should therefore be closely monitored.",
+    "mitigating_decision_ids": [
+      "ADR-4",
+      "ADR-7"
+    ]
+  },
+  {
+    "id": "RA-8-8.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-8.1",
+    "sensitivity_point_ids": [
+      "SP-8-8.2"
+    ],
+    "risk_level": 0,
+    "description": "In the 02:00-06:00 trough (S-8.2) capacity cannot be scaled in as far as the traffic would allow and a nearly idle service can keep looking busy, so cost reduction lags the requirement to scale down during low-traffic periods (NFR-5.2) and the measure that no service with more than two instances sits below 10% load for more than 30 minutes is hard to satisfy. The condition is the off-peak window: the minimum footprint per instance is the service plus its dapr sidecar, and dapr itself plus the Redis pub/sub and state components named as the Kubernetes backing are always-on infrastructure that no scale-in removes, while the sidecar's load-independent work keeps pod-level utilization above the 10% threshold that the scale-in decision uses even when the service process is idle.",
+    "reasoning": "The impact does not threaten the refinement's requirement. RF-8.1 and NFR-5.1/NFR-5.3 are about scaling services independently and absorbing 10x load, and the ability to scale per service is intact: the sidecar is per service instance, targets are addressed by application id with dapr handling discovery, and each service declares its own subscriptions, so scaling in requires no address, broker-group or infrastructure change and the bus buffers events while consumers are reduced, which is what the 'while maintaining availability' half of the response needs. ADR-4 keeps every service independently deployable and scalable, so an off-peak replica floor can still be set per service, and the shared Redis backing cannot become a per-service scaling constraint here because the checkout saga traffic is negligible overnight. What remains is a modest fixed overhead that operations can address in the implementation - right-sizing the sidecar's resource requests, driving scale-in from application request rate instead of pod utilization, and pinning low off-peak replica counts - and the corpus documents no autoscaling mechanism beyond the Kubernetes remark in ADR-8, so the scale-in signal is a free choice rather than a committed design that must be redesigned. The scenario is also rated Low importance, and NFR-2.1 explicitly gives off-peak hours lower priority, so the impact is too small to put the specified NFR at risk.",
+    "mitigating_decision_ids": [
+      "ADR-4"
+    ]
+  }
+]

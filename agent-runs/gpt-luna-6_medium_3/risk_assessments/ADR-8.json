@@ -1,0 +1,3 @@
+[
+ {"id":"RA-8-5.1","decision_id":"ADR-8","refinement_id":"RF-5.1","sensitivity_point_ids":["SP-8-5.1","SP-8-5.2","SP-8-5.3"],"risk_level":1,"description":"Using Dapr as an additional sidecar and runtime dependency can make recovery from a partial platform failure dependent on the health and restart behavior of that infrastructure, potentially extending service recovery beyond the target.","reasoning":"The platform abstraction and built-in resiliency simplify service communication, but the deployment and recovery behavior of the Dapr runtime is not specified in the ADR. A runtime or sidecar issue could therefore affect multiple services; the risk is conditional and should be monitored rather than presumed to cause an outage.","mitigating_decision_ids":["ADR-4"]}
+]

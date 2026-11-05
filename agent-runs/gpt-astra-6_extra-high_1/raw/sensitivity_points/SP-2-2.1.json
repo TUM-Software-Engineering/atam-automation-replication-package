@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-2.1",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-2.1",
+  "impact": 1,
+  "reasoning": "Compared with the considered REST alternative, GraphQL lets the search client request only the fields needed for its results and combine required data in one client request, avoiding the overfetching and client-side request sequencing identified in architecture/adr/2-use-graphql-api-gateway.md. This provides a modest benefit to the 500–800 ms average and 2 s p95 targets during the 5–10x peak in requirements/atam-scenarios.md (P1). The benefit is limited: architecture/services/catalog.md and diagrams/services/catalogDomainModel.hyl place products, categories and their filter characteristics together in Catalog, so the main search and facet work remains within that service rather than being removed by GraphQL aggregation. architecture/services/gateway.md and diagrams/component.hyl still place a gateway and Dapr invocation before the services. REST has the documented browser-caching advantage, while GraphQL composition can add gateway work; no implemented cache policy, resolver batching, search index or capacity measurements are specified, so neither a cache-hit advantage nor elimination of backend N+1 queries is assumed. The net documented support is small and likely dominated by Catalog query execution and available capacity; this decision does not establish that the peak-time latency or error-rate bounds are met."
+}

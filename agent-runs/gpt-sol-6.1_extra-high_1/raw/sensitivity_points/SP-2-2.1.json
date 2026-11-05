@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-2.1",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-2.1",
+  "impact": 1,
+  "reasoning": "Compared with the considered REST alternative, GraphQL lets the search client request only the result fields it needs and combine related data in one client request, reducing overfetching and possible consecutive frontend requests under campaign traffic; REST lacks this client-defined selection and unified composition in the ADR's comparison (architecture/adr/2-use-graphql-api-gateway.md). This gives a modest positive contribution to the search response-time target, rather than evidence that the target will be met. Products, categories and filter characteristics already reside in the Catalog service, so no cross-service search fan-out or resolver batching can be assumed (architecture/services/catalog.md; diagrams/services/catalogDomainModel.hyl). The gateway still forwards calls through Dapr (architecture/services/gateway.md; architecture/component-diagram.md; diagrams/component.hyl; diagrams/componentInteraction.hyl), while the documents do not specify search indexes, ranking/facet execution, query cost limits or peak-load measurements. REST's documented browser-caching advantage is a countervailing benefit, but a cache hit rate for these filtered searches is unspecified. Backend search execution and capacity therefore remain more decisive for the 500-800 ms average, p95 at most 2 s and error-rate target (requirements/atam-scenarios.md, P1; requirements/non-functional-requirements.md, NFR-1.1)."
+}

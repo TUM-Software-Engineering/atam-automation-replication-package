@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-5.5",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-5.5",
+  "impact": 0,
+  "reasoning": "Compared with REST, GraphQL specifies no stock reservation or concurrency control. Inventory reservation in the checkout workflow determines the result (architecture/adr/2-use-graphql-api-gateway.md; architecture/checkout.md)."
+}

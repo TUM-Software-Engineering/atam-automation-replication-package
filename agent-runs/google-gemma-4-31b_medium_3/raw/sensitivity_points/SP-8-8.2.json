@@ -1,0 +1,7 @@
+{
+	"id": "SP-8-8.2",
+	"decision_id": "ADR-8",
+	"scenario_id": "S-8.2",
+	"impact": -1,
+	"reasoning": "Compared with the considered alternative of direct HTTP or gRPC calls plus a broker client library per language, using a Dapr sidecar introduces an additional container for every service instance. In the context of scaling down to reduce costs (S-8.2), this mandatory resource overhead per instance increases the total resource consumption and cost of the system even when scaled down. While the ability to scale the number of instances is not hindered, the cost-reduction objective is slightly compromised. This negative effect is feasible to mitigate by optimizing the resource requests and limits for the Dapr sidecars."
+}

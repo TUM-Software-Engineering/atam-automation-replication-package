@@ -1,0 +1,32 @@
+[
+  {
+    "id": "RA-4-2.1",
+    "decision_id": "ADR-4",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-4-2.2"
+    ],
+    "risk_level": 0,
+    "description": "Increased latency for cart and checkout journeys due to the requirement of multiple inter-service network calls and the inability to perform cross-context database joins.",
+    "reasoning": "The target response time of 1s for checkout operations remains highly achievable. The potential for high latency is mitigated by the use of a GraphQL API Gateway (ADR-2) to solve the N+1 request problem and the application of caching strategies as identified in the sensitivity point analysis.",
+    "mitigating_decision_ids": [
+      "ADR-2"
+    ]
+  },
+  {
+    "id": "RA-4-5.2",
+    "decision_id": "ADR-4",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-4-5.4",
+      "SP-4-5.5",
+      "SP-4-5.6"
+    ],
+    "risk_level": 0,
+    "description": "Potential for data inconsistency, duplicate order creation, or partial order states due to the lack of atomic ACID transactions across the separate databases of the Order, Payment, and Inventory services.",
+    "reasoning": "This architectural challenge is directly addressed and mitigated by ADR-7, which implements a choreography-based Saga pattern. The use of indefinite retries for transient errors and compensating transactions for final failures ensures that all distributed transactions eventually reach a consistent state, preventing partial order states.",
+    "mitigating_decision_ids": [
+      "ADR-7"
+    ]
+  }
+]

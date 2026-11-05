@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-2.1",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-2.1",
+  "impact": 0,
+  "reasoning": "Compared with an orchestrated checkout saga, choreography with indefinite retries does not govern the product search and filtering path. Checkout participants and retries may compete for shared infrastructure, but the architecture does not establish that such contention affects this search scenario (architecture/adr/7-saga-and-retry-policy.md)."
+}

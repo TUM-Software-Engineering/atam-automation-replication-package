@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.2",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.2",
+  "impact": 2,
+  "reasoning": "Compared with a shared database, service-owned persistence isolates the Review service failure and avoids schema coupling that could make its outage affect shopping and checkout."
+}

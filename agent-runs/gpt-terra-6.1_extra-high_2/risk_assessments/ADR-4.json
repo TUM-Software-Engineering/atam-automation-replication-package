@@ -1,0 +1,35 @@
+[
+  {
+    "id": "RA-4-2.1",
+    "decision_id": "ADR-4",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-4-2.2",
+      "SP-4-2.3"
+    ],
+    "risk_level": 1,
+    "description": "Cart and checkout interactions may exceed the one-second average or p95 target, and a checkout latency regression may take longer to diagnose, when cross-service work incurs communication delays or operations must investigate across different technology stacks. Service-owned databases exclude cross-context transactions and the independently chosen stacks multiply operational tooling.",
+    "reasoning": "ADR-6's imported copies can avoid synchronous validation requests, ADR-2 can combine frontend data requests, and ADR-8 supplies a common communication API across stacks. These soften some interaction and integration costs, but do not establish end-to-end latency or consistent cross-stack diagnostics; the performance and regression-response targets need close monitoring. The documentation does not demonstrate that the targets will be missed.",
+    "mitigating_decision_ids": [
+      "ADR-2",
+      "ADR-6",
+      "ADR-8"
+    ]
+  },
+  {
+    "id": "RA-4-5.2",
+    "decision_id": "ADR-4",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-4-5.4",
+      "SP-4-5.5",
+      "SP-4-5.6"
+    ],
+    "risk_level": 2,
+    "description": "Following duplicate submissions, concurrent purchases, or payment failure, orders, payments and inventory may diverge, duplicate effects may occur, or an order may remain partially processed. Separate service-owned databases cannot commit or roll back the affected service states as one transaction, and imported state can lag.",
+    "reasoning": "ADR-7's saga reserves inventory and defines compensation for some final failures and retries transient failures. These measures soften the absence of a shared transaction, but the documented payment failure reaction releases inventory without establishing complete rollback of all affected order and payment state; indefinite retries can also leave a persistent unclassified failure unresolved. Atomic reservation, duplicate handling and a 30-second bound are not established. The all-or-nothing requirement is therefore likely to be violated under such failure conditions unless the risk is addressed.",
+    "mitigating_decision_ids": [
+      "ADR-7"
+    ]
+  }
+]

@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.3",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.3",
+  "impact": 0,
+  "reasoning": "Compared with direct HTTP or gRPC calls plus per-language broker clients, ADR-8 does not select how a faulty application release is detected, halted, rolled back or routed to a stable version. Dapr adds an operational layer and logical service addressing (architecture/adr/8-use-dapr.md; diagrams/componentInteraction.hyl), but neither the ADR nor architecture/component-diagram.md documents version-aware traffic shifting, rollout gates or recovery deadlines. The scenario specifically concerns an application version with elevated errors. Rate 0: no documented mechanism connects the transport choice to meeting or preventing the five-minute detection and ten-minute rollback targets, and the sidecar dependency alone does not establish an impact on that release procedure."
+}

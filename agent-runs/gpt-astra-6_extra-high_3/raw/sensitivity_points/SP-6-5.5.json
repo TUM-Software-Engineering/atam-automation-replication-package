@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-5.5",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-5.5",
+  "impact": 0,
+  "reasoning": "Compared with synchronous foreign-entity validation, importing ProductVariant references changes freshness of entity validity, but it does not establish a different stock allocation mechanism for the concurrent-purchase scenario. Inventory owns ProductItems and their IN_STORAGE/RESERVED states, and reserves them on order/order/created, publishing success or failure (architecture/services/inventory.md; diagrams/services/inventoryDomainModel.hyl; architecture/checkout.md). Architecture/domain-model.md explicitly requires checking stock when finishing an order and says carts do not reserve items; diagrams/domainModelBC.hyl likewise separates cart items from inventory items. The corpus does not document a replicated stock counter used as the reservation authority. Thus ADR-6's warning about delayed entity events must not be treated as evidence of overselling from stale stock. Neither validating a ProductVariant synchronously nor importing it guarantees concurrent reservation atomicity or the 30-second update bound, so no foreseeable difference on S-5.5 is assigned."
+}

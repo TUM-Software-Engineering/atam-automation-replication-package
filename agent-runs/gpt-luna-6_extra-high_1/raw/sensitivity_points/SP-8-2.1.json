@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-2.1",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-2.1",
+  "impact": -1,
+  "reasoning": "Compared with the considered alternative of direct HTTP or gRPC calls plus a broker client library per language, the chosen Dapr path puts a sidecar on each inter-service request and adds a communication hop to the search and listing path. Under 5–10x campaign load this can consume some of the latency and capacity budget for the 500–800 ms average and 2 s p95 targets. The architecture gives no measurements showing that the extra hop breaches those targets, so this is a limited performance penalty that can be addressed through implementation and capacity tuning."
+}

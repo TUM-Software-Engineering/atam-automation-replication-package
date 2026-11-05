@@ -1,0 +1,7 @@
+{
+	"id": "SP-6-5.3",
+	"decision_id": "ADR-6",
+	"scenario_id": "S-5.3",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternative of sending a synchronous request to the owning service to verify the referenced entity: S-5.3 is about detecting an elevated error rate after a rollout starts and shifting traffic back to the stable version within 10 minutes. Detection and rollback depend on deployment and release control mechanisms (NFR-6.5, e.g. blue-green or gradual rollouts) and on monitoring, which neither ADR-6 nor the architecture documentation ties to how entities are validated. ADR-6 has two small, opposing effects. Positive: because relations are validated against locally imported copies, a faulty new version of an owning service does not directly raise the error rate of other services when they create relations, so the blast radius of a bad rollout is slightly smaller than with synchronous verification. Negative: a faulty version that publishes wrong or missing creation or deletion events can leave incorrect imported copies in other services, which a traffic shift to the stable version does not undo. These effects roughly cancel, and the outcome of the scenario is dominated by the deployment mechanism and monitoring, which no ADR in the corpus describes. Net effect: no foreseeable impact."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.1",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.1",
+  "impact": 1,
+  "reasoning": "Compared with a shared database, separate service-owned stores reduce database sharing and schema coupling between contexts, limiting the potential scope of a persistence or schema problem. This does not itself route traffic to healthy instances or guarantee recovery within five minutes."
+}

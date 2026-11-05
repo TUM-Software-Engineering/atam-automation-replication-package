@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-2.3",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-2.3",
+  "impact": 2,
+  "reasoning": "ADR-4's decision to implement service-owned databases and independent stacks ensures that performance regressions are isolated to the affected service. This directly supports the goal of S-2.3 by allowing the team to quickly identify the bottlenecked service and perform a targeted rollback or mitigation without impacting other parts of the system. This is a significant improvement over the 'Shared database' alternative, where a performance issue (like a database lock or slow query) could degrade the entire system, making it much harder to isolate the cause and mitigate the impact quickly. While the 'per-service technology stack' choice adds some operational overhead compared to a 'prescribed stack', the isolation provided by the database-per-service pattern is the dominant factor in enabling rapid mitigation."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-2.3",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-2.3",
+  "impact": 0,
+  "reasoning": "Compared with database-per-service on one prescribed stack, separate stacks increase operational variety, but the scenario concerns detecting and mitigating a latency regression and the ADR documents no monitoring or rollback mechanism; no foreseeable direct impact."
+}

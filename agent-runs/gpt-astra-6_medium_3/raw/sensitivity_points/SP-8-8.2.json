@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-8.2",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-8.2",
+  "impact": 0,
+  "reasoning": "Compared with direct HTTP or gRPC plus broker clients, Dapr adds a container to each instance but does not require an extra application replica to remain running (architecture/adr/8-use-dapr.md). Logical service addressing can accommodate changed instance addresses; neither option specifies scaling triggers, minimum replicas or a 30-minute scale-down policy. Therefore the documented choice has no foreseeable directional effect on the stated count-and-load measure. Higher per-instance overhead is a cost consideration, not evidence that more than two underutilized application instances must remain."
+}

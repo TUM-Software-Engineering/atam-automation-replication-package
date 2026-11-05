@@ -1,0 +1,7 @@
+{
+	"id": "SP-4-2.1",
+	"decision_id": "ADR-4",
+	"scenario_id": "S-2.1",
+	"impact": 2,
+	"reasoning": "Compared with the alternative of a shared database: the chosen option allows the search service to use a technology specifically optimized for search (e.g., a search engine like Elasticsearch or a tailored NoSQL store), which is crucial for meeting the 500-800ms response time target during peak load (5-10x). A shared relational database would likely introduce bottlenecks and limit the ability to use the most performant tool for the job."
+}

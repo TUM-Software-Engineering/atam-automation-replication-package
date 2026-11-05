@@ -1,0 +1,103 @@
+[
+  {
+    "id": "RA-4-5.2",
+    "decision_id": "ADR-4",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-4-5.5",
+      "SP-4-5.6"
+    ],
+    "risk_level": 2,
+    "description": "When payment fails after Order has recorded PLACED and Inventory has reserved items, the already committed states can remain only partly resolved while compensation propagates or a step keeps retrying. Under peak contention, the separate order-to-reservation propagation interval can also exceed the thirty-second checkout inventory measure. Service-owned databases rule out one transaction that would commit or roll back those internal states together.",
+    "reasoning": "RF-5.2 requires every affected transaction to end fully confirmed or fully rolled back and inventory to be reflected within thirty seconds (requirements/non-functional-requirements.md, NFR-3.2 and NFR-3.3; requirements/atam-scenarios.md, D2 and D3). ADR-4 explicitly chooses eventual consistency without cross-context transactions. ADR-7 mitigates this through final-failure events and local compensation, and Inventory checks and reserves authoritative ProductItems, so stale copies alone do not establish overselling. However, architecture/checkout.md documents payment-failed releasing Inventory, while architecture/services/order.md lists a compensation trigger for shipment creation failure and does not document a terminal order transition for payment failure. ADR-7 also permits indefinite retries without a whole-process terminal-state guarantee. Thus the documented architecture does not provide a complete resolution path for all payment-failure conditions, and separated commits make persistent partial states a high-risk exposure under those conditions. The inventory propagation deadline is an additional, less certain exposure, since no event-delivery bound is supplied. This is an assessment of the documented design, not an assertion of an observed implementation defect; a shared internal database would likewise not make an external provider operation atomic (architecture/services/payment.md; architecture/services/inventory.md; diagrams/services/orderDomainModel.hyl; diagrams/services/inventoryDomainModel.hyl).",
+    "mitigating_decision_ids": [
+      "ADR-7"
+    ],
+    "importance": "High"
+  },
+  {
+    "id": "RA-7-5.2",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-7-5.4",
+      "SP-7-5.5",
+      "SP-7-5.6"
+    ],
+    "risk_level": 2,
+    "description": "A checkout that has already created a PLACED order and reserved inventory can remain neither fully confirmed nor fully rolled back when payment processing encounters a persistent error that is never published as final. Indefinite retry then preserves the partial state instead of causing a terminal failure. Redelivered steps also expose order/payment processing to repeated effects, while retry work at a saturated Inventory participant can delay the required 30-second stock convergence.",
+    "reasoning": "NFR-3.1 and scenario S-5.4 require exactly one order with no duplicate charge, NFR-3.2/S-5.5 require timely stock updates, and NFR-3.3/S-5.6 require every affected transaction to finish confirmed or completely rolled back. The strongest residual threat is explicit in ADR-7: an error that is neither transient nor communicated as final is retried for as long as it persists. architecture/checkout.md records Order before inventory reservation and payment, so in that documented error class the prior local work can remain partial indefinitely. Its final-payment-failure event releases Inventory, and other documented failure events initiate compensation; these paths soften recognized failures but do not cover the persistent unclassified error. Consumer tolerance of redelivery is required by ADR-7 and can address duplicate processing as an implementation concern, but no request-level or payment exactly-once contract is specified, and it does not resolve the nonterminal-state problem. Inventory owns and reserves authoritative ProductItems (architecture/services/inventory.md; diagrams/services/inventoryDomainModel.hyl), so this assessment does not infer overselling from stale imported stock. ADR-4 supplies local transactions without a transaction spanning contexts; ADR-6 validates foreign entity references rather than deduplicating checkout or enforcing terminal outcomes; ADR-8 leaves retry/redelivery behavior to Dapr and its configured component without a documented terminal-outcome guarantee. None prevents the identified persistent-error case, which is likely to violate the full-confirmation/full-rollback requirement whenever it occurs. The central compensation in diagrams/bpmn/buyBPMN.bpmn is an intended business model, explicitly distinguished from runtime coordination by requirements/business-processes.md.",
+    "mitigating_decision_ids": [],
+    "importance": "High"
+  },
+  {
+    "id": "RA-4-2.1",
+    "decision_id": "ADR-4",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-4-2.2",
+      "SP-4-2.3"
+    ],
+    "risk_level": 1,
+    "description": "Cart and checkout interactions may exceed the one-second average target when collecting and committing data across separate service databases. After a release regression, locating the bottleneck across Kotlin, Rust and TypeScript runtimes and PostgreSQL/MongoDB persistence may also delay the five-minute detection and fifteen-minute mitigation measures.",
+    "reasoning": "ADR-4 explicitly excludes cross-context joins and transactions and multiplies stack-specific operations and cross-cutting work. The checkout path crosses those boundaries (architecture/checkout.md; architecture/services/order.md; architecture/services/inventory.md; architecture/services/payment.md; diagrams/component.hyl), so the negative effects concern the specified interaction and regression-response measures rather than unrelated maintainability preferences. ADR-6 imports reference data locally, reducing synchronous lookup cost; ADR-2 reduces frontend overfetching and repeated requests; ADR-8 supplies one communication API across languages. These are documented mitigating decisions, but they neither remove the local-commit/event coordination interval nor standardize runtime and database diagnosis. No measured latency, complete monitoring setup or demonstrated incident timing establishes either a breach or complete protection. The residual exposure warrants close monitoring against NFR-1.2 and scenario P3, giving level 1 rather than assuming a likely violation or treating the multiplied diagnostic burden as negligible.",
+    "mitigating_decision_ids": [
+      "ADR-2",
+      "ADR-6",
+      "ADR-8"
+    ],
+    "importance": "High"
+  },
+  {
+    "id": "RA-7-8.1",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-8.1",
+    "sensitivity_point_ids": [
+      "SP-7-8.1"
+    ],
+    "risk_level": 1,
+    "description": "During a sudden 10x traffic surge, failed checkout steps can continue retrying against a saturated participant while new orders arrive. The extra work can prolong the backlog and keep core journeys above the allowed latency for more than two minutes despite adding service capacity.",
+    "reasoning": "RF-8.1 and scenario S-8.1 require availability at 10x concurrency with performance normalizing within two minutes. ADR-7 explicitly recognizes that retries add load to unavailable or saturated services and does not bound attempts. ADR-4 softens the problem by allowing the overloaded participant to scale independently, and ADR-6 avoids repeated synchronous reference-validation calls to other owners for already imported entities. Choreography also avoids a coordinator that every participant must scale through. These features reduce coupling and increase available capacity, but none bounds retry-generated work or documents how quickly that work subsides. ADR-8 makes retry behavior component/configuration dependent without recording a cadence or overload response, so such controls cannot be assumed. The documentation contains no offered-load, capacity or retry-timing measurements that make missing the two-minute target inevitable or establish its likelihood for every surge; the residual is therefore a level-1 load-dependent risk that requires close observation of recovery during these events, rather than an asserted universal overload failure.",
+    "mitigating_decision_ids": [
+      "ADR-4",
+      "ADR-6"
+    ],
+    "importance": "High"
+  },
+  {
+    "id": "RA-8-2.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-8-2.1",
+      "SP-8-2.2",
+      "SP-8-2.3"
+    ],
+    "risk_level": 1,
+    "description": "During promotional search load, or after a checkout release changes communication behavior, sidecar processing or component retry behavior can consume the remaining response-time budget and make the bottleneck harder to identify. Search can then exceed its 500-800ms average/2s p95 target, cart or checkout APIs can exceed their 1s average target, or regression detection and mitigation can exceed the 5-minute and 15-minute scenario windows.",
+    "reasoning": "ADR-8 places a sidecar on every inter-service request and assigns delivery behavior to the configured platform component. The gateway forwarding path and sidecar/event-bus stages are documented in architecture/services/gateway.md, architecture/component-diagram.md, and diagrams/componentInteraction.hyl. ADR-2 reduces overfetching and consecutive client requests; ADR-6 removes synchronous entity-existence checks when imported data suffices; ADR-4 allows affected services to scale independently. These soften the communication cost but neither bound the latency of remaining hops nor establish end-to-end observation of sidecar and component behavior. ADR-2's tracing-metadata context is helpful intent, not a documented five-minute detection mechanism. The corpus provides no timings establishing an actual or likely breach from Dapr overhead alone, so level 2 is not justified. Peak-load latency and regression attribution remain level-1 concerns against requirements/non-functional-requirements.md, NFR-1.1, NFR-1.2 and NFR-6.6, and requirements/atam-scenarios.md, P1-P3. The full event saga is not assumed to block every checkout API response, and Dapr is not assumed to lack telemetry capabilities.",
+    "mitigating_decision_ids": [
+      "ADR-2",
+      "ADR-4",
+      "ADR-6"
+    ],
+    "importance": "High"
+  },
+  {
+    "id": "RA-8-5.2",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-8-5.4",
+      "SP-8-5.5",
+      "SP-8-5.6"
+    ],
+    "risk_level": 1,
+    "description": "When checkout submissions or delivered events are retried, inconsistent handling between platform redelivery and business-side effects can allow a duplicate effect or leave the transaction outcome unresolved. Under contention or a sidecar outage, delayed reservation, payment-failure, or compensation events can also leave inventory visibility beyond 30 seconds or prolong partial order state.",
+    "reasoning": "The incremental concern from ADR-8 is the sidecar dependency and platform-level control of retry/redelivery, not the existence of eventual consistency or an event bus. architecture/checkout.md documents the linear chain and compensation reactions, while architecture/services/inventory.md and diagrams/services/inventoryDomainModel.hyl keep reservation with Inventory. ADR-7 retries transient faults without abandoning steps, requires consumers to tolerate redelivery, and uses explicit final-failure events for local compensation; these are substantial documented mitigations. They do not define how the configured Dapr component's delivery behavior is coordinated with duplicate browser submissions or local order/payment effects, nor bound stock-update propagation to 30 seconds. No actual event loss, oversell, or duplicate charge is established, and consumer redelivery tolerance is not assumed absent merely because its implementation is unspecified. Nonetheless, the strict exactly-one-order, no-duplicate-charge, 30-second inventory, and complete-final-outcome criteria make the remaining interaction a level-1 concern rather than a demonstrated level-2 violation. Sources: architecture/adr/8-use-dapr.md; architecture/adr/7-saga-and-retry-policy.md; architecture/services/order.md; architecture/services/payment.md; diagrams/componentInteraction.hyl; requirements/non-functional-requirements.md, NFR-3.1-NFR-3.3; requirements/atam-scenarios.md, D1-D3.",
+    "mitigating_decision_ids": [
+      "ADR-7"
+    ],
+    "importance": "High"
+  }
+]

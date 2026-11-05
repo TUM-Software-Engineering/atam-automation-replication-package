@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-8.1",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-8.1",
+  "impact": -1,
+  "reasoning": "Compared with the considered alternative of direct HTTP or gRPC calls between services plus a broker client library per language (no sidecar). In the flash-sale scenario (10x concurrent users within minutes, capacity must scale up while core journeys stay available and p95 stays at 2-3s), the dapr sidecar hurts the QA: every service replica runs an additional sidecar container that consumes CPU and memory, so for a fixed resource budget fewer application replicas fit, and every scale-out step adds sidecar overhead. The ADR also records that the sidecar is on the path of every synchronous request and that an unavailable sidecar or event bus affects both synchronous and asynchronous communication, which under surge load can add latency and a shared failure point. The effect is feasible to mitigate: sidecar resource limits can be sized, the Redis event bus and state store can be scaled as a deployment concern, and dapr's service invocation by application id lets the scaled replicas be found without configuration changes. Dapr also supports independent scaling of services (a service declares its own subscriptions and new instances are discovered by application id), which supports NFR-5.3 for hotspot scaling, but this does not change the surge outcome here, so the net effect for S-8.1 is negative but mitigable."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-2.1",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-2.1",
+  "impact": 1,
+  "reasoning": "Compared with REST, GraphQL lets the client fetch search results and related fields in one request and avoid overfetching (architecture/adr/2-use-graphql-api-gateway.md). That modestly supports the 500-800ms search goal, but catalog filtering and facet computation dominate peak-load latency; neither query planning nor batching of backend work is guaranteed by the ADR. The gateway still forwards through Dapr (architecture/services/gateway.md). REST browser caching is a countervailing advantage, so the net benefit is small."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.5",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.5",
+  "impact": -1,
+  "reasoning": "Compared with direct HTTP or gRPC calls plus a broker client library per language, the chosen Dapr pub/sub path places delivery and redelivery behavior at the sidecar/component layer and adds that layer to the order-created event path used by Inventory. Under high contention, delay in delivering that event can delay the inventory reservation that guards against overselling and the 30-second reflection target. The same broker remains necessary with the alternative, and no delivery-delay data is documented, so this is a limited rather than decisive impact."
+}

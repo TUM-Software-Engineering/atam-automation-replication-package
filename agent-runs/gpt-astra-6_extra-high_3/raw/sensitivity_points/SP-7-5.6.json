@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.6",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.6",
+  "impact": -2,
+  "reasoning": "Compared with the considered bounded-retry alternative, which turns retry exhaustion into a defined unrecoverable failure, the chosen indefinite retries permit a payment-related error that never resolves and is never classified as final to keep the order workflow pending indefinitely. This consequence is explicit in architecture/adr/7-saga-and-retry-policy.md and directly conflicts with S-5.6 requiring every affected transaction eventually to be fully confirmed or fully rolled back. Choreography also leaves compensation decisions distributed; architecture/checkout.md documents Inventory release on payment failure and Order compensation on shipment failure, but does not establish a complete rollback of every participant for every payment-confirmation failure. Retry-until-success helps truly transient faults, and explicit final-failure events provide compensation for recognized failures. Those benefits do not resolve the persistent unclassified-error case, so the net impact is -2. The essentially linear runtime saga is used here; the parallel/join structure in diagrams/bpmn/buyBPMN.bpmn is a business model, explicitly distinguished from runtime by requirements/business-processes.md."
+}

@@ -1,0 +1,33 @@
+[
+	{
+		"id": "RA-4-5.2",
+		"decision_id": "ADR-4",
+		"refinement_id": "RF-5.2",
+		"sensitivity_point_ids": [
+			"SP-4-5.4",
+			"SP-4-5.5",
+			"SP-4-5.6"
+		],
+		"risk_level": 2,
+		"description": "When the payment fails after the order workflow has started, for example because the payment provider times out during an incident, an order can be left in a partial state: the Inventory service releases the reserved product items, but the Order service keeps the order in status PLACED and the invoice that the Invoice service created on discount/order/validation-succeeded remains. Similar inconsistencies can occur when a customer retries the checkout submission or an event is redelivered, which can produce a second order or a second charge, and when concurrent attempts for the last units are first accepted as orders and only later rejected by the Inventory service. The cause is that the order, the inventory reservation, the invoice and the payment are committed in separate local transactions of different services, on three language stacks and two database technologies, with no transaction spanning them. Exactly-once processing and all-or-nothing outcomes therefore hold only as far as every participant implements its compensation and deduplication correctly.",
+		"reasoning": "The refinement sets a strict all-or-nothing target: exactly one valid order per checkout, no duplicate charge, and 100% of affected transactions ending fully confirmed or fully rolled back. ADR-7 replaces the missing cross-context transactions with a choreographed saga, indefinite retries for transient errors and failure events for final failures, and ADR-8 delivers these events through dapr pub/sub with redelivery, so compensations can in principle propagate without manual intervention. As documented, these mitigations do not cover the failure paths. In architecture/checkout.md, only the Inventory service reacts to payment/payment/payment-failed. The Order service subscribes to neither payment-failed, discount/order/validation-failed nor inventory/product-item/reservation-failed (architecture/services/order.md), so the order is not moved out of PLACED. The invoice has no documented compensation. A failed payment is exactly the stimulus of S-5.6 and occurs whenever the payment provider fails finally, so partial order states are likely under production incident conditions. The corpus also documents no idempotency key or deduplication for order placement or payment, although ADR-7 states that consumers can receive an event more than once. It also does not document how a local commit and the publication of its event are made atomic. The 30-second inventory bound of S-5.5 is less critical, because the stock is kept only in the Inventory service's own database and the reservation precedes payment, but it depends on event propagation under peak load. Because the documented compensation gaps make a violation of the atomicity target likely unless they are addressed, the residual risk is high.",
+		"mitigating_decision_ids": [
+			"ADR-7",
+			"ADR-8"
+		]
+	},
+	{
+		"id": "RA-4-8.1",
+		"decision_id": "ADR-4",
+		"refinement_id": "RF-8.1",
+		"sensitivity_point_ids": [
+			"SP-4-8.2"
+		],
+		"risk_level": 0,
+		"description": "When traffic drops to 10% of normal load overnight, the infrastructure may not shrink as far as the cost goal of NFR-5.2 intends, because the 16 service-owned databases (8 PostgreSQL, 7 MongoDB, 1 MinIO) remain provisioned regardless of load, where a shared database would leave a single baseline. In addition, scale-down settings such as load metrics, readiness and graceful shutdown have to be configured separately for the Kotlin, Rust and TypeScript stacks, so a service whose stack is tuned less carefully could keep more instances running than its load requires. Both effects follow from each service owning its database and choosing its own technology stack.",
+		"reasoning": "The measure of S-8.2 concerns service instances: no service with more than 2 active instances may stay below 10% load for more than 30 minutes. The service-owned databases do not count against this measure, and the stateless service instances can be scaled down under any of the options in ADR-4, so the decision has little influence on whether the measure is met. The corpus also does not state that each service-owned database runs on a dedicated server; component-diagram.md only says that each service has an associated database. The per-stack effort is easy to mitigate in the implementation: instance scaling on the Kubernetes deployment named in ADR-8 is commonly done at the container level, independently of the language stack, and dapr service discovery (ADR-8) addresses services by application id, so removing instances requires no change in the calling services. The remaining fixed database baseline is a cost concern rather than a violation of the measure, and the scenario has low importance. The corpus does not document the autoscaling configuration, but ADR-4 neither provides nor prevents it, so the negative impact is too small to threaten the refinement.",
+		"mitigating_decision_ids": [
+			"ADR-8"
+		]
+	}
+]

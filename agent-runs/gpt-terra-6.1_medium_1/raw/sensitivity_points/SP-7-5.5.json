@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.5",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.5",
+  "impact": -1,
+  "reasoning": "Compared with orchestration, choreography permits temporary cross-service inconsistency while reservation events travel. Inventory still performs a local reservation, which can mitigate oversell, but the decision supplies no bound guaranteeing inventory reflects committed sales within 30 seconds."
+}

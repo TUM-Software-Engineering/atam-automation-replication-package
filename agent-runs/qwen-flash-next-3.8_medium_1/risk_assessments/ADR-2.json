@@ -1,0 +1,28 @@
+[
+  {
+    "id": "RA-2-2.1",
+    "decision_id": "ADR-2",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-2-2.3"
+    ],
+    "risk_level": 0,
+    "description": "A sustained checkout-latency regression after a deployment could take longer to detect and to attribute to the right bottleneck than the scenario's 5-minute detection window. ADR-2 funnels all frontend traffic, including the cart and checkout operations measured by the response-time targets, through a single composed GraphQL endpoint (GraphQL Mesh, architecture/services/gateway.md) whose latency mixes all journeys and all fan-out calls to the backend services into one aggregated distribution, so a checkout-only regression is not visible in a per-route metric the way it would be with the rejected REST alternative, whose per-route endpoints the ADR itself calls easier for developers and operations.",
+    "reasoning": "The refinement's actual performance goals (average 500-800ms for search and browsing, at most 1s for cart and checkout, p95 at most 2s) are not degraded by the gateway's API technology: the request path and its hops are the same regardless of the technology chosen at the gateway, and the sensitivity point rates this drag on detection speed as small. What is affected is observation, and the ADR-2 context itself states that requests are instrumented with tracing metadata at the gateway, so per-operation and per-resolver latency metrics and alerts for the checkout operation can be derived from that existing instrumentation during implementation. The scenario's mitigation path (identify the bottleneck and roll back or fix) is likewise independent of the API technology, and no decision in this evaluation worsens the effect. The impact is too small to threaten the response-time metrics and is easy to mitigate in the implementation, so the risk level is 0.",
+    "mitigating_decision_ids": []
+  },
+  {
+    "id": "RA-2-5.1",
+    "decision_id": "ADR-2",
+    "refinement_id": "RF-5.1",
+    "sensitivity_point_ids": [
+      "SP-2-5.3"
+    ],
+    "risk_level": 1,
+    "description": "During a faulty rollout in business hours, the error rate can rise at the gateway itself and the rollback can take longer than the scenario's 10-minute window. Because ADR-2 composes the per-service APIs into one unified GraphQL schema (GraphQL Mesh, architecture/services/gateway.md) and resolves a single customer request by synchronously calling several services, a rolling-out service version that changes its API shape can break resolution of requests that fan out to that service and can force reverting the service and the gateway schema in lockstep, instead of the self-contained per-service traffic shift a routing REST gateway would allow. The composed schema also makes it awkward for old and new service versions to serve the gateway simultaneously during the gradual rollout, and single-endpoint GraphQL queries bypass the browser and HTTP caching of read responses that the rejected REST alternative, which the ADR calls good for browser caching, would have offered to absorb customer traffic during the incident window.",
+    "reasoning": "The refinement requires tolerating partial failures and recovering without manual intervention, and S-5.3 sets detection within 5 minutes and rollback or traffic shift within 10 minutes with no prolonged outage. The rollout-halt and traffic-shift mechanism sits in the deployment layer (NFR-6.5 blue-green and gradual rollouts) and the gateway forwards via dapr service invocation with dapr handling service discovery (ADR-8), so the mechanism works largely independent of the gateway's API technology, which keeps the impact small. It is still above zero: the schema coupling on the critical path is a documented consequence of ADR-2, and nothing in the corpus documents a backward-compatibility policy for schema evolution, gateway timeouts, or gateway response caching that would prevent it, so the documented measures are not sufficient to assume the outcome. It is not level 2 because the condition is limited to rollouts that change an API shape, the gateway is deployed like any other service and can be rolled back the same way, and GraphQL's field-level error semantics still let a page degrade instead of failing completely. The NFR should therefore be closely monitored during rollouts of API-changing service versions.",
+    "mitigating_decision_ids": [
+      "ADR-8"
+    ]
+  }
+]

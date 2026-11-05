@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-2.3",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-2.3",
+  "impact": 0,
+  "reasoning": "Compared with REST, GraphQL's unified, typed API does not foreseeably change detection of a checkout latency regression within five minutes or starting mitigation within fifteen. The ADR does not choose monitoring, tracing, or rollback mechanisms; the gateway context mentions tracing metadata independently of the API technology choice."
+}

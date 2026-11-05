@@ -1,0 +1,1 @@
+{"id":"SP-2-2.3","decision_id":"ADR-2","scenario_id":"S-2.3","impact":0,"reasoning":"Compared with REST, GraphQL's unified API does not foreseeably change whether monitoring detects a sustained checkout latency regression or how quickly operators mitigate it. The ADR does not specify latency monitoring or rollback behavior."}

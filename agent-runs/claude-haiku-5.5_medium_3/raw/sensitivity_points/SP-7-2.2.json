@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-2.2",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-2.2",
+  "impact": 0,
+  "reasoning": "Compared with the considered alternative of orchestration, which is the option with the largest difference in this scenario: a central orchestrator could sit on the request path of order placement and the checkout steps, adding a hop to every add-to-cart and checkout-step call, whereas choreography keeps the saga off the synchronous path. The scenario measures single add-to-cart and checkout-step API calls (average at most 1s, p95 at most 2s) under normal business-hours load. The chosen choreography with indefinite retries does not put a coordinator or extra synchronous call into these API calls: checkout.md describes the buy saga as purely event-based, with each step triggered by the previous step's published event (for example, order/order/created is published after the order is recorded and inventory reacts asynchronously), and ADR-7 states that no synchronous calls between the participating services are needed. Retries only occur for transient errors, which are rare under normal load, so the indefinite-retry policy adds no foreseeable latency here. The corpus does not state whether the order-placement or checkout-step API call returns before the downstream saga steps complete, nor does it document any measured latencies, so this rating rests on the stated event-based design rather than on measurements. The effect is therefore judged to be none: impact 0."
+}

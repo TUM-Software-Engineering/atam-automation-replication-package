@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-8.3",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-8.3",
+  "impact": 0,
+  "reasoning": "Compared with direct service calls and broker clients, Dapr sidecars are attached to individual service instances and do not establish a shared scaling unit between search and checkout services. The ADR does not prescribe hotspot detection, autoscaling or resolution time; no specific effect on independent search scaling is established."
+}

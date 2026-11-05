@@ -1,0 +1,34 @@
+[
+  {
+    "id": "RA-8-2.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-8-2.1",
+      "SP-8-2.2",
+      "SP-8-2.3"
+    ],
+    "risk_level": 1,
+    "description": "During the 5-10x search surge, intermediary sidecar processing and resource demand on every forwarded service request could contribute to search exceeding its 500-800ms average/2s p95 target; the same path consumes part of the cart/checkout 1s average budget. If a release changes platform or service communication behaviour, locating the regression also spans the sidecar and transport layers, potentially delaying the required 5-minute detection and 15-minute mitigation response.",
+    "reasoning": "architecture/services/gateway.md, architecture/component-diagram.md and diagrams/componentInteraction.hyl establish Dapr invocation on the gateway-to-service path; ADR-8 explicitly identifies the on-path sidecar and platform-governed delivery behaviour. These are plausible contributors under the concrete high-load condition, so the residual performance risk merits close attention, rather than treating every added hop as an automatic NFR violation. ADR-2 reduces client overfetching and consecutive requests; ADR-6 removes synchronous foreign-entity validation from applicable cart/checkout relations; ADR-4 permits independent service/persistence scaling. These documented choices soften communication demand and resource contention, but do not remove Dapr processing or establish platform capacity, overhead, latency instrumentation or regression detection timings. No measurements support a likely breach attributable to Dapr alone, so level 2 is not justified. Conversely, the corpus does not establish that the combined load and diagnosis effects are negligible against these targets, so level 0 would overstate the documented assurance. This assessment does not assume that API completion waits for the entire saga or that Dapr lacks telemetry capabilities.",
+    "mitigating_decision_ids": [
+      "ADR-2",
+      "ADR-4",
+      "ADR-6"
+    ]
+  },
+  {
+    "id": "RA-8-5.2",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-8-5.6"
+    ],
+    "risk_level": 1,
+    "description": "When payment confirmation fails after local checkout work has committed, interrupted delivery through a sidecar or its configured pub/sub component can leave failure and compensation outcomes reflected in only some participants. If the platform-level handoff or subsequent recovery does not complete, the transaction can remain short of the required fully confirmed or fully rolled-back terminal state.",
+    "reasoning": "architecture/checkout.md requires payment/payment/payment-failed to reach Inventory for reservation release; architecture/services/payment.md and inventory.md and their domain-model sources establish the local ownership, and diagrams/componentInteraction.hyl places Dapr between the local services and event bus. ADR-7 and the checkout failure model soften temporary communication outages through indefinite retries and explicit final-failure events, so a short interruption alone is not evidence of an integrity violation. However, ADR-8 expressly delegates retry/redelivery behaviour to the configured platform/component, and the corpus does not document the interrupted-publication handoff, delivery recovery or terminal reconciliation guarantee needed to show that these added dependencies preserve the 100% terminal-outcome measure. This leaves some residual assurance risk after the documented retry/compensation mitigation. Level 1 reflects that unresolved contribution; level 2 would require unsupported assumptions about permanent message loss or a concrete failure mode that necessarily defeats recovery. The assessment does not assume Redis is a single unreplicated instance, and does not treat temporary inconsistency alone as failure of the eventual terminal-outcome requirement.",
+    "mitigating_decision_ids": [
+      "ADR-7"
+    ]
+  }
+]

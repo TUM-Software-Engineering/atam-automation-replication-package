@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.3",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.3",
+  "impact": 2,
+  "reasoning": "Compared with ADR-4's shared-database alternative, service-owned schemas permit a faulty service version to be changed or redeployed without coordinating other services' schema changes. ADR-4 explicitly identifies independent deployment and freedom from another service's schema migration as benefits, while its shared-database alternative couples deployments through the schema. The component diagram and service domain models establish distinct service boundaries (architecture/component-diagram.md; diagrams/component.hyl; diagrams/componentInteraction.hyl). This materially supports containing a failed rollout and restoring the affected service, helping avoid prolonged outage (+2). Multiple stacks add operational effort, and the documents do not specify rollout automation, schema backward compatibility, error detection or traffic-shift mechanisms. The rating credits deployment independence, not a guarantee of the 5-minute detection and 10-minute rollback measures."
+}

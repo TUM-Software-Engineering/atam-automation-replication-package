@@ -1,0 +1,32 @@
+[
+  {
+    "id": "RA-7-2.1",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": ["SP-7-2.3"],
+    "risk_level": 1,
+    "description": "When checkout latency increases after a release, identifying the bottleneck and starting mitigation may take longer because the process state and its events are distributed among participants, leaving customer-facing checkout response times elevated.",
+    "reasoning": "The scenario calls for detection within five minutes and mitigation within fifteen. The essentially linear event chain helps reconstruct progress, but the architecture does not document end-to-end correlation or a consolidated process view that guarantees timely diagnosis. The effect on recovery time and the response-time goal therefore needs monitoring.",
+    "mitigating_decision_ids": []
+  },
+  {
+    "id": "RA-7-5.2",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": ["SP-7-5.4", "SP-7-5.5", "SP-7-5.6"],
+    "risk_level": 2,
+    "description": "During duplicate event delivery, delayed reservation propagation, or a payment failure that is not classified as final, orders or charges may be duplicated, inventory may remain out of date beyond the target, or an order may remain partially completed. Choreography spreads responsibility for idempotency and compensation among participants, and indefinite retry can leave a persistent unclassified error unresolved.",
+    "reasoning": "Inventory locally reserves items and documented final payment failure releases them, but the documentation does not establish duplicate suppression, a 30-second propagation bound, or complete order rollback for every payment failure. A persistent error that is never published as final can be retried indefinitely, so the requirement that all affected transactions reach a fully confirmed or fully rolled-back state is likely to be violated under that condition. ADR-8 provides event delivery, but leaves retry and redelivery behavior dependent on configuration and does not establish exactly-once processing.",
+    "mitigating_decision_ids": []
+  },
+  {
+    "id": "RA-7-8.1",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-8.1",
+    "sensitivity_point_ids": ["SP-7-8.1"],
+    "risk_level": 1,
+    "description": "During a flash sale, retries against an unavailable or saturated checkout participant can add load and delay recovery, potentially preventing core journeys from maintaining their latency targets or normalizing within two minutes.",
+    "reasoning": "Indefinite retries preserve work through transient outages and choreography removes dependence on a central coordinator, but the ADR explicitly identifies additional retry load and documents no bound on that load or recovery time. The effect under sustained saturation requires monitoring; the available documentation does not establish that the target will be missed in every surge.",
+    "mitigating_decision_ids": []
+  }
+]

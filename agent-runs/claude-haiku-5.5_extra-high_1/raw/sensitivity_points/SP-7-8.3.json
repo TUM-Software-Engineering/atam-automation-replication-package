@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-8.3",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-8.3",
+  "impact": 0,
+  "reasoning": "Compared with the considered alternative of orchestration (a central component that drives the buy steps and holds the process state), the impact on S-8.3 is nil. The hotspot is search traffic, which reaches the catalog service through the gateway and dapr service invocation (architecture/services/gateway.md, architecture/adr/8-use-dapr.md). The catalog is not a step of the buy saga (architecture/checkout.md), and checkout is stable in this scenario. Neither choreography nor orchestration changes which services must be scaled for search, so the decision neither helps nor hurts the 'scale only affected services' response. An orchestrator would sit only on the checkout path and would not need scaling here, so choreography removes no scaling dependency that search would otherwise trigger. The chosen indefinite retry policy would add load to a saturated service only if a saga step called it. The buy saga lists no step that calls the catalog, and ADR-6 avoids synchronous requests between services for entity references, so search load does not feed into retries. The corpus does not state whether the retry policy also covers the catalog's tax and media event subscriptions, but those are write-path events that search traffic does not generate, so this does not change the result. The effects are negligible and cancel out, so the net impact is 0."
+}

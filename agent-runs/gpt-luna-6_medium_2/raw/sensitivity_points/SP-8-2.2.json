@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-2.2",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-2.2",
+  "impact": -1,
+  "reasoning": "Compared with direct HTTP or gRPC calls, Dapr service invocation puts a sidecar on the path of each synchronous service call. This adds some overhead to cart and checkout operations with a one-second average target. The impact is limited and feasible to mitigate with capacity and tuning; the ADR does not say how much of the end-to-end latency comes from these calls."
+}

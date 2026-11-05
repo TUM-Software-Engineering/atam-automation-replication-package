@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-2.2",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-2.2",
+  "impact": 0,
+  "reasoning": "Compared with a shared database, independent databases remove cross-service schema coordination, but the scenario is at normal load and the ADR does not describe the checkout calls or their latency. The ADR alone provides no foreseeable change to the one-second cart and checkout target."
+}

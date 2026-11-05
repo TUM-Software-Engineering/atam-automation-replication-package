@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.3",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.3",
+  "impact": -1,
+  "reasoning": "Compared with bounded retries that reach a defined failure outcome, indefinite retries can keep invoking a defective deployed participant and retain queued work during rollback. This can prolong recovery and amplify errors; controlled retry pacing and operational handling can mitigate it. The decision itself specifies no rollout detection or traffic shift mechanism (architecture/adr/7-saga-and-retry-policy.md)."
+}

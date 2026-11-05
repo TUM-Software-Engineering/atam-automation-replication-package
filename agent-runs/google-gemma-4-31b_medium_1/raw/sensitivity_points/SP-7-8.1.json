@@ -1,0 +1,7 @@
+{
+	"id": "SP-7-8.1",
+	"decision_id": "ADR-7",
+	"scenario_id": "S-8.1",
+	"impact": -1,
+	"reasoning": "Compared with the alternative of bounded retries, indefinite retries can add significant load to a saturated service during a traffic surge (as mentioned in ADR-7). This can lead to a 'retry storm' that exacerbates the performance degradation. This hurts the scalability of the system during flash sales, but the effect is feasible to mitigate by implementing exponential backoff and jitter in the retry logic."
+}

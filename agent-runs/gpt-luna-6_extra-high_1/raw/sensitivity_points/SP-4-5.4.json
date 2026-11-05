@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.4",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.4",
+  "impact": -1,
+  "reasoning": "Compared with the shared-database option, the chosen option explicitly has no transactions spanning contexts and allows only eventually consistent copies. If a retried checkout crosses the Order and Payment contexts, this makes preventing or resolving duplicate cross-context state harder. The effect is a limited negative: each service still commits locally, and the ADR does not specify the duplicate-submission path."
+}

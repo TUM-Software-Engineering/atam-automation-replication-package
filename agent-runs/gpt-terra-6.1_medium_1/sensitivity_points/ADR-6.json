@@ -1,0 +1,86 @@
+[
+  {
+    "id": "SP-6-2.1",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-2.1",
+    "impact": 0,
+    "reasoning": "Compared with synchronous validation by the owning service, event-imported entity validation concerns creating cross-service relationships, not the documented search and facet retrieval path. No response-time effect is established."
+  },
+  {
+    "id": "SP-6-2.2",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-2.2",
+    "impact": 1,
+    "reasoning": "Compared with synchronous validation by the owning service, the cart validates product variants against imported creation events, avoiding a network call when forming the relation. This can reduce cart latency, although overall checkout timing depends on other work and event propagation."
+  },
+  {
+    "id": "SP-6-2.3",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-2.3",
+    "impact": 0,
+    "reasoning": "Compared with synchronous validation by the owning service, importing entity events changes the validation dependency but does not specify monitoring, bottleneck identification, or rollback mechanisms for a checkout regression."
+  },
+  {
+    "id": "SP-6-5.1",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-5.1",
+    "impact": 0,
+    "reasoning": "Compared with synchronous validation by the owning service, event imports remove a cross-service request for relation creation, but neither option specifies routing around a failed customer-facing instance or a recovery time."
+  },
+  {
+    "id": "SP-6-5.2",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-5.2",
+    "impact": 0,
+    "reasoning": "Compared with synchronous validation by the owning service, event imports can avoid a validation dependency, but product page retrieval of reviews and graceful degradation are not specified by this decision. It does not establish that the review outage is isolated."
+  },
+  {
+    "id": "SP-6-5.3",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-5.3",
+    "impact": 0,
+    "reasoning": "Compared with synchronous validation by the owning service, event imports do not determine deployment error detection, rollout halt, or traffic shifting."
+  },
+  {
+    "id": "SP-6-5.4",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-5.4",
+    "impact": 0,
+    "reasoning": "Compared with synchronous validation by the owning service, event imports verify related entity references; neither option prevents duplicate order submission or duplicate payment charges."
+  },
+  {
+    "id": "SP-6-5.5",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-5.5",
+    "impact": 0,
+    "reasoning": "Compared with synchronous validation by the owning service, importing product variant identities may be delayed, but the documented inventory service reserves product items. This decision does not establish the concurrency control or stock freshness needed to prevent overselling."
+  },
+  {
+    "id": "SP-6-5.6",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-5.6",
+    "impact": 0,
+    "reasoning": "Compared with synchronous validation by the owning service, imported entity references do not specify how a failed payment is compensated or how a partially completed order reaches a final state."
+  },
+  {
+    "id": "SP-6-8.1",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-8.1",
+    "impact": 1,
+    "reasoning": "Compared with synchronous validation by the owning service, importing references avoids repeated synchronous validation requests during cart relation creation and can reduce dependency pressure in a surge. Event delivery and other checkout capacity still govern scaling and latency."
+  },
+  {
+    "id": "SP-6-8.2",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-8.2",
+    "impact": 0,
+    "reasoning": "Compared with synchronous validation by the owning service, importing references does not prescribe instance scaling policies or the overnight load threshold."
+  },
+  {
+    "id": "SP-6-8.3",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-8.3",
+    "impact": 0,
+    "reasoning": "Compared with synchronous validation by the owning service, imports concern cross-service relation creation, not independent scaling of a search hotspot."
+  }
+]

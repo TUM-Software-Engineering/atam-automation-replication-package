@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.5",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.5",
+  "impact": -1,
+  "reasoning": "Compared with a shared database, no cross-context transaction can combine an Order commit with Inventory reservation; order creation and reservation are separate local steps (architecture/adr/4-service-autonomy.md; architecture/checkout.md; architecture/services/inventory.md). This increases the coordination burden to keep the checkout view and committed inventory consistent within thirty seconds. Inventory remains the authoritative reservation service, so eventual copies do not by themselves prove overselling; local atomic reservation and prompt outcome propagation can mitigate the effect, but their concurrency and timing guarantees are undocumented."
+}

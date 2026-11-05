@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-8.3",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-8.3",
+  "impact": 2,
+  "reasoning": "Compared with the alternative of synchronous requests, where scaling the search service would proportionally increase the load on the services owning the related entities, asynchronous imports decouple the services at runtime. This allows the search service to scale independently in response to a hotspot without forcing the unnecessary scaling of unrelated services."
+}

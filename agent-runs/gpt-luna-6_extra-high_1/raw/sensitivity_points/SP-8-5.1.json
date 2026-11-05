@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.1",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.1",
+  "impact": 1,
+  "reasoning": "Compared with the considered alternative of direct HTTP or gRPC calls that address services by their concrete locations, Dapr service invocation addresses a logical application ID and provides service discovery. This modestly supports routing calls without coupling callers to a failed instance location. The ADR does not document health checks or failover timing, and each instance also depends on its sidecar, so it does not establish the scenario’s error-rate or five-minute recovery targets."
+}

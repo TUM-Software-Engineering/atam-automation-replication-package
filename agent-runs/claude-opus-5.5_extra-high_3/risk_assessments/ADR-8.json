@@ -1,0 +1,67 @@
+[
+	{
+		"id": "RA-8-2.1",
+		"decision_id": "ADR-8",
+		"refinement_id": "RF-2.1",
+		"sensitivity_point_ids": [
+			"SP-8-2.1",
+			"SP-8-2.2"
+		],
+		"risk_level": 0,
+		"description": "Search, add-to-cart and checkout-step responses take slightly longer, and their p95 widens under Black Friday load. Every call from the GraphQL gateway to Catalog, Media, ShoppingCart, Order or Payment passes through the caller's and the callee's dapr sidecar, and these sidecars compete with the services for CPU and memory on every instance. The sidecar is also one more component on each request path that can add to the error rate, and the timeouts and retries for these calls come from the dapr platform configuration instead of being set per call.",
+		"reasoning": "Each sidecar hop costs milliseconds. The budgets are an average of 500-800ms for search, an average of 1s for cart and checkout, and a p95 of 2s. The sidecar runs per instance, so it scales with its service and does not become a shared bottleneck on these synchronous paths. The Redis event bus is not on the search, cart or checkout-step path, except for publishing order/order/created when an order is placed. The measured paths are short. ADR-6 lets cart and order validate references against locally imported copies, so no synchronous validation chains arise, and ADR-7 runs the buy saga asynchronously after the response. Gateway composition, catalog queries and database access dominate the response time, not the sidecar. Sizing sidecar resources together with the service instances and setting explicit dapr timeouts are routine configuration steps. The impact is therefore too small to threaten the targets, or easy to mitigate in the implementation.",
+		"mitigating_decision_ids": [
+			"ADR-6",
+			"ADR-7"
+		]
+	},
+	{
+		"id": "RA-8-5.1",
+		"decision_id": "ADR-8",
+		"refinement_id": "RF-5.1",
+		"sensitivity_point_ids": [
+			"SP-8-5.2",
+			"SP-8-5.3"
+		],
+		"risk_level": 1,
+		"description": "During a high-load promotion, an unavailable or unresponsive Review service can make the product detail page slow, or fail it completely. Calls to Review that hang or are retried also hold resources in the gateway's dapr sidecar, which every browse, cart and checkout request passes through as well. How long the gateway waits for Review and how often the call is retried is set by the dapr configuration, not by the gateway, and the documentation specifies no timeout, retry limit or circuit breaker for this call. In addition, dapr spreads calls over all instances that share an application id and offers no weighted traffic shift, so a faulty release can only be reversed by rolling back or scaling down instances. A faulty update of the dapr runtime itself affects all services at once, and reverting it requires restarting every instance.",
+		"reasoning": "The critical journeys do not depend on Review directly. ADR-6 lets cart and order work with locally imported copies, so only the gateway calls Review synchronously. GraphQL (ADR-2) can return the product data even when the review field fails. Both keep graceful degradation achievable, but only if the call to Review fails fast. Under ADR-8, that depends on platform-level resiliency settings that the architecture does not document. The documentation therefore cannot show that the measure 'no complete request failure caused by a non-critical service outage' holds under high load. ADR-4 confines a faulty service release to one independently deployable service, and a Kubernetes rollback can replace faulty instances within the recovery target, so the deployment aspect is minor. A violation is not likely in normal operation, but degradation behaviour and recovery times during outages of non-critical services and during releases should be closely monitored.",
+		"mitigating_decision_ids": [
+			"ADR-2",
+			"ADR-4",
+			"ADR-6"
+		]
+	},
+	{
+		"id": "RA-8-5.2",
+		"decision_id": "ADR-8",
+		"refinement_id": "RF-5.2",
+		"sensitivity_point_ids": [
+			"SP-8-5.4",
+			"SP-8-5.5",
+			"SP-8-5.6"
+		],
+		"risk_level": 2,
+		"description": "Orders can be duplicated, payments started twice, and product items reserved twice or never released, leaving orders in a partial state. This happens when a saga event or a synchronous call is delivered more than once or is lost. Dapr redelivers events and retries calls according to its platform configuration, outside the control of Order, Inventory and Payment, and all saga and compensation events, including payment/payment/payment-failed, travel over a single Redis event bus. Typical triggers are transient network issues and slow handlers during peak load, which cause redeliveries, for example a second order/order/created reservation or a second discount/order/validation-succeeded that starts a payment again. A Redis failure during an incident can stall pending saga and compensation events, or drop them if the bus is not durable. Redelivery timing set at platform level can also push reservations and releases past the 30-second inventory window.",
+		"reasoning": "The refinement tolerates no failures: exactly one order per checkout, no duplicate charges, and 100% of affected transactions fully confirmed or fully rolled back. Under ADR-8, these targets depend on at-least-once delivery whose retry, redelivery, durability and dead-letter behaviour comes from dapr and the Redis component. The architecture documents none of these settings, and no high availability or persistence for Redis. Local development uses an in-memory pub/sub component, so the redelivery and compensation paths are not exercised before production. ADR-7 retries transient failures indefinitely, so a compensation handler that fails temporarily eventually succeeds. ADR-7 also states that consumers have to tolerate redelivery, but no service description documents idempotent order placement, payment or reservation per order. ADR-4 keeps the reservation a local transaction against Inventory's own authoritative ProductItems, so preventing oversell does not depend on the transport. These decisions soften the impact, but they do not prevent duplicates from redelivery, or lost compensations if the event bus fails. Redelivery is a normal occurrence under transient faults and peak load. The requirement is therefore likely to be violated under these conditions unless the risk is addressed.",
+		"mitigating_decision_ids": [
+			"ADR-4",
+			"ADR-7"
+		]
+	},
+	{
+		"id": "RA-8-8.1",
+		"decision_id": "ADR-8",
+		"refinement_id": "RF-8.1",
+		"sensitivity_point_ids": [
+			"SP-8-8.1"
+		],
+		"risk_level": 1,
+		"description": "During a sudden 10x flash-sale surge, performance may not normalize within 2 minutes, and the checkout chain may fall behind. Every scaled-out instance needs an extra dapr sidecar container, which adds resources and start-up work to each new instance. Every gateway-to-service call passes two sidecars that consume CPU under load. The whole buy saga runs over one shared Redis event bus whose capacity does not grow when the services scale. Redeliveries set at platform level add load to saturated subscribers such as Inventory or Payment unless backoff is configured centrally. If a sidecar or the event bus is overloaded, synchronous and asynchronous communication are both affected.",
+		"reasoning": "ADR-4 lets each service scale independently. The sidecar runs per instance, so synchronous communication capacity grows with the services instead of forming a central bottleneck. ADR-6 avoids synchronous validation chains, which limits the number of sidecar hops per request. The extra resources and start-up time per instance are moderate. However, the Redis event bus is a single shared component for the checkout chain. ADR-7's indefinite retries, combined with platform-level redelivery that has no documented backoff or resiliency policy, can amplify the load on saturated subscribers at the peak of the surge. The architecture documents neither the capacity of the event bus nor the redelivery settings. Core journeys are unlikely to fail outright, but checkout processing and the 2-minute normalization should be closely monitored at peak load.",
+		"mitigating_decision_ids": [
+			"ADR-4",
+			"ADR-6"
+		]
+	}
+]

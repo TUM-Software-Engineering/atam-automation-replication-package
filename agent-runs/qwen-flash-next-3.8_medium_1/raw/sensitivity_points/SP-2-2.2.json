@@ -1,0 +1,7 @@
+{
+	"id": "SP-2-2.2",
+	"decision_id": "ADR-2",
+	"scenario_id": "S-2.2",
+	"impact": 1,
+	"reasoning": "Compared with the considered alternative of a REST API gateway: GraphQL supports the performance of the cart and checkout interactions because the frontend can fetch exactly the data it needs (updated cart contents, product variant details, totals) in a single round trip through the unified gateway API, resolving the N+1 pattern of several consecutive REST calls that would each traverse the gateway, authentication (ADR-9) and dapr invocation chain. Fewer browser round trips directly helps the average <= 1s and p95 <= 2s budget at normal load, and reduced overfetching keeps payloads small. The negative side is that GraphQL execution and the GraphQL Mesh composition of the per-service APIs add gateway-side processing on every add-to-cart and checkout-step request, and GraphQL responses are harder to cache than REST; however, these operations are mutations with small payloads, where REST's browser-caching advantage does not apply anyway. The net effect is positive but small: the dominant latency factors for this scenario are the hops themselves introduced by other decisions (the single gateway on the critical path with Keycloak-JWT verification per ADR-9, the dapr sidecar on every service call per ADR-8, and service-owned databases per ADR-4), which would exist with any of the three gateway technologies, so the incremental gain of GraphQL over REST is likely superseded by those decisions."
+}

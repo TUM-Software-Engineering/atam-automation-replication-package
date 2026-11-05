@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-2.1",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-2.1",
+  "impact": 1,
+  "reasoning": "Compared with the considered shared-database alternative, service-owned persistence lets Catalog capacity and its PostgreSQL workload be tuned independently of checkout and payment during the search surge. ADR-4 explicitly supports independent scaling and selecting suitable persistence; architecture/services/catalog.md and diagrams/services/catalogDomainModel.hyl place products, variants, categories and filter characteristics together in Catalog. This modestly supports the peak search latency target by separating persistence workloads. However, no search index, query plan, database scaling mechanism or measured timings are documented, and PostgreSQL could also be used with the shared alternative. The decision therefore does not establish the 500-800ms average or 2s p95 target. The benefit is limited compared with query execution and gateway behaviour."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-2.3",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-2.3",
+  "impact": 0,
+  "reasoning": "Compared with the considered alternative of requesting the owning service synchronously to validate foreign entities, importing entities changes the work performed during relation creation but does not define regression detection, diagnostic instrumentation, alerting or release rollback. S-2.3 measures detection within five minutes and the start of mitigation within fifteen minutes (requirements/atam-scenarios.md, P3; requirements/non-functional-requirements.md, NFR-6.6). ShoppingCart and Order perform documented checks using imported entities, so their latency causes could differ between the alternatives (architecture/services/shoppingcart.md; architecture/services/order.md; diagrams/services/shoppingcartDomainModel.hyl; diagrams/services/orderDomainModel.hyl). However, no causal link is documented between this validation choice and the time to detect or respond to a post-deployment regression. Gateway tracing intent belongs to ADR-2, and service deployment autonomy belongs to ADR-4; neither establishes an ADR-6-specific monitoring or rollback capability. The normal-request round trips avoided by ADR-6 should not be counted again as proof of this incident-response outcome. With either alternative requiring the same unspecified monitoring and release controls, there is no foreseeable attributable effect on the scenario's response deadlines."
+}

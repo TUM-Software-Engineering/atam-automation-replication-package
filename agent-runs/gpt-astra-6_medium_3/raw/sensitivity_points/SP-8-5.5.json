@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.5",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.5",
+  "impact": -1,
+  "reasoning": "Compared with direct HTTP or gRPC plus broker clients with directly controlled retry behavior, Dapr moves event delivery timing and redelivery into component configuration (architecture/adr/8-use-dapr.md). Inventory reserves product items after order/order/created in architecture/checkout.md, so transport delays and repeated delivery need explicit handling to meet the 30-second stock propagation bound under contention. This is a mitigable coordination burden; the sidecar does not determine local reservation atomicity, and neither alternative by itself prevents overselling. No actual delivery bound or reservation isolation mechanism is documented."
+}

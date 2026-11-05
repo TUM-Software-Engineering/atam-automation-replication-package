@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-5.1",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-5.1",
+  "impact": 0,
+  "reasoning": "Compared with the considered REST alternative, GraphQL does not change the documented availability mechanism for an application-instance crash. An API gateway is already required in the ADR context for authentication and tracing, independent of the protocol selected (architecture/adr/2-use-graphql-api-gateway.md). The common frontend-to-gateway-to-services path appears in architecture/services/gateway.md and diagrams/component.hyl; Dapr invocation is described in architecture/adr/8-use-dapr.md. Neither the GraphQL choice nor the REST alternative specifies replica counts, healthy-instance routing, or restart deadlines. It would therefore be incorrect to attribute the shared gateway dependency uniquely to GraphQL or to assume a single deployed gateway instance. No foreseeable protocol-specific change to S-5.1 error rate, full-outage avoidance, or five-minute recovery is evidenced: impact 0."
+}

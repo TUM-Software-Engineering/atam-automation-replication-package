@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.1",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.1",
+  "impact": -1,
+  "reasoning": "Compared with direct HTTP or gRPC calls and broker clients, every application instance depends on an additional Dapr sidecar for communication (architecture/adr/8-use-dapr.md). This introduces another per-instance failure point and recovery dependency when routing around a failed instance. Application-id discovery helps avoid fixed addresses, but neither the ADR nor component diagrams document healthy-instance routing, sidecar readiness, or recovery timings. The added dependency hurts the recovery path but is feasible to mitigate through readiness and instance recovery configuration; no complete outage or missed five-minute target is asserted."
+}

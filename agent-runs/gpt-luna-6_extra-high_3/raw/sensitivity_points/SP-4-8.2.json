@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-8.2",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-8.2",
+  "impact": 1,
+  "reasoning": "Compared with a shared database, independently operated service databases let services reduce their own capacity as overnight demand falls. This modestly supports cost-aware scale-down, while actual autoscaling policy is outside this decision."
+}

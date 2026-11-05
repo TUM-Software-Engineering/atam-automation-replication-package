@@ -1,0 +1,7 @@
+{
+	"id": "SP-8-8.2",
+	"decision_id": "ADR-8",
+	"scenario_id": "S-8.2",
+	"impact": 1,
+	"reasoning": "Compared with the considered alternative of direct HTTP or gRPC calls plus a broker client library per language: in the scale-down scenario, Dapr supports scalability. Because services address each other by application id and the sidecar handles service discovery, subscription ownership and event delivery, instances can be removed during the 02:00-06:00 low-traffic window without any service needing reconfiguration and without losing in-flight events when consumer instances shrink; rebalancing is a platform concern instead of logic that would have to be implemented and reasoned about in each of the Kotlin, Rust and TypeScript stacks, making it safer to reduce instances to the point where no service keeps idle capacity above the 10%-load threshold. On the negative side, every remaining instance runs an extra dapr sidecar container whose baseline resource overhead slightly dampens the cost savings of scaling down, and the sidecar is on the path of every inter-service request; however, this overhead shrinks proportionally as pods are removed. The effect is small and likely superseded by other decisions: the actual scale-in is driven by the orchestrator, and independent scaling of services rests on ADR-4's service autonomy, so ADR-8's contribution to achieving the scale-down outcome is supportive but not decisive."
+}

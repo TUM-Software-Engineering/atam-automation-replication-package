@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-8.1",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-8.1",
+  "impact": 1,
+  "reasoning": "Compared with direct HTTP or gRPC calls addressed by host and port, Dapr logical application IDs and service discovery support addressing instances as services scale during a surge. Every instance also needs a sidecar and the shared event bus must carry the traffic, adding resource and capacity demands. The net support is limited and does not establish the 10x or two-minute targets."
+}

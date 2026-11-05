@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-8.2",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-8.2",
+  "impact": 0,
+  "reasoning": "Compared with synchronous validation at entity owners, importing reference data changes the distribution of background events and validation traffic, but it defines no scaling-down thresholds, replica floor, drain policy or reaction time. At the scenario's low request volume the documentation gives no event/request ratio from which a meaningful extra replica requirement could be inferred. There is no foreseeable differential on the specific condition that services with more than two instances must not remain below 10% load for over 30 minutes."
+}

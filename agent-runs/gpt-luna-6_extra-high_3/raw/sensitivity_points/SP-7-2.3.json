@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-2.3",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-2.3",
+  "impact": 0,
+  "reasoning": "Compared with orchestration, choreography does not add a mechanism for detecting checkout latency regressions or rolling back releases. Those actions are outside the documented saga decision, so the ADR has no foreseeable impact on this scenario."
+}

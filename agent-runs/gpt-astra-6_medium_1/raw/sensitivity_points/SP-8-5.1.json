@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.1",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.1",
+  "impact": 1,
+  "reasoning": "Compared with direct HTTP or gRPC plus broker clients, Dapr's documented service discovery and application-id addressing remove service code's dependence on a failed instance's concrete address (architecture/adr/8-use-dapr.md). This supports redirecting communication as instances are replaced. Sidecars also add an operational dependency, so this is only a small benefit for the specified application-instance failure. Healthy-instance routing, replica counts, readiness checks and recovery timing are not documented by this ADR, and discovery alone cannot establish the below-1% error rate or five-minute recovery target. Those deployment concerns dominate the final availability outcome."
+}

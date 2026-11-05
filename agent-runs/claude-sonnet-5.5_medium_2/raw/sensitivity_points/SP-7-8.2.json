@@ -1,0 +1,7 @@
+{
+	"id": "SP-7-8.2",
+	"decision_id": "ADR-7",
+	"scenario_id": "S-8.2",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternative of orchestration (the alternative that differs most for this scenario): S-8.2 asks that services with more than 2 instances do not stay below 10% load for more than 30 minutes at night. Scale-down is driven by the load of each service and its instances, which ADR-4 (independently scalable services) and ADR-8 (dapr sidecar per instance, pub/sub delivery) govern, not the way the checkout steps are coordinated. Choreography has a small positive side: there is no orchestrator that would be one more always-on component, with its own instances, to scale down, and each participant scales with its own event load. An orchestrator would, however, be scaled by the same mechanism and carries little load at 10% traffic, so the difference is negligible. The indefinite retries (compared with the bounded-retry option) have a small negative side: a persistently failing step keeps generating retry load against its target service, which could keep an instance above the idle threshold. This only matters during an ongoing failure, which is unrelated to the overnight traffic drop, and the architecture documentation (architecture/checkout.md) describes retries only for transient errors. Net effect: no foreseeable impact on scaling down."
+}

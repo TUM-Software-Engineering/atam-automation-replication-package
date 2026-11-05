@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-5.5",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-5.5",
+  "impact": 0,
+  "reasoning": "Compared with the considered REST alternative: GraphQL field selection and a unified API do not change the atomicity of inventory reservations or serialize competing purchases. Inventory owns ProductItems and reserves them after order/order/created (architecture/services/inventory.md; diagrams/services/inventoryDomainModel.hyl; architecture/checkout.md). Those ownership and event steps are the same with REST. ADR-2 supplies neither concurrency control nor a bound on inventory propagation, so no differential impact on overselling prevention or thirty-second visibility is supported."
+}

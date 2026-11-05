@@ -1,0 +1,86 @@
+[
+  {
+    "id": "SP-2-2.1",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-2.1",
+    "impact": 1,
+    "reasoning": "Compared with REST, GraphQL permits the client to request only needed search fields and combine sources in one request, reducing overfetch and frontend round trips. This can help peak search latency but backend search cost and capacity still determine whether the targets are met."
+  },
+  {
+    "id": "SP-2-2.2",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-2.2",
+    "impact": 1,
+    "reasoning": "Compared with REST, GraphQL can combine data requests and avoid overfetching during cart and checkout interactions. This can reduce client round trips, but mutation processing and backend service latency still dominate; meeting the one-second target is not guaranteed."
+  },
+  {
+    "id": "SP-2-2.3",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-2.3",
+    "impact": 0,
+    "reasoning": "Compared with REST, choosing GraphQL does not itself provide monitoring, bottleneck identification, or rollback. The gateway is required for tracing under either choice, so no change in the detection or mitigation times is foreseeable from this API technology decision alone."
+  },
+  {
+    "id": "SP-2-5.1",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-5.1",
+    "impact": 0,
+    "reasoning": "Compared with REST, choosing GraphQL for the gateway does not specify instance replication, health checks, traffic routing or recovery. Both options retain the gateway, so there is no foreseeable effect on recovery from an application instance failure attributable to the API technology alone."
+  },
+  {
+    "id": "SP-2-5.2",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-5.2",
+    "impact": -1,
+    "reasoning": "Compared with REST, a unified GraphQL request can combine review data with other product data, making graceful handling of a failed review resolver necessary to preserve the rest of the response. GraphQL can return partial results, but the documented decision does not establish the necessary error handling; this coupling is feasible to mitigate."
+  },
+  {
+    "id": "SP-2-5.3",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-5.3",
+    "impact": 0,
+    "reasoning": "Compared with REST, GraphQL does not determine deployment monitoring, version routing, or rollback. The decision retains a gateway in either case and does not establish a difference in the time to halt a failing rollout."
+  },
+  {
+    "id": "SP-2-5.4",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-5.4",
+    "impact": 0,
+    "reasoning": "Compared with REST, GraphQL changes the client-facing API but does not specify transaction identifiers, deduplication, or payment retry handling. It provides no foreseeable guarantee of exactly one order or charge."
+  },
+  {
+    "id": "SP-2-5.5",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-5.5",
+    "impact": 0,
+    "reasoning": "Compared with REST, GraphQL does not determine how inventory reservations serialize competing orders or how stock updates propagate. API field selection alone has no foreseeable effect on overselling or the inventory freshness target."
+  },
+  {
+    "id": "SP-2-5.6",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-5.6",
+    "impact": 0,
+    "reasoning": "Compared with REST, GraphQL does not establish atomic order and payment processing or compensation. The gateway API selection alone has no foreseeable effect on the final state after a payment failure."
+  },
+  {
+    "id": "SP-2-8.1",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-8.1",
+    "impact": 1,
+    "reasoning": "Compared with REST, GraphQL can reduce frontend overfetch and combine requests, potentially reducing some traffic during the surge. Gateway and backend capacity, scaling policy, and query cost still govern recovery and the two-minute target, so the benefit is limited."
+  },
+  {
+    "id": "SP-2-8.2",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-8.2",
+    "impact": 0,
+    "reasoning": "Compared with REST, GraphQL does not define capacity metrics, instance limits, or automatic scaling policies. There is no foreseeable effect on whether underused instances scale down within 30 minutes."
+  },
+  {
+    "id": "SP-2-8.3",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-8.3",
+    "impact": 0,
+    "reasoning": "Compared with REST, GraphQL does not determine whether the catalog can scale separately from checkout or how a search bottleneck is detected. Both options use a gateway, and API field selection alone does not establish independent scaling."
+  }
+]

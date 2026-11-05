@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-5.1",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-5.1",
+  "impact": 0,
+  "reasoning": "Compared with the considered REST alternative, choosing GraphQL has no foreseeable effect on routing traffic away from a failed application instance or recovering within five minutes. ADR-2 chooses the gateway API technology, while architecture/services/gateway.md and diagrams/component.hyl show the same frontend-to-gateway-to-services boundary irrespective of the API alternative. Neither GraphQL, REST nor gRPC Web supplies the replica count, health checks, traffic routing or instance replacement policy required by this scenario. A single gateway component in the diagram is not evidence of a single deployed instance, and no such implementation assumption is made. Availability of the entry point remains an unestablished deployment property rather than a consequence of this protocol choice."
+}

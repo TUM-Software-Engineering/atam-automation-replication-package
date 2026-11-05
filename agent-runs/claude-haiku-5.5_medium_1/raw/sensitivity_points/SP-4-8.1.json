@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-8.1",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-8.1",
+  "impact": 1,
+  "reasoning": "Compared with the considered alternative of sharing one database across all services, the chosen option (each service owns its database and stack) supports the flash-sale scenario: the ADR states that a service can be deployed and scaled without coordinating with other services (ADR-4 decision drivers and consequences), so capacity can be added per service and no shared schema or database becomes a single bottleneck for a 10x surge. This is a real but small effect, rated +1 rather than +2, for three reasons. First, the corpus does not document the scaling mechanism itself (no autoscaling, replica or per-database scaling configuration appears in architecture/), so the ADR only makes scaling possible and does not show that the 2-minute normalization target is met. Second, S-8.1 stresses all core journeys at once, so independent scaling gives less benefit than in a hotspot scenario such as S-8.3, and the decision does not change how the databases themselves are scaled. Third, the other considered option (one prescribed stack for all services) would have little effect on this scenario, so the comparison is driven by the shared-database option. The ADR's negative consequences (eventual consistency, multiplied operations effort) do not materially affect the QA in this scenario."
+}

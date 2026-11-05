@@ -1,0 +1,7 @@
+{
+	"id": "SP-2-2.1",
+	"decision_id": "ADR-2",
+	"scenario_id": "S-2.1",
+	"impact": 1,
+	"reasoning": "Compared with the considered alternative of REST: the chosen GraphQL gateway lets the frontend request the product results and facet counts for a filtered search in one call and receive only the fields it needs, which supports the average 500-800ms and p95 2s targets during Black Friday traffic by avoiding extra round trips through the gateway. The effect is small and likely superseded by other decisions: the corpus documents no search-specific service, index or facet implementation, and the response time is mainly determined by the catalog data path (catalog service with PostgreSQL, per architecture/services/catalog.md) and by Dapr service invocation (ADR-8), neither of which this ADR decides. The REST alternative would count against GraphQL in one respect: ADR-2 lists browser caching as a benefit of REST, which could absorb repeated identical searches under peak load, but the corpus does not say whether search requests would be cacheable. ADR-2 also records that GraphQL is harder to implement, particularly for authorization, but search is a public read path, so this has no direct effect on S-2.1. Net effect: a small positive impact, with the uncertainty noted above."
+}

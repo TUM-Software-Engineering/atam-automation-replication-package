@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-8.1",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-8.1",
+  "impact": 1,
+  "reasoning": "Compared with REST, GraphQL can reduce unnecessary response fields and combine data from several services in one client request, which modestly helps keep browsing and checkout responsive during a surge. The ADR does not specify query limits, gateway scaling, or automatic capacity changes, so it supports but does not ensure the 10x target."
+}

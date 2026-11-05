@@ -1,0 +1,86 @@
+[
+  {
+    "id": "SP-6-2.1",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-2.1",
+    "impact": 0,
+    "reasoning": "The synchronous owning-service verification alternative changes relation creation, not this read-only search/filter request. Catalog owns products and categories locally (architecture/services/catalog.md; diagrams/services/catalogDomainModel.hyl); no per-result foreign-entity validation on search is documented. Neither option provides ranking, indexing or latency guarantees."
+  },
+  {
+    "id": "SP-6-2.2",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-2.2",
+    "impact": 2,
+    "reasoning": "Compared with synchronously asking owning services to verify each foreign entity, local event-imported references remove round trips when adding variants to carts and creating orders. ShoppingCart imports users and variants, and Order imports users, addresses and versions (architecture/services/shoppingcart.md; architecture/services/order.md; diagrams/services/shoppingcartDomainModel.hyl; diagrams/services/orderDomainModel.hyl). This directly supports the one-second interaction target, although event propagation can delay newly created references and quantitative latency is unproven."
+  },
+  {
+    "id": "SP-6-2.3",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-2.3",
+    "impact": 0,
+    "reasoning": "Compared with synchronous owning-service checks, event-imported references change the validation path but supply no monitoring, tracing, regression detector or rollback controls. Neither architecture/adr/6-check-entity-consistency.md nor architecture/services/order.md documents a mechanism that changes the five-minute detection or fifteen-minute mitigation outcome."
+  },
+  {
+    "id": "SP-6-5.1",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-5.1",
+    "impact": 1,
+    "reasoning": "Compared with synchronous owning-service verification, previously imported references let relation creation continue when an owning-service instance is unavailable, limiting dependency failure propagation (architecture/adr/6-check-entity-consistency.md; architecture/services/order.md). This is a small availability benefit; the scenario concerns customer-facing instance failover, and this ADR does not route traffic or restart instances. Dapr availability and application replication remain separate concerns (architecture/component-diagram.md; diagrams/componentInteraction.hyl)."
+  },
+  {
+    "id": "SP-6-5.2",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-5.2",
+    "impact": 0,
+    "reasoning": "Compared with synchronous owning-service checks, imported references do not alter the response to unavailable Review reads. The documented shopping/cart/order foreign references do not require Review, while Review is a distinct component (architecture/services/shoppingcart.md; architecture/services/order.md; diagrams/component.hyl). The ADR governs creation of relations rather than optional page-field error handling, so graceful degradation remains unspecified by either option."
+  },
+  {
+    "id": "SP-6-5.3",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-5.3",
+    "impact": 0,
+    "reasoning": "Compared with synchronous verification, event imports do not add rollout error detection, traffic switching or version rollback. Avoiding checks can isolate some dependencies, but no documented mechanism ties this decision to halting a defective rollout within the scenario deadline (architecture/adr/6-check-entity-consistency.md; architecture/component-diagram.md)."
+  },
+  {
+    "id": "SP-6-5.4",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-5.4",
+    "impact": 0,
+    "reasoning": "Compared with synchronous owning-service verification, local imported entity existence checks neither deduplicate order submissions nor make payment requests idempotent. Order and Payment publish and consume saga events, but no submission-key or uniqueness protocol is documented (architecture/services/order.md; architecture/services/payment.md; architecture/checkout.md). Checking that a reference exists under either option cannot distinguish two submissions of the same purchase."
+  },
+  {
+    "id": "SP-6-5.5",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-5.5",
+    "impact": 0,
+    "reasoning": "Compared with synchronous verification of related-entity validity, local imported references do not change authoritative stock reservation. Inventory imports ProductVariant identity, while reserving its own ProductItems after order creation (architecture/services/inventory.md; diagrams/services/inventoryDomainModel.hyl; architecture/checkout.md). ADR-6 concerns whether an ID is valid, not stock quantity, locking or reservation atomicity. Stale entity references are possible, but inferring stale-stock checkout from this ADR would conflate different data. Neither alternative establishes the thirty-second stock target."
+  },
+  {
+    "id": "SP-6-5.6",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-5.6",
+    "impact": -1,
+    "reasoning": "Compared with synchronous verification of current foreign entities, event-imported references may remain stale or absent while events are delayed, so orders and subsequent local steps can refer to invalid entities and require additional failure resolution. This is the explicit inconsistency consequence in architecture/adr/6-check-entity-consistency.md, relevant to Order imports (architecture/services/order.md; diagrams/services/orderDomainModel.hyl). Feasible reconciliation and compensation can mitigate it, although no complete guarantee is documented. Saga compensation gaps and indefinite retries in architecture/checkout.md belong primarily to ADR-7 and are not attributed to this ADR."
+  },
+  {
+    "id": "SP-6-8.1",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-8.1",
+    "impact": 1,
+    "reasoning": "Compared with synchronous owning-service verification on each reference, importing references reduces demand-driven calls on owning services and permits cart/order consumers to absorb more traffic locally (architecture/adr/6-check-entity-consistency.md; architecture/services/shoppingcart.md; architecture/services/order.md). This modestly supports independent surge scaling; event ingestion and storage still cost resources, and no autoscaling or two-minute response is specified."
+  },
+  {
+    "id": "SP-6-8.2",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-8.2",
+    "impact": 0,
+    "reasoning": "Compared with synchronous owning-service verification, event imports shift resource demand between requests and background updates but define no minimum replicas, utilization policy or scale-down mechanism. The corpus gives no rates from which to establish a different overnight scale-down outcome (architecture/adr/6-check-entity-consistency.md; architecture/component-diagram.md)."
+  },
+  {
+    "id": "SP-6-8.3",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-8.3",
+    "impact": 0,
+    "reasoning": "Compared with synchronous owning-service verification, event imports affect cross-context relation creation rather than the catalog search read hotspot. Catalog holds products/categories locally (architecture/services/catalog.md; diagrams/services/catalogDomainModel.hyl), and no search-time validation calls are documented. This ADR does not change the service scaling boundary or require scaling unrelated checkout services."
+  }
+]

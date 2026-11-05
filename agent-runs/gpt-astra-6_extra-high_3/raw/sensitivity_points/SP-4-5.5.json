@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.5",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.5",
+  "impact": -1,
+  "reasoning": "Compared with ADR-4's shared-database alternative, order creation and inventory reservation cannot be one database transaction, and state changes between contexts are eventually consistent. Under competing purchases this creates an interval between a placed order and its reservation result, and event propagation must still meet the 30-second checkout inventory bound (architecture/checkout.md). The Inventory service owns ProductItems, including reservation status and orderId, and publishes reservation-succeeded or reservation-failed (architecture/services/inventory.md; diagrams/services/inventoryDomainModel.hyl). That single authority is a meaningful constraint on overselling: downstream payment begins after reservation and discount validation, so copied stock need not be the final authority. However, no reservation concurrency control or propagation bound is documented, and the shared-store option permits tighter transactional coupling. The net impact is -1: extra consistency/timeliness work is feasible to handle within the documented ownership structure, not evidence that overselling is inevitable."
+}

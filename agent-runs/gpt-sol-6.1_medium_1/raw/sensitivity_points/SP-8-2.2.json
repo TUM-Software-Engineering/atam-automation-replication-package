@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-2.2",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-2.2",
+  "impact": -1,
+  "reasoning": "Compared with direct HTTP or gRPC plus language-specific broker clients, Dapr adds sidecar processing to the gateway calls and the synchronous Order dependencies shown in diagrams/component.hyl. Cart and checkout operations have a one-second average budget, so the extra request-path overhead hurts latency, although its size is not measured. Event transport abstraction does not shorten the business workflow in architecture/checkout.md. Capacity and configuration tuning can feasibly mitigate the overhead; the decision alone does not establish a target violation."
+}

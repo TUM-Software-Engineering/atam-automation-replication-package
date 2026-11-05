@@ -1,0 +1,7 @@
+{
+	"id": "SP-8-2.1",
+	"decision_id": "ADR-8",
+	"scenario_id": "S-2.1",
+	"impact": -1,
+	"reasoning": "Compared with the considered alternative of direct HTTP or gRPC calls between services (the option without any proxy on the request path, so the one that differs most for latency): the product search path is synchronous, and the gateway forwards each request via dapr service invocation to the catalog service (architecture/services/gateway.md), so every search request passes through the gateway's dapr sidecar and the catalog's dapr sidecar. ADR-8 itself names this as a drawback ('the sidecar is on the path of every request between services'). This adds per-hop latency and per-instance CPU and memory consumption, which grows with the 5-10x Black Friday load and, if sidecars are under-provisioned, can raise p95 latency and the error rate. The asynchronous pub/sub part of the decision does not affect the search request itself. The negative effect is small relative to the 500-800ms average target and feasible to mitigate: sidecar overhead is typically a few milliseconds per hop, the sidecar scales with each service instance, and the response time is more likely dominated by the catalog query, the GraphQL gateway composition and database access. The service mesh alternative would also add a sidecar proxy, so it would not differ much for this scenario. The corpus does not document how search, ranking or facet counts are implemented, nor any sidecar resource limits or measured overhead, so the size of the effect cannot be quantified."
+}

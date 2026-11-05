@@ -1,0 +1,7 @@
+{
+	"id": "SP-7-5.2",
+	"decision_id": "ADR-7",
+	"scenario_id": "S-5.2",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternative that would differ most here, orchestration combined with retrying up to n times: ADR-7 governs only the buy saga, whose participants are Order, Inventory, Discount, Payment, Shipment and Invoice (architecture/checkout.md). The Review service is not a participant in the saga and only subscribes to user/user/created and catalog/product-variant/created (architecture/services/review.md), so a review outage neither blocks a saga step nor triggers a compensation, under either the chosen choreography or an orchestrator, which would not include Review either. Indefinite retries mean that events addressed to the unavailable Review service are redelivered until it recovers instead of being abandoned after n attempts, and these retries add load to Review when it comes back; neither effect reaches browse, cart or checkout. Whether the product page degrades gracefully when reviews are missing depends on the gateway and frontend (ADR-2, ADR-1) and on the platform (ADR-8), not on how the checkout saga is coordinated or retried. The decision therefore has no foreseeable impact on reliability in this scenario."
+}

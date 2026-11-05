@@ -1,0 +1,7 @@
+{
+	"id": "SP-7-5.2",
+	"decision_id": "ADR-7",
+	"scenario_id": "S-5.2",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternative that would differ most here, orchestration with a central coordinator: ADR-7 only governs how the buy saga is coordinated and how its failed steps are retried. The review service does not take part in that saga. According to architecture/checkout.md, the participants are Order, Inventory, Discount, Payment, Shipment and Invoice, with ShoppingCart and Return as side subscribers. The review service, as described in architecture/services/review.md, only subscribes to user and product-variant creation events. A review outage therefore triggers no saga step, no retry and no compensation, and neither choreography nor orchestration nor any of the retry policies changes whether checkout continues. Whether the product detail page hides reviews gracefully while browsing and the cart keep working depends on how the gateway and frontend handle an unavailable review service, not on the checkout coordination. The corpus does not document that handling. ADR-7 has no foreseeable impact on this scenario."
+}

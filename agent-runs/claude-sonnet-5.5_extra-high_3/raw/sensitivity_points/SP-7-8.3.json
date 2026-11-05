@@ -1,0 +1,7 @@
+{
+	"id": "SP-7-8.3",
+	"decision_id": "ADR-7",
+	"scenario_id": "S-8.3",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternative with the largest difference in this scenario, orchestration (a dedicated component drives and tracks the buy saga): the choice has no foreseeable effect on independent hotspot scaling. The stimulus is a 3x increase in search traffic while checkout is stable, so the load falls on the gateway and the catalog service (architecture/services/catalog.md; ADR-4 gives every service its own database and independent scaling). None of the services that take part in the buy saga described in architecture/checkout.md (Order, Inventory, Discount, Payment, Shipment, Invoice) is on the search path, and checkout volume does not change. The saga coordination style therefore does not influence which services have to be scaled, how fast the bottleneck can be resolved, or whether unrelated components get scaled. An orchestrator would also sit only on the checkout path, so it would not be pulled into scaling the search hotspot either; the 'no coordinator' property of choreography is irrelevant here. The consequences of indefinite retries (additional load on an unavailable or saturated service) only matter if a checkout dependency is saturated, which this scenario does not assume. The alternative of retrying up to n times would likewise not change the outcome. The decisions that determine this scenario are the service autonomy of ADR-4 and the deployment platform, not the checkout coordination of ADR-7."
+}

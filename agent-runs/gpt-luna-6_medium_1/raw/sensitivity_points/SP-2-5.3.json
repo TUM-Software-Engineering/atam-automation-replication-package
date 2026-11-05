@@ -1,0 +1,1 @@
+{"id":"SP-2-5.3","decision_id":"ADR-2","scenario_id":"S-5.3","impact":0,"reasoning":"Compared with REST, GraphQL's API style does not foreseeably determine whether a failed deployment is detected, halted, or rolled back within the target window. The ADR describes API choice and implementation complexity, not rollout procedures."}

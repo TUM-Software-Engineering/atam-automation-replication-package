@@ -1,0 +1,47 @@
+[
+  {
+    "id": "RA-8-2.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-8-2.1",
+      "SP-8-2.2",
+      "SP-8-2.3"
+    ],
+    "risk_level": 0,
+    "description": "Every customer-facing request (search, cart, checkout step) passes from the GraphQL gateway through at least two dapr sidecars, and every service instance runs an additional sidecar container. Under Black Friday load, undersized or saturated sidecars and platform-level retry settings could add latency to search and cart/checkout calls, and a checkout latency regression caused by the sidecar, the component configuration or redeliveries on the shared event bus could be harder to attribute to a single service, delaying mitigation beyond 15 minutes.",
+    "reasoning": "The added per-hop overhead of a co-located sidecar is small compared with the 500-800ms average and 1s budgets, which are dominated by the search, facet computation and database work in the services; the asynchronous checkout saga steps run after the API response and do not count against the measured latency. Sidecar resources and dapr retry and timeout settings are configuration that can be tuned in the implementation, and capacity can be added per service because services are scaled independently (ADR-4) and addressed by application id. For the regression scenario, requests enter through the gateway, which instruments them with tracing metadata (ADR-2), so latency along the call path, including sidecar hops, can be observed and attributed. The corpus gives no sidecar latency figures, but nothing indicates the overhead is large enough to threaten the targets, so the impact is easy to mitigate in the implementation.",
+    "mitigating_decision_ids": [
+      "ADR-2",
+      "ADR-4"
+    ]
+  },
+  {
+    "id": "RA-8-5.2",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-8-5.4"
+    ],
+    "risk_level": 1,
+    "description": "When a customer resubmits payment under high latency or transient network issues, a duplicate order or charge can result not only from the user's retry but also from the platform: dapr service invocation may retry the gateway-to-Order call, and dapr pub/sub may redeliver order creation or payment-triggering saga events. Because retry and redelivery behaviour is determined by dapr and the Redis component rather than by the services, the Order and Payment services cannot see or shape it locally, and any consumer that does not deduplicate can create a second order or charge.",
+    "reasoning": "ADR-7 explicitly requires saga consumers to tolerate redelivery, which addresses duplicates from pub/sub redelivery in principle, and the uniform dapr API allows a consistent approach across stacks. However, the corpus documents no idempotency key or deduplication mechanism for order creation or payment (architecture/services/order.md, architecture/services/payment.md) and no dapr resiliency configuration, so it is not documented how platform-level retries of synchronous invocations or redelivered payment-triggering events are prevented from producing a duplicate charge. The main cause of the scenario (user resubmission) lies outside ADR-8, and the impact is mitigable with idempotent handlers, but because the requirement of exactly one order and no duplicate charges is strict and the existing mitigation is only a stated obligation, duplicate orders and charges should be closely monitored.",
+    "mitigating_decision_ids": [
+      "ADR-7"
+    ]
+  },
+  {
+    "id": "RA-8-8.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-8.1",
+    "sensitivity_point_ids": [
+      "SP-8-8.1"
+    ],
+    "risk_level": 1,
+    "description": "During a sudden 10x flash-sale surge, all asynchronous communication of all services, including the checkout saga, runs through the single dapr pub/sub component, which the Kubernetes deployment backs with the same Redis instance that also serves as state store. If this shared event bus saturates, checkout and other event-driven flows slow down or stall across all services at once, and every new replica must additionally start a sidecar before it can take traffic, which can delay performance normalization beyond 2 minutes and push p95 latency of core journeys above 2-3s.",
+    "reasoning": "Services can be scaled independently (ADR-4), and dapr's logical addressing makes new instances reachable without reconfiguration, so the synchronous part scales. The shared Redis event bus, however, is not scaled with the individual services, and the corpus documents no sizing, clustering or autoscaling for it, nor sidecar overhead figures or an autoscaling mechanism that meets the 2-minute window. ADR-7's indefinite retries add load to a saturated bus or service rather than relieving it. The broker is a replaceable dapr component, so the bottleneck can be addressed without changing services, but as documented it is not addressed, so the event bus capacity and scale-out time under surges should be closely monitored.",
+    "mitigating_decision_ids": [
+      "ADR-4"
+    ]
+  }
+]

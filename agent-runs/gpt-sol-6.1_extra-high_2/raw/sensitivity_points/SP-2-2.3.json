@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-2.3",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-2.3",
+  "impact": 0,
+  "reasoning": "Compared with the considered REST alternative, choosing GraphQL does not determine whether sustained checkout latency is detected within five minutes or mitigation begins within fifteen minutes. ADR-2 motivates a gateway partly by tracing metadata, but that gateway requirement applies before the protocol choice; architecture/services/gateway.md documents routing through GraphQL Mesh and Dapr, not a GraphQL-specific detection or rollback mechanism. Neither alternative changes the documented monitoring deadlines. The corpus therefore supports no foreseeable differential impact from this protocol decision on this scenario."
+}

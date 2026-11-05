@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-2.3",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-2.3",
+  "impact": 1,
+  "reasoning": "Compared with the considered alternative of a shared database, ADR-4 improves the ability to isolate performance bottlenecks to a specific service and its private database. This supports faster identification and mitigation of regressions, although monitoring tools (mentioned in the scenario) are the primary drivers here."
+}

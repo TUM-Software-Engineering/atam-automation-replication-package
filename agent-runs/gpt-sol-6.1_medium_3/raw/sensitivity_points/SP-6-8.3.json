@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-8.3",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-8.3",
+  "impact": 0,
+  "reasoning": "Compared with synchronous owning-service verification, event imports affect cross-context relation creation rather than the catalog search read hotspot. Catalog holds products/categories locally (architecture/services/catalog.md; diagrams/services/catalogDomainModel.hyl), and no search-time validation calls are documented. This ADR does not change the service scaling boundary or require scaling unrelated checkout services."
+}

@@ -1,0 +1,7 @@
+{
+	"id": "SP-7-2.1",
+	"decision_id": "ADR-7",
+	"scenario_id": "S-2.1",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternative of orchestration (and bounded retries), the choice of choreography with indefinite retries has no foreseeable impact on peak-time product search. ADR-7 only covers the coordination of the checkout saga (inventory reservation, discount validation, payment, invoice, shipment; see architecture/checkout.md). The search path (gateway to catalog service) does not take part in this saga, and the architecture documentation contains no search-specific coupling to it. A possible indirect effect is that indefinite retries add load to saturated services during Black Friday traffic, but search is served by the catalog service with its own database (ADR-4), and no shared resource between the saga and search is documented, so this effect is speculative. An orchestrator would not change search latency either."
+}

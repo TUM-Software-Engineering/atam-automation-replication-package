@@ -1,0 +1,7 @@
+{
+	"id": "SP-2-2.1",
+	"decision_id": "ADR-2",
+	"scenario_id": "S-2.1",
+	"impact": 1,
+	"reasoning": "Compared with the considered alternative of using REST, GraphQL allows the client to fetch only the required data and combine multiple requests into one. This reduces overfetching and the number of roundtrips, which supports performance under peak load, although the overall performance is more strongly dependent on the backend search implementation."
+}

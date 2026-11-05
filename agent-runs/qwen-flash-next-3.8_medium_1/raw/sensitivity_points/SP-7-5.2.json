@@ -1,0 +1,7 @@
+{
+	"id": "SP-7-5.2",
+	"decision_id": "ADR-7",
+	"scenario_id": "S-5.2",
+	"impact": 1,
+	"reasoning": "Compared with the considered alternative of orchestration: the scenario requires checkout to remain operational while the non-critical review service is down during a peak event. Because ADR-7 coordinates the buy saga purely through events with no coordinator, it introduces no component that Order, Inventory, Payment, Shipment and the others must all depend on; a partial outage during the promotion therefore cannot take down the checkout path through a shared coordinator, and no synchronous call from checkout to the review service exists in any case. This supports the reliability goal, but the effect is small and largely superseded by other decisions: graceful degradation of the product page (hiding reviews) is determined by the frontend/gateway composition and service autonomy (ADRs 1, 2, 4), not by the saga style, and the review service is not a saga participant at all. There is also a counter-effect in this high-load setting: the chosen indefinite retry policy adds load to an unavailable or saturated service (as the ADR itself notes), so if a saga participant degraded during the promotional peak, piled-up retries could delay checkout processing; the rejected alternative of retrying up to n times would reach defined outcomes sooner, though it risks turning a transient outage into failed orders. Netting the coordinator-free saga against the retry-load risk, the impact is a small positive."
+}

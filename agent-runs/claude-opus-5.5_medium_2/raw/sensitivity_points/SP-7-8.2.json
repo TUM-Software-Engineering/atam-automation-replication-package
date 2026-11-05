@@ -1,0 +1,7 @@
+{
+	"id": "SP-7-8.2",
+	"decision_id": "ADR-7",
+	"scenario_id": "S-8.2",
+	"impact": 1,
+	"reasoning": "Compared with the considered alternative of orchestration, which makes the largest difference in this scenario: an orchestrator is a dedicated component that every checkout participant depends on and that holds the state of all running sagas. To keep checkout available overnight it would have to stay running even at 10% load, and because it tracks process state, removing its instances needs care so that in-flight sagas are not lost. With choreography (architecture/checkout.md) there is no such component. The saga state is carried by the events on the dapr pub/sub (ADR-8), so the participating services can each scale down on their own, as ADR-4 intends. This supports cost-efficient scale-down, but the effect is small. Whether services actually scale down to meet the measure (no service with more than 2 instances below 10% load for more than 30 minutes) depends on autoscaling and deployment configuration, which the corpus does not document. There is also a minor negative effect from the indefinite-retry part of the decision (compared with bounded retries): when a participant has been scaled down to few instances, or is briefly unavailable, retries against it add load (ADR-7 consequences). This can keep load metrics up or cause instances to scale up again. At 10% traffic the extra load is small and can be mitigated, for example with retry backoff. On balance the decision slightly supports the scenario."
+}

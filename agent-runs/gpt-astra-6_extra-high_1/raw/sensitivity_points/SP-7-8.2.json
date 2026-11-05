@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-8.2",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-8.2",
+  "impact": 0,
+  "reasoning": "Compared with the considered orchestration alternative, choreography removes a dedicated coordinating component but does not specify how many instances of the participating services remain active when overnight traffic falls to 10%. The documented runtime is a linear event chain of local transactions (architecture/checkout.md; architecture/component-diagram.md; diagrams/component.hyl; diagrams/componentInteraction.hyl). Neither that chain nor ADR-7 defines replica floors, scale-in thresholds, cooldowns, utilization measurement or in-flight-work handling during instance removal. The bounded-retry alternative could change outstanding work if failures persisted, but this scenario contains a demand drop rather than a failed dependency; an unreported retry backlog is not assumed. Consequently there is no foreseeable direct effect from this decision on the concrete condition that no service with more than two active instances remain below 10% load for over 30 minutes. Avoiding a coordinator may reduce the total number of components to operate, but component count is not the scenario's per-service utilization measure. No state-affinity or drain behavior is inferred, and an impact of 0 does not establish that scaling down is implemented. Sources: architecture/adr/7-saga-and-retry-policy.md; requirements/atam-scenarios.md, SC2; requirements/non-functional-requirements.md, NFR-5.2."
+}

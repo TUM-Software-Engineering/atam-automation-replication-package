@@ -1,0 +1,7 @@
+{
+	"id": "SP-2-5.6",
+	"decision_id": "ADR-2",
+	"scenario_id": "S-5.6",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternative of a REST gateway (gRPC Web would make no greater difference here): ADR-2 only chooses the API technology between the frontend and the backend. The gateway (architecture/services/gateway.md) routes requests and handles authentication. Its only part in this scenario is to forward the request that places the order. After the Order service records the order with status PLACED and publishes order/order/created, the buy saga runs asynchronously via dapr pub/sub without the gateway (architecture/checkout.md). When the payment fails, the Payment service publishes payment/payment/payment-failed and the Inventory service releases the reserved product items. Whether every affected transaction ends fully confirmed or fully rolled back therefore depends on the choreographed saga, its compensation events and its retry policy (ADR-7) and on the event-based consistency approach (ADR-6), not on whether the client talks GraphQL, REST or gRPC Web. GraphQL's ability to combine data from several services in one request concerns reads, and the ADR documents no effect on transactional atomicity or compensation. The corpus does not say how the gateway reports the asynchronous saga outcome to the frontend, so no effect on the rollback behavior can be derived from it. The decision has no foreseeable impact on reaching all-or-nothing order outcomes in this scenario."
+}

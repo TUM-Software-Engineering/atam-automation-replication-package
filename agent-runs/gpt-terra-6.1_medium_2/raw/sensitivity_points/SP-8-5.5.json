@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.5",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.5",
+  "impact": 0,
+  "reasoning": "Compared with direct service calls and broker clients, Dapr carries service invocation and event traffic, but neither mechanism specifies atomic inventory reservation under competing purchases or a bound on propagation of inventory changes. An effect on overselling or the 30-second target is not established by this choice."
+}

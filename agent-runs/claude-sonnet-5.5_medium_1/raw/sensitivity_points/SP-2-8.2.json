@@ -1,0 +1,7 @@
+{
+	"id": "SP-2-8.2",
+	"decision_id": "ADR-2",
+	"scenario_id": "S-8.2",
+	"impact": 0,
+	"reasoning": "Compared with the most different considered alternative (REST or gRPC Web as the gateway API technology): S-8.2 is about scaling resources down when overnight traffic drops to 10%, measured by whether services with more than 2 instances are left running at under 10% load for more than 30 minutes. This depends on the scaling mechanism (autoscaling policies, orchestration, per-service deployment) and on each service's scalability, not on the query protocol the frontend uses to reach the gateway. The architecture documentation (gateway, ADR-4 service autonomy, ADR-8 Dapr) does not tie scale-down to the API style. The gateway is a single, stateless-looking entry point under any of the three options and would have to be scaled down in the same way. GraphQL may add some per-request gateway work, such as query resolution and fan-out, but that only affects the gateway's own load profile, not the ability to release capacity when load falls. No foreseeable impact on this scenario."
+}

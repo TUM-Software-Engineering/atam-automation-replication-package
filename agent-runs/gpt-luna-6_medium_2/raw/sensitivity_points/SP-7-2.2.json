@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-2.2",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-2.2",
+  "impact": 1,
+  "reasoning": "Compared with orchestration, choreography avoids synchronous calls between checkout participants and does not make them depend on a coordinator, which can modestly reduce coordination delay for the checkout journey. The documented saga proceeds asynchronously after an order is placed, but the ADR also notes that services are temporarily inconsistent while events and compensation propagate. It therefore offers only small support for the interaction-time target, which also depends on service-level performance."
+}

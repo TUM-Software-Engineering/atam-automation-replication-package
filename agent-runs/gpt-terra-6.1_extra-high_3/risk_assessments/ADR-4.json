@@ -1,0 +1,34 @@
+[
+  {
+    "id": "RA-4-2.1",
+    "decision_id": "ADR-4",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-4-2.2",
+      "SP-4-2.3"
+    ],
+    "risk_level": 1,
+    "description": "Cart and checkout operations may exceed their response-time target, or a checkout latency regression may take longer to diagnose, when cross-context interactions and multiple service stacks increase request and operational complexity.",
+    "reasoning": "Service-owned databases preclude cross-context queries and transactions, and different stacks increase diagnostic overhead. ADR-6 uses imported related entities to avoid synchronous checks, reducing some request overhead, and ADR-8 provides a common communication API. Neither specifies latency bounds or establishes that regression diagnosis meets its target across the different stacks. The actual impact depends on workload and implementation, so it should be monitored.",
+    "mitigating_decision_ids": [
+      "ADR-6",
+      "ADR-8"
+    ]
+  },
+  {
+    "id": "RA-4-5.2",
+    "decision_id": "ADR-4",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-4-5.4",
+      "SP-4-5.5",
+      "SP-4-5.6"
+    ],
+    "risk_level": 2,
+    "description": "During duplicate submissions, contested stock purchases, or a payment failure, an order may be duplicated, inventory may be stale, or order and payment may remain partially resolved because separate service-owned databases cannot commit a single transaction across contexts.",
+    "reasoning": "The requirement calls for exactly-once orders, timely inventory and fully confirmed or rolled-back payment outcomes. ADR-7 provides local transactions, retries and compensation, and inventory reserves items, but events and compensations propagate asynchronously; indefinite retries can also leave a process unresolved. These measures do not document end-to-end duplicate prevention, bounded convergence, or complete compensation for all failures. Under those conditions the required outcomes are likely to be violated unless addressed.",
+    "mitigating_decision_ids": [
+      "ADR-7"
+    ]
+  }
+]

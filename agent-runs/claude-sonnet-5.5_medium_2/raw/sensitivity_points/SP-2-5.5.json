@@ -1,0 +1,7 @@
+{
+	"id": "SP-2-5.5",
+	"decision_id": "ADR-2",
+	"scenario_id": "S-5.5",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternative with the largest difference, REST (gRPC Web would be equivalent here): the stock limit in S-5.5 is enforced in the checkout saga, not in the client-facing API. The order is recorded by the Order service, and the Inventory service reserves the ProductItems on the order/order/created event and publishes reservation-succeeded or reservation-failed (architecture/checkout.md, architecture/services/inventory.md, ADR-6, ADR-7, ADR-8). This flow runs over dapr pub/sub between services and does not pass through the gateway. The gateway only forwards the customer's checkout request, so the choice between GraphQL, REST and gRPC Web does not change whether overselling is prevented or whether inventory reflects committed sales within 30 seconds. GraphQL has a minor effect on how the frontend fetches stock data for display, but the documents do not show that this affects the checkout-path consistency in this scenario. The ADR's negative consequence, harder authorization at the gateway, is also unrelated to inventory contention. The impact on reliability in this scenario is therefore not foreseeable."
+}

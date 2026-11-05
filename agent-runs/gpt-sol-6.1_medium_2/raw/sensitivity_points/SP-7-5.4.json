@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.4",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.4",
+  "impact": -1,
+  "reasoning": "Compared with the considered alternative of orchestration with explicit process state, choreography requires each participant to recognize repeated effects across redelivered events and repeated checkout work. ADR-7 explicitly acknowledges redelivery, while architecture/checkout.md chains local transactions through events. This adds a distributed idempotency obligation when a customer repeats payment submission, increasing the opportunities for a repeated order/payment action. A coordinator would not by itself deduplicate customer requests either, so the alternative is not credited with guaranteed exactly-once processing. The negative effect is feasible to mitigate with stable operation identities and deduplication in Order/Payment, but these are not documented in their service pages or diagram sources."
+}

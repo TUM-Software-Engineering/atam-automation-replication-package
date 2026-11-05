@@ -1,0 +1,48 @@
+[
+  {
+    "id": "RA-7-2.1",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-7-2.3"
+    ],
+    "risk_level": 1,
+    "description": "After a release introduces a regression that slows a buy-saga step, the checkout journey degrades without meeting the scenario's response of identifying the bottleneck within 5 minutes and starting mitigation within 15 minutes. Because the saga is choreographed, no single component holds the process state or step durations, so locating the stuck step means correlating event streams across five or six polyglot services (Order, Inventory, Discount, Payment, Shipment, Invoice); and because failed steps are retried indefinitely without publishing any event (architecture/checkout.md, transient errors are not represented as events), a regression that neither fails finally nor resolves produces no failure signal at all, leaving only latency trends as the detection trigger.",
+    "reasoning": "The refinement requires customer-facing journeys to respond quickly, and scenario S-2.3 measures this through the 5-minute detection and 15-minute mitigation window (NFR-6.6). The scenario's stimulus assumes monitoring already detects the latency increase, and the saga is essentially linear (architecture/checkout.md), so per-service latency metrics (required by NFR-6.2) and the gateway's tracing metadata (ADR-2) allow attribution to a service in most cases, and rolling back the just-deployed version is a standard fast mitigation. However, no decision provides a saga correlation id, saga-level tracing, or per-subscriber backlog metrics, so the 15-minute mitigation target depends on observability tooling that is not documented anywhere in the architecture; whether the target is met hinges on what the team builds around the documented design, so this scenario should be closely monitored rather than considered safe. The impact is not rated 2 because the linear chain and per-service metrics keep attribution tractable in the documented steady-state conditions.",
+    "mitigating_decision_ids": [
+      "ADR-2"
+    ]
+  },
+  {
+    "id": "RA-7-5.2",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-7-5.4",
+      "SP-7-5.5",
+      "SP-7-5.6"
+    ],
+    "risk_level": 2,
+    "description": "The data integrity metrics (exactly one valid order, no duplicate charges, 100% of affected transactions fully confirmed or fully rolled back, inventory reflected within 30 seconds) can be violated under documented conditions. In the duplicate-submit scenario (S-5.4), an ambiguous payment attempt under high latency is classified as transient and retried indefinitely while the customer's resubmission starts a second attempt beside it; with no overall process state stored anywhere, no component can answer 'is a payment already in progress for this order?', so a captured-but-timed-out charge can be attempted again. In the payment-outage incident (S-5.6), an error that is neither transient nor recognised as final is retried for as long as it persists, with no bound or dead-letter path forcing a defined end state, and even the documented final-failure path leaves partial state: on payment/payment/payment-failed only Inventory releases the reserved items (architecture/checkout.md), while Order stays PLACED (it subscribes to compensation only for shipment/shipment/creation-failed, architecture/services/order.md) and the invoice already created on discount/order/validation-succeeded is never undone (architecture/services/invoice.md). In the low-stock contention scenario (S-5.5), indefinite retries add load to the saturated Inventory service, steps have no deadline, and compensation releases propagate asynchronously, so committed sales may not be reflected within 30 seconds at peak.",
+    "reasoning": "The refinement's measures are absolute - NFR-3.1, NFR-3.3 and the 30-second inventory window allow no partial states or duplicates, and S-5.4/S-5.5/S-5.6 are all High importance. The ADR itself lists as bad consequences that errors which are neither transient nor final are retried indefinitely and that retries add load to a saturated service, and it admits verifying every failure path requires inspecting all participating services; the corpus then shows exactly such an unhandled path in the failure model, where a payment failure never reverses the PLACED order or the created invoice, so the 100% fully-confirmed-or-fully-rolled-back measure is likely to be violated whenever payment fails, not merely under exotic conditions. ADR-4 protects part of the measure: stock limits are enforced in a single atomic reservation transaction in the Inventory service, so overselling is prevented under any coordination style, and ADR-8's durable redelivery ensures compensation events eventually propagate. But nothing documented prevents the duplicate-charge outcome (no idempotency or deduplication mechanism exists in the architecture), nothing brings an unanticipated error to a defined end state, and the payment-failed compensation gap is a documented omission rather than an implementation choice; the requirement is likely violated unless the risk is addressed and mitigated.",
+    "mitigating_decision_ids": [
+      "ADR-4",
+      "ADR-8"
+    ]
+  },
+  {
+    "id": "RA-7-8.1",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-8.1",
+    "sensitivity_point_ids": [
+      "SP-7-8.1"
+    ],
+    "risk_level": 1,
+    "description": "During the flash-sale surge to 10x concurrent users, the first checkout participant to saturate (typically Inventory, which must reflect reservations within 30 seconds, or Payment) answers with timeouts and overload errors, which ADR-7 classifies as transient and retries until they succeed. The saturated service then receives real requests plus redelivered ones, so newly added instances first absorb retry traffic instead of real work, the p95 of 2-3 seconds is harder to hold, and performance is unlikely to normalize within the 2-minute window while the retry loop decays; errors that only appear under high contention and are not published as final failures are retried indefinitely with no dead-letter path, so sagas pile up in-flight and the checkout journey degrades without reaching a defined outcome.",
+    "reasoning": "The refinement requires core journeys to stay available at 10x load with performance normalizing within 2 minutes (NFR-5.1, NFR-5.2), and the ADR itself lists 'retries against an unavailable or saturated service add load to it' as a bad consequence, which directly opposes the scenario's measures; S-8.1 is High importance and High difficulty. This is not rated 2 because the amplification only materializes if a saga participant saturates, the choreography introduces no coordinator that must scale with the surge, and the impact is feasible to mitigate in the implementation and platform: ADR-4 lets each participant, including the bottleneck, scale out horizontally so added instances drain the backlog, and ADR-8 places retry and redelivery behavior at the platform level (dapr pub/sub components), where backoff, delivery tuning and queue depth can be configured and watched rather than per service. The residual retry-load effect during saturation should therefore be closely monitored, especially the window in which new instances absorb retry traffic and the backlog decay, to avoid dropping below the p95 2-3s target or missing the 2-minute normalization.",
+    "mitigating_decision_ids": [
+      "ADR-4",
+      "ADR-8"
+    ]
+  }
+]

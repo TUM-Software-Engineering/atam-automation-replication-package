@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-2.2",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-2.2",
+  "impact": -1,
+  "reasoning": "Compared with the considered alternative REST: the chosen GraphQL gateway (architecture/adr/2-use-graphql-api-gateway.md, architecture/services/gateway.md) sits on the path of every cart and checkout request, and each request must be parsed, validated and resolved against the unified schema before it is forwarded via Dapr to the cart or order service. REST would route the same calls directly with fixed endpoints and less per-request processing. This hurts the response-time measure of S-2.2 (average at most 1s, p95 at most 2s), but the effect is feasible to mitigate, for example with persisted queries or by keeping the gateway stateless and scaled out. The GraphQL benefit of fewer round trips (ADR-2 consequences) helps little here: add-to-cart and a checkout step each address one service, and the ShoppingCart service already holds the variant data it needs through imported events (architecture/services/shoppingcart.md, ADR-6). The corpus is silent on gateway latency and does not quantify the overhead, so this rating rests on general properties of GraphQL and on the architecture documents, not on measurements. The gateway hop and Dapr sidecar (ADR-8) and the JWT check at the gateway (ADR-9) are present under any option and are therefore not attributed to ADR-2."
+}

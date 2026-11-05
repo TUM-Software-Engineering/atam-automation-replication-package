@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-2.3",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-2.3",
+  "impact": 0,
+  "reasoning": "Compared with the considered REST alternative, no foreseeable change to the specified five-minute detection and fifteen-minute mitigation-start outcome is established by choosing GraphQL. architecture/adr/2-use-graphql-api-gateway.md requires tracing metadata in the problem context for the gateway generally, before choosing its API technology; this is therefore not a tracing capability unique to GraphQL. GraphiQL and a unified typed API aid exploration, while REST is described as easy for operations, but neither choice specifies production latency alerting, bottleneck diagnosis or rollback controls. architecture/services/gateway.md and diagrams/component.hyl retain an entry gateway forwarding to services, and architecture/checkout.md with diagrams/componentInteraction.hyl documents downstream Dapr/event processing whose latency must still be investigated. GraphQL composition changes the shape of requests but does not itself implement the detection or release controls required by requirements/atam-scenarios.md (P3) and NFR-6.6. There is no documented telemetry configuration showing that composition either improves or obstructs these time bounds. This zero rating concerns the incremental effect of ADR-2, not evidence that the monitoring requirement is satisfied."
+}

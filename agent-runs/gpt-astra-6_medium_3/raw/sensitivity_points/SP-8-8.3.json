@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-8.3",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-8.3",
+  "impact": 1,
+  "reasoning": "Compared with direct HTTP or gRPC plus broker clients that couple services to addresses, Dapr application-id discovery makes search-service replica changes transparent to callers (architecture/adr/8-use-dapr.md; architecture/services/gateway.md). Per-instance sidecars in diagrams/componentInteraction.hyl permit transport capacity to accompany the affected service without requiring payment replicas. This modestly supports independent hotspot scaling, although service separation is the main enabler and extra sidecar resources are required. No scaling controller or timing is documented, so the two-minute resolution target is not proven."
+}

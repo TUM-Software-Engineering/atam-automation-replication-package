@@ -1,0 +1,86 @@
+[
+  {
+    "id": "SP-7-2.1",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-2.1",
+    "impact": 0,
+    "reasoning": "Compared with the considered orchestration alternative, ADR-7 has no foreseeable impact on filtered product-search response time. architecture/checkout.md limits the event chain to placed orders, inventory reservation, discount validation, payment and shipment; the search journey in diagrams/user-journeys/journey-looking-2.mmd precedes placing an order. Changing that checkout coordination to orchestration, or changing its indefinite retries to a finite retry limit, does not change the documented Catalog search path. No shared resource saturation between checkout retries and search is specified, so cross-service interference must not be assumed merely to assign a negative rating."
+  },
+  {
+    "id": "SP-7-2.2",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-2.2",
+    "impact": 0,
+    "reasoning": "Compared with the considered orchestration alternative, no net change to the one-second cart and checkout-step API target is established. The chosen choreography removes a coordinator hop and synchronous dependency, but architecture/checkout.md also documents a linear sequence of event deliveries and local transactions rather than parallel completion. Neither advantage gives a latency comparison without an API completion contract: the corpus does not state whether a checkout-step response waits for all saga stages or merely acknowledges local order placement. The shopping journey in diagrams/user-journeys/journey-ordering.mmd and the business BPMN describe user and business steps, not API waiting behaviour; requirements/business-processes.md explicitly defers runtime coordination to checkout.md. The normal-load scenario does not introduce a failed step, so indefinite versus bounded retry also has no demonstrated timing effect here. No synchronous orchestrator or faster parallel implementation is assumed."
+  },
+  {
+    "id": "SP-7-2.3",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-2.3",
+    "impact": -1,
+    "reasoning": "Compared with the considered orchestration alternative, choreography makes locating a checkout regression more laborious because the process state and step transitions are distributed across participating services rather than explicitly tracked by one component. ADR-7 itself identifies the distributed process and absence of whole-process state; architecture/checkout.md identifies the Order, Inventory, Discount, Payment and Shipment chain to inspect. This hurts identification and the fifteen-minute mitigation-start target, but the effect is feasible to mitigate with implementation-level event correlation and per-step timing. The saga is explicitly linear and no step joins multiple predecessors, so the last event already narrows the position and avoids the more serious tracing complexity of arbitrary joins. Indefinite retries can additionally keep a slow or failing stage pending without a final-failure event, whereas bounded retries would force an outcome; neither option itself supplies the five-minute monitoring detector. The net effect is -1 rather than claiming that the targets cannot be met."
+  },
+  {
+    "id": "SP-7-5.1",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-5.1",
+    "impact": 1,
+    "reasoning": "Compared with the considered orchestration alternative, the selected choreography removes the additional coordinator availability dependency: an instance failure cannot halt all checkout participants merely by taking down that coordinator. architecture/checkout.md shows each participant continuing from its subscribed event, and ADR-7 preserves work through transient failures by retrying rather than abandoning it. These are small supports for recovery from a temporary application failure. The benefit is limited because a failed required participant still delays the linear saga, and indefinite retries can add load while it is unavailable. There is no documented replica count, health-based routing or retry timing, so this decision cannot establish the less-than-one-percent user-visible errors or five-minute recovery requirement. Orchestration could itself be replicated; no single-instance deployment is assumed for the alternative."
+  },
+  {
+    "id": "SP-7-5.2",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-5.2",
+    "impact": 0,
+    "reasoning": "Compared with the considered orchestration alternative, choosing choreography and indefinite retries for checkout has no foreseeable impact on isolating a Review-service outage. Review is not a participant or prerequisite in the runtime saga documented in architecture/checkout.md, and diagrams/component.hyl keeps it separate from the Order-Inventory-Discount-Payment chain. Its product-page fetching and graceful fallback are not specified by ADR-7. The same exclusion of Review could hold with an orchestrator, and a finite retry limit for saga steps would not change it. No architecture-wide retry traffic interference with Review is documented, so the checkout policy is not credited with either guaranteeing or defeating the required page degradation."
+  },
+  {
+    "id": "SP-7-5.3",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-5.3",
+    "impact": 0,
+    "reasoning": "Compared with the considered bounded-retry alternative, indefinite retries may keep work pending while a newly deployed service version is faulty, whereas a retry limit would eventually classify exhaustion as a final failure. That difference concerns workflow termination, not the stimulus and response of this scenario: detecting an elevated release error rate, halting rollout and shifting traffic to a stable version. ADR-7 and architecture/checkout.md provide no health gating, version routing, rollout controller or rollback deadlines, and do not state that workflow final-failure events are the release-health signal. Orchestration would likewise not inherently implement those controls. Therefore no foreseeable net impact on the five-minute detection and ten-minute traffic-shift targets can be assigned without inventing a deployment mechanism."
+  },
+  {
+    "id": "SP-7-5.4",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-5.4",
+    "impact": -1,
+    "reasoning": "Compared with the considered orchestration alternative with explicit whole-process state, event choreography distributes the obligation to tolerate repeated processing across independent handlers. ADR-7 explicitly states that consumers can receive an event more than once; the chain in architecture/checkout.md reaches payment after local order and reservation work, so repeated execution can affect the exactly-once-order and no-duplicate-charge response when submissions and deliveries are retried under network ambiguity. Indefinite retries further retain that execution pressure rather than terminating it after a finite number of attempts. The effect is feasible to mitigate with stable checkout identities and idempotent local handlers, but neither these mechanisms nor a payment-provider idempotency contract is documented in architecture/services/order.md or architecture/services/payment.md. An orchestrator does not inherently deduplicate two client submissions or make payment exactly-once either, so the rating concerns the additional distributed handling burden and is -1, not a claim that the alternative guarantees correctness or that duplication is proven to occur."
+  },
+  {
+    "id": "SP-7-5.5",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-5.5",
+    "impact": 0,
+    "reasoning": "Compared with the considered orchestration alternative, the selected choreography does not change the documented authoritative reservation step: Inventory reserves the ProductItems and emits reservation-succeeded or reservation-failed (architecture/services/inventory.md; architecture/checkout.md). diagrams/services/inventoryDomainModel.hyl models per-item reservation status and order identity, but no locking or conditional update algorithm. That same local reservation transaction could be driven by an orchestrator, and neither option inherently prevents oversell or guarantees propagation within thirty seconds. High contention alone is not documented as a transient error subject to indefinite retry; insufficient stock has an explicit failure event. Event delays or unbounded retry after another failure could worsen timing, but that additional failure is not part of the stated scenario. No foreseeable net difference on its stock-limit and update measures is therefore established for ADR-7."
+  },
+  {
+    "id": "SP-7-5.6",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-5.6",
+    "impact": -2,
+    "reasoning": "Compared with the considered option of retrying up to n times and treating exhaustion as unrecoverable, indefinite retries leave a payment-step error that persists but is not classified as a final failure without a guaranteed terminal outcome. ADR-7 explicitly accepts retrying such an error for as long as it persists, while architecture/checkout.md records Order as PLACED before reservation and payment and permits temporary cross-service inconsistency. Known payment/payment/payment-failed triggers inventory release, which supports compensation, but an indefinitely retried unclassified error need never emit that event. The bounded-retry alternative would at least force a defined failure outcome, although it would still require complete compensation handling. Choreography additionally spreads failure-path verification across services compared with explicit orchestration state. Its benefit of avoiding a coordinator dependency and not abandoning ordinary temporary faults does not offset the conflict with the scenario requirement that 100% of affected transactions end fully confirmed or fully rolled back. The decision therefore makes this integrity target harder to achieve (-2), without assuming that any particular undocumented rollback is already implemented."
+  },
+  {
+    "id": "SP-7-8.1",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-8.1",
+    "impact": -1,
+    "reasoning": "Compared with the considered bounded-retry alternative, retrying failed steps indefinitely can continue adding requests or deliveries to an already saturated checkout participant throughout the tenfold surge. ADR-7 explicitly identifies retry load against saturated services; architecture/checkout.md places several dependent event stages on each order path. This works against capacity catching up and normalizing performance within two minutes. Choreography provides the opposing benefit of avoiding a shared coordinator capacity dependency and allowing participants to process their own events, so it is not intrinsically unscalable. Retry backoff, jitter and concurrency control are feasible implementation mitigations, but none is documented and no measured capacity is available. The net effect is -1: the selected retry policy adds a controllable amplification burden compared with finite attempts, rather than proving that a retry storm occurs or that horizontal scaling cannot meet the target."
+  },
+  {
+    "id": "SP-7-8.2",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-8.2",
+    "impact": 0,
+    "reasoning": "Compared with the considered orchestration alternative, no foreseeable effect on the overnight utilization and thirty-minute scale-down measure is established. Choreography avoids operating a dedicated coordinator, but ADR-7 does not prescribe service replica floors, deployment grouping, autoscaling metrics or scale-down delays; the absence of that component does not by itself ensure that any service with more than two instances remains above ten-percent utilization. Indefinite retries might sustain work if a fault persists, but this low-demand scenario specifies a traffic drop rather than a fault, so such load is not assumed. The same documented participants can have their capacity adjusted under orchestration or bounded retries, subject to policies absent from the corpus."
+  },
+  {
+    "id": "SP-7-8.3",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-8.3",
+    "impact": 0,
+    "reasoning": "Compared with the considered orchestration alternative, checkout choreography and its retry limit have no foreseeable effect on independently scaling a search hotspot. The tripled traffic in this scenario is on search while checkout remains stable; architecture/checkout.md does not put Catalog search inside the saga, and diagrams/component.hyl preserves a separate Catalog component. An orchestrator for order processing would not merge Catalog and Payment deployment boundaries. Removing a coordinator is not therefore credited as resolving this particular hotspot, and persistent retry amplification is not assumed when the scenario reports no checkout failure. Service scaling boundaries and the two-minute operational response remain outside the effect of ADR-7 for this stimulus."
+  }
+]

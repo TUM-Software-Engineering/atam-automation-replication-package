@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-2.3",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-2.3",
+  "impact": -1,
+  "reasoning": "Compared with the considered service-mesh option, which explicitly supplies synchronous telemetry, Dapr adds a platform and a sidecar on the checkout communication path without documenting equivalent tracing or regression detection configuration (architecture/adr/8-use-dapr.md). Diagnosing an application release regression must distinguish service delay from sidecar or component delay across that extra layer. This can hinder the five-minute detection and fifteen-minute mitigation response, but configuring end-to-end telemetry and operational diagnostics can feasibly mitigate it. No monitoring timing guarantee is documented for either deployed choice."
+}

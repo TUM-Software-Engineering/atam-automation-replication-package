@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.5",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.5",
+  "impact": 0,
+  "reasoning": "Compared with the alternative of using direct HTTP/gRPC calls and a broker client library per language, using Dapr for inter-service communication has no foreseeable impact on the data integrity and consistency required for concurrent purchase of low-stock items. The primary challenge in this scenario is the race condition on inventory updates, which must be handled by the application's concurrency control (e.g., database locks) rather than the communication layer. While Dapr's at-least-once delivery for pub/sub requires idempotency in the receiving services to prevent double-processing, this is a general requirement for any asynchronous messaging system, including the alternatives."
+}

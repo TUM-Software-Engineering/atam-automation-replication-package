@@ -1,0 +1,7 @@
+{
+	"id": "SP-6-8.1",
+	"decision_id": "ADR-6",
+	"scenario_id": "S-8.1",
+	"impact": 1,
+	"reasoning": "Compared with the considered alternative of sending a synchronous request to the owning service to validate each referenced entity (the alternative that makes the largest difference here): with importing via dapr creation events, creating relations (e.g. cart items referencing product variants, orders referencing users, addresses, coupons and shipment methods; see architecture/services/shoppingcart.md and order.md) needs no call to the owning service. During a 10x surge, the user, catalog, address, discount and shipment services therefore do not receive extra validation traffic coupled to cart and order creation, and a slow or still-scaling owner cannot delay or fail core journeys (cart, checkout). Each service can scale on its own load, which supports the scenario's goals of availability and p95 of 2-3s and of normalizing within 2 minutes. Negative side effects exist: each service stores and keeps imported copies, and the event volume rises, but creation events are rare compared to order and cart traffic, so the cost is small, and temporary inconsistencies from delayed events (the ADR's stated 'Bad') only affect validity checks, not capacity. The effect is rated small because the scenario outcome is dominated by other decisions: autoscaling of the services, the gateway (ADR-2), the dapr pub/sub backbone and the saga with its indefinite retries (ADR-7, ADR-8), and the ADR also allows exceptions where importing is not applicable."
+}

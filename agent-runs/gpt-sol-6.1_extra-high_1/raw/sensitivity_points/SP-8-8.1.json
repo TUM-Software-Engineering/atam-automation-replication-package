@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-8.1",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-8.1",
+  "impact": 1,
+  "reasoning": "Compared with ADR-8's considered direct HTTP/gRPC calls plus a broker client library per language, Dapr's logical application IDs and service discovery reduce the application-address coordination needed as browsing, cart and checkout instances are added during the sudden 10x surge. One communication API across Kotlin, Rust and TypeScript also avoids implementing discovery and broker integration separately in each stack; ADR-8 explicitly contrasts this with direct clients coupled to addresses and broker technology (architecture/adr/8-use-dapr.md). The component and interaction sources show Dapr on the service communication paths (architecture/component-diagram.md; diagrams/component.hyl; diagrams/componentInteraction.hyl). The net contribution is limited: each additional instance requires a sidecar, every inter-service request passes through that layer, and the shared pub/sub component must still have adequate capacity. Dapr is not documented as providing an autoscaling policy, available replica capacity or bounded startup/delivery times, so these mechanisms cannot establish the two-minute normalization or p95 2-3s requirement. Logical discovery supports bringing new capacity into use, while independent service/database scaling and deployment capacity are more decisive for this scenario (requirements/atam-scenarios.md, SC1; requirements/non-functional-requirements.md, NFR-5.1 and NFR-5.2)."
+}

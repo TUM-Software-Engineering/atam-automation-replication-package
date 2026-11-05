@@ -1,0 +1,86 @@
+[
+  {
+    "id": "SP-7-2.1",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-2.1",
+    "impact": 0,
+    "reasoning": "Compared with centralized orchestration and bounded retries, the chosen checkout choreography and indefinite retries do not alter the read-only catalog search/filter path. The saga starts with order placement and involves inventory, discounts, payment and shipment (architecture/checkout.md); search is not a saga step. No shared-resource contention caused by checkout retries is established for this search scenario."
+  },
+  {
+    "id": "SP-7-2.2",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-2.2",
+    "impact": 1,
+    "reasoning": "Compared with orchestration, choreography avoids calls through a dedicated coordinator for the linear chain and permits local event-driven work; compared with bounded retries, indefinite retry adds no initial successful-step benefit under normal load. This is a small net support for interactive checkout, because actual completion still traverses multiple event deliveries (architecture/checkout.md; architecture/adr/7-saga-and-retry-policy.md). Cart mutation itself is outside the buy saga. No one-second latency bound is documented, and full saga completion must not be equated with an immediate API acknowledgement."
+  },
+  {
+    "id": "SP-7-2.3",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-2.3",
+    "impact": -1,
+    "reasoning": "Compared with orchestration, no component retains the whole checkout process state; identifying the slow step requires correlating events and local service state. The decision explicitly distributes the workflow and notes the inspection burden (architecture/adr/7-saga-and-retry-policy.md; architecture/checkout.md). This can delay checkout regression diagnosis within fifteen minutes. Distributed tracing and correlated metrics could feasibly mitigate the burden, but their implementation is not documented; the decision itself supplies no five-minute detector."
+  },
+  {
+    "id": "SP-7-5.1",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-5.1",
+    "impact": 1,
+    "reasoning": "Compared with orchestration, choreography avoids losing a central coordinator on an instance failure; compared with bounded retries, indefinite retries preserve in-flight steps through temporary unavailability rather than aborting after exhaustion (architecture/adr/7-saga-and-retry-policy.md; architecture/checkout.md). This modestly aids eventual recovery but does not provide customer-facing traffic rerouting, healthy replicas or a five-minute recovery bound. Retrying a failed instance is not proof of uninterrupted service."
+  },
+  {
+    "id": "SP-7-5.2",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-5.2",
+    "impact": 0,
+    "reasoning": "Compared with orchestration and bounded retries, the chosen policy governs checkout participants and does not alter optional Review page composition. Review is absent from the documented buy-saga chain (architecture/checkout.md), and the component diagram separates it from the checkout participants (diagrams/component.hyl). Neither coordination alternative provides the required partial-page failure handling for a Review outage."
+  },
+  {
+    "id": "SP-7-5.3",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-5.3",
+    "impact": -1,
+    "reasoning": "Compared with bounded retries that terminate a defective step after exhaustion, indefinite retries can keep replaying work against a newly defective service while distributed saga state complicates identifying outstanding work (architecture/adr/7-saga-and-retry-policy.md; architecture/checkout.md). This can prolong recovery pressure during rollback; bounded retry reduces that persistence but can fail legitimate orders. Rollout controls and retry backoff could feasibly mitigate it, but no automatic detection or ten-minute rollback guarantee is documented."
+  },
+  {
+    "id": "SP-7-5.4",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-5.4",
+    "impact": -1,
+    "reasoning": "Compared with orchestration, choreography distributes progress and duplicate-event handling across participants; indefinite retries further require repeated processing to be safe. ADR-7 explicitly requires consumers to tolerate redelivery but specifies no deduplication protocol (architecture/adr/7-saga-and-retry-policy.md; architecture/services/order.md; architecture/services/payment.md). This adds a feasible-to-mitigate reliability burden when a customer resubmits during latency, through idempotent handlers and stable submission identities. An orchestrator also needs API deduplication, so it is not assumed to guarantee exactly one charge; the negative rating concerns the additional distributed handling burden, not a proven duplicate charge."
+  },
+  {
+    "id": "SP-7-5.5",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-5.5",
+    "impact": -1,
+    "reasoning": "Compared with bounded retries, indefinite retry can leave inventory reserved while a later discount/payment step remains unavailable or encounters an unclassified permanent error. Inventory reserves before these steps and releases on explicit final-failure events (architecture/checkout.md; architecture/services/inventory.md; diagrams/services/inventoryDomainModel.hyl). This delays settling stock and can obstruct the thirty-second consistency target during contention, whereas retry exhaustion would trigger final-failure handling. Reservation expiry/reconciliation and controlled retries can feasibly mitigate it; neither option documents reservation locking, so actual overselling is not asserted."
+  },
+  {
+    "id": "SP-7-5.6",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-5.6",
+    "impact": -2,
+    "reasoning": "Compared with bounded retries that produce a defined final outcome after exhaustion, indefinite retries can leave a payment step stuck forever when its error is persistent but not published as a final failure. Compared with orchestration, compensation is dispersed and depends on every affected service subscribing correctly (architecture/adr/7-saga-and-retry-policy.md). architecture/checkout.md documents payment-failed releasing Inventory, but only shipment creation failure triggering Order compensation; a full order/payment rollback is not established. Eventual compensation helps recognized final failures, yet the chosen policy makes the requirement that every affected transaction reach confirmed or rolled-back state substantially harder to achieve."
+  },
+  {
+    "id": "SP-7-8.1",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-8.1",
+    "impact": -1,
+    "reasoning": "Compared with bounded retries, indefinite retries against an unavailable or saturated checkout participant add load precisely while the system must absorb a tenfold surge; ADR-7 expressly acknowledges this consequence (architecture/adr/7-saga-and-retry-policy.md). Choreography avoids a central coordinator bottleneck, but the short two-minute normalization target remains vulnerable to persistent retry work in the linear saga (architecture/checkout.md). Backoff, admission control and capacity limits could feasibly mitigate the effect, but their configuration is undocumented."
+  },
+  {
+    "id": "SP-7-8.2",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-8.2",
+    "impact": 0,
+    "reasoning": "Compared with orchestration and bounded retries, the chosen checkout policy does not specify autoscaling thresholds, minimum replicas, or idle-instance removal. At low overnight traffic the corpus gives no pending-retry workload that would prevent scale-down, nor any coordinator footprint sufficient to infer a different outcome (architecture/adr/7-saga-and-retry-policy.md; architecture/checkout.md)."
+  },
+  {
+    "id": "SP-7-8.3",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-8.3",
+    "impact": 0,
+    "reasoning": "Compared with orchestration and bounded retries, checkout choreography does not change the catalog search scaling boundary. The scenario keeps checkout stable; the checkout saga contains no search step (architecture/checkout.md; architecture/services/catalog.md; diagrams/component.hyl). No retry spillover into search is established, and autoscaling policy remains outside this ADR."
+  }
+]

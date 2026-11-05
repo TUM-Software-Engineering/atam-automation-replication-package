@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-8.3",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-8.3",
+  "impact": 0,
+  "reasoning": "Compared with direct HTTP or gRPC plus broker clients, Dapr application-id addressing can accommodate replicas without hard-coded endpoints (architecture/adr/8-use-dapr.md), but independent service scaling is already a boundary established by ADR-4. The direct-call alternative can retain that same service boundary, and neither option documents search-specific autoscaling, discovery latency, or a two-minute response mechanism. The sidecar adds per-replica resources but does not require unrelated services to scale. No distinct effect on the stated independent-hotspot scaling outcome is established."
+}

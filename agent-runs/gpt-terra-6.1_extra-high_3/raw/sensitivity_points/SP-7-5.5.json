@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.5",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.5",
+  "impact": -1,
+  "reasoning": "Compared with bounded retries that eventually report failure, indefinite retries can leave a delayed reservation or inventory update pending beyond the 30-second measure when a dependency remains impaired. They avoid abandoning a transient failure, but neither option establishes atomic stock reservation or proves prevention of oversell. Retry controls and recovery can mitigate the timing exposure. See architecture/adr/7-saga-and-retry-policy.md and architecture/checkout.md."
+}

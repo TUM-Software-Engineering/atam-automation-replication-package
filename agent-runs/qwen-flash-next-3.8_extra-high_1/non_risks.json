@@ -1,0 +1,15 @@
+[
+  {
+    "id": "RA-2-5.2",
+    "decision_id": "ADR-2",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-2-5.4"
+    ],
+    "risk_level": 0,
+    "description": "A customer who submits the checkout again after a UI delay or on a lossy connection can end up with two orders and two charges. The order mutation travels as a non-idempotent POST to the single endpoint, so nothing at the protocol level distinguishes a first submission from a retry, and a mutation that failed on the server side is still delivered as a normal response carrying an errors entry, which leaves the client unable to tell 'definitely not recorded' from 'outcome unknown' - the state in which customers submit again. Each accepted submission then records an order with status PLACED and publishes order/order/created, starting a second saga and a second payment run (architecture/checkout.md, architecture/services/order.md), against the exactly-one-valid-order and no-duplicate-charge measure of RF-5.2.",
+    "reasoning": "The duplicate is only prevented or created where the order is recorded, and the gateway merely forwards the mutation via dapr service invocation, so the API technology does not decide the outcome. What the decision gives up is the protocol-level idempotency the rejected REST option could have provided for this particular call, while the corpus documents no idempotency key, deduplication or client request id for any option, so the impact is a missing implementation measure rather than a structural exposure: a client-generated request key carried in the mutation payload and enforced by a uniqueness constraint in the order service's own store closes it within the chosen technology, which is easy to add in the implementation and is the same pattern a REST client would need; the typed mutation response additionally returns the authoritative order state in the same round trip, which supports the 'reuses or safely resolves existing transaction state' half of the required response. The other listed decisions do not soften this impact and are not needed for the rating: ADR-7's indefinite retries and requirement that consumers tolerate event redelivery, and ADR-8's platform-determined delivery behaviour, govern duplication on the asynchronous leg after an order already exists, not the client's resubmission on the synchronous path. The residual impact of the API technology is therefore too small to threaten RF-5.2 by itself, independently of whether a deduplication key is provided at all.",
+    "mitigating_decision_ids": [],
+    "importance": "High"
+  }
+]

@@ -1,0 +1,2 @@
+# Store all files byte-exact: the skill fingerprint and the input hashes in run.json depend on the raw bytes.
+* -text

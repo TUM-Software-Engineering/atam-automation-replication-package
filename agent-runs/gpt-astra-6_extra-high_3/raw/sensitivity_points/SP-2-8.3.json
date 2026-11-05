@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-8.3",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-8.3",
+  "impact": 0,
+  "reasoning": "Compared with the considered REST alternative, the choice of GraphQL leaves the documented independent service and database boundaries intact (architecture/adr/4-service-autonomy.md). Catalog owns search-related products, categories and characteristics (architecture/services/catalog.md; diagrams/services/catalogDomainModel.hyl), while the gateway remains a shared entry point for both API alternatives (architecture/adr/2-use-graphql-api-gateway.md; diagrams/component.hyl). Choosing REST does not inherently remove that gateway, and choosing GraphQL does not require scaling Payment when Catalog search demand grows. A heavier shared gateway might need capacity under either protocol, but the corpus supplies no measurements showing a different bottleneck. Consequently ADR-2 has no foreseeable differential effect on S-8.3 independent hotspot scaling or its two-minute target: impact 0."
+}

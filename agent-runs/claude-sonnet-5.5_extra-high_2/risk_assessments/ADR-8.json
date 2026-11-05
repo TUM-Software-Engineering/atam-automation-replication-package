@@ -1,0 +1,49 @@
+[
+  {
+    "id": "RA-8-2.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-8-2.1",
+      "SP-8-2.2",
+      "SP-8-2.3"
+    ],
+    "risk_level": 0,
+    "description": "Every synchronous service-to-service call passes the caller's sidecar and the callee's sidecar, and the documented component interaction additionally places an Experiment Config Sidecar in front of each service. If the sidecars are undersized during the 5-10x Black Friday load, or the platform-level timeout and retry settings are not aligned with the latency targets, search, add-to-cart and checkout responses could exceed the 500-800ms, 1s or 2s p95 targets. After a release, a latency increase could also originate in the sidecars or in the event bus instead of in a service, which would delay locating the bottleneck.",
+    "reasoning": "The additional hops run next to the service instance and each add only a small amount of time against budgets of 500ms to 1s on average and 2s at p95, so the impact is too small to threaten the targets in normal operation. The documentation gives no sidecar latency figures, but nothing indicates that the overhead is comparable to the budget. The call chains behind the gateway are short: ADR-6 imports foreign entities through events, so creating relations needs no further synchronous call, and ADR-7 runs the remaining checkout steps asynchronously, so they are not on the response path of the checkout step the customer waits for. The response time is dominated by the gateway composition and the services' own database access rather than by the sidecar. The scaling and monitoring needs are standard implementation concerns: sidecars are deployed per instance and scale with their service (ADR-4), and the metrics and distributed tracing already required by NFR-6.2, NFR-6.3 and NFR-6.6 can be extended to the sidecars and the event bus. Because the sidecar overhead is small and easy to mitigate in the implementation, the performance requirement is not threatened by this decision.",
+    "mitigating_decision_ids": [
+      "ADR-4",
+      "ADR-6",
+      "ADR-7"
+    ]
+  },
+  {
+    "id": "RA-8-5.2",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-8-5.4"
+    ],
+    "risk_level": 1,
+    "description": "Redelivery of events is decided by dapr and the configured pub/sub component rather than by the services, so the checkout saga can receive the same event more than once in addition to a customer's repeated submission. A redelivered order or payment-related event, or a repeated submit that follows a slow or ambiguous answer caused by the extra sidecar hops or an unavailable sidecar or event bus, could lead to a second order or a second payment attempt, which violates the requirement of exactly one valid order and no duplicate charge.",
+    "reasoning": "The decisive protection against duplicates is idempotent handling in the Order service and in the saga consumers, and ADR-8 neither provides nor prevents it. ADR-7 states that consumers have to tolerate redelivery, which covers the additional redelivery source that ADR-8 introduces, but it is only a stated obligation. The corpus documents no idempotency key at order placement, no deduplication of processed events, and no delivery guarantees or retry settings of the configured dapr components, so it cannot be verified that a redelivered event leaves the order and payment state unchanged. Since the consequence of a miss is a duplicate charge and the behaviour sits at the platform level and not in the services, the requirement is at risk. The impact is not rated higher because ADR-8 is only the transport: the customer's repeated submission is independent of it, the redelivery obligation is documented, and per-consumer deduplication and fixed component settings are standard measures. The share of duplicate orders and repeated payment events should be monitored closely.",
+    "mitigating_decision_ids": [
+      "ADR-7"
+    ]
+  },
+  {
+    "id": "RA-8-8.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-8.1",
+    "sensitivity_point_ids": [
+      "SP-8-8.1"
+    ],
+    "risk_level": 1,
+    "description": "During a flash sale with 10x concurrent users, every added service replica brings its own sidecar, and all saga events and all cross-service calls depend on a shared event bus (Redis in the Kubernetes deployment, also used as state store) that does not scale with the individual services. If the sidecars or the shared bus saturate, or if platform-level redelivery adds load to services that are already saturated, core journeys could become unavailable or performance could take longer than 2 minutes to normalize, and an outage of the sidecar or event bus would affect synchronous and asynchronous communication of all services at once.",
+    "reasoning": "ADR-8 does not prevent horizontal scaling: services are addressed by application id, so new replicas are usable without changing callers, and the sidecar scales together with its service, so independent scaling remains possible (ADR-4). Fewer synchronous calls (ADR-6) also reduce the number of hops under load. However, the documentation does not describe sidecar resource limits, the sizing, clustering or redundancy of the Redis event bus and state store, or autoscaling settings. The shared bus is a single scaling point for the whole checkout saga, whose steps all pass through it, and ADR-7's indefinite retries add load to services that are struggling, while ADR-8 puts the retry and redelivery behaviour at the platform level, outside the services. This combination could prevent the 10x scale-out from working in the 2-minute window under certain circumstances. Because the bus capacity and the sidecar sizing are standard operational measures and the effect is moderate rather than structural, the risk is not rated high, but bus utilization, sidecar resource usage and redelivery rates should be closely monitored during peak events.",
+    "mitigating_decision_ids": [
+      "ADR-4",
+      "ADR-6"
+    ]
+  }
+]

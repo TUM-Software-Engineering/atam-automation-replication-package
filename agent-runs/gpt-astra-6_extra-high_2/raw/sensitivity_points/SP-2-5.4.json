@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-5.4",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-5.4",
+  "impact": 0,
+  "reasoning": "Compared with the considered REST alternative, the GraphQL gateway choice has no foreseeable differential effect on preventing duplicate orders or charges when the customer repeats a payment submission. Neither alternative in ADR-2 specifies an operation identity, duplicate-submission contract or persisted deduplication rule; REST cannot be assumed to use an idempotent resource operation, and GraphQL's type system cannot be treated as an exactly-once guarantee. The frontend sends queries and mutations through its GraphQL client (architecture/services/frontend.md), but the records and payment actions belong to Order and Payment (architecture/services/order.md; architecture/services/payment.md; diagrams/services/orderDomainModel.hyl and diagrams/services/paymentDomainModel.hyl). Payment starts from the discount validation event and provider status updates use a separate REST callback, while ADR-7 documents event redelivery and indefinite retries (architecture/checkout.md). These processing semantics remain in place under a REST gateway. The documented event identities and entity relationships do not establish duplicate suppression for a repeated user intent. Consequently the exactly-one-order and no-duplicate-charge targets in requirements/atam-scenarios.md D1 and NFR-3.1 require evidence beyond the gateway protocol, but their assurance gap must not be attributed to ADR-2. No considered API option supplies a documented stronger guarantee."
+}

@@ -1,0 +1,7 @@
+{
+	"id": "SP-8-2.2",
+	"decision_id": "ADR-8",
+	"scenario_id": "S-2.2",
+	"impact": -1,
+	"reasoning": "Compared with the considered alternative of direct HTTP or gRPC calls between services plus a broker client library per language (the largest difference for latency in this scenario): in S-2.2 the add-to-cart and checkout step APIs go through the gateway and the cart/order services, and any synchronous service-to-service call is routed through dapr service invocation, so each call adds two sidecar hops (caller sidecar and callee sidecar) plus name resolution. The ADR itself lists 'the sidecar is on the path of every request between services' as a negative consequence. Dapr pub/sub through Redis also adds broker latency to the event chain behind the order placement (buy saga), although the saga steps run asynchronously and do not block the checkout step confirmation. The effect is negative but small and feasible to mitigate: the hops are typically milliseconds against a 1s average / 2s p95 budget under normal load, and sidecar resources, gRPC invocation or fewer synchronous calls can be tuned. Positive effects are minor for this scenario (built-in discovery, no per-language client libraries), as direct calls would have lower raw latency. The architecture documentation gives no measured sidecar overhead, so the rating rests on the documented call path only."
+}

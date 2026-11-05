@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-8.3",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-8.3",
+  "impact": 0,
+  "reasoning": "Compared with synchronous owner-service validation, importing related entities does not affect the search-service hotspot in this scenario. The documented search path does not create the cross-service relations addressed by ADR-6."
+}

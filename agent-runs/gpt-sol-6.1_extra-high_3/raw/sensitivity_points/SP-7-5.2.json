@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.2",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.2",
+  "impact": 0,
+  "reasoning": "Compared with the considered orchestration alternative, choosing choreography and indefinite retries for checkout has no foreseeable impact on isolating a Review-service outage. Review is not a participant or prerequisite in the runtime saga documented in architecture/checkout.md, and diagrams/component.hyl keeps it separate from the Order-Inventory-Discount-Payment chain. Its product-page fetching and graceful fallback are not specified by ADR-7. The same exclusion of Review could hold with an orchestrator, and a finite retry limit for saga steps would not change it. No architecture-wide retry traffic interference with Review is documented, so the checkout policy is not credited with either guaranteeing or defeating the required page degradation."
+}

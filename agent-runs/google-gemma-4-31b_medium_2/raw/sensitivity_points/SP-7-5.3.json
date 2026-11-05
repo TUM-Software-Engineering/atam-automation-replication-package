@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.3",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.3",
+  "impact": -1,
+  "reasoning": "Indefinite retries for transient errors might mask a deployment failure if the error is treated as transient but is actually a bug introduced in the new version. Moreover, choreography makes it harder to \"stop\" or \"pause\" the process centrally during a rollback compared to orchestration, which could have a central kill-switch for the saga."
+}

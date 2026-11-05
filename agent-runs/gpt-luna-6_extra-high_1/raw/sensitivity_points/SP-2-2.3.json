@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-2.3",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-2.3",
+  "impact": 0,
+  "reasoning": "Compared with REST, GraphQL provides a strict type system and GraphiQL, while REST is documented as easier for operations. Neither API choice specifies latency monitoring, regression detection, or rollback behavior, so the ADR has no foreseeable effect on meeting the five-minute detection and fifteen-minute mitigation measures."
+}

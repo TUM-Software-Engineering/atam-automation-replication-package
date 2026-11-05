@@ -1,0 +1,7 @@
+{
+	"id": "SP-4-2.1",
+	"decision_id": "ADR-4",
+	"scenario_id": "S-2.1",
+	"impact": 1,
+	"reasoning": "Compared with the considered alternative 'the services share one database' (the one that differs most in this scenario; a prescribed single stack mainly changes development effort, not peak-time search latency). Positive: the search is served by the catalog service with its own PostgreSQL database (architecture/services/catalog.md). Under 5-10x Black Friday load the search queries therefore do not compete for connections, locks or I/O with checkout, order or payment writes, which a shared database would force them to do. The catalog service and its database can be scaled and tuned independently, and data from other contexts is available as imported copies (ADR-4 consequences), so a search does not need cross-service calls or cross-context joins at request time. Negative or neutral: the per-service technology choice does not itself provide a search engine, ranking or facet implementation; the documentation describes none, and facets/ranking from several contexts rely on imported copies that may be stale (eventual consistency). Whether the 500-800ms average, 2s p95 and below 1% error targets are met depends mainly on query design, indexing and scaling in the catalog service and on the gateway (other decisions), so the effect of this ADR is real but small and likely superseded by them."
+}

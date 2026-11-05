@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.1",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.1",
+  "impact": 0,
+  "reasoning": "Compared with the database-per-service, one-prescribed-stack alternative, both options retain independent services and persistence. Additional stack diversity increases operations effort (architecture/adr/4-service-autonomy.md), but the specific stimulus is one application instance failing, and no differing replica-routing, restart or failover policy is documented. The shared-database alternative also need not fail when only an application instance fails. Accordingly no concrete directional effect on healthy-instance routing, the 1% error bound or five-minute recovery can be established for this stimulus from ADR-4."
+}

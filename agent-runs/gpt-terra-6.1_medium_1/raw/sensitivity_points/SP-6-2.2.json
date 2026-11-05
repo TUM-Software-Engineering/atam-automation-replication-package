@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-2.2",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-2.2",
+  "impact": 1,
+  "reasoning": "Compared with synchronous validation by the owning service, the cart validates product variants against imported creation events, avoiding a network call when forming the relation. This can reduce cart latency, although overall checkout timing depends on other work and event propagation."
+}

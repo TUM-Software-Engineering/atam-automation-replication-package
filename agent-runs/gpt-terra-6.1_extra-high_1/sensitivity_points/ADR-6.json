@@ -1,0 +1,86 @@
+[
+  {
+    "id": "SP-6-2.1",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-2.1",
+    "impact": 0,
+    "reasoning": "Compared with the considered alternative of synchronously requesting the owning service to validate each referenced entity, importing entities for relation creation does not foreseeably change the read-only product search and filter path described in this scenario. The architecture does not document that this search creates cross-service relations. (architecture/adr/6-check-entity-consistency.md; architecture/services/catalog.md; requirements/atam-scenarios.md, P1)"
+  },
+  {
+    "id": "SP-6-2.2",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-2.2",
+    "impact": 2,
+    "reasoning": "Compared with synchronously requesting the owning service to validate each referenced entity, the chosen event imports remove a network request from relation creation. ShoppingCart imports users and product variants to validate cart relations, and Order imports several referenced entities; using these imports can reduce latency on the add-to-cart and order relation-validation path. This helps the response-time goal, although event delay can affect the availability of a newly imported entity and the architecture gives no latency measurements or guarantee that the targets are met. (architecture/adr/6-check-entity-consistency.md; architecture/services/shoppingcart.md; architecture/services/order.md; requirements/atam-scenarios.md, P2)"
+  },
+  {
+    "id": "SP-6-2.3",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-2.3",
+    "impact": 0,
+    "reasoning": "Compared with synchronously requesting the owning service to validate each referenced entity, importing those entities does not specify monitoring, regression detection, bottleneck diagnosis or rollback. It therefore has no foreseeable direct effect on the detection and mitigation deadlines in this scenario. (architecture/adr/6-check-entity-consistency.md; requirements/atam-scenarios.md, P3)"
+  },
+  {
+    "id": "SP-6-5.1",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-5.1",
+    "impact": 1,
+    "reasoning": "Compared with synchronously requesting the owning service for validation, already imported entities allow relation creation without requiring the owner to answer at that moment, limiting the effect of an owner instance failure on that operation. The import may be delayed or stale, and this decision does not provide traffic routing, replication or the five-minute recovery mechanism, so its contribution to this general instance-failure scenario is limited. (architecture/adr/6-check-entity-consistency.md; requirements/atam-scenarios.md, A1)"
+  },
+  {
+    "id": "SP-6-5.2",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-5.2",
+    "impact": 0,
+    "reasoning": "Compared with synchronously requesting the owning service to validate a referenced entity, importing entities for relation creation does not establish how the product page handles an unavailable Review service. Review imports users and product variants, but the documented shopping and checkout services do not import Review to validate their relations. The decision alone does not provide the graceful degradation required here. (architecture/adr/6-check-entity-consistency.md; architecture/services/review.md; architecture/services/shoppingcart.md; architecture/services/order.md; requirements/atam-scenarios.md, A2)"
+  },
+  {
+    "id": "SP-6-5.3",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-5.3",
+    "impact": 0,
+    "reasoning": "Compared with synchronously requesting the owning service for entity validation, event-based imports do not specify detecting a failed rollout, halting it or shifting traffic to a stable version. No direct effect on the scenario's deployment recovery measures is established. (architecture/adr/6-check-entity-consistency.md; requirements/atam-scenarios.md, A3)"
+  },
+  {
+    "id": "SP-6-5.4",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-5.4",
+    "impact": 0,
+    "reasoning": "Compared with synchronously validating referenced entities against their owners, importing them changes entity-reference freshness, not whether retried payment submissions are deduplicated or charges occur once. The decision documents no duplicate-submit control, so no direct effect on this scenario's exactly-once outcome is established. (architecture/adr/6-check-entity-consistency.md; architecture/checkout.md; requirements/atam-scenarios.md, D1)"
+  },
+  {
+    "id": "SP-6-5.5",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-5.5",
+    "impact": 0,
+    "reasoning": "Compared with synchronously validating referenced entities with their owners, importing product variants changes reference-validation freshness, but does not establish how concurrent reservations of scarce ProductItems are serialized or stock limits enforced. Inventory owns and reserves the ProductItems; the decision does not document importing inventory quantities for this check. No direct effect on oversell or the 30-second stock measure is established. (architecture/adr/6-check-entity-consistency.md; architecture/services/inventory.md; architecture/checkout.md; requirements/atam-scenarios.md, D2)"
+  },
+  {
+    "id": "SP-6-5.6",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-5.6",
+    "impact": 0,
+    "reasoning": "Compared with synchronously checking referenced entities against their owners, event imports affect whether a referenced entity is current, but the specified payment failure and compensation outcome concerns the buy saga's handling of payment results. The ADR does not define those compensation actions, so a direct change to this scenario's fully confirmed or rolled-back outcome is not established. Temporary cross-service inconsistency during the saga is documented, but cannot be attributed solely to this reference-validation decision. (architecture/adr/6-check-entity-consistency.md; architecture/checkout.md; requirements/atam-scenarios.md, D3)"
+  },
+  {
+    "id": "SP-6-8.1",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-8.1",
+    "impact": 1,
+    "reasoning": "Compared with a synchronous request to the owning service for each reference validation, imported entities remove those per-relation requests and can reduce owner-service demand during a surge in cart and order activity. Import events themselves consume resources and the ADR states their communication overhead depends on reference frequency. It does not specify scaling capacity or prove the 10x and two-minute targets, so the net contribution is limited. (architecture/adr/6-check-entity-consistency.md; architecture/services/shoppingcart.md; architecture/services/order.md; requirements/atam-scenarios.md, SC1)"
+  },
+  {
+    "id": "SP-6-8.2",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-8.2",
+    "impact": 0,
+    "reasoning": "Compared with synchronous owner validation, importing entities affects the pattern of service communications, but the ADR does not prescribe instance counts, scale-down policies, utilization thresholds or the ability to remove excess instances. No direct effect on the specified overnight scaling measure is established. (architecture/adr/6-check-entity-consistency.md; requirements/atam-scenarios.md, SC2)"
+  },
+  {
+    "id": "SP-6-8.3",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-8.3",
+    "impact": 0,
+    "reasoning": "Compared with synchronously checking referenced entities at relation creation, event imports do not document a dependency of search reads on creating cross-service relations, nor do they specify independent scaling policies. No direct effect on resolving the search hotspot or scaling only affected components is established. (architecture/adr/6-check-entity-consistency.md; architecture/services/catalog.md; requirements/atam-scenarios.md, SC3)"
+  }
+]

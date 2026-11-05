@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.6",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.6",
+  "impact": -2,
+  "reasoning": "Compared with a shared database supporting cross-context transactions, service-owned databases exclude atomic transactions between order and payment. The documented saga commits locally and compensates asynchronously, so partial states exist during propagation; additional coordination and recovery are needed to achieve the required final outcome for every affected transaction."
+}

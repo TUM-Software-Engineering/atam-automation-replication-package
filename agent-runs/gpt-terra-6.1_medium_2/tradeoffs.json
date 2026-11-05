@@ -1,0 +1,35 @@
+[
+  {
+    "id": "T-2",
+    "decision_id": "ADR-2",
+    "positive_impacts": [
+      "SP-2-2.1",
+      "SP-2-2.2",
+      "SP-2-8.1"
+    ],
+    "negative_impacts": [
+      "SP-2-2.3",
+      "SP-2-5.2"
+    ]
+  },
+  {
+    "id": "T-4",
+    "decision_id": "ADR-4",
+    "positive_impacts": [
+      "SP-4-2.1",
+      "SP-4-2.2",
+      "SP-4-5.1",
+      "SP-4-5.2",
+      "SP-4-5.3",
+      "SP-4-8.1",
+      "SP-4-8.2",
+      "SP-4-8.3"
+    ],
+    "negative_impacts": [
+      "SP-4-2.3",
+      "SP-4-5.4",
+      "SP-4-5.5",
+      "SP-4-5.6"
+    ]
+  }
+]

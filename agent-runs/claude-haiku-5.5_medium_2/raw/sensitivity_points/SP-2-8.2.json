@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-8.2",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-8.2",
+  "impact": 0,
+  "reasoning": "Compared with the considered alternative of REST (the option that differs most from GraphQL in this scenario, though the difference here is small): the scenario requires that no service with more than 2 active instances runs below 10% load for more than 30 minutes during off-peak hours, and that resources are scaled down to cut costs while availability is maintained. Choosing GraphQL does not change how individual services are scaled or how their load falls overnight; the ADR says nothing about scaling, instance counts or cost. GraphQL's client-defined queries may reduce the number of backend calls per user action, which would slightly lower load in general, but this effect is not documented for the overnight low-traffic case and is outweighed by other decisions (service autonomy, Dapr-based invocation) that determine how instances are scaled. The gateway is a single component on the path of every request, so its instances must be scaled down like any other service; the ADR does not indicate that the GraphQL choice makes this harder than with REST. The ADR therefore has no foreseeable impact on S-8.2, and the rating is 0."
+}

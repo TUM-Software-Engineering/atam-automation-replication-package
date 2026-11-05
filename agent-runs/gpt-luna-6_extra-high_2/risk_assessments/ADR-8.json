@@ -1,0 +1,48 @@
+[
+  {
+    "id": "RA-8-2.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-8-2.1",
+      "SP-8-2.2"
+    ],
+    "risk_level": 1,
+    "description": "During peak search traffic or checkout, the Dapr sidecar on each inter-service call adds latency to the service calls used to assemble results and complete cart and checkout operations. If that overhead accumulates across a request path, the average response-time targets could be missed.",
+    "reasoning": "The impacts are modest, but the scenarios have tight average and p95 targets, and the search scenario runs at 5–10 times normal load. The ADR provides no latency measurements, so the effect needs monitoring under representative load. ADR-2's unified GraphQL API can reduce frontend round trips and avoid N+1 requests, which may soften end-to-end latency, but it does not remove Dapr hops between services. The residual concern is therefore some risk rather than a likely violation.",
+    "mitigating_decision_ids": [
+      "ADR-2"
+    ]
+  },
+  {
+    "id": "RA-8-5.2",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-8-5.4",
+      "SP-8-5.5",
+      "SP-8-5.6"
+    ],
+    "risk_level": 1,
+    "description": "If a Dapr sidecar or the event bus is unavailable while a checkout event or payment-failure event is being delivered, the order, payment, and inventory services can remain in different local states until communication resumes. Redelivery or delayed compensation could therefore leave a duplicate order, stale inventory, or a partial transaction unresolved during the incident.",
+    "reasoning": "The requirement demands exactly one order, no duplicate charge, timely inventory reflection, and full confirmation or rollback. ADR-7 provides indefinite retries for transient failures and explicit failure events that trigger compensations, which can help the saga converge after communication recovers. However, those mechanisms use the same Dapr communication path, and the architecture does not document exactly-once delivery, deduplication, or a bound on recovery time. The documented saga mitigates the concern but does not remove the need to monitor event delivery and transaction reconciliation.",
+    "mitigating_decision_ids": [
+      "ADR-7"
+    ]
+  },
+  {
+    "id": "RA-8-8.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-8.1",
+    "sensitivity_point_ids": [
+      "SP-8-8.1",
+      "SP-8-8.2"
+    ],
+    "risk_level": 1,
+    "description": "During a flash-sale scale-up, each added service instance also adds a Dapr sidecar, consuming resources and adding work to inter-service request paths. During scale-down, that per-instance overhead can keep resource use or operating cost higher than the low-traffic demand would otherwise require.",
+    "reasoning": "The sidecar overhead is explicit, but the ADR provides no resource measurements or scale thresholds, so its effect on 10x capacity and low-traffic utilization cannot be established from the documentation. ADR-4 permits services to scale independently, and the sidecar scales with its service instance; this avoids coupling all services to one capacity choice but does not eliminate per-instance overhead. Close monitoring of sidecar resource use is warranted, while the available evidence does not support rating this as a likely requirement violation.",
+    "mitigating_decision_ids": [
+      "ADR-4"
+    ]
+  }
+]

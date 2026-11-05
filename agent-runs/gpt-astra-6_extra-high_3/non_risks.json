@@ -1,0 +1,15 @@
+[
+  {
+    "id": "RA-7-2.1",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-7-2.3"
+    ],
+    "risk_level": 0,
+    "description": "After a checkout latency regression, the team could spend additional time correlating participant outcomes because choreography does not store the complete process state in one coordinator, potentially delaying bottleneck identification and mitigation in S-2.3.",
+    "reasoning": "SP-7-2.3 identifies a modest diagnostic burden rather than a necessary loss of observability. The runtime process in architecture/checkout.md is an essentially linear sequence with no joins; architecture/adr/7-saga-and-retry-policy.md explicitly states that its position follows from the last event. The published events and participant responsibilities in architecture/services/order.md, architecture/services/inventory.md and architecture/services/payment.md provide a small, defined set of steps to inspect. That documented simplicity constrains the extra reasoning required compared with centralized orchestration, so the negative impact itself is small and straightforward to handle within implementation and operations: level 0. No complete workflow reconstruction across concurrent joins is required. The five-minute detection and fifteen-minute mitigation-start targets in requirements/atam-scenarios.md P3 are not measured, and automatic monitoring is not demonstrated; this assessment does not certify their implementation. It concludes only that distributing this particular linear process is not, on the evidence, a substantial additional threat to them. The BPMN parallel business flow is not treated as the runtime topology, as requirements/business-processes.md explicitly distinguishes the two.",
+    "mitigating_decision_ids": [],
+    "importance": "Medium"
+  }
+]

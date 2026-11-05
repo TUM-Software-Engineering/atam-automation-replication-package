@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.2",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.2",
+  "impact": 0,
+  "reasoning": "Compared with direct HTTP or gRPC calls plus per-language broker clients, Dapr changes how the gateway addresses the Review service but does not document a fallback when that service is unavailable. The review dependency would still fail under either communication choice, and the ADR does not specify graceful degradation or isolation behavior. No foreseeable impact on keeping browsing, cart, and checkout operational is documented."
+}

@@ -1,0 +1,7 @@
+{
+	"id": "SP-4-5.3",
+	"decision_id": "ADR-4",
+	"scenario_id": "S-5.3",
+	"impact": 1,
+	"reasoning": "Compared with the considered alternative of a shared database, which makes the largest difference in this scenario: with service-owned databases, a faulty new version affects one service and its own data, and no schema migration of another service is entangled with the rollout. The rollout can be halted and traffic shifted back for that service alone, without coordinating with others (ADR-4 consequences: deployable, scaled and migrated without coordination). With a shared database, services would be coupled through the schema, so a failed version that migrated the schema could not be rolled back independently, which makes the 10-minute rollback harder. The negative side is the per-service technology stacks: multiple language stacks and two database technologies multiply build, upgrade and operations effort, so detection and rollback tooling must be provided per stack (compared with the prescribed-stack alternative, which allows one shared pipeline). The documentation does not describe the release pipeline, traffic shifting or error-rate detection (NFR-6.5, NFR-6.6 only state needs), so these are determined by other decisions and mechanisms. The detection within 5 minutes and the traffic shift itself are not provided by ADR-4. Net effect: ADR-4 supports the scenario by limiting the blast radius and keeping rollback independent, but the effect is small and likely superseded by deployment tooling decisions, partly offset by the per-stack effort."
+}

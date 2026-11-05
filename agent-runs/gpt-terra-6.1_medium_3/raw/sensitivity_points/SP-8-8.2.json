@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-8.2",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-8.2",
+  "impact": -1,
+  "reasoning": "Compared with direct HTTP or gRPC and per-language broker clients, each remaining instance carries an additional sidecar container, increasing the resource footprint after scale-down. The service scaling policy and measured load are not determined by this ADR, so the impact on the specific load target is indirect and mitigable (architecture/adr/8-use-dapr.md)."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-2.3",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-2.3",
+  "impact": 1,
+  "reasoning": "Compared with a shared database, a service can be deployed or migrated without coordinating schema changes across other services, which can make a targeted performance mitigation easier to release. The ADR does not specify monitoring or rollback procedures, so the support is limited."
+}

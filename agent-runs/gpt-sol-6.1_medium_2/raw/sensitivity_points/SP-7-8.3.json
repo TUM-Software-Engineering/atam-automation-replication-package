@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-8.3",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-8.3",
+  "impact": 0,
+  "reasoning": "Compared with the considered alternative of orchestration, choreography changes checkout process coordination, while this scenario isolates a threefold search hotspot with stable checkout. architecture/checkout.md shows no search step in the buy saga; Catalog owns product and category data according to its service page and domain-model source. Indefinite retries likewise supply no search scaling policy. Either checkout coordination style leaves the existing Catalog service boundary intact, and the corpus provides no causal connection from this choice to scaling search within two minutes without scaling unrelated components."
+}

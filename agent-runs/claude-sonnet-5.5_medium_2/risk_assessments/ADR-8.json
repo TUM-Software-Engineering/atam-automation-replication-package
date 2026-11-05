@@ -1,0 +1,12 @@
+[
+  {
+    "id": "RA-8-2.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": ["SP-8-2.1", "SP-8-2.2"],
+    "risk_level": 0,
+    "description": "Because every inter-service request passes through the caller's and the target's dapr sidecar, each synchronous hop adds some latency and one more component that can degrade. During Black Friday peaks (5-10x load), undersized or degraded sidecars could add delay to product search, add-to-cart and checkout steps and contribute to timeouts or errors, putting the 500-800ms average, 1s cart/checkout average and p95 of 2s targets under slight pressure.",
+    "reasoning": "The added cost is two local network hops per synchronous call, which is small compared with the database access and GraphQL processing behind these requests. Both scenarios involve a single synchronous hop from the gateway to one service (architecture/services/gateway.md); the checkout saga runs asynchronously and is not awaited by the customer's checkout step. Sidecars run per instance and scale with the replicas of each service, so ADR-4 (independently scaled services) keeps capacity in step with load, and sidecar resources and timeouts can be tuned in the implementation. The remaining uncertainty (no measured overhead, no documented Redis or sidecar sizing) does not make a violation of the targets likely, so the impact is too small to count as a risk.",
+    "mitigating_decision_ids": ["ADR-2", "ADR-4"]
+  }
+]

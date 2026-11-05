@@ -1,0 +1,42 @@
+[
+  {
+    "id": "RA-7-2.1",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": ["SP-7-2.3"],
+    "risk_level": 0,
+    "description": "A sustained increase in checkout latency could stay undetected beyond the 5-minute detection target or take long to localise, because no component holds the end-to-end state or timing of a checkout and slow or saturated dependencies are retried silently instead of surfacing as errors. Cart and checkout response times could then stay above 1s (p95 above 2s) for longer than necessary.",
+    "reasoning": "The effect is limited to observability of the checkout path and does not itself slow down requests. The saga is documented as essentially linear, so per-step latency follows from the sequence of events, and NFR-6.3 together with the tracing metadata added at the gateway (ADR-2) and dapr pub/sub (ADR-8) provides the means to correlate steps across services. The negative impact is small and can be handled in the implementation by deriving step durations from traces and by monitoring retry counts, so it is too small to endanger the performance requirement.",
+    "mitigating_decision_ids": ["ADR-2", "ADR-8"]
+  },
+  {
+    "id": "RA-7-5.1",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-5.1",
+    "sensitivity_point_ids": ["SP-7-5.3"],
+    "risk_level": 1,
+    "description": "When a faulty service version with an elevated error rate is rolled out during business hours, errors that are neither classified as transient nor published as final failures are retried for as long as they persist. The retries add load to the already degraded service and hide the failures inside the saga, so detection within 5 minutes and recovery within 2-5 minutes could be delayed, and orders may remain stuck until the faulty version is replaced.",
+    "reasoning": "Indefinite retries also help here, since after a rollback the retried steps succeed without manual intervention, and the effect on traffic shifting is determined mostly by platform behaviour. However, the documentation specifies neither backoff, rate limits nor monitoring of retry counts or stuck orders, and the saga state is not stored anywhere as a whole, so orders stuck in retry can only be found by inspecting the participating services. Delivery and retry behaviour is determined by dapr and its configured components (ADR-8), which is not described in detail. The detection and recovery times should be closely monitored during rollouts.",
+    "mitigating_decision_ids": ["ADR-8"]
+  },
+  {
+    "id": "RA-7-5.2",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": ["SP-7-5.6"],
+    "risk_level": 2,
+    "description": "After a payment failure, some checkouts end in a partial state instead of being fully rolled back. Only the Inventory service reacts to payment-failed by releasing items, while the order stays in PLACED, the invoice (created after discount validation, before payment) is not cancelled, and shipments (created on payment-enabled, which is published before the payment outcome is known) are not undone. A payment provider timeout that persists is retried indefinitely and never produces a payment-failed event, so the transaction stays in an intermediate state. This violates the requirement that 100% of affected transactions end fully confirmed or fully rolled back.",
+    "reasoning": "The failure model in architecture/checkout.md documents only three compensating reactions (discount-failed and payment-failed release inventory, shipment creation-failed triggers order compensation). No documented decision or mechanism covers compensation of Order, Invoice and Shipment on payment failure, and no central component tracks the process state to detect the gaps. The ADR itself acknowledges that verifying every failure path requires inspecting all services and that temporary inconsistency is accepted. Indefinite retries mean the unrecoverable-versus-transient classification decides the outcome, and a persistent provider timeout never reaches a defined end state. Dapr (ADR-8) and the other decisions do not add compensation logic, and ADR-6 only addresses entity consistency. The requirement is therefore likely to be violated whenever a payment fails, unless this is addressed.",
+    "mitigating_decision_ids": []
+  },
+  {
+    "id": "RA-7-8.1",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-8.1",
+    "sensitivity_point_ids": ["SP-7-8.1"],
+    "risk_level": 1,
+    "description": "During a 10x traffic surge, saturated or temporarily unavailable services (for example Inventory or Payment) have every failed checkout step retried indefinitely, which adds load to services that are already overloaded. The growing queue of retried steps can prolong the overload and delay the return to normal performance beyond the 2-minute target, although no orders are lost.",
+    "reasoning": "Choreography keeps core checkout available, since there is no orchestrator to scale and independent services can be scaled individually with events buffering the burst (ADR-4, ADR-8). The retry amplification is specific to this decision, though, and the documentation does not specify backoff, jitter, rate limits or autoscaling for the retry path. How retries and redelivery behave depends on the dapr configuration (ADR-8), which is not documented in detail. The impact is not severe enough to likely violate the requirement and can be limited in the implementation, but the time to normalise performance after a surge should be closely monitored.",
+    "mitigating_decision_ids": ["ADR-4", "ADR-8"]
+  }
+]

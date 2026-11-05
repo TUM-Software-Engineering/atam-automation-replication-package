@@ -1,0 +1,30 @@
+[
+  {
+    "id": "RA-7-5.2",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-7-5.4",
+      "SP-7-5.5"
+    ],
+    "risk_level": 2,
+    "description": "When checkout events are redelivered or an inventory step is repeatedly retried under contention, a handler may apply an order, payment, or reservation effect more than once, or retry traffic may prolong stale inventory state. This could violate the requirement for exactly-once processing, no duplicate charges, and inventory consistency within 30 seconds.",
+    "reasoning": "The refinement sets strict exactly-once and consistency outcomes. ADR-7 explicitly notes that consumers may receive an event more than once and must tolerate redelivery, and that indefinite retries against an unavailable or saturated service add load. The checkout documentation specifies compensating events for some final failures, but does not document idempotency or deduplication for repeated events or a backoff mechanism. ADR-4's per-service databases make cross-context transactions unavailable, and ADR-6's imported copies do not prevent repeated processing. Therefore the documented architecture does not establish that the negative impact is contained; under redelivery or sustained inventory saturation the NFR is likely to be violated unless these behaviors are addressed.",
+    "mitigating_decision_ids": []
+  },
+  {
+    "id": "RA-7-8.1",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-8.1",
+    "sensitivity_point_ids": [
+      "SP-7-8.1"
+    ],
+    "risk_level": 1,
+    "description": "During a sudden tenfold traffic surge, if a checkout participant becomes saturated, indefinite retries can add more work to that participant and prolong the period when checkout performance is degraded, delaying recovery beyond the two-minute target.",
+    "reasoning": "The ADR itself identifies added load on unavailable or saturated services as a drawback of indefinite retries, so the risk is relevant during the flash-sale surge. ADR-4 allows services to scale independently, and ADR-8 addresses services by logical application ID, which supports scaling a participant without changing callers. Those decisions soften the impact, but neither documents autoscaling thresholds, retry backoff, or capacity guarantees that ensure normalization within two minutes. The surge and recovery behavior should therefore be monitored, while the risk is not established as likely to violate the target in every such event.",
+    "mitigating_decision_ids": [
+      "ADR-4",
+      "ADR-8"
+    ]
+  }
+]

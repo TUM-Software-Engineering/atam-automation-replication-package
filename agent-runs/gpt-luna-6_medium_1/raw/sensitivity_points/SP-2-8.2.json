@@ -1,0 +1,1 @@
+{"id":"SP-2-8.2","decision_id":"ADR-2","scenario_id":"S-8.2","impact":0,"reasoning":"Compared with REST, GraphQL does not specify autoscaling or scale-down policies. The gateway API choice has no foreseeable effect on the utilization threshold in this scenario."}

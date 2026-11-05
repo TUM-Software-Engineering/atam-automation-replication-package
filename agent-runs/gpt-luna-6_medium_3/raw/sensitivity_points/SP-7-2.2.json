@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-2.2",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-2.2",
+  "impact": -1,
+  "reasoning": "Compared with orchestration, choreography and indefinite retries avoid a central call but can add event hops and keep retrying; this can hurt checkout latency, though transient effects are mitigable."
+}

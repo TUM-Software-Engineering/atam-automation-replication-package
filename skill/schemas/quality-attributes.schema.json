@@ -1,0 +1,114 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$id": "http://anonymous.example/schemas/quality-attributes.json",
+	"description": "The quality attributes relevant to the system, each with its system-specific refinements. Each entry in `examples` is one complete, valid output.",
+	"type": "array",
+	"items": {
+		"type": "object",
+		"title": "Quality Attribute",
+		"description": "An ISO 25010 product quality characteristic relevant to the system",
+		"properties": {
+			"id": {
+				"type": "string",
+				"pattern": "^QA-[1-9]$",
+				"description": "The ID of the ISO 25010 characteristic, as given in the reference list of the extraction prompt"
+			},
+			"name": {
+				"type": "string",
+				"enum": [
+					"Functional Suitability",
+					"Performance Efficiency",
+					"Compatibility",
+					"Interaction Capability",
+					"Reliability",
+					"Security",
+					"Maintainability",
+					"Flexibility",
+					"Safety"
+				],
+				"description": "The name of the ISO 25010 characteristic"
+			},
+			"refinements": {
+				"type": "array",
+				"minItems": 1,
+				"description": "The concrete quality concerns of this system that belong to the quality attribute",
+				"items": {
+					"type": "object",
+					"title": "Refinement",
+					"properties": {
+						"id": {
+							"type": "string",
+							"pattern": "^RF-[1-9]\\.[0-9]+$",
+							"description": "A unique ID: RF-<qa>.<k> is the k-th refinement of quality attribute QA-<qa>"
+						},
+						"name": {
+							"type": "string",
+							"description": "A short name for the concern, in the words of the requirements"
+						},
+						"goal": {
+							"type": "string",
+							"description": "The goal of the refinement"
+						},
+						"metric": {
+							"type": "string",
+							"description": "A metric to evaluate whether the goal is fulfilled"
+						},
+						"source": {
+							"type": "string",
+							"description": "The source of the refinement, e.g., a specific requirement or a document paragraph. If there is no hard source, give a short justification."
+						}
+					},
+					"required": [
+						"id",
+						"name",
+						"goal",
+						"metric",
+						"source"
+					]
+				}
+			}
+		},
+		"required": [
+			"id",
+			"name",
+			"refinements"
+		]
+	},
+	"examples": [
+		[
+			{
+				"id": "QA-5",
+				"name": "Reliability",
+				"refinements": [
+					{
+						"id": "RF-5.1",
+						"name": "Alarm delivery during partial failures",
+						"goal": "Critical vital-sign alarms reach the responsible nurse even when parts of the system fail",
+						"metric": "99.99% of critical alarms are delivered to a nurse's handheld within 10 seconds, measured monthly",
+						"source": "Requirements specification, section 4.2 (Alarm delivery)"
+					},
+					{
+						"id": "RF-5.2",
+						"name": "Handling of faulty sensors",
+						"goal": "Faulty sensors do not cause false clinical alarms or hide real ones",
+						"metric": "Share of sensor faults reported as technical alarms instead of clinical alarms",
+						"source": "The requirements state that nurses suffer from alarm fatigue"
+					}
+				]
+			},
+			{
+				"id": "QA-6",
+				"name": "Security",
+				"refinements": [
+					{
+						"id": "RF-6.1",
+						"name": "Access to patient data",
+						"goal": "Patient data is only accessible to the patient's care team",
+						"metric": "Quarterly access audits find no access to patient records outside the assigned care team",
+						"source": "NFR-SEC-03"
+					}
+				]
+			}
+		]
+	]
+}

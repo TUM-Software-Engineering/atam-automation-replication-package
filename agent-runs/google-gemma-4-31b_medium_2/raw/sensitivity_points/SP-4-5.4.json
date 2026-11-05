@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.4",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.4",
+  "impact": 0,
+  "reasoning": "ADR-4 has no foreseeable impact on this scenario, as duplicate submission prevention (idempotency) is typically handled within the logic and private data store of the Checkout service regardless of whether other services share a database or use different stacks."
+}

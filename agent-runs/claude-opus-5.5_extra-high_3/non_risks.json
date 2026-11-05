@@ -1,0 +1,19 @@
+[
+  {
+    "id": "RA-8-2.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-8-2.1",
+      "SP-8-2.2"
+    ],
+    "risk_level": 0,
+    "description": "Search, add-to-cart and checkout-step responses take slightly longer, and their p95 widens under Black Friday load. Every call from the GraphQL gateway to Catalog, Media, ShoppingCart, Order or Payment passes through the caller's and the callee's dapr sidecar, and these sidecars compete with the services for CPU and memory on every instance. The sidecar is also one more component on each request path that can add to the error rate, and the timeouts and retries for these calls come from the dapr platform configuration instead of being set per call.",
+    "reasoning": "Each sidecar hop costs milliseconds. The budgets are an average of 500-800ms for search, an average of 1s for cart and checkout, and a p95 of 2s. The sidecar runs per instance, so it scales with its service and does not become a shared bottleneck on these synchronous paths. The Redis event bus is not on the search, cart or checkout-step path, except for publishing order/order/created when an order is placed. The measured paths are short. ADR-6 lets cart and order validate references against locally imported copies, so no synchronous validation chains arise, and ADR-7 runs the buy saga asynchronously after the response. Gateway composition, catalog queries and database access dominate the response time, not the sidecar. Sizing sidecar resources together with the service instances and setting explicit dapr timeouts are routine configuration steps. The impact is therefore too small to threaten the targets, or easy to mitigate in the implementation.",
+    "mitigating_decision_ids": [
+      "ADR-6",
+      "ADR-7"
+    ],
+    "importance": "High"
+  }
+]

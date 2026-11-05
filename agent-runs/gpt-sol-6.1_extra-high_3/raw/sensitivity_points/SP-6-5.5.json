@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-5.5",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-5.5",
+  "impact": 0,
+  "reasoning": "Compared with the considered alternative of synchronously verifying that a foreign entity is valid, imported entity validation does not select the concurrency control or stock reservation operation. architecture/services/inventory.md and diagrams/services/inventoryDomainModel.hyl show ProductVariant as imported but ProductItem inventory status as Inventory-owned; architecture/domain-model.md explicitly requires checking stock when an order is finished rather than reserving it in the cart. architecture/checkout.md places ProductItem reservation at Inventory after order creation. A synchronous ProductVariant existence check would not reserve the last unit or serialize competing purchases, and the chosen import does not document a replicated stock counter used to authorize sales. ADR-6's general stale-reference consequence must not be treated as evidence of stale stock authorization. The 30-second update bound and prevention of overselling depend on reservation and propagation mechanisms outside this decision; there is no foreseeable net impact on the stated low-stock scenario."
+}

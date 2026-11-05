@@ -1,0 +1,22 @@
+[
+  {
+    "id": "RA-4-2.1",
+    "decision_id": "ADR-4",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": ["SP-4-2.3"],
+    "risk_level": 0,
+    "description": "After a release, a checkout latency regression may be detected or diagnosed more slowly than the 5 and 15 minute targets, because latency metrics, tracing hooks and anomaly detection have to be set up once per language stack and database technology, and the on-call team has to diagnose bottlenecks in stacks they may not all know. Inconsistent metrics between services could delay identifying the responsible service.",
+    "reasoning": "The per-stack effort is a real but limited cost, and the refinement's response times (500-800ms, 1s, p95 2s) are not threatened by it directly; only the speed of detecting and handling a regression is affected. Checkout requests enter through the GraphQL gateway, which is documented to instrument requests with tracing metadata (ADR-2), so end-to-end latency can be observed uniformly regardless of the service stack. Per-service deployment and ownership of databases also allows a regressing service to be rolled back without coordinating with others. Instrumenting each stack with standard metrics and tracing libraries is common practice and easy to handle in the implementation. The documentation is silent on a concrete monitoring and rollback mechanism, but nothing in it suggests that the impact is large enough to threaten the requirement.",
+    "mitigating_decision_ids": ["ADR-2", "ADR-8"]
+  },
+  {
+    "id": "RA-4-5.2",
+    "decision_id": "ADR-4",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": ["SP-4-5.6"],
+    "risk_level": 2,
+    "description": "When payment fails after the order workflow has started, order, inventory reservation, discount validation and invoice have already been committed locally in different services. Because there is no cross-service transaction, orders can stay in a partial state (for example an order still placed or an invoice already created for an unpaid order) if a service does not undo its work, so not every affected transaction ends fully confirmed or fully rolled back. Compensation and idempotency logic must also be implemented separately in each technology stack, so a gap or a divergent implementation in one service leaves inconsistent data.",
+    "reasoning": "ADR-4 removes the possibility of atomic cross-context rollback, so the requirement of 100% fully confirmed or fully rolled back depends entirely on compensation. The choreographed saga with failure events (ADR-7, architecture/checkout.md) provides a compensation mechanism, but the documented reactions are incomplete: payment-failed only makes Inventory release the product items, and no rollback of the order record or of the invoice (created already after discount validation, before payment) is documented. Indefinite retries (ADR-7) cover only transient errors and do not close these gaps, and no component holds the overall process state to detect a stuck or half-compensated order. Dapr delivers events at least once (ADR-8, ADR-7), so each compensation also has to tolerate redelivery in every stack, relying on convention rather than shared code. Since the measure demands 100% and importance is high, the partial states documented as not compensated are likely to violate the requirement under payment failures unless addressed.",
+    "mitigating_decision_ids": ["ADR-7", "ADR-8"]
+  }
+]

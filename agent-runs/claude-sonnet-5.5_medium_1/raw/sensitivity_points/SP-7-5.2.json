@@ -1,0 +1,7 @@
+{
+	"id": "SP-7-5.2",
+	"decision_id": "ADR-7",
+	"scenario_id": "S-5.2",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternative of orchestration (the alternative with the largest difference for the checkout path; the bounded-retry alternative would be equally neutral here): the review service does not participate in the buy saga. architecture/checkout.md lists Order, Inventory, Discount, Payment, Shipment and Invoice as saga participants, and ShoppingCart and Return as side subscribers; review is not among them, and architecture/services/review.md only consumes user and catalog creation events for validation. A review outage therefore neither blocks any saga step nor triggers retries or compensation, whether the saga is choreographed or orchestrated, and the indefinite-retry policy is never exercised by the unavailable review service. Browse and product-detail degradation (hiding reviews) is determined by the GraphQL gateway and frontend handling rather than by checkout coordination. The loose coupling of choreography (no coordinator dependency) is a mild general benefit for checkout availability, but it is not what keeps checkout running in this scenario, so no foreseeable impact on the QA in this scenario."
+}

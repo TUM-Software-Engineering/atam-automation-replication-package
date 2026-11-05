@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-8.3",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-8.3",
+  "impact": 1,
+  "reasoning": "Compared with orchestration, choreography avoids a central coordinator that must be changed or scaled with the participating services. That modestly supports independent service scaling, although the shared event infrastructure and each service’s own capacity still matter."
+}

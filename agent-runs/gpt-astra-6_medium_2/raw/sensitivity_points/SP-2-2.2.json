@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-2.2",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-2.2",
+  "impact": 1,
+  "reasoning": "Compared with REST, GraphQL's documented ability to combine required data and avoid overfetching can reduce client round trips when displaying an updated cart and checkout step (architecture/adr/2-use-graphql-api-gateway.md). The gateway forwards to domain services (architecture/services/gateway.md), while the actual checkout advances through local transactions and events (architecture/checkout.md; diagrams/component.hyl). GraphQL does not shorten that event chain or guarantee fast mutations. Consequently it provides a small interaction-speed benefit, subordinate to service execution and coordination; the one-second average and two-second p95 remain unverified."
+}

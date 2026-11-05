@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-8.3",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-8.3",
+  "impact": 0,
+  "reasoning": "Compared with the considered orchestration alternative, the checkout choreography does not change the search service scaling boundary in S-8.3. The scenario explicitly keeps checkout traffic stable while search grows threefold. Catalog owns products, categories and characteristics (architecture/services/catalog.md; diagrams/services/catalogDomainModel.hyl), and the checkout saga in architecture/checkout.md does not place a coordinator or saga step on the search request path shown in diagrams/component.hyl. The alternative of bounded retries is likewise not exercised by a stated checkout failure. Independent service/database operation comes from ADR-4; removing a hypothetical checkout orchestrator should not be credited as resolving a Catalog hotspot. No foreseeable differential effect on scaling only the search-related components within two minutes is supported for ADR-7: impact 0."
+}

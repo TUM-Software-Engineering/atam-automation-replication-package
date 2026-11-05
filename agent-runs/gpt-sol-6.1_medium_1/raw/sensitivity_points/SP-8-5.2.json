@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.2",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.2",
+  "impact": 0,
+  "reasoning": "Compared with direct HTTP or gRPC plus broker clients, choosing Dapr does not decide whether a failed Review request is optional in page composition. The component diagram and ADR-8 show distinct services and transport paths, but document no Dapr policy that isolates optional review failures or changes gateway partial-result handling. A Review outage can be tolerated or propagated under either transport. The extra sidecar dependency is a general availability concern, but no distinct causal effect on graceful degradation specifically for the stated Review-only outage is established."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.5",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.5",
+  "impact": -1,
+  "reasoning": "Compared with the considered alternative of bounded retries that reach an explicit final outcome, indefinite retries can delay the checkout reservation chain under contention and keep failed or stalled work alive, with retry load further slowing the thirty-second inventory-update response. This is a conditional architectural exposure, not evidence of overselling: architecture/services/inventory.md and diagrams/services/inventoryDomainModel.hyl reserve authoritative local ProductItems before the payment chain proceeds. That reservation is a positive protection shared by the alternative. Retry pacing and tracking reservation/step age could feasibly mitigate propagation delays, but no retry timing or bound establishes thirty-second completion in the documented design."
+}

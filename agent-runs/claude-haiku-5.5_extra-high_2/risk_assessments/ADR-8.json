@@ -1,0 +1,70 @@
+[
+  {
+    "id": "RA-8-2.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-8-2.1",
+      "SP-8-2.2",
+      "SP-8-2.3"
+    ],
+    "risk_level": 1,
+    "description": "Search, browsing, cart and checkout requests may respond slower than the average and p95 targets at peak load, because every synchronous request crosses a Dapr sidecar at each end and every scaled instance carries its own sidecar container. The gateway forwards all customer requests this way. The added latency is not quantified anywhere in the corpus, so whether the targets hold at peak cannot be checked from the documentation. A performance regression in the checkout path may also be detected late or localised slowly, because no document describes how latency is measured or traced across the services.",
+    "reasoning": "RF-2.1 requires average response times of 500-800 ms for search and browsing and at most 1 s for cart and checkout, with p95 at most 2 s, also at 5-10x load (S-2.1, S-2.2), and a regression to be detected within 5 minutes (S-2.3). Compared with direct calls, the sidecar adds a hop to each synchronous call and needs capacity at peak, and no document sizes it. Two documented decisions limit the impact: cart validation uses locally imported events, so add-to-cart needs no extra synchronous request (architecture/services/shoppingcart.md, ADR-6), and the checkout steps run as events after each local commit without synchronous calls between the participating services (architecture/checkout.md, ADR-7). Search and browsing still take one synchronous gateway-to-service hop each, so the level is not 0. The level is not 2, because nothing in the corpus shows that the targets are likely to be missed, and the sensitivity points rate each effect as small and feasible to mitigate. Two documented gaps keep the level at 1: no document quantifies latency, and no architecture document assigns metrics or distributed tracing (NFR-6.2 and NFR-6.3 in requirements/non-functional-requirements.md) to any component. ADR-2 names tracing metadata at the gateway as a need, but no document describes how it is collected across services, so it is not counted as a mitigation. The Experiment Config Sidecar in diagrams/componentInteraction.hyl is not described in the prose and is not counted. Response times of search and checkout at peak should be closely monitored.",
+    "mitigating_decision_ids": [
+      "ADR-6",
+      "ADR-7"
+    ]
+  },
+  {
+    "id": "RA-8-5.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-5.1",
+    "sensitivity_point_ids": [
+      "SP-8-5.1",
+      "SP-8-5.2",
+      "SP-8-5.3"
+    ],
+    "risk_level": 1,
+    "description": "A failing service instance or a failing non-critical service may cause user-visible errors or slow responses beyond the 1% error rate and the 2-5 minute recovery targets. Requests in flight to a failed instance may surface as errors, because no retries or timeouts are documented for Dapr service invocation. A review outage at peak may stall or fail product detail pages, because the gateway reaches the review service through Dapr and no timeout, fallback or circuit breaker is documented for that call. A faulty release may stay live longer than the 10-minute rollback target, because no document describes the rollout or traffic-shift mechanism, and the Dapr option documents no telemetry that would reveal an elevated error rate.",
+    "reasoning": "RF-5.1 requires that one instance failure causes no full outage and less than 1% user-visible errors (S-5.1), that a review outage leaves browse, cart and checkout operational (S-5.2), and that a failed deployment is detected within 5 minutes and rolled back within 10 minutes (S-5.3). Several documented decisions soften the impact. Checkout is event-based with no synchronous calls between participating services, and transient errors are retried until they succeed, so a temporarily unavailable checkout participant recovers without intervention, as the recovery requirement asks (architecture/checkout.md, ADR-7). Relation creation is validated from imported events, so the owning service being down does not block it (ADR-6, architecture/services/shoppingcart.md, architecture/services/review.md). ADR-4 lets each service be deployed without coordinating with the others, so a faulty release does not force changes elsewhere, although no document describes the rollback itself. Review is not a step of the buy saga (architecture/checkout.md), so a review outage does not enter the checkout path. These measures cover the checkout and cart paths, so the level is not 2. They do not cover the synchronous read paths. No document specifies timeouts, retries or fallbacks for gateway-to-service calls. ADR-8 places retry and redelivery in Dapr and its configured components, which the corpus does not describe. No document says how failed instances are detected, drained or replaced, or how NFR-2.4 graceful degradation of the product detail page is implemented. ADR-8 also states that the sidecar or the event bus being unavailable affects synchronous and asynchronous communication alike. The given sensitivity points do not rate that case, but it is a documented shared dependency that is relevant to uptime. The level is not 0, because these gaps are documented as unresolved. The corpus is ambiguous about a service mesh: media.md says other services use a service mesh, which ADR-8 does not reconcile with its choice of Dapr, so the synchronous resilience of the system is not clear. Error rates and recovery times of the entry points and of the review call should be closely monitored at peak and during deployments.",
+    "mitigating_decision_ids": [
+      "ADR-4",
+      "ADR-6",
+      "ADR-7"
+    ]
+  },
+  {
+    "id": "RA-8-5.2",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-8-5.4",
+      "SP-8-5.5",
+      "SP-8-5.6"
+    ],
+    "risk_level": 1,
+    "description": "Customers could end up with two orders or two charges, inventory could be reserved twice, or an order could stay partly confirmed after a failed payment or shipment. The conditions are retries or redelivery of order creation, reservation, payment or compensation requests during transient network or service faults, which are the environments named in the scenarios. Dapr performs the retries and redelivery, so the services cannot decide per call whether a replayed request is safe, and no document describes the retry or dead-letter configuration that would show that a compensation event always reaches its handler.",
+    "reasoning": "RF-5.2 requires exactly one valid order and no duplicate charge for retried submissions (S-5.4), no oversell and inventory reflected within 30 seconds (S-5.5), and that every affected transaction ends fully confirmed or fully rolled back (S-5.6). NFR-3.1 requires duplicates to be prevented or detected, and NFR-3.3 treats partial order states as unacceptable. The decision contributes by moving retry and redelivery control to Dapr and its configured components, which the corpus does not describe, so no document shows how a replayed order, reservation or payment request is handled. ADR-7 softens the event path: consumers have to tolerate redelivery, final failures are published as events so that the affected services undo their own local work, and the compensation steps are documented (ADR-7, architecture/checkout.md). Stock limits are enforced by each step's local transaction, which does not depend on the transport (ADR-7 context). The customer resubmission in S-5.4 is not caused by ADR-8, and no architecture document describes duplicate detection for order creation at all. That gap predates this decision, and the decision adds an undocumented platform retry layer on top of it. Because the redelivery tolerance of ADR-7 covers the event path, and the retry behaviour of synchronous calls is undocumented in either direction, a violation is possible but not documented as likely, so the level is 1 rather than 2. The level is not 0, because no document shows duplicate protection for order creation, the retry limits, or the dead-letter handling, and checkout.md says that most processes retry indefinitely without naming the component that does so. ADR-4 is not a mitigation here, since it accepts eventual consistency between contexts. Duplicate orders and charges, redelivered events, and completion of compensations should be closely monitored.",
+    "mitigating_decision_ids": [
+      "ADR-7"
+    ]
+  },
+  {
+    "id": "RA-8-8.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-8.1",
+    "sensitivity_point_ids": [
+      "SP-8-8.1",
+      "SP-8-8.2"
+    ],
+    "risk_level": 1,
+    "description": "During a 10x surge, the sidecar cost on every customer request and on every added instance, together with the shared Redis backing for both the event bus and the state store, may limit how far browse, cart and checkout can scale before response times exceed the p95 targets or take longer than 2 minutes to normalise. Because the gateway forwards customer requests through Dapr, surge traffic passes through a sidecar on each hop, so capacity per request is higher than with direct calls, and a shared bus that cannot keep up would slow every service at once. Off-peak, each running instance carries a sidecar, so keeping the minimum instances running at low load costs more than with direct calls.",
+    "reasoning": "RF-8.1 requires services to scale independently and to absorb a 10x surge within the response targets (S-8.1), and to scale down without unnecessary cost (S-8.2, low importance). The decision supports independent scaling: services address one another by application id, so new replicas need no reconfiguration, and each service declares its own subscriptions (ADR-8). That positive effect is not one of the negatives rated here, but it means the risk concerns capacity rather than the ability to scale. The negatives are the sidecar in every instance and on every synchronous hop, which the sensitivity points rate as feasible to mitigate by sizing. Documented decisions limit how much of the surge reaches the sidecars and the shared bus. Services are deployed and scaled without coordinating with one another (ADR-4). Cart and relation creation avoid synchronous requests (ADR-6). Checkout steps are event-based with no synchronous calls between participating services, so they do not add to the synchronous request path during a surge (ADR-7, architecture/checkout.md). The level is not 2, because these measures keep the synchronous path short and let each service scale on its own. The level is not 0, because S-8.1 is of high importance, the event bus and state store form one backing shared by all services, and no document gives its capacity, replication or scaling, the sidecar resources, or the replica counts per service. ADR-8 says the broker can be replaced without changing services, but no document says that this has been planned or done. The corpus is silent on autoscaling, minimum instance counts and the Dapr retry configuration. The Experiment Config Sidecar in diagrams/componentInteraction.hyl is not described in the prose and is not counted. Sidecar resource use, bus load and response times during scale-up should be closely monitored.",
+    "mitigating_decision_ids": [
+      "ADR-4",
+      "ADR-6",
+      "ADR-7"
+    ]
+  }
+]

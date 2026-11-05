@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.3",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.3",
+  "impact": 0,
+  "reasoning": "Compared with orchestration, the chosen checkout coordination and retry policy do not describe release rollout, deployment health checks, traffic shifting, or rollback. The ADR notes that failure paths are distributed across participating services, but it does not specify how a failed deployment is detected or halted. Thus there is no foreseeable impact on the deployment recovery measures in this scenario."
+}

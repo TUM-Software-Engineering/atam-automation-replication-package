@@ -1,0 +1,86 @@
+[
+  {
+    "id": "SP-7-2.1",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-2.1",
+    "impact": 0,
+    "reasoning": "Compared with the alternative of using orchestration for the checkout process, the decision to use choreography and indefinite retries (ADR-7) has no foreseeable impact on the performance of product search (S-2.1). The checkout saga involves services such as Order, Inventory, and Payment to coordinate a transaction, while product search is a separate read-oriented operation. Neither the coordination mechanism nor the retry policy of the checkout process affects the request path or resource utilization of the search service during a peak-time search scenario."
+  },
+  {
+    "id": "SP-7-2.2",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-2.2",
+    "impact": 1,
+    "reasoning": "The choice of choreography supports Performance Efficiency in scenario S-2.2 because it enables asynchronous coordination of the checkout process. This allows the system to provide quick step confirmations to the user without blocking the API response on the completion of all distributed transactions, helping to meet the target of <1s average response time. Compared with the alternative of orchestration\u2014particularly if implemented synchronously\u2014the choreography approach avoids the latency associated with a central coordinator waiting for multiple synchronous service calls. While 'indefinite retries' could potentially increase load during failures, the positive impact of choreography on interaction speed during normal business hours is the dominant factor."
+  },
+  {
+    "id": "SP-7-2.3",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-2.3",
+    "impact": -1,
+    "reasoning": "Compared with the considered alternative of orchestration and bounded retries: choreography makes identifying the specific bottleneck in the distributed checkout process more difficult than a central orchestrator would, as the process state is fragmented across services. Additionally, the policy of indefinite retries can exacerbate a performance regression by creating a 'retry storm' that adds further load to a saturated service, which hurts the stability and potentially delays mitigation. While monitoring will still detect the regression, the response time to identify the root cause and mitigate the impact is negatively affected."
+  },
+  {
+    "id": "SP-7-5.1",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-5.1",
+    "impact": 2,
+    "reasoning": "The choice of choreography over orchestration for the checkout process coordination removes the orchestrator as a potential single point of failure. In the event of an application instance failure (Scenario S-5.1), the decentralized nature of choreography ensures that the process can continue as long as at least one instance of the required services is available to process the events. Furthermore, the policy of retrying transient errors indefinitely ensures that if a service is temporarily unavailable (e.g., during the 5-minute recovery window mentioned in the scenario), the checkout process is not abandoned but eventually completes once the service is restored. Compared to an orchestration approach, which would introduce a central coordinator whose failure could stall all active sagas, choreography fundamentally supports the system's availability and reliability goals in this scenario."
+  },
+  {
+    "id": "SP-7-5.2",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-5.2",
+    "impact": 0,
+    "reasoning": "The Review service is a non-critical service used for displaying customer reviews on product detail pages. ADR-7 defines the coordination and retry policy for the checkout process (Saga), which involves services for inventory, discounts, payment, invoicing, and shipping. The Review service is not a participant in this checkout saga, nor is it a dependency for any of the critical steps defined in the saga. Therefore, comparing the chosen options (choreography and indefinite retries) with the alternatives (orchestration or limited retries), there is no foreseeable impact on the system's ability to gracefully degrade by hiding reviews when the Review service becomes unavailable, as requested in Scenario S-5.2."
+  },
+  {
+    "id": "SP-7-5.3",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-5.3",
+    "impact": -1,
+    "reasoning": "Compared with the considered alternative of retrying failed steps up to n times, the decision to retry transient failures indefinitely (ADR-7) can lead to retry storms when a service becomes unstable due to a failed deployment (S-5.3). This increases load on the failing service and can turn a partial failure into a full outage or a cascading failure, making it harder to achieve the reliability goal of 'no prolonged outage'. This negative effect is feasible to mitigate using circuit breakers or the intended traffic shift to a stable version."
+  },
+  {
+    "id": "SP-7-5.4",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-5.4",
+    "impact": -1,
+    "reasoning": "Compared with the considered alternative of orchestration: choreography lacks a central component to track the overall process state and centrally detect duplicate process starts. This makes the system more reliant on distributed idempotency across all participating services to prevent duplicate orders and charges in S-5.4. This hurts the data integrity and consistency QA, but the effect is feasible to mitigate: the ADR explicitly notes that consumers must tolerate redelivery, which mandates the implementation of idempotency."
+  },
+  {
+    "id": "SP-7-5.5",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-5.5",
+    "impact": -1,
+    "reasoning": "The choice of indefinite retries in ADR-7 can lead to a 'retry storm' when the inventory service is under high contention, as described in scenario S-5.5. This could exacerbate the load on the service, potentially violating the requirement that inventory reflects committed sales within 30 seconds and harming overall system stability. Furthermore, the choreographed approach results in temporary inconsistency, which in high-contention scenarios can lead to 'phantom' stock reservations. Compared with the considered alternative of 'retry failed steps up to n times', the chosen strategy is more likely to cause system saturation during peak traffic, although this can be mitigated by implementing circuit breakers or adaptive retry limits."
+  },
+  {
+    "id": "SP-7-5.6",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-5.6",
+    "impact": -1,
+    "reasoning": "Compared with the alternative of Orchestration, the chosen approach of Choreography makes it more difficult to verify that all possible failure paths are handled and that compensations are correctly triggered across all participating services, which increases the risk of partial states. While Choreography still enables the use of the Saga pattern to achieve the goal of avoiding partial order states, an Orchestrator would provide a centralized state machine that makes the 100% consistency guarantee easier to implement and verify. This negative effect is feasible to mitigate through comprehensive end-to-end testing and rigorous verification of the distributed event workflows."
+  },
+  {
+    "id": "SP-7-8.1",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-8.1",
+    "impact": -1,
+    "reasoning": "ADR-7 adopts a choreography-based saga with a policy of indefinite retries for transient errors. In the event of a flash sale traffic surge (S-8.1), this policy can be detrimental to scalability: if a service becomes saturated, indefinite retries from other services can trigger a 'retry storm,' exacerbating the load and potentially causing a cascading failure. This makes it harder to maintain the p95 response time target and recover within 2 minutes. Compared to the alternative of limiting retries to 'n' times, which would bound the additional load and allow for faster failure detection, the chosen approach increases the risk of system instability under peak load. The impact is rated as -1 because this risk can be mitigated by implementing circuit breakers or utilizing the retry configurations of the Dapr sidecars (as mentioned in ADR-8)."
+  },
+  {
+    "id": "SP-7-8.2",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-8.2",
+    "impact": 1,
+    "reasoning": "The decision to use choreography for the checkout process supports the scalability goal by ensuring that no central coordinator is required, which allows services to be scaled independently. In the context of scaling down (S-8.2), this removes the need to manage the state or availability of a central orchestrator, simplifying the scale-down process compared to the 'orchestration' alternative. However, because the actual scaling mechanism is likely managed by the infrastructure layer, the impact of this architectural decision is relatively small."
+  },
+  {
+    "id": "SP-7-8.3",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-8.3",
+    "impact": 0,
+    "reasoning": "The decision ADR-7 defines the coordination (choreography) and retry policy (indefinite retries) for the checkout process. In scenario S-8.3, the system experiences a traffic surge specifically in the search functionality while the checkout process remains stable. Since the checkout coordination and retry mechanisms are not involved in search operations, this decision has no foreseeable impact on the ability to scale the search service independently. Comparing with the considered alternative of using a central orchestrator for checkouts, the outcome for this specific scenario remains unchanged as the orchestrator would also be under stable load."
+  }
+]

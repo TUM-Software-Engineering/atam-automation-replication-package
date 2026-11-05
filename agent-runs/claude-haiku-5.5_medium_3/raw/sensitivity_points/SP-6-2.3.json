@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-2.3",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-2.3",
+  "impact": 1,
+  "reasoning": "Compared with the considered alternative of verifying related entities with a synchronous request to the owning service: S-2.3 concerns detecting a sustained checkout latency increase after a release and starting mitigation within 15 minutes. The chosen option (importing related entities via Dapr creation events) keeps relation creation free of synchronous calls to other services, so a slowdown or outage in an owning service (e.g., user, address, discount, shipment validation during order placement, as listed in architecture/services/order.md) does not propagate into the checkout path. This makes a release-induced bottleneck easier to isolate and mitigate, which supports the QA, but the effect is small: detection and mitigation depend mainly on monitoring and deployment tooling, which the corpus does not describe, and the ADR does not change them. The decision also adds a cost for this scenario: imported entities and their events are processed asynchronously, so delayed events can make a post-release symptom harder to trace (ADR-6 names delayed events as a source of temporary inconsistency; architecture/checkout.md notes the services are inconsistent during the saga). The net effect is therefore a small positive (1). The corpus is silent on the monitoring and tracing setup, so this rating rests on the architectural coupling only."
+}

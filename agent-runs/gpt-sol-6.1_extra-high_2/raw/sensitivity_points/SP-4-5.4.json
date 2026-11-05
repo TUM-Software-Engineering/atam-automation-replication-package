@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.4",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.4",
+  "impact": 0,
+  "reasoning": "Compared with the considered shared-database alternative, splitting persistence does not by itself decide whether a repeated checkout submission creates a second order or charge. An order is recorded by the Order service before the event-driven payment chain proceeds (architecture/checkout.md; architecture/services/order.md; architecture/services/payment.md). A shared transaction could address partial cross-context work, but it would still need a purchase identity or equivalent replay rule to distinguish a duplicate user submit from a new order. ADR-4 specifies neither duplicate acceptance nor duplicate prevention. Thus this particular exactly-once submission scenario has no foreseeable differential impact from database ownership and stack choice alone."
+}

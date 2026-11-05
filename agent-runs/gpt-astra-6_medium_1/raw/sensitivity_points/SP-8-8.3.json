@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-8.3",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-8.3",
+  "impact": 1,
+  "reasoning": "Compared with direct HTTP or gRPC plus broker clients, Dapr's logical application-id addressing and built-in service discovery reduce the need to change callers when search-serving instances are added (architecture/adr/8-use-dapr.md; architecture/services/gateway.md). This modestly supports scaling the Catalog hotspot while checkout instances stay unchanged. Service and database boundaries, rather than Dapr, provide the principal independent scaling capability. Sidecars add per-instance resource demand, and no routing-capacity or autoscaling measurements establish the two-minute target, so the benefit is rated 1 rather than 2."
+}

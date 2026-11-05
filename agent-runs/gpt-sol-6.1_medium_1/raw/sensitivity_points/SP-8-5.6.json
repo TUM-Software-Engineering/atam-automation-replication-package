@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.6",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.6",
+  "impact": -1,
+  "reasoning": "Compared with direct HTTP or gRPC plus broker clients, Dapr moves retry/redelivery semantics outside the participants into the configured platform and event component (architecture/adr/8-use-dapr.md). Payment failure compensation in architecture/checkout.md depends on event delivery, so duplicated or delayed failure events complicate ensuring every affected order reaches a terminal state. Neither transport alone supplies atomic cross-service rollback; the compensation design remains ADR-7. The additional platform-level delivery burden can feasibly be mitigated with idempotent compensation and verified delivery configuration, rather than establishing that all transactions will fail to converge."
+}

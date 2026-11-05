@@ -1,0 +1,18 @@
+[
+  {
+    "id": "RA-4-5.2",
+    "decision_id": "ADR-4",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-4-5.4",
+      "SP-4-5.5",
+      "SP-4-5.6"
+    ],
+    "risk_level": 2,
+    "description": "During a checkout retry, concurrent low-stock purchases, or a payment failure after order creation, the order, payment, and inventory services can commit locally without one transaction spanning them. Their states may therefore diverge; the documented payment-failure path releases inventory but does not document an order rollback, and the architecture does not document duplicate-submit protection.",
+    "reasoning": "The refinement requires exactly one order and no duplicate charge, and requires every affected transaction to end fully confirmed or fully rolled back. Service-owned databases rule out a cross-context transaction and explicitly accept eventual consistency. ADR-7 provides choreography and compensation for some final failures, but its documented payment-failure reaction releases inventory without documenting order compensation, and it does not define idempotency for repeated checkout submissions or event redelivery. Those gaps leave credible paths to duplicate or partial states under the specified scenarios, so the requirement is likely to be violated unless addressed. ADR-7 softens the impact through local compensation, but does not prevent it.",
+    "mitigating_decision_ids": [
+      "ADR-7"
+    ]
+  }
+]

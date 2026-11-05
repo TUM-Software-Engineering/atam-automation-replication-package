@@ -1,0 +1,31 @@
+[
+	{
+		"id": "RA-2-5.1",
+		"decision_id": "ADR-2",
+		"refinement_id": "RF-5.1",
+		"sensitivity_point_ids": [
+			"SP-2-5.2",
+			"SP-2-5.3"
+		],
+		"risk_level": 1,
+		"description": "If the review service becomes unavailable during a high-load event, the product detail page can fail as a whole instead of only hiding the reviews, so customers cannot see product details and cannot proceed to the cart from that page. This happens if reviews are fetched in the same GraphQL query as the product data and the review field is non-nullable, because a failing review resolver then propagates to the whole response. Separately, during a business-hours deployment a faulty version may not be detected within 5 minutes, because GraphQL reports field-level failures in the response body with a successful HTTP status, so error-rate measures based on HTTP status undercount failures. Rolling back a schema-changing service also has to stay consistent with the single schema that the gateway composes across services.",
+		"reasoning": "The refinement requires that browsing, cart and checkout stay operational and that no complete request fails because of a review outage (S-5.2, NFR-2.4), and that faulty deployments are detected and rolled back within 5 and 10 minutes (S-5.3, NFR-6.5). ADR-2 documents that one GraphQL request can combine data from several backend sources, but the corpus does not state whether the product detail query includes reviews, nor how the schema handles field nullability or partial errors, so the first failure mode is conditional on undocumented details. Browsing, cart and checkout do not depend on the review path in the documented architecture. No other documented decision isolates the failure of a non-critical read path: ADR-4 gives independent deployment and scaling of services but not failure isolation, and ADR-7 covers only the checkout saga. For detection, NFR-6.2 requires error-rate metrics, and the corpus does not say how GraphQL errors are counted, so the gap can only be closed by monitoring. ADR-4 allows each service to be deployed and rolled back without coordinating with others, which supports the rollback itself, but the gateway's composed schema is a shared element that ADR-4 does not cover. The risks are real but conditional and feasible to watch rather than certain to violate the requirement, so the level is 1.",
+		"mitigating_decision_ids": [
+			"ADR-4"
+		]
+	},
+	{
+		"id": "RA-2-8.1",
+		"decision_id": "ADR-2",
+		"refinement_id": "RF-8.1",
+		"sensitivity_point_ids": [
+			"SP-2-8.3"
+		],
+		"risk_level": 1,
+		"description": "When search traffic rises to three times normal while checkout is stable, all frontend traffic enters through one GraphQL gateway, and a search query may be resolved by calling further backend services. Scaling for the search hotspot may therefore require scaling the shared gateway and services that are not part of the hotspot, which would conflict with the requirement to scale only the affected services and resolve the bottleneck within 2 minutes.",
+		"reasoning": "NFR-5.3 and the measure of scenario S-8.3 require that only affected services are scaled. ADR-4 documents that each service owns its database and can be deployed and scaled without coordinating with other services, so a search-related service can be scaled on its own, and gateway.md with ADR-8 documents routing by application id, which addresses scaled instances. However, the gateway is a single shared entry point (ADR-2), and the corpus does not describe its replication, how many backend calls a search query makes, or whether the gateway can be scaled without scaling the checkout path. The corpus is silent on these points, so the risk of unnecessary scaling cannot be excluded from the documentation. No documented decision removes the shared-gateway dependency. The effect can be contained by per-service scaling, so the requirement is not likely to be violated in every case, but it should be monitored, so the level is 1.",
+		"mitigating_decision_ids": [
+			"ADR-4"
+		]
+	}
+]

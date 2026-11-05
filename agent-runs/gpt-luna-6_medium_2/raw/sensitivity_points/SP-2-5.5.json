@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-5.5",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-5.5",
+  "impact": 0,
+  "reasoning": "Compared with REST, choosing GraphQL for the gateway has no documented effect on the inventory service's ability to reserve the last available units or keep stock within limits. The inventory documentation describes reservation through the checkout saga, while the ADR's GraphQL benefits concern unified data fetching and avoiding multiple frontend requests; neither API choice specifies concurrent reservation or consistency behavior. Thus the decision has no foreseeable impact on preventing overselling in this scenario."
+}

@@ -1,0 +1,1 @@
+{"id":"SP-2-5.3","decision_id":"ADR-2","scenario_id":"S-5.3","impact":0,"reasoning":"Compared with REST, GraphQL does not prescribe rollout monitoring, traffic shifting or rollback. The gateway is present under either alternative, so the choice alone does not determine recovery from a failed deployment."}

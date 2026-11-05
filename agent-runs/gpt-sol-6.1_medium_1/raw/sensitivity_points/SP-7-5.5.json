@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.5",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.5",
+  "impact": -1,
+  "reasoning": "Compared with bounded retries that terminate exhausted work, indefinite retries can leave the linear saga pending after stock has been reserved, delaying releases or propagation of the final committed state during peak contention. Inventory remains the reservation owner under either option, so choreography does not itself prove overselling (architecture/checkout.md; architecture/services/inventory.md). Retry pacing, monitoring and explicit handling of reservation lifetimes can feasibly mitigate the pressure on the 30s consistency target, but are unspecified."
+}

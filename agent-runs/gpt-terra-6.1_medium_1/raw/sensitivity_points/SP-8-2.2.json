@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-2.2",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-2.2",
+  "impact": -1,
+  "reasoning": "Compared with direct HTTP or gRPC plus broker clients, the Dapr sidecar adds a hop to inter-service calls involved in cart and checkout. This can increase latency, although its actual size and the resulting response time are not documented and mitigation remains feasible."
+}

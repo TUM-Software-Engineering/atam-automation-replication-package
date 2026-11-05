@@ -1,0 +1,7 @@
+{
+	"id": "SP-8-2.2",
+	"decision_id": "ADR-8",
+	"scenario_id": "S-2.2",
+	"impact": -1,
+	"reasoning": "Compared with the considered alternative of direct HTTP or gRPC calls between services (plus a broker client library per language): in this scenario the gateway forwards every add-to-cart and checkout-step request via dapr service invocation (architecture/services/gateway.md), so each request passes through the caller's and the target's sidecar, and ADR-8 itself lists the sidecar on the path of every request as a negative consequence. This adds two extra network hops and serialization steps to an interaction with a budget of 1s average and 2s p95. The documentation gives no measured overhead and no timeout or retry settings for the sidecars, and delivery and retry behaviour is set at platform level rather than per service. Positive effects are minor here: the asynchronous saga events (architecture/checkout.md) are not awaited by the customer's checkout step, so pub/sub does not influence the response time. The effect is therefore a small latency cost, not a threat to the target under normal business load, and feasible to mitigate by sizing and tuning the sidecars, limiting synchronous call chains, and measuring the sidecar overhead."
+}

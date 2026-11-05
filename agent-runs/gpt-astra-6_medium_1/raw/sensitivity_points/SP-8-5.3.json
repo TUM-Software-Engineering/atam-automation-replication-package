@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.3",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.3",
+  "impact": 0,
+  "reasoning": "Compared with the considered service mesh plus broker clients, Dapr does not document a different mechanism for detecting a faulty application rollout, halting it or shifting traffic to a stable version. ADR-8 names retries, timeouts and telemetry as benefits of the mesh alternative, but neither option is specified with version-aware rollout control or rollback criteria. Dapr application-id discovery is useful for addressing, yet cannot be treated as a documented deployment rollback policy. The five-minute detection and ten-minute traffic-shift targets therefore remain governed by unspecified release mechanisms rather than a demonstrated difference caused by ADR-8."
+}

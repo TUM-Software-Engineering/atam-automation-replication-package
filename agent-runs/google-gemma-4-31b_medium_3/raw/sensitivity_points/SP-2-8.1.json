@@ -1,0 +1,7 @@
+{
+	"id": "SP-2-8.1",
+	"decision_id": "ADR-2",
+	"scenario_id": "S-8.1",
+	"impact": 1,
+	"reasoning": "Comparing with the considered alternative of using REST, the GraphQL API Gateway supports scalability during a flash sale surge (S-8.1) by allowing the frontend to fetch all necessary data in a single request, thus solving the N+1 request problem. This reduces the overall number of HTTP requests and round-trips, which helps in maintaining the p95 response time target under high load. While REST would provide better native browser caching and gRPC Web would be more efficient due to its binary protocol, the reduction in request volume is a significant benefit. The effect is rated as 1 because the overall scalability in this scenario will be more heavily influenced by the scaling of the backend services and the database."
+}

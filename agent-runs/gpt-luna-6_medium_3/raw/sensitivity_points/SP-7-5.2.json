@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.2",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.2",
+  "impact": 0,
+  "reasoning": "Compared with orchestration, choreography avoids a single coordinator dependency, but this scenario concerns the non-critical review service, so no foreseeable impact."
+}

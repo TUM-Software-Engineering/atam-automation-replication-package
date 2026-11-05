@@ -1,0 +1,7 @@
+{
+	"id": "SP-4-2.1",
+	"decision_id": "ADR-4",
+	"scenario_id": "S-2.1",
+	"impact": 1,
+	"reasoning": "Compared with the considered alternative of a shared database (the alternative that makes the largest difference for this scenario). Search with filters and facet counts is served by the catalog service (architecture/services/catalog.md), which owns its PostgreSQL database and, together with ADR-3's merge of category and product, holds products, variants, categories and characteristic values locally; other contexts are available only as imported copies. Under Black Friday load (5-10x), the search path therefore does not need cross-service calls, and the catalog database is not contended by unrelated workloads (cart, checkout, orders), so the catalog service can be scaled and tuned independently. A shared database would let search join across contexts, but all services would compete for the same database resources and schema changes would be coupled, which would make the peak-time response targets harder to reach. The positive effect is small, because the response time is dominated by other decisions: the GraphQL gateway (ADR-2), the search and index implementation inside the catalog, and caching, none of which ADR-4 determines. Per-service technology stacks and the consequence of only eventually consistent imported data have no meaningful effect on search latency, except that ranking or facet data from other contexts (e.g. stock or reviews) could be slightly stale. The documentation does not describe the search implementation itself."
+}

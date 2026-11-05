@@ -1,0 +1,7 @@
+{
+	"id": "SP-8-2.1",
+	"decision_id": "ADR-8",
+	"scenario_id": "S-2.1",
+	"impact": -1,
+	"reasoning": "Compared with the considered alternative of direct HTTP or gRPC calls between services plus a broker client library per language (the option that makes the largest difference for performance here, since the service-mesh alternative would also proxy the synchronous traffic): in this scenario the search request travels frontend -> GraphQL gateway -> catalog service, and the gateway forwards requests via dapr service invocation (architecture/services/gateway.md), so the dapr sidecar is on the path of every inter-service hop. The ADR itself lists this as a negative consequence ('the sidecar is on the path of every request between services'), and at 5-10x Black Friday load the extra in-container hop, serialization through the sidecar, and the additional container per service instance add per-request latency and resource contention that the direct-call alternative would avoid, working against the 500-800ms average and p95 <= 2s targets. The effect is feasible to mitigate, however: the sidecar hop is on localhost and its overhead is typically small relative to the response-time budget, which is dominated by other decisions (the GraphQL gateway's query resolution in ADR-2 and the catalog service's own PostgreSQL queries), the pub/sub event bus is not on the synchronous search path, and dapr scales with the service instances, so the performance impact on this scenario is negative but small and mitigable rather than a fundamental obstacle."
+}

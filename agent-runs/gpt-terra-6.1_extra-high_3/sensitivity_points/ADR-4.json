@@ -1,0 +1,86 @@
+[
+  {
+    "id": "SP-4-2.1",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-2.1",
+    "impact": 1,
+    "reasoning": "Compared with a shared database, service-owned stores permit a catalog persistence model suited to its context and avoid cross-service schema coupling. Local imported copies may reduce cross-context access, although staleness and search workload remain relevant and the response-time target is not assured."
+  },
+  {
+    "id": "SP-4-2.2",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-2.2",
+    "impact": -1,
+    "reasoning": "Compared with the shared-database alternative, service-owned stores preclude cross-context queries and transactions; cart and checkout data must be accessed or propagated across contexts. That can add interaction or synchronization overhead to the one-second target, though local copies and implementation choices can mitigate it."
+  },
+  {
+    "id": "SP-4-2.3",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-2.3",
+    "impact": -1,
+    "reasoning": "Compared with the single prescribed stack and per-service databases, different stacks multiply the tooling and knowledge needed to diagnose a checkout regression across services. Independent deployment can narrow a change, but the diversity can slow identification and mitigation; common observability and operational practices could mitigate the cost."
+  },
+  {
+    "id": "SP-4-5.1",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-5.1",
+    "impact": 1,
+    "reasoning": "Compared with a shared database, separate service-owned stores reduce database sharing and schema coupling between contexts, limiting the potential scope of a persistence or schema problem. This does not itself route traffic to healthy instances or guarantee recovery within five minutes."
+  },
+  {
+    "id": "SP-4-5.2",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-5.2",
+    "impact": 1,
+    "reasoning": "Compared with a shared database, separate stores isolate review persistence from other bounded contexts, reducing one route by which a review database issue could affect shopping. A review service outage can still affect a combined request, so graceful degradation depends on separate handling."
+  },
+  {
+    "id": "SP-4-5.3",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-5.3",
+    "impact": 1,
+    "reasoning": "Compared with a shared database, service-owned databases permit a service to be deployed and migrated without coordinating another service\u2019s schema, reducing the potential scope of a failed service rollout. The decision does not itself provide error detection, rollback, or traffic shifting."
+  },
+  {
+    "id": "SP-4-5.4",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-5.4",
+    "impact": -1,
+    "reasoning": "Compared with a shared database supporting cross-context transactions, separate order and payment stores cannot enforce an atomic transaction across the two. Duplicate submission and charge prevention therefore require explicit coordination and idempotency; those measures are feasible, but are not guaranteed by this decision."
+  },
+  {
+    "id": "SP-4-5.5",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-5.5",
+    "impact": -1,
+    "reasoning": "Compared with a shared database that permits cross-context transactions, per-service stores and imported copies make order and inventory state eventually consistent and complicate coordinating stock with orders. Inventory reserves items locally, which can mitigate contention, but this decision alone does not establish that all concurrent requests avoid overselling or meet the freshness target."
+  },
+  {
+    "id": "SP-4-5.6",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-5.6",
+    "impact": -2,
+    "reasoning": "Compared with a shared database supporting cross-context transactions, service-owned databases exclude atomic transactions between order and payment. The documented saga commits locally and compensates asynchronously, so partial states exist during propagation; additional coordination and recovery are needed to achieve the required final outcome for every affected transaction."
+  },
+  {
+    "id": "SP-4-8.1",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-8.1",
+    "impact": 2,
+    "reasoning": "Compared with a shared database, service-owned stores and stacks support independent deployment and scaling of service contexts, allowing capacity to be directed toward components under surge load. They do not establish autoscaling speed or prove that the two-minute target and service-level performance will be met."
+  },
+  {
+    "id": "SP-4-8.2",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-8.2",
+    "impact": 1,
+    "reasoning": "Compared with a shared database, service ownership allows capacity for individual services and their stores to be adjusted without coordinating other service schemas. Whether resources actually scale down within 30 minutes depends on scaling policies and minimum instance settings, which this ADR does not specify."
+  },
+  {
+    "id": "SP-4-8.3",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-8.3",
+    "impact": 2,
+    "reasoning": "Compared with a shared database, independent service-owned stores and stacks support scaling the search-serving catalog separately from checkout without a shared schema tying their deployments. Bottleneck detection and the two-minute response are not specified by the decision."
+  }
+]

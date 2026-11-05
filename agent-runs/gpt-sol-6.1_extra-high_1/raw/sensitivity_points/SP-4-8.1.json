@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-8.1",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-8.1",
+  "impact": 2,
+  "reasoning": "Compared with ADR-4's considered shared-database alternative, service-owned databases allow browsing, cart and checkout capacity to grow at their own persistence boundaries rather than continuing to compete for one shared database as application instances are added. Independent deployment and scaling are explicit drivers and consequences of ADR-4. The documented services use separate databases, with catalog in PostgreSQL and cart/order/inventory in MongoDB; the communication source shows a service directly associated with its own database (architecture/adr/4-service-autonomy.md; architecture/services/catalog.md; architecture/services/shoppingcart.md; architecture/services/order.md; architecture/services/inventory.md; architecture/component-diagram.md; diagrams/componentInteraction.hyl). This supports accommodating the unexpected 10x surge without a shared persistence bottleneck forcing coordinated scaling. Multiple stacks and database technologies increase operational effort, but do not remove that structural scaling advantage. Neither the ADR nor these diagrams specify autoscaling triggers, spare capacity, database replication or startup times, so the rating identifies support for scalability and does not demonstrate normalization within two minutes or the p95 2-3s limit (requirements/atam-scenarios.md, SC1; requirements/non-functional-requirements.md, NFR-5.1 and NFR-5.2)."
+}

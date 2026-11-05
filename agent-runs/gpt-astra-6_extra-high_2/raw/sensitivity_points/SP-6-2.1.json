@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-2.1",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-2.1",
+  "impact": 0,
+  "reasoning": "Compared with the considered alternative of synchronously requesting the owning service to validate a referenced entity, ADR-6 changes validation when a cross-service relation is created, not the execution of a product search. S-2.1 is a read-only search/filter request under campaign load (requirements/atam-scenarios.md, P1; requirements/domain-requirements.md, FR-2.10 and FR-2.11). Catalog owns products, variants, categories and characteristic values together; its imported TaxRate and Media references do not establish an entity-validation call on each search (architecture/services/catalog.md; diagrams/services/catalogDomainModel.hyl). The gateway-to-service request remains synchronous in both alternatives (architecture/services/gateway.md; diagrams/component.hyl; diagrams/componentInteraction.hyl). Removing synchronous validation from relation creation can help those writes, while event imports add background work, but neither a search-time relation creation nor an event workload sufficient to change search latency is documented. There is therefore no foreseeable attributable effect on this scenario's 500-800ms average, 2s p95 and error-rate targets; this does not establish that those targets are met."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-2.1",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-2.1",
+  "impact": 0,
+  "reasoning": "Compared with orchestration or bounded retries, checkout choreography and retry handling have no documented role in catalog search execution. No foreseeable change to search/facet response times follows under the specified search workload (architecture/checkout.md; architecture/services/catalog.md)."
+}

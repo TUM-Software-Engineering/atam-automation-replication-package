@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-2.2",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-2.2",
+  "impact": 1,
+  "reasoning": "Compared with the considered alternative of sharing one database across all services, the chosen option (each service owns its database and stack) supports the cart and checkout response-time target only slightly. The ShoppingCart service keeps its cart data in its own store (MongoDB per architecture/services/shoppingcart.md) and validates product variants and users against locally imported copies received via events (architecture/services/shoppingcart.md), so add-to-cart needs no synchronous call to another context's database. With a shared database, cart and checkout reads could also be local, so the latency difference is small. The saga is event-based with no synchronous calls between participating services (architecture/adr/7-saga-and-retry-policy.md), so the shared database would not remove network hops from the checkout step either. The chosen option's main benefit here is that each context can use the store that fits its data and load without contention from other contexts. The negative effects (eventual consistency between contexts per architecture/checkout.md, and the operational overhead of several stacks per ADR-4) do not change the response-time measure in this scenario. The effect is small and mostly superseded by the choice of gateway and Dapr communication (ADR-2, ADR-8)."
+}

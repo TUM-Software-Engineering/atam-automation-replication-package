@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.4",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.4",
+  "impact": -1,
+  "reasoning": "Compared with orchestration and a bounded retry policy, choreography can redeliver events and retries continue until success; ADR-7 therefore requires consumers to tolerate duplicate delivery. A repeated checkout event could create duplicate order or payment work unless consumers handle it idempotently, which makes the exactly-once outcome harder to achieve, though it is feasible to mitigate in service implementations."
+}

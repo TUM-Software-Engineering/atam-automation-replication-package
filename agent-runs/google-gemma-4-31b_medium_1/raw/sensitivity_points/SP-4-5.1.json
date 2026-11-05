@@ -1,0 +1,7 @@
+{
+	"id": "SP-4-5.1",
+	"decision_id": "ADR-4",
+	"scenario_id": "S-5.1",
+	"impact": 2,
+	"reasoning": "Compared with the alternative of a shared database: using per-service databases eliminates the database as a single point of failure for the entire system. If the database for one service fails, only that service is affected; other services continue to function. In contrast, a shared database architecture means a database outage results in a complete system failure, which would make achieving the goal of tolerating partial failures impossible."
+}

@@ -1,0 +1,46 @@
+[
+	{
+		"id": "RA-7-2.1",
+		"decision_id": "ADR-7",
+		"refinement_id": "RF-2.1",
+		"sensitivity_point_ids": [
+			"SP-7-2.3"
+		],
+		"risk_level": 1,
+		"description": "When a deployment makes one saga participant slow or intermittently failing, checkout latency rises, but the team cannot see from a single component which step is the bottleneck. The process state and step timings are spread across the events and logs of Order, Inventory, Discount, Payment, Invoice and Shipment, and transient errors are retried indefinitely without producing failure events, so the regression shows up only as growing latency and backlog while the retries add further load to the degraded service. Locating and rolling back the offending service may then take longer than the 15 minutes allowed to start mitigation, and checkout responses can exceed the 1s average and 2s p95 targets in the meantime.",
+		"reasoning": "The checkout step itself returns after the order is recorded and the remaining steps run asynchronously (architecture/checkout.md), so in normal operation ADR-7 does not push the synchronous response time over the target; the impact lies in diagnosing and mitigating regressions. ADR-4 lets the offending service be rolled back on its own, and ADR-2 instruments frontend requests with tracing metadata at the gateway, which helps detect the latency increase. However, the corpus does not document that tracing is propagated through the dapr pub/sub events of the saga, nor per-step latency or retry-count metrics; NFR-6.3 requires distributed tracing, but no decision realizes it for the event chain. ADR-8 places retry and redelivery behaviour at the platform level without documenting backoff. The diagnosis gap is mitigable in the implementation but not addressed in the documentation, so the time to identify the bottleneck after releases should be closely monitored.",
+		"mitigating_decision_ids": [
+			"ADR-2",
+			"ADR-4"
+		]
+	},
+	{
+		"id": "RA-7-5.2",
+		"decision_id": "ADR-7",
+		"refinement_id": "RF-5.2",
+		"sensitivity_point_ids": [
+			"SP-7-5.4",
+			"SP-7-5.5",
+			"SP-7-5.6"
+		],
+		"risk_level": 2,
+		"description": "When payment fails finally after the order workflow has started, the order is left in a partial state: only Inventory releases the product items on payment/payment/payment-failed, the Order service does not subscribe to this event and keeps the order as PLACED, and Shipment and Invoice have already acted on payment-enabled and validation-succeeded without any documented compensation. If a payment provider error is neither transient nor published as a final failure, the indefinite retries keep the transaction in neither a confirmed nor a rolled-back state for as long as the error persists. Because no component holds the process state, nothing detects or resolves such orders. In addition, at-least-once redelivery combined with indefinite retries can execute payment or reservation steps more than once unless every consumer deduplicates, which could cause duplicate charges or double reservations under high latency and contention, and retries against a saturated Inventory service can delay inventory updates beyond 30 seconds.",
+		"reasoning": "The refinement requires 100% of affected transactions to end fully confirmed or fully rolled back, exactly one valid order per checkout and no duplicate charges. The documented failure model (architecture/checkout.md, architecture/services/order.md) already shows a compensation gap for payment failures, so the all-or-nothing requirement is likely to be violated whenever a payment fails finally, unless the risk is addressed. With choreography, ensuring that every failure path is compensated requires inspecting all services (ADR-7 consequences), and no other decision adds a component that tracks or enforces terminal states. ADR-4 rules out cross-service transactions, so it reinforces rather than mitigates the problem. ADR-8 provides redelivery through dapr, which helps steps complete after outages but is also the source of duplicate deliveries; the corpus documents no idempotency keys for order placement or deduplication in Payment or Inventory. ADR-6 accepts eventual consistency and does not address saga outcomes. The duplicate-processing and inventory-lag aspects alone would be mitigable in the implementation, but the documented compensation gap makes the overall risk high.",
+		"mitigating_decision_ids": []
+	},
+	{
+		"id": "RA-7-8.1",
+		"decision_id": "ADR-7",
+		"refinement_id": "RF-8.1",
+		"sensitivity_point_ids": [
+			"SP-7-8.1"
+		],
+		"risk_level": 1,
+		"description": "During a flash-sale surge to 10x concurrent users, checkout-path services such as Inventory, Discount and Payment can become saturated. Every saga step that fails transiently is then retried for as long as the saturation lasts, which adds load to the saturated services exactly when capacity is short and builds up a backlog of redelivered events. Performance may then not normalize within 2 minutes, and journeys that share these services, such as browsing that shows inventory, can degrade beyond the p95 target.",
+		"reasoning": "ADR-7 itself states that retries against a saturated service add load to it, so the amplification is documented. ADR-4 allows each saga participant to be scaled independently, and the asynchronous pub/sub chain lets participants absorb peaks as queued events without a central coordinator that would have to scale with the surge, which shortens the saturation period. Retry and redelivery behaviour is a platform concern under ADR-8, where backoff or rate limits could be configured, but the corpus documents no backoff, retry-rate or autoscaling settings. The amplification can therefore be contained in the implementation and platform configuration, but whether it is remains undocumented, so the time to normalize and the error rates of checkout-path services should be closely monitored during surges.",
+		"mitigating_decision_ids": [
+			"ADR-4",
+			"ADR-8"
+		]
+	}
+]

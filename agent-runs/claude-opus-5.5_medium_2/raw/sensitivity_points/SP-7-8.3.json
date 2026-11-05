@@ -1,0 +1,7 @@
+{
+	"id": "SP-7-8.3",
+	"decision_id": "ADR-7",
+	"scenario_id": "S-8.3",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternative orchestration, which makes the largest difference among the options of ADR-7 in this scenario because it would add a dedicated coordinator component that all checkout participants depend on. ADR-7 only governs how the buy saga is coordinated (Order, Inventory, Discount, Payment, Shipment, Invoice via dapr pub/sub, architecture/checkout.md) and how its failed steps are retried. The hotspot in S-8.3 is search traffic, which is served by the catalog service through the gateway and is not a step of the saga, while checkout is stable. Under either option the saga participants and a possible orchestrator would see unchanged load and would not need to be scaled, so the choice does not affect whether only the search path is scaled or how fast the bottleneck is resolved. The retry choice (indefinite vs. bounded) also has no effect here: ADR-7 notes that retries add load to a saturated service, but this concerns saga steps against the checkout services, which are not saturated in this scenario. Independent scaling of the catalog service is determined by service autonomy (ADR-4) and the deployment platform; the corpus does not document autoscaling configuration. ADR-7 therefore has no foreseeable impact on scalability in this scenario."
+}

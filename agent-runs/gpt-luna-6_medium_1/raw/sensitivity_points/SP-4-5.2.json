@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.2",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.2",
+  "impact": 2,
+  "reasoning": "Compared with a shared database, service-owned databases and bounded contexts isolate the Review service data and avoid coupling shopping and checkout to its schema or database availability, helping graceful degradation when Review is unavailable."
+}

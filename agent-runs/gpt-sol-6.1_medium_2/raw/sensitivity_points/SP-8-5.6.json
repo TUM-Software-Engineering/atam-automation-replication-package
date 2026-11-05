@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.6",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.6",
+  "impact": -1,
+  "reasoning": "Compared with direct HTTP or gRPC calls plus per-language broker clients, which retain full control over client retries and timeouts, Dapr makes retry/redelivery semantics a property of the platform and configured component. Payment failure and Inventory release, and Shipment failure and Order compensation, depend on that event delivery (architecture/checkout.md; architecture/services/inventory.md; architecture/services/order.md; diagrams/component.hyl). Correctly recovering an ambiguous payment outcome therefore requires aligning application compensation and idempotency with a separate delivery layer, whose concrete guarantees are unspecified in ADR-8. The common API makes communication consistent across stacks, but it does not provide atomic order/payment state. Rate -1 for the feasible additional coordination burden: specifying delivery/acknowledgment behaviour and duplicate-safe compensation can mitigate it. The pre-existing saga consistency gap is attributable to its coordination choice, not newly caused by Dapr, and direct broker clients would also require reliable handling."
+}

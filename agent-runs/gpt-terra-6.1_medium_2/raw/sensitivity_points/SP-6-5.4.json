@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-5.4",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-5.4",
+  "impact": 0,
+  "reasoning": "Compared with synchronous checks with entity owners, event-based copies change the freshness of referenced entity validation, but do not establish duplicate submission detection, order idempotency, or payment deduplication. They do not address whether a retried submission creates a second order or charge."
+}

@@ -1,0 +1,7 @@
+{
+	"id": "SP-2-8.1",
+	"decision_id": "ADR-2",
+	"scenario_id": "S-8.1",
+	"impact": 1,
+	"reasoning": "GraphQL supports scalability by reducing the number of network round-trips between the client and the server. By fetching all required data for a journey in a single request, it reduces the overhead on the network and the total number of requests hitting the gateway, which is beneficial during a 10x traffic surge. However, the GraphQL gateway performs more complex processing (parsing and resolving) than a simple REST proxy, which could introduce its own bottleneck. Compared to REST, the reduction in round-trips is a positive for overall system throughput and latency under load."
+}

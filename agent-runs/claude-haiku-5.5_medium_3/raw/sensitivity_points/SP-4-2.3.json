@@ -1,0 +1,7 @@
+{
+	"id": "SP-4-2.3",
+	"decision_id": "ADR-4",
+	"scenario_id": "S-2.3",
+	"impact": 1,
+	"reasoning": "Compared with the considered alternative of sharing one database among all services (the alternative that makes the largest difference here). The chosen option lets a team roll back or mitigate the service that causes a checkout latency regression without coordinating schema changes with other services, because no service is blocked by another's schema migration (ADR-4 consequences). A shared schema would make such a rollback depend on the other contexts' schemas, which works against the 15-minute mitigation target. The effect is small and mostly depends on deployment practice (NFR-6.5), so it is likely superseded by other decisions. Negatives relative to the shared database: there are no queries or transactions spanning contexts, so a bottleneck that crosses service boundaries must be diagnosed by combining the separate databases, and the checkout path crosses services in different stacks (ADR-4 consequences). The corpus is silent on how the monitoring that detects the regression within 5 minutes is implemented per service, and on how rollbacks are carried out. Net effect: a modest positive."
+}

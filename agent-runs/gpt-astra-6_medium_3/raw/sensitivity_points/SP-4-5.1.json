@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.1",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.1",
+  "impact": -1,
+  "reasoning": "Compared with database per service on one prescribed stack, heterogeneous frameworks and persistence technologies increase the operational knowledge and recovery procedures needed when an application instance fails (architecture/adr/4-service-autonomy.md). Both alternatives retain service isolation, so database ownership does not provide a distinguishing failover benefit in this comparison. Standardized health checks and recovery automation can mitigate the added burden; neither is specified, and the decision does not establish healthy-instance routing or five-minute recovery."
+}

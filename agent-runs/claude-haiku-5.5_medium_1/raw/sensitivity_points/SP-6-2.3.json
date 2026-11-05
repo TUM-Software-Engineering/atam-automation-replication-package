@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-2.3",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-2.3",
+  "impact": 1,
+  "reasoning": "Compared with the considered alternative of sending a synchronous request to the owning service to verify each referenced entity (requests/relations created on the checkout path would block on that call): the chosen option of importing related entities from the owning service's creation events removes synchronous cross-service calls from relation creation. In scenario S-2.3 (detecting and mitigating a sustained checkout latency increase after a release, within 5 and 15 minutes), this slightly helps, because a latency regression in one owning service is less likely to propagate synchronously into checkout, which makes the bottleneck easier to localize and mitigate. The effect is small and likely superseded by other decisions: ADR-6 says nothing about monitoring, detection, tracing or rollback (NFR-6.6 and ADR-8 cover those), the corpus does not document which checkout steps create relations that would be affected, and the decision's stated downside (delayed events such as deletions causing temporary inconsistencies) could complicate recovery after a rollback. The corpus is silent on latency figures for either option, so no further effect is inferred."
+}

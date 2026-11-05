@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.1",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.1",
+  "impact": 0,
+  "reasoning": "Compared with database-per-service on one prescribed stack, the chosen per-service stack retains the same service/database failure boundaries. ADR-4 permits independent operations but neither alternative specifies healthy-instance routing, replica redundancy or recovery policy. diagrams/componentInteraction.hyl shows a service database and sidecar, not redundant instances. No differential effect on tolerating the specific single application-instance failure is established."
+}

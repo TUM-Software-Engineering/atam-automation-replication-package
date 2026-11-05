@@ -1,0 +1,7 @@
+{
+	"id": "SP-8-5.6",
+	"decision_id": "ADR-8",
+	"scenario_id": "S-5.6",
+	"impact": 2,
+	"reasoning": "Dapr provides the reliable pub/sub infrastructure necessary to implement the choreographed saga described in ADR-7. By decoupling the services from the concrete broker and providing a consistent API for event exchange, Dapr strongly supports the system's ability to execute compensating transactions and ensure that no partial order states remain (S-5.6). Compared with implementing broker clients in multiple languages, Dapr significantly reduces the risk of implementation errors in the communication layer."
+}

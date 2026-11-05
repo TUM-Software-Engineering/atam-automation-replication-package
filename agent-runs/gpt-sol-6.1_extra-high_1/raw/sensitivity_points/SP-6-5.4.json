@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-5.4",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-5.4",
+  "impact": 0,
+  "reasoning": "Compared with the considered alternative of synchronously checking referenced entities with their owning services, event imports change where existence checks are performed, not whether two checkout submissions are recognized as the same business operation (architecture/adr/6-check-entity-consistency.md). Order uses imports to validate references such as users, coupons and shipment methods, while Payment handles capture after discount validation (architecture/services/order.md; diagrams/services/orderDomainModel.hyl; architecture/services/payment.md; diagrams/services/paymentDomainModel.hyl; architecture/checkout.md). Both validation choices can accept the same valid references on repeated submissions. Neither defines an idempotency key, uniqueness rule for a checkout attempt, deduplication of capture requests or reconciliation of repeated submissions. Although local checks can shorten individual calls, reduced delay is not a duplicate-prevention guarantee, especially when S-5.4 explicitly includes customer/network retries (requirements/atam-scenarios.md, D1; requirements/non-functional-requirements.md, NFR-3.1). Delayed import data concerns reference freshness and does not itself establish duplicate orders or charges. Thus this decision has no foreseeable direct net impact on the exactly-one-order/no-duplicate-charge response: impact 0; the required safeguards are undocumented in the supplied context."
+}

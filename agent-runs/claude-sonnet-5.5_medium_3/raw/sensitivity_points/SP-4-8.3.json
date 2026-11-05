@@ -1,0 +1,7 @@
+{
+	"id": "SP-4-8.3",
+	"decision_id": "ADR-4",
+	"scenario_id": "S-8.3",
+	"impact": 2,
+	"reasoning": "Compared with the considered alternative of one shared database: in the scenario, search traffic triples while checkout stays stable. Search and browsing are served by the catalog service, which owns its own PostgreSQL database (architecture/services/catalog.md). With service-owned databases, the extra read load lands on the catalog service and its database, and the operations team can scale that service without touching order, payment or inventory. With a shared database, the added queries would compete with checkout for the same database, so scaling the catalog service alone would not resolve the bottleneck and would push load onto unrelated components. Scaling the database would then affect every service, against NFR-5.3 and the measure of no unnecessary scaling of other components. ADR-4 explicitly names scaling without coordination with other services as a driver and consequence. The comparison with the other alternative (one prescribed stack) shows no relevant difference, because per-service stacks do not change which service is scaled. The negative effects of the decision (eventual consistency, higher operations effort across stacks and two database technologies) hardly touch this scenario. The actual scale-up within 2 minutes also depends on the deployment platform and autoscaling configuration, which this ADR does not define, but the service boundaries and data ownership that independent scaling needs are provided by it."
+}

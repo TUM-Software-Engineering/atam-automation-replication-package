@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.3",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.3",
+  "impact": 1,
+  "reasoning": "Compared with a shared database, service-owned databases allow a service to be deployed or migrated without coordinating another service's schema, which can make halting or reverting an affected service release more feasible. The benefit is limited because multiple technology stacks add operational effort, and no rollout or traffic-shifting mechanism is documented in this ADR."
+}

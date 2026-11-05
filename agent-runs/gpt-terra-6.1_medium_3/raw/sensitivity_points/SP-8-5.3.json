@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.3",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.3",
+  "impact": -1,
+  "reasoning": "Compared with direct HTTP or gRPC and per-language broker clients, each deployment includes a sidecar platform that must be operated, adding a possible source to investigate in elevated errors. The ADR does not define rollout detection or traffic shifting; operational procedures can mitigate the added diagnostic complexity (architecture/adr/8-use-dapr.md)."
+}

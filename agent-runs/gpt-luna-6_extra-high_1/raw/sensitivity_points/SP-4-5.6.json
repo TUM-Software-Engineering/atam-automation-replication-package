@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.6",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.6",
+  "impact": -1,
+  "reasoning": "Compared with the shared-database option, the chosen design has no transaction spanning Order and Payment and accepts eventual consistency, so a payment failure can leave local state temporarily partial while services react. The documented saga and compensation decisions provide recovery behavior, but they do not make local commits atomic; the net impact on the final-state requirement is negative but limited."
+}

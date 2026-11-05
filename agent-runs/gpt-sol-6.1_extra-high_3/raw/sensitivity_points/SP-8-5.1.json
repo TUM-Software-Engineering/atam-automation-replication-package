@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.1",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.1",
+  "impact": 1,
+  "reasoning": "Compared with the considered direct HTTP/gRPC calls plus broker clients alternative, which the ADR describes as coupled to service addresses, Dapr's documented service discovery and application-id addressing remove caller-side dependence on the identity of a failed application instance. architecture/services/gateway.md forwards through service invocation, and architecture/component-diagram.md with diagrams/componentInteraction.hyl shows that communication path. This modestly supports continuing to address a service while instances change. The sidecar is an additional operational dependency, however, and no health-check, healthy-instance selection, replication or replacement configuration is supplied. Therefore discovery is helpful but does not prove traffic is routed only to healthy instances, errors remain below 1%, or recovery completes within 5 minutes."
+}

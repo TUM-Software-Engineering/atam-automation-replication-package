@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-2.1",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-2.1",
+  "impact": -1,
+  "reasoning": "The considered alternative with the largest direct performance difference is direct HTTP or gRPC calls plus a broker client library per language, because it removes the Dapr invocation sidecars from the synchronous search request path; the service-mesh alternative also intermediates synchronous traffic. architecture/services/gateway.md explicitly forwards requests through Dapr, and diagrams/componentInteraction.hyl shows service-to-sidecar-to-sidecar-to-service invocation. ADR-8 therefore adds processing and communication work to each Gateway-to-Catalog search at the 5-10x load in requirements/atam-scenarios.md P1, consuming part of the 500-800ms average and 2s p95 budget and introducing another potential queue. Dapr discovery and its common API simplify communication, but the corpus documents no search acceleration that offsets this latency cost. The catalog owns the main search data locally (architecture/services/catalog.md; diagrams/services/catalogDomainModel.hyl), so this is transport overhead rather than a requirement for many serial search-service calls. With no measured overhead or capacity limit documented, the negative effect is judged feasible to contain in implementation and operations (-1), not evidence that the response-time or error-rate targets must fail."
+}

@@ -1,0 +1,7 @@
+{
+	"id": "SP-2-5.6",
+	"decision_id": "ADR-2",
+	"scenario_id": "S-5.6",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternative REST (the option that differs most from GraphQL in how the frontend talks to the backend; gRPC Web would differ even less here): the scenario concerns a payment failure after the order workflow has started. According to architecture/checkout.md, this workflow runs as an event-based saga between Order, Inventory, Discount, Payment and Shipment via dapr pub/sub, and the compensation on payment/payment/payment-failed (Inventory releases the product items) is triggered by the participating services themselves, as decided in ADR-6 and ADR-7. The gateway (architecture/services/gateway.md) is only the synchronous entry point that routes the place-order request and handles authentication; it is not part of the saga, does not coordinate it, and plays no role in detecting failures or executing compensations. Whether the entry API is GraphQL, REST or gRPC Web therefore does not change whether affected transactions end fully confirmed or fully rolled back. A minor indirect aspect, such as a client retrying a failed gateway request, belongs to idempotency handling, not to the API technology. ADR-2 has no foreseeable impact on reliability (data integrity and consistency) in this scenario."
+}

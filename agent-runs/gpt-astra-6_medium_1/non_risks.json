@@ -1,0 +1,47 @@
+[
+  {
+    "id": "RA-2-5.1",
+    "decision_id": "ADR-2",
+    "refinement_id": "RF-5.1",
+    "sensitivity_point_ids": [
+      "SP-2-5.2"
+    ],
+    "risk_level": 0,
+    "description": "During a Review outage, a product-page request combining reviews and catalog data could lose otherwise available product content if the shared GraphQL response treats the review failure as fatal, conflicting with the requirement that non-critical failures do not stop shopping.",
+    "reasoning": "The negative impact is a limited response-composition concern, not a documented mandatory dependency of checkout on Review. architecture/services/review.md and diagrams/services/reviewDomainModel.hyl describe a separate review context, and architecture/checkout.md contains no review participant. ADR-4 preserves independent service persistence and operation, softening failure coupling. Treating an optional review failure within page composition is an ordinary implementation-level concern, so ADR-2 does not by itself threaten NFR-2.4 strongly enough to classify as a residual architectural risk. This level-0 assessment does not assert that error handling or suitable review-field nullability already exists: neither is documented in architecture/services/gateway.md.",
+    "mitigating_decision_ids": [
+      "ADR-4"
+    ],
+    "importance": "High"
+  },
+  {
+    "id": "RA-8-8.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-8.1",
+    "sensitivity_point_ids": [
+      "SP-8-8.1"
+    ],
+    "risk_level": 0,
+    "description": "During a sudden 10x traffic surge, launching and running a sidecar for each new service instance adds resource and startup work that could consume part of the two-minute capacity-recovery window.",
+    "reasoning": "The documented negative impact is additional per-instance work, not a restriction on horizontal scaling. ADR-4 preserves independent service and database scaling, while ADR-8 itself supplies logical addressing and discovery so callers do not depend on new instances' concrete addresses. Sidecars grow with the affected service rather than requiring unrelated services to be scaled, making their incremental resource requirement an ordinary implementation and deployment concern. Neither ADR-8 nor diagrams/componentInteraction.hyl establishes a fixed sidecar scaling ceiling or a startup delay large enough to threaten the scenario. The shared event bus also exists in the direct-client alternative and is not, by itself, an incremental limitation of choosing Dapr. The sensitivity point therefore does not justify a residual risk against NFR-5.1 and scenario SC1: its negative effect should be easy to accommodate in implementation. This classification does not certify the two-minute target, which remains unmeasured in the documentation, or assume an undocumented autoscaling configuration.",
+    "mitigating_decision_ids": [
+      "ADR-4"
+    ],
+    "importance": "High"
+  },
+  {
+    "id": "RA-4-8.1",
+    "decision_id": "ADR-4",
+    "refinement_id": "RF-8.1",
+    "sensitivity_point_ids": [
+      "SP-4-8.2"
+    ],
+    "risk_level": 0,
+    "description": "During overnight low load, differing runtime and database operational conventions could delay removal of underutilized service instances beyond the thirty-minute threshold because capacity management has to cover several stacks.",
+    "reasoning": "The negative sensitivity point concerns configuration and operating effort, not a documented inability to remove instances or a required coupling that keeps idle replicas running. ADR-4 itself explicitly retains independent service scaling. ADR-8 further reduces per-language communication infrastructure variation through one sidecar API and logical service addressing, although it does not implement autoscaling. Against the relatively broad thirty-minute scale-down criterion, the additional per-stack configuration burden is an implementation-level matter that should be easy to handle and is not sufficient evidence of an architectural risk. No existing autoscaler, drain policy, utilization telemetry, or successful scale-down measurement is assumed; their absence from the corpus does not by itself turn technology diversity into a likely NFR-5.2 failure.",
+    "mitigating_decision_ids": [
+      "ADR-8"
+    ],
+    "importance": "Low"
+  }
+]

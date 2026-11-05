@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-2.3",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-2.3",
+  "impact": 0,
+  "reasoning": "Compared with REST, choosing GraphQL does not define latency alert thresholds, regression detection or rollback procedures. The ADR mentions tracing metadata as a reason for a gateway, which a REST gateway would also have. architecture/services/gateway.md documents routing and authentication, not operation-level monitoring. No defensible difference in the five-minute detection and fifteen-minute mitigation targets follows from the API choice alone."
+}

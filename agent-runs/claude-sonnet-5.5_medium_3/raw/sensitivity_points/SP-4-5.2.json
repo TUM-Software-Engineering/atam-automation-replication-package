@@ -1,0 +1,7 @@
+{
+	"id": "SP-4-5.2",
+	"decision_id": "ADR-4",
+	"scenario_id": "S-5.2",
+	"impact": 1,
+	"reasoning": "Compared with the considered alternative of one shared database for all services, which makes the largest difference here: the review service owns its own MongoDB (architecture/services/review.md), so a failure, overload or schema migration of the review store cannot take down the databases of catalog, shopping cart or order, and the review outage stays contained during the promotional peak. With a shared database, review load or a database failure would hit browse, cart and checkout as well, and the schema coupling would add a further failure path. The decision also makes other contexts independent of review at the data level, since the review service only consumes imported copies and nothing in checkout reads review data. The effect is small, however: whether the page degrades gracefully (reviews hidden, no complete request failure) is decided mainly by how the gateway and frontend handle a failed review call (ADR-2, ADR-1) and by Dapr-based communication timeouts and retries (ADR-8), not by data ownership. The documentation describes no such handling explicitly, so these decisions are likely to dominate the outcome. Per-service stacks have no foreseeable effect in this scenario."
+}

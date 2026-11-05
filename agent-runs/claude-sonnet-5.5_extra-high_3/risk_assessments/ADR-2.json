@@ -1,0 +1,45 @@
+[
+	{
+		"id": "RA-2-2.1",
+		"decision_id": "ADR-2",
+		"refinement_id": "RF-2.1",
+		"sensitivity_point_ids": [
+			"SP-2-2.3"
+		],
+		"risk_level": 0,
+		"description": "After a release that slows down checkout, the regression could be detected late or attributed slowly. All frontend traffic enters through one GraphQL endpoint and the client defines the query, so latency and error metrics taken per endpoint or per route cannot separate checkout from other operations, and a small, long-lasting slowdown of the checkout operation is diluted in the aggregate. Locating the slow service behind the gateway then needs operation- or trace-level analysis, and the gateway's combined schema is one more possible origin of the regression.",
+		"reasoning": "The refinement requires average checkout and cart responses of at most 1s, and scenario S-2.3 asks for detection within 5 minutes and mitigation within 15 minutes. The effect of the single endpoint is real but narrow: it only removes the route as a free label for the operation. ADR-2 explicitly makes the gateway the place where every request is instrumented with tracing metadata, so there is one documented point at which per-operation and per-trace information is attached, and GraphQL requests carry an operation name that metrics and traces can use as a label. This is a routine configuration of a GraphQL gateway and does not depend on any further architectural change, so the impact is easy to mitigate in the implementation. The architecture documentation does not describe the metrics or tracing setup at all, so it neither confirms nor contradicts that the labelling is done; the part of checkout that runs as an asynchronous saga is outside the latency seen at the gateway, which follows from ADR-7 and not from this decision. No documented decision mitigates the impact, but it is too small to threaten the 5 and 15 minute targets on its own.",
+		"mitigating_decision_ids": []
+	},
+	{
+		"id": "RA-2-5.1",
+		"decision_id": "ADR-2",
+		"refinement_id": "RF-5.1",
+		"sensitivity_point_ids": [
+			"SP-2-5.2",
+			"SP-2-5.3"
+		],
+		"risk_level": 1,
+		"description": "Two things can go wrong for availability. First, when the review service is unavailable during a promotion, a product detail query that includes review data is resolved by the gateway from the unavailable service within the same operation. Depending on how the review fields are declared and how errors are handled, the whole product detail operation fails or hangs instead of showing the page without reviews, which is a complete request failure caused by a non-critical service. Second, the gateway combines the APIs of all services into one schema and sits on the path of every request, so a faulty release of a service that changes its API can require a matching gateway change or rollback. Because the operation is only visible inside the request body, a new version that breaks a single operation is also harder to detect through route-based error rates and to shift traffic away from within 5 and 10 minutes.",
+		"reasoning": "The refinement demands no complete request failure caused by a non-critical service outage and rollback within minutes. ADR-2 chose GraphQL precisely so that the frontend combines data from several services in one request, which makes the product detail composition the place where a review outage can propagate. GraphQL can return partial results, but whether the review fields are nullable, whether the gateway tolerates a failing subgraph, and whether the frontend hides the review section are not documented, and the documented frontend only states that all backend communication goes through the GraphQL client. ADR-8 does not help here: delivery and retry behaviour of dapr service invocation is determined at the platform level, so a call to the unavailable review service may also add waiting time to the whole query. ADR-4 softens the impact because the review service has its own deployment and database, so the outage stays confined to review data, and cart and checkout operations are separate operations on other services and are not touched. The deployment and rollback mechanism (NFR-6.5) and the way the combined schema is composed are not documented, so the extra coupling of service releases to the gateway cannot be judged. The negative impact is therefore a plausible gap against the graceful degradation requirement during the highest-value promotional periods, but it is avoidable with ordinary schema and error-handling choices and affects mainly one page, so it should be monitored rather than treated as likely to violate the requirement.",
+		"mitigating_decision_ids": [
+			"ADR-4"
+		]
+	},
+	{
+		"id": "RA-2-8.1",
+		"decision_id": "ADR-2",
+		"refinement_id": "RF-8.1",
+		"sensitivity_point_ids": [
+			"SP-2-8.1",
+			"SP-2-8.3"
+		],
+		"risk_level": 1,
+		"description": "During a flash sale with 10x concurrent users, or when search traffic alone triples, all browsing, cart and checkout requests pass through the single GraphQL gateway endpoint. The gateway does more work per request than a route-and-forward gateway, because it parses, validates and plans client-defined queries and merges the results of several services, and the cost per request varies with the query shape. If the gateway is not scaled out quickly enough, it becomes the first bottleneck and the p95 latency of all journeys, including checkout, exceeds the 2-3s target or does not normalize within 2 minutes. Because it cannot be scaled per journey, extra search load also lands on the capacity that checkout shares.",
+		"reasoning": "The requirement is that core journeys stay available at 10x users and performance normalizes within 2 minutes. ADR-4 and ADR-8 make the services behind the gateway independently deployable and scalable, and ADR-8 documents a Kubernetes deployment with logical addressing by application id, so scaling the backend services and adding gateway instances is in line with the documented platform. GraphQL also reduces the number of requests and the payload size per page, which lowers the backend load the gateway has to forward. However, the documentation is silent on gateway replication and autoscaling, response caching, and limits on query depth or complexity, so nothing documented prevents unbounded or expensive client-defined queries from concentrating load on the gateway. ADR-8 adds a further point on the same path, because the sidecar is on the path of every forwarded request. The gateway is a shared entry point under every considered option, and scaling it horizontally is standard practice, so the impact is not likely to violate the requirement by itself. Since it is the single component that all peak traffic passes and the scenario is of high importance and difficulty, its capacity and latency under load should be closely monitored.",
+		"mitigating_decision_ids": [
+			"ADR-4",
+			"ADR-8"
+		]
+	}
+]

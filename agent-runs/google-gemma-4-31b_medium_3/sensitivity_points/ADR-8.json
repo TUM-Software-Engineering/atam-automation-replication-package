@@ -1,0 +1,86 @@
+[
+  {
+    "id": "SP-8-2.1",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-2.1",
+    "impact": -1,
+    "reasoning": "Compared with the alternative of using direct HTTP or gRPC calls between services, the decision to use Dapr sidecars (ADR-8) introduces additional network hops for every inter-service request. In the context of S-2.1, this affects the communication from the Gateway to the Search service. While the architecture minimizes the impact by ensuring the Search service avoids further inter-service calls during the critical path (as per ADR-6), the added latency of the sidecars still slightly hurts the performance efficiency, although the effect is feasible to mitigate through infrastructure tuning."
+  },
+  {
+    "id": "SP-8-2.2",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-2.2",
+    "impact": -1,
+    "reasoning": "The decision to use a Dapr sidecar for inter-service communication introduces an additional network hop for every synchronous request between services. In scenario S-2.2, which involves interactions like adding items to a cart and proceeding through checkout steps, these cumulative overheads increase the overall response time. Compared with the considered alternative of using direct HTTP or gRPC calls, this decision negatively impacts the performance efficiency. However, since the sidecar latency is typically low and the scenario target is a relatively generous 1s average response time, the negative effect is likely feasible to mitigate or accept without failing the quality attribute goal."
+  },
+  {
+    "id": "SP-8-2.3",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-2.3",
+    "impact": -1,
+    "reasoning": "Compared with the considered alternative of a service mesh, which is specifically noted for providing telemetry that helps identify bottlenecks without touching the services, the use of Dapr sidecars (ADR-8) introduces an additional network hop for every inter-service request, which is explicitly noted as a negative consequence. In the context of scenario S-2.3, this not only increases baseline latency but also adds another architectural layer that must be investigated when identifying the root cause of a performance regression. Therefore, it slightly hinders the ability to quickly detect and mitigate the regression compared to a service mesh."
+  },
+  {
+    "id": "SP-8-5.1",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-5.1",
+    "impact": 1,
+    "reasoning": "Compared with the considered alternative of using direct HTTP or gRPC calls, ADR-8 supports the reliability of the system in this scenario. By using Dapr's service invocation, the system avoids having to implement service discovery and basic failover logic manually in three different language stacks (Kotlin, Rust, TypeScript). This reduces the likelihood of implementation errors and ensures a consistent response to instance failures across all services, supporting the goal of routing traffic to healthy instances with minimal user-visible impact."
+  },
+  {
+    "id": "SP-8-5.2",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-5.2",
+    "impact": 1,
+    "reasoning": "ADR-8 introduces Dapr sidecars, which provide consistent, platform-level resilience patterns like timeouts and circuit breakers across the polyglot architecture. In scenario S-5.2, where the Review service is unavailable, these mechanisms prevent the failure from causing cascading outages or resource exhaustion in calling services. Compared with the alternative of direct HTTP or gRPC calls\u2014which would require separate, potentially inconsistent implementations of resilience logic in Kotlin, Rust, and TypeScript\u2014Dapr provides a reliable technical foundation for graceful degradation. The impact is rated as 1 because while Dapr provides the necessary technical safeguards, the functional requirement to hide reviews must still be implemented in the application logic."
+  },
+  {
+    "id": "SP-8-5.3",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-5.3",
+    "impact": 0,
+    "reasoning": "The decision to use Dapr for inter-service communication (ADR-8) focuses on providing a consistent API across language stacks and decoupling services from the broker. Scenario S-5.3 describes a failed deployment where traffic must be shifted to a stable version. Traffic shifting and rollouts are primarily handled by the deployment orchestration (e.g., Kubernetes) and ingress controllers, not by the service-to-service communication API. While a service mesh (a considered alternative) would provide more advanced traffic management capabilities that could potentially refine the traffic shift, the use of Dapr does not hinder the ability to perform a standard rollback. Therefore, compared with the service mesh alternative, the impact on the quality attribute in this scenario is negligible."
+  },
+  {
+    "id": "SP-8-5.4",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-5.4",
+    "impact": 0,
+    "reasoning": "The scenario S-5.4 concerns the prevention of duplicate orders and charges when a user retries a submission due to UI delay. This requirement for idempotency is primarily addressed at the application level (e.g., using a unique request ID), which is independent of the communication transport. Compared with the alternative of using direct HTTP/gRPC calls and language-specific broker clients, the use of Dapr for inter-service communication does not significantly change the effort or feasibility of achieving this goal. While Dapr's pub/sub provides at-least-once delivery, which requires idempotency in consuming services, this is already a consequence of the choreography-based saga decided in ADR-7. Therefore, ADR-8 has no foreseeable impact on the quality attribute in this scenario."
+  },
+  {
+    "id": "SP-8-5.5",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-5.5",
+    "impact": 0,
+    "reasoning": "Compared with the alternative of using direct HTTP/gRPC calls and a broker client library per language, using Dapr for inter-service communication has no foreseeable impact on the data integrity and consistency required for concurrent purchase of low-stock items. The primary challenge in this scenario is the race condition on inventory updates, which must be handled by the application's concurrency control (e.g., database locks) rather than the communication layer. While Dapr's at-least-once delivery for pub/sub requires idempotency in the receiving services to prevent double-processing, this is a general requirement for any asynchronous messaging system, including the alternatives."
+  },
+  {
+    "id": "SP-8-5.6",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-5.6",
+    "impact": 1,
+    "reasoning": "Compared with the alternative of using direct broker client libraries per language, the use of Dapr provides a unified and consistent communication API across the heterogeneous language stacks (Kotlin, Rust, TypeScript). This reduces the risk of language-specific implementation bugs or inconsistent retry/delivery behaviors in the messaging layer, which could otherwise lead to missed compensation events and result in partial order states. While the core logic for ensuring data integrity is handled by the Saga implementation (ADR-7), Dapr provides the reliable and consistent transport necessary for those compensating transactions to be executed reliably, thus supporting the quality attribute in this scenario."
+  },
+  {
+    "id": "SP-8-8.1",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-8.1",
+    "impact": 1,
+    "reasoning": "Dapr supports scalability in the 'Flash sale traffic surge' scenario (S-8.1) by providing built-in service discovery and abstracting the event broker. Service discovery is critical for the efficient horizontal scaling of services to handle 10x traffic. Furthermore, the broker abstraction allows the platform to scale the underlying event bus (e.g., moving from Redis to Kafka) to handle the increased event load without requiring changes to the service code. This is a significant advantage over the considered alternative of using 'Direct HTTP or gRPC calls plus a broker client library per language', where the services would be tightly coupled to a specific broker's client library, making an infrastructure pivot much more difficult and risky during a surge. While the Dapr sidecar adds some resource overhead and latency to each request, this is a manageable trade-off compared to the architectural flexibility it provides."
+  },
+  {
+    "id": "SP-8-8.2",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-8.2",
+    "impact": -1,
+    "reasoning": "Compared with the considered alternative of direct HTTP or gRPC calls plus a broker client library per language, using a Dapr sidecar introduces an additional container for every service instance. In the context of scaling down to reduce costs (S-8.2), this mandatory resource overhead per instance increases the total resource consumption and cost of the system even when scaled down. While the ability to scale the number of instances is not hindered, the cost-reduction objective is slightly compromised. This negative effect is feasible to mitigate by optimizing the resource requests and limits for the Dapr sidecars."
+  },
+  {
+    "id": "SP-8-8.3",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-8.3",
+    "impact": 1,
+    "reasoning": "The choice of Dapr sidecars supports independent hotspot scaling by co-locating communication infrastructure with each service instance and providing transparent service discovery via application IDs. This ensures that scaling a specific service (e.g., Search) automatically scales its communication capabilities without impacting other services. Compared with the alternative of using direct HTTP/gRPC calls with per-language broker libraries, Dapr provides a unified, platform-level mechanism that ensures consistent scaling and discovery behavior across the heterogeneous language stack (Kotlin, Rust, TypeScript), reducing the risk of inconsistent implementations. However, the primary enabler of independent scaling is the microservices decomposition (ADR-4) and the underlying container orchestration, making the impact of ADR-8 positive but relatively small."
+  }
+]

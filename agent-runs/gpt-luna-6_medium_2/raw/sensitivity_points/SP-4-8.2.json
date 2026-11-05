@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-8.2",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-8.2",
+  "impact": 1,
+  "reasoning": "Compared with the shared-database option, independent service ownership allows capacity to be adjusted for each service as overnight demand falls, avoiding a single shared persistence tier that can constrain independent resource decisions. This is a small benefit because automatic scaling policies and instance thresholds are not specified, and the one-prescribed-stack alternative would still retain per-service databases and deployment autonomy."
+}

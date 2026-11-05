@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.2",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.2",
+  "impact": 1,
+  "reasoning": "Compared with the considered alternative of the services sharing one database: the scenario requires that a review outage does not cause a complete request failure, and that browse, cart and checkout keep working. Under ADR-4, the review service owns its own MongoDB database (architecture/services/review.md) and does not share persistence with the product, cart or order contexts, so a review-specific database fault, lock or load spike cannot propagate into the checkout path through shared tables. Under a shared database, review queries and failures would run against the same database that serves checkout, which weakens this containment. The decision also gives review data only as imported copies of other contexts (ADR-4 consequences), so the review service can keep answering from its own data while the product context is unavailable. The effect is supportive but small: the scenario's observable outcome (the page degrades gracefully instead of failing) is mainly determined by the gateway's handling of partial responses and by Dapr's service invocation behaviour (ADR-2, ADR-8), and the corpus does not document how a review failure is surfaced to the frontend. The negative consequences of ADR-4 (multiple stacks, eventual consistency between contexts) do not change the failure response in this scenario. The impact is therefore rated 1."
+}

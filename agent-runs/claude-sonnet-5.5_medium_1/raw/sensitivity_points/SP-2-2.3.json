@@ -1,0 +1,7 @@
+{
+	"id": "SP-2-2.3",
+	"decision_id": "ADR-2",
+	"scenario_id": "S-2.3",
+	"impact": -1,
+	"reasoning": "Compared with the considered alternative REST (the one that differs most here): the scenario requires detecting a sustained checkout latency regression within 5 minutes and starting mitigation within 15 minutes (NFR-6.6). With REST, each checkout step is its own route, so latency per endpoint is visible in standard HTTP metrics. With GraphQL, all requests hit one endpoint and one query can combine data from several services, so latency must be attributed per operation or resolver, and a slow request can hide which downstream service is the bottleneck. This hurts detection and diagnosis. The effect is feasible to mitigate: ADR-2 states that the gateway instruments requests with tracing metadata, so per-operation and per-resolver tracing and operation-name-based metrics are possible, and a unified gateway also gives one central point to measure latency. The documentation does not describe the alerting itself, so the net effect is a small negative that can be mitigated."
+}

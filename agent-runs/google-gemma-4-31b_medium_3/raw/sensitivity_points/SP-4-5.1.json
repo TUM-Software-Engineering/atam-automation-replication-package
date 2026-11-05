@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.1",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.1",
+  "impact": 2,
+  "reasoning": "The chosen option (independent databases and technology stacks) supports the reliability and availability goals of the system by ensuring that failures are isolated. In the context of S-5.1, while the recovery from a single instance failure is primarily managed by the infrastructure (e.g., load balancer and replicas), the architectural decision to avoid a shared database removes a critical single point of failure that could otherwise cause a total system outage. Compared with the 'shared database' alternative, which would couple all services to a single persistence layer and increase the blast radius of any database-related failure, the chosen approach fundamentally helps achieve the system's goal of tolerating partial failures."
+}

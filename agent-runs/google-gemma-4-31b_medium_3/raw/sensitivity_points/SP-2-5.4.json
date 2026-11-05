@@ -1,0 +1,7 @@
+{
+	"id": "SP-2-5.4",
+	"decision_id": "ADR-2",
+	"scenario_id": "S-5.4",
+	"impact": 0,
+	"reasoning": "ADR-2 decides to use a GraphQL API Gateway to provide a unified API for the frontend, focusing on data fetching efficiency and developer experience. Scenario S-5.4 is about preventing duplicate orders and charges during checkout, which requires the implementation of idempotency (e.g., using idempotency keys). Whether the API Gateway uses GraphQL, REST, or gRPC Web does not fundamentally change how these keys are transmitted or processed in the backend services. Compared with the considered alternatives of REST or gRPC Web, the choice of GraphQL has no foreseeable impact on the ability to implement the idempotency logic necessary to prevent duplicate submissions in this scenario."
+}

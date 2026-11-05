@@ -1,0 +1,46 @@
+[
+  {
+    "id": "RA-7-2.1",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-7-2.3"
+    ],
+    "risk_level": 0,
+    "description": "After a checkout latency regression, the team could spend additional time correlating participant outcomes because choreography does not store the complete process state in one coordinator, potentially delaying bottleneck identification and mitigation in S-2.3.",
+    "reasoning": "SP-7-2.3 identifies a modest diagnostic burden rather than a necessary loss of observability. The runtime process in architecture/checkout.md is an essentially linear sequence with no joins; architecture/adr/7-saga-and-retry-policy.md explicitly states that its position follows from the last event. The published events and participant responsibilities in architecture/services/order.md, architecture/services/inventory.md and architecture/services/payment.md provide a small, defined set of steps to inspect. That documented simplicity constrains the extra reasoning required compared with centralized orchestration, so the negative impact itself is small and straightforward to handle within implementation and operations: level 0. No complete workflow reconstruction across concurrent joins is required. The five-minute detection and fifteen-minute mitigation-start targets in requirements/atam-scenarios.md P3 are not measured, and automatic monitoring is not demonstrated; this assessment does not certify their implementation. It concludes only that distributing this particular linear process is not, on the evidence, a substantial additional threat to them. The BPMN parallel business flow is not treated as the runtime topology, as requirements/business-processes.md explicitly distinguishes the two.",
+    "mitigating_decision_ids": []
+  },
+  {
+    "id": "RA-7-5.2",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-7-5.4",
+      "SP-7-5.5",
+      "SP-7-5.6"
+    ],
+    "risk_level": 2,
+    "description": "An order whose payment-related step encounters a persistent error that is never reported as a final failure can remain partially processed indefinitely, rather than becoming fully confirmed or fully rolled back. During retries and contention, inventory outcomes may also be delayed, and repeated client submissions or delivered events require duplicate effects to be resolved across participating services.",
+    "reasoning": "The decisive residual risk is SP-7-5.6: ADR-7 explicitly accepts retrying an unclassified persistent error for as long as it persists. In that condition no final-failure event initiates compensation, so the requirement that 100% of affected transactions reach a fully confirmed or fully rolled-back state (requirements/non-functional-requirements.md NFR-3.3; requirements/atam-scenarios.md D3) is likely to be violated. Retry-until-success supports truly transient outages, and architecture/checkout.md documents Inventory release on discount/payment failure and Order compensation after shipment failure. Those paths apply to recognized final failures and do not resolve the persistent unclassified case or establish complete compensation of all participants. ADR-4 gives Inventory a single owning service and local persistence, helping constrain stock operations; ADR-6 avoids synchronous reference-validation dependencies, reducing some causes of failure. Neither supplies global terminal-state resolution. SP-7-5.4 and SP-7-5.5 add concerns about exactly-once effects and the 30-second inventory outcome: event/order identifiers and reservation outcomes are documented, but idempotent payment effects, duplicate-submission handling and a retry-time bound are not. No actual duplicate charge or oversell is asserted solely from those omissions. Level 2 is grounded in the explicit indefinite nonterminal outcome, with the other candidate impacts strengthening the need to assess the same integrity refinement.",
+    "mitigating_decision_ids": [
+      "ADR-4",
+      "ADR-6"
+    ]
+  },
+  {
+    "id": "RA-7-8.1",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-8.1",
+    "sensitivity_point_ids": [
+      "SP-7-8.1"
+    ],
+    "risk_level": 1,
+    "description": "During the sudden 10x flash-sale surge, repeated retries against saturated checkout participants can consume capacity alongside new orders and delay backlog clearance, preventing checkout performance from normalizing within two minutes or remaining within the p95 2-3s target.",
+    "reasoning": "SP-7-8.1 identifies a real amplification mechanism: architecture/adr/7-saga-and-retry-policy.md explicitly states that retries against unavailable or saturated services add load, while architecture/checkout.md retains the work until a transient step succeeds. ADR-4 permits independent service/database scaling, ADR-6 removes synchronous validation calls for imported references, and choreography itself avoids a central coordinator capacity dependency. These reduce coupling or permit more capacity but do not document that added capacity will exceed arrivals plus retry work within two minutes. ADR-8 places delivery behavior at the Dapr/component level without specifying retry pacing or a load bound, so it is not credited as an established overload mitigation. Residual level 1 is appropriate for requirements/atam-scenarios.md SC1 and NFR-5.1: behavior under the surge should be monitored because the documented mitigations do not bound backlog growth or recovery time. Unlike the integrity termination failure, a deadline violation is not demonstrated or necessarily likely from the corpus alone; retry intervals, initial capacity, provisioning speed and the proportion of failing steps are unknown. The significant negative architectural impact therefore does not automatically become a level-2 risk.",
+    "mitigating_decision_ids": [
+      "ADR-4",
+      "ADR-6"
+    ]
+  }
+]

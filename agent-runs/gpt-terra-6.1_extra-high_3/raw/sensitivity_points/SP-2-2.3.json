@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-2.3",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-2.3",
+  "impact": 0,
+  "reasoning": "Compared with REST, choosing GraphQL does not itself provide monitoring, bottleneck identification, or rollback. The gateway is required for tracing under either choice, so no change in the detection or mitigation times is foreseeable from this API technology decision alone."
+}

@@ -1,0 +1,7 @@
+{
+	"id": "SP-2-5.2",
+	"decision_id": "ADR-2",
+	"scenario_id": "S-5.2",
+	"impact": 2,
+	"reasoning": "Compared with REST, GraphQL natively supports partial responses. This allows the gateway to return data from healthy services while returning null for the failed review service, enabling the UI to degrade gracefully. In REST, the client would need to manage multiple separate request failures to achieve the same effect."
+}

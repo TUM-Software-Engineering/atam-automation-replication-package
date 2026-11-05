@@ -1,0 +1,7 @@
+{
+	"id": "SP-8-5.6",
+	"decision_id": "ADR-8",
+	"scenario_id": "S-5.6",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternative of direct HTTP/gRPC calls plus a broker client library per language (the alternative with the largest difference here, since it moves delivery and retry behaviour back into the services): the outcome of this scenario, that a payment failure leaves no partial order state, is determined by the saga design of ADR-7 (choreography, indefinite retries for transient errors, a published payment-failed event that makes Inventory release the reserved items) and not by the transport. Dapr pub/sub supports the scenario slightly, because the failure event reaches every declared subscriber through one platform-level redelivery mechanism, so the compensation does not depend on per-language broker client code. It also hurts slightly: delivery, retry and redelivery behaviour is set by dapr and the Redis component rather than by the services, the sidecar and event bus are a shared dependency whose outage delays compensation, and redelivery requires idempotent consumers. The documentation does not state that publishing an event and committing the local transaction are atomic, so a lost failure event cannot be ruled out, but a broker client library would have the same gap. The two effects offset each other and the architecture documents give no foreseeable net change, so the impact is rated 0."
+}

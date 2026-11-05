@@ -1,0 +1,7 @@
+{
+	"id": "SP-2-8.3",
+	"decision_id": "ADR-2",
+	"scenario_id": "S-8.3",
+	"impact": 0,
+	"reasoning": "The ability to scale the search service independently when search traffic spikes is a property of the microservices architecture and the orchestration platform. While the GraphQL gateway routes the requests to the search service, this is functionally equivalent to how a REST gateway would operate. The choice of GraphQL does not either hinder or specifically enable the independent scaling of backend services."
+}

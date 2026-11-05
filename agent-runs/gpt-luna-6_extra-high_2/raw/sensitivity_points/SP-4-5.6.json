@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.6",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.6",
+  "impact": -1,
+  "reasoning": "Compared with a shared database, the chosen service-owned databases prevent transactions spanning order, inventory, and payment contexts, so a payment failure must be resolved through local compensation and asynchronous events. That creates temporary partial state during the failure scenario and makes the all-or-nothing outcome harder to guarantee; the documented saga provides a mitigation, so the impact is negative but feasible to address."
+}

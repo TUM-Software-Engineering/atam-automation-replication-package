@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.1",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.1",
+  "impact": 1,
+  "reasoning": "Compared with the considered orchestration alternative, choreography removes a coordinator that all checkout participants would depend on being available (architecture/adr/7-saga-and-retry-policy.md). Local participant progress and retry of transient faults can resume when the failed instance or its dependency becomes available, without a central workflow service also being required; architecture/checkout.md explicitly describes this recovery assumption. This modestly supports availability during the application-instance failure in S-5.1, rated 1. The effect is limited because the stated artifact is the web/API entry path: removing a saga coordinator does not supply gateway redundancy, healthy-instance routing, or a five-minute restart deadline. Dapr and the event bus remain dependencies (architecture/adr/8-use-dapr.md; diagrams/componentInteraction.hyl). Indefinite retries preserve work during temporary failure but can add load; the scenario does not establish a prolonged saturated dependency, so that downside does not outweigh the small recovery benefit here."
+}

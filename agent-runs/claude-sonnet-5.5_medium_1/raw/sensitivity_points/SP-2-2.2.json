@@ -1,0 +1,7 @@
+{
+	"id": "SP-2-2.2",
+	"decision_id": "ADR-2",
+	"scenario_id": "S-2.2",
+	"impact": 1,
+	"reasoning": "Compared with the considered alternative REST (the one that differs most in this scenario; gRPC Web is less common in browsers and lacks unified data selection). Positive effect: GraphQL lets the frontend fetch the cart, product and related data needed for an add-to-cart or checkout step in a single request and select only the needed fields, which avoids consecutive round trips (N+1 requests) and overfetching; with REST, data would have to be combined in the gateway or fetched through several calls, adding latency per step. Negative effect: the gateway is a GraphQL Mesh (TypeScript) instance that must parse, validate, authorize and stitch the requests and forward them via dapr service invocation, which adds per-request overhead compared with plain REST routing, and REST would allow browser caching (of limited use for cart mutations). The 1s average / 2s p95 target for the add-to-cart and checkout step APIs under normal load is mainly determined by other decisions (dapr hop, service-owned databases, the checkout step confirmation being the Order service's local transaction while the rest of the saga runs asynchronously via events per ADR-7), so the net effect is small and likely superseded by them."
+}

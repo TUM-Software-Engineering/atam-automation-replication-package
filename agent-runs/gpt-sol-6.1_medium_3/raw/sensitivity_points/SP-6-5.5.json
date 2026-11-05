@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-5.5",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-5.5",
+  "impact": 0,
+  "reasoning": "Compared with synchronous verification of related-entity validity, local imported references do not change authoritative stock reservation. Inventory imports ProductVariant identity, while reserving its own ProductItems after order creation (architecture/services/inventory.md; diagrams/services/inventoryDomainModel.hyl; architecture/checkout.md). ADR-6 concerns whether an ID is valid, not stock quantity, locking or reservation atomicity. Stale entity references are possible, but inferring stale-stock checkout from this ADR would conflate different data. Neither alternative establishes the thirty-second stock target."
+}

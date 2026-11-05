@@ -1,0 +1,35 @@
+[
+  {
+    "id": "RA-4-2.1",
+    "decision_id": "ADR-4",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-4-2.2",
+      "SP-4-2.3"
+    ],
+    "risk_level": 1,
+    "description": "Checkout confirmations can exceed the one-second average or two-second p95 when assembling state across service-owned stores and completing the distributed steps adds delay. After a release introduces a latency regression, the different language runtimes and database technologies can also delay identification and mitigation beyond the five-minute detection and fifteen-minute response targets.",
+    "reasoning": "The negative effects are credible but do not establish that the latency targets are likely to fail under normal load. ADR-6 imports referenced entities locally, removing synchronous existence checks; ADR-2 reduces frontend overfetching and combines requested data; ADR-8 supplies one communication API across the stacks. These documented measures soften communication and cross-stack integration overhead. architecture/checkout.md also limits the saga to an essentially linear chain, while independent deployment under ADR-4 permits a service to be changed separately. However, the checkout still crosses locally committed state and asynchronous outcomes, and no measured latency budget or documented alerting and diagnostic implementation establishes the scenario deadlines. The common Dapr API does not establish consistent application/database telemetry across Kotlin, Rust and TypeScript. The residual risk is therefore level 1: the documented measures constrain the overhead but do not remove the need to verify these timing requirements. Sources: architecture/adr/2-use-graphql-api-gateway.md; architecture/adr/4-service-autonomy.md; architecture/adr/6-check-entity-consistency.md; architecture/adr/8-use-dapr.md; architecture/checkout.md; architecture/services/order.md; architecture/services/inventory.md; architecture/services/payment.md; diagrams/component.hyl; diagrams/componentInteraction.hyl; requirements/non-functional-requirements.md NFR-1.2 and NFR-6.6; requirements/atam-scenarios.md P2-P3.",
+    "mitigating_decision_ids": [
+      "ADR-2",
+      "ADR-6",
+      "ADR-8"
+    ]
+  },
+  {
+    "id": "RA-4-5.2",
+    "decision_id": "ADR-4",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-4-5.4",
+      "SP-4-5.5",
+      "SP-4-5.6"
+    ],
+    "risk_level": 2,
+    "description": "If payment confirmation fails after Order has committed, the separate stores can retain an order, invoice or other local state without reaching either a fully confirmed transaction or a complete rollback. During delayed communication, competing purchases and repeated checkout submissions also require agreement across independent local states, so the exactly-once order/payment outcome and thirty-second inventory view are not established.",
+    "reasoning": "RF-5.2 requires exactly one valid order without duplicate charges, inventory visibility within thirty seconds and a fully confirmed or fully rolled-back outcome for every affected transaction. ADR-4 expressly excludes cross-context transactions. ADR-7 supplies a compensating saga and retries transient failures, which softens the lack of a shared transaction. Inventory is the authoritative reservation owner and explicitly publishes reservation success or failure; payment and discount failure events release reserved ProductItems. These are documented safeguards, and separate stores alone do not prove overselling or duplicate charges. Nevertheless architecture/checkout.md accepts temporary inconsistency, indefinite retries provide no bound for an unclassified persistent error, and the documented payment-failure reaction releases inventory without establishing rollback of every already-committed order/invoice/payment effect. The documented order-compensation trigger concerns shipment failure. Neither local domain diagrams nor the service event contracts specify end-to-end deduplication, reservation concurrency control or a propagation-time guarantee. The business-process BPMN depicts intended business behavior rather than an implemented central compensation mechanism, as requirements/business-processes.md explicitly warns, so it cannot close these gaps. Under a failed payment confirmation or a persistent communication fault, the atomic-outcome requirement is therefore likely to be violated by the architecture as documented, warranting level 2. This does not assert an undocumented implementation defect. Sources: architecture/adr/4-service-autonomy.md; architecture/adr/7-saga-and-retry-policy.md; architecture/checkout.md; architecture/services/order.md; architecture/services/inventory.md; architecture/services/payment.md; architecture/services/invoice.md; diagrams/services/orderDomainModel.hyl; diagrams/services/inventoryDomainModel.hyl; diagrams/services/paymentDomainModel.hyl; diagrams/bpmn/buyBPMN.bpmn; requirements/non-functional-requirements.md NFR-3.1-NFR-3.3; requirements/atam-scenarios.md D1-D3.",
+    "mitigating_decision_ids": [
+      "ADR-7"
+    ]
+  }
+]

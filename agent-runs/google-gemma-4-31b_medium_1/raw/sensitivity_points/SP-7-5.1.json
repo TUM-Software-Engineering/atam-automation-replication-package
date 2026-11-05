@@ -1,0 +1,7 @@
+{
+	"id": "SP-7-5.1",
+	"decision_id": "ADR-7",
+	"scenario_id": "S-5.1",
+	"impact": 2,
+	"reasoning": "Compared with orchestration, choreography removes the orchestrator as a single point of failure. Combined with indefinite retries, the system ensures that a transient failure of an application instance does not cause the entire checkout process to fail, but rather delays it until the instance recovers. This strongly supports the availability and reliability of the checkout process during business hours."
+}

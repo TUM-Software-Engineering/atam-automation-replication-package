@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-2.3",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-2.3",
+  "impact": -1,
+  "reasoning": "Compared with orchestration, choreography distributes process state and failure handling across services, making a checkout bottleneck harder to trace after a release. Monitoring and tracing could mitigate the effect, but their provision is not established by this decision."
+}

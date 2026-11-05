@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-2.1",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-2.1",
+  "impact": 2,
+  "reasoning": "Compared with ADR-4's considered shared-database alternative, service-owned persistence lets the catalog search path receive database capacity and tuning independently of order, payment and other contexts during the 5-10x campaign load. This removes a shared persistence resource through which unrelated workloads could constrain search response times, and supports achieving the scenario's latency and error-rate targets. The documented catalog holds products, variants, categories and characteristic values together in PostgreSQL, so the search/filter domain does not require a cross-context database join merely because databases are separated (architecture/services/catalog.md; diagrams/services/catalogDomainModel.hyl). The component documentation and interaction source confirm per-service databases (architecture/component-diagram.md; diagrams/componentInteraction.hyl). Choosing a suitable stack is an additional capability of ADR-4, but no search index, query plan, measured throughput or automatic database scaling is documented; the positive rating concerns the capacity isolation provided by this decision and does not establish that the 500-800ms average or p95 <=2s target is met (architecture/adr/4-service-autonomy.md; requirements/atam-scenarios.md, P1; requirements/non-functional-requirements.md, NFR-1.1)."
+}

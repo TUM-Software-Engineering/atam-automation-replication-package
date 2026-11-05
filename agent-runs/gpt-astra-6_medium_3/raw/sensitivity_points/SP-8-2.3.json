@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-2.3",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-2.3",
+  "impact": -1,
+  "reasoning": "Compared with the considered service mesh plus broker clients, whose documented advantages explicitly include synchronous telemetry, the chosen Dapr option documents no equivalent monitoring or tracing configuration (architecture/adr/8-use-dapr.md). Its sidecar adds a place to investigate when checkout slows (diagrams/componentInteraction.hyl), while delivery behavior must also be understood at platform level. This makes timely diagnosis harder relative to that alternative, but instrumenting the extra layer is feasible. Neither option establishes the required 5-minute detection and 15-minute mitigation by itself; NFR-6.6 is a requirement, not evidence of an implemented detector."
+}

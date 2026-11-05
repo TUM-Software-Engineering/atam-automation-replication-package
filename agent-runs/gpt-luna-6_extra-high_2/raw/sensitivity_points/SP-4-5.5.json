@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.5",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.5",
+  "impact": -2,
+  "reasoning": "Compared with a shared database, service-owned databases make data from other contexts available as imported copies and the ADR explicitly accepts eventual consistency. For concurrent purchases of the last units, stale inventory copies can undermine the no-oversell and thirty-second freshness measures. This makes the data-integrity goal harder to achieve; the ADR does not specify a reservation or synchronization bound that would offset the risk."
+}

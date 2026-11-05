@@ -1,0 +1,7 @@
+{
+	"id": "SP-2-5.5",
+	"decision_id": "ADR-2",
+	"scenario_id": "S-5.5",
+	"impact": 0,
+	"reasoning": "Ensuring that items are not oversold during high contention is a backend concurrency control problem, typically solved with database locks or distributed locks. The API gateway technology (GraphQL vs. others) is transparent to the internal consistency mechanisms used by the inventory and order services to enforce stock limits."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.3",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.3",
+  "impact": 0,
+  "reasoning": "Compared with direct calls and broker clients, Dapr adds an operational platform and a sidecar to each service instance. The ADR does not address deployment rollout, failed-version detection, or shifting traffic to a stable version, so it has no foreseeable impact on the response measures in this deployment scenario."
+}

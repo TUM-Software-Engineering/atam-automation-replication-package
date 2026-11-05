@@ -1,0 +1,7 @@
+{
+	"id": "SP-4-5.3",
+	"decision_id": "ADR-4",
+	"scenario_id": "S-5.3",
+	"impact": 2,
+	"reasoning": "Compared with the alternative of a shared database: independent databases allow for independent schema evolutions. A failed deployment involving a database migration is confined to the affected service, allowing other services to remain stable. In a shared database environment, a botched migration on a core table could lead to a system-wide outage and make rollbacks significantly more complex and risky."
+}

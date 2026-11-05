@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-8.2",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-8.2",
+  "impact": 1,
+  "reasoning": "Compared with the considered alternative that makes the largest difference in this scenario, bounded retries (retry a failed step up to n times, then publish a final failure event), the chosen indefinite retries support the scale-down response to maintain availability. When instances are removed or restarted during scale-down, an interrupted checkout step is retried until it succeeds, which the ADR assumes a temporarily unavailable service will eventually do, so in-flight orders complete on the remaining instances. With bounded retries, an interruption longer than n attempts would end in a final failure and compensation (released inventory, cancelled order). The indefinite retries also work against the cost aim of the response in two ways that are feasible to mitigate: a persistent error that is neither transient nor published as a final failure keeps being retried overnight and consumes resources, and retries against scaled-down instances add load to the remaining ones. Compared with orchestration, choreography adds a small further benefit, since no central coordinator must stay up or be scaled down alongside the services. The overnight saga volume at 10% load is small, and the corpus does not describe the autoscaling mechanism that decides the scale-down, so the effect is small and likely superseded by the scaling configuration. Net effect: small positive."
+}

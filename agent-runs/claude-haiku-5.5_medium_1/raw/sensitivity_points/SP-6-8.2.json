@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-8.2",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-8.2",
+  "impact": 1,
+  "reasoning": "Compared with the considered alternative of sending a synchronous request to the owning service to verify that an entity ID is valid (ADR-6, Considered Options), the chosen option of importing related entities by listening to Dapr creation events supports the scaling-down scenario only slightly. Creating a relation no longer requires a synchronous call to the owning service, so that service can be scaled down overnight without blocking relation creation in other services, which supports maintaining availability during the scale-down. The effect is small for three reasons. First, the scenario's response measure concerns the load per active instance (no service with more than 2 instances below 10% load for more than 30 minutes), and ADR-6 does not change how load is distributed across instances. Second, the scenario's sources and the architecture documentation do not describe how scale-down or scale-to-zero is performed, so the analysis cannot rely on it; the corpus is silent on this point. Third, the availability benefit is mainly determined by the Dapr pub/sub and service invocation infrastructure (ADR-8) and by service autonomy (ADR-4), which dominate the outcome. The downside named in ADR-6 (delayed events causing temporary inconsistencies) does not concern the QA of this scenario. Net effect: small support, superseded by other decisions."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-2.2",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-2.2",
+  "impact": 0,
+  "reasoning": "Compared with orchestration, choreography removes a coordinator but still executes a linear sequence of local transactions and event deliveries (architecture/checkout.md). The alternative is not specified to be synchronous, and the documents do not say whether the measured checkout-step API waits for the entire saga or only acknowledges a step. Indefinite retry also adds no defined delay on this normal-load, no-fault stimulus. Without assuming those implementation details, no net difference in the one-second cart/checkout interaction measure of requirements/atam-scenarios.md P2 can be established."
+}

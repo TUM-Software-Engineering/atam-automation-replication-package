@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-8.1",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-8.1",
+  "impact": -1,
+  "reasoning": "Compared with the considered REST alternative, whose browser-caching advantage is expressly identified in ADR-2, the chosen GraphQL composition API has more work associated with resolving client-selected query shapes and lacks that straightforward resource-oriented browser-caching advantage. At a sudden tenfold read surge this can leave more traffic reaching the common gateway and downstream services, making the two-minute capacity response harder. Client-selected fields and combined requests reduce overfetching and round trips, which counteracts the cost. The net negative is rated modest and feasible to mitigate in implementation, not a claim of inevitable saturation: the corpus provides no query distribution, cache configuration or measured gateway capacity (architecture/services/gateway.md; diagrams/component.hyl)."
+}

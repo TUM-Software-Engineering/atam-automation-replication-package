@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-8.1",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-8.1",
+  "impact": 2,
+  "reasoning": "Choreography is highly scalable because it is asynchronous and decoupled. Services can scale independently to handle the event load without being blocked by a central orchestrator. This prevents the coordinator from becoming a performance bottleneck during a massive traffic surge (10x load), which is a significant risk with Orchestration."
+}

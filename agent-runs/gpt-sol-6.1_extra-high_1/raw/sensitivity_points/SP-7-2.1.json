@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-2.1",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-2.1",
+  "impact": 0,
+  "reasoning": "Compared with the considered alternative of orchestration with bounded retries, ADR-7 chooses event choreography and indefinite retries for the buy process (architecture/adr/7-saga-and-retry-policy.md). The documented saga coordinates Order, Inventory, Discount, Payment and Shipment, with Invoice and related consumers, whereas the stimulus here is a filtered product-search request to return ranked results and facet counts (architecture/checkout.md; architecture/component-diagram.md; diagrams/component.hyl; requirements/atam-scenarios.md, P1). Catalog owns products, variants, categories and filter characteristics and is not a participant in that buy-saga chain (architecture/services/catalog.md; diagrams/services/catalogDomainModel.hyl). Neither coordination alternative changes the documented search query path. Indefinite retries can load a saturated saga dependency, as the ADR acknowledges, but the corpus supplies neither a shared resource bottleneck linking that load to Catalog search nor a failing saga dependency in this scenario. Assuming such contention would add undocumented behavior. Thus there is no foreseeable decision-specific net effect on the search latency/error target of requirements/non-functional-requirements.md, NFR-1.1: impact 0."
+}

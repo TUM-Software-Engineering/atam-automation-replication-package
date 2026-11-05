@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-8.2",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-8.2",
+  "impact": 1,
+  "reasoning": "Compared with the shared-database alternative in ADR-4, separate persistence ownership allows each service and its data infrastructure to be operated at the capacity appropriate to its reduced workload without coordinating a common database's other consumers. This supports independently reducing overnight capacity (architecture/adr/4-service-autonomy.md; architecture/component-diagram.md; diagrams/componentInteraction.hyl). The benefit is limited: application replicas can also be reduced with a shared database, and multiple languages/databases increase the number of operational mechanisms to manage. Neither ADR-4 nor the service diagrams specify automatic scale-down, utilization measurement, draining or a 30-minute reaction policy. Consequently the decision provides modest structural support (+1), while the exact requirement that services with more than two instances not stay below 10% load depends on undocumented scaling controls."
+}

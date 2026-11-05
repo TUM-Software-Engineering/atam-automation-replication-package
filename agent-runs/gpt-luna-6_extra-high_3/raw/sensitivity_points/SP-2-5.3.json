@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-5.3",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-5.3",
+  "impact": 0,
+  "reasoning": "Compared with REST or gRPC Web, the selected API technology does not define rollout, health-based traffic shifting, or rollback controls. It has no foreseeable effect on containing a failed deployment."
+}

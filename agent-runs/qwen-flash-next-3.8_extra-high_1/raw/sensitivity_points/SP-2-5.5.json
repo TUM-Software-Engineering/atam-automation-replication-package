@@ -1,0 +1,7 @@
+{
+	"id": "SP-2-5.5",
+	"decision_id": "ADR-2",
+	"scenario_id": "S-5.5",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternative of REST, which makes the largest difference in this scenario because the ADR credits it with good browser caching that could keep displayed stock levels staler during high contention: the choice of gateway API technology has no foreseeable impact on the data integrity outcome measured here. Stock-limit enforcement is entirely server-side and off the gateway path: the buy saga is purely event-based (architecture/checkout.md), and the Inventory service reserves ProductItems when it consumes order/order/created via dapr pub/sub (architecture/services/inventory.md), rejecting excess attempts and preventing overselling regardless of whether the frontend speaks GraphQL, REST or gRPC Web. The checkout submission is a mutation that is not cached under any of the alternatives, so REST's caching advantage does not worsen the outcome, and GraphQL's single-request fetching only narrows the window in which customers act on stale displayed stock without changing the reservation result. The 30-second freshness of committed sales is driven by event propagation between services (ADR-6/ADR-7), not by the gateway. The gateway thus only routes the checkout trigger; the integrity guarantees come from other decisions, so ADR-2 has no foreseeable impact on Reliability in this scenario."
+}

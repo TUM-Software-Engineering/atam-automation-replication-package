@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-8.2",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-8.2",
+  "impact": 0,
+  "reasoning": "Compared with ADR-4's considered shared-database alternative, no directional effect is established on the scenario's specific rule that a service must not retain more than two application instances below 10% load for over 30 minutes. Both persistence arrangements can retain the same service decomposition and permit removing excess application replicas; ownership of a database does not supply utilization sampling, a replica controller, downscale thresholds or a cooldown period. ADR-4 enables independent service and persistence operations, but its multiple stacks and database technologies also increase operations effort, and neither effect specifies how overnight application replica counts change (architecture/adr/4-service-autonomy.md; architecture/component-diagram.md; diagrams/component.hyl; diagrams/componentInteraction.hyl). The prescribed-stack alternative likewise retains service-owned databases and the same scaling boundaries. Additional database infrastructure may affect total cost, but the corpus provides no sizing evidence connecting that overhead to the measured low-load replica condition. The requirement for automatic scale-down is therefore unverified under either alternative rather than demonstrably helped or hurt by ADR-4 (requirements/atam-scenarios.md, SC2; requirements/non-functional-requirements.md, NFR-5.2)."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-8.3",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-8.3",
+  "impact": 0,
+  "reasoning": "Compared with synchronous foreign-ID verification, importing entity IDs does not establish scaling units or scaling triggers for increased search traffic. Product and category search remains in Catalog, and this stimulus does not create foreign relations (architecture/services/catalog.md). Independent capacity adjustment is principally determined by deployment and persistence boundaries rather than ADR-6."
+}

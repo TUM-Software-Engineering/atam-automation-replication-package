@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.4",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.4",
+  "impact": -1,
+  "reasoning": "Compared with direct HTTP or gRPC and per-language broker clients, Dapr component-level retry and redelivery behavior is less directly controlled by each service. This complicates reasoning about duplicate processing, while idempotent handling can mitigate it; Dapr alone does not ensure exactly one order or charge (architecture/adr/8-use-dapr.md, architecture/adr/7-saga-and-retry-policy.md)."
+}

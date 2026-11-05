@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-5.3",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-5.3",
+  "impact": 1,
+  "reasoning": "Compared with the considered alternative of synchronously requesting an entity owner to validate a foreign reference, imported copies reduce the extent to which errors in a newly deployed owner propagate into healthy relation-creating services. For example, ShoppingCart and Order have documented local imports of users and products, and Order also imports addresses and shipment methods (architecture/services/shoppingcart.md; architecture/services/order.md; diagrams/services/shoppingcartDomainModel.hyl; diagrams/services/orderDomainModel.hyl). Existing imports can continue to serve these checks while the faulty owner version is being withdrawn, modestly supporting the no-prolonged-outage part of requirements/atam-scenarios.md, A3. This is limited containment, not release recovery: direct requests to the faulty service and references not yet imported remain exposed, and importing events does not ensure compatibility with a faulty event producer. ADR-6 defines no error-rate detector, rollout halt, traffic shift or rollback mechanism. Consequently the five-minute detection and ten-minute rollback targets still depend on release controls outside this decision; ADR-4's independent deployment boundaries are the more direct architectural support. The net benefit is small rather than proof that the scenario's deadlines are achievable."
+}

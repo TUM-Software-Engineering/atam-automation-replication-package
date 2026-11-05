@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.1",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.1",
+  "impact": 1,
+  "reasoning": "Compared with the considered alternative of using direct HTTP or gRPC calls, ADR-8 supports the reliability of the system in this scenario. By using Dapr's service invocation, the system avoids having to implement service discovery and basic failover logic manually in three different language stacks (Kotlin, Rust, TypeScript). This reduces the likelihood of implementation errors and ensures a consistent response to instance failures across all services, supporting the goal of routing traffic to healthy instances with minimal user-visible impact."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-8.1",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-8.1",
+  "impact": 1,
+  "reasoning": "Compared with REST, GraphQL can reduce frontend round trips and overfetching, potentially reducing traffic during a surge. Gateway and backend capacity and scaling still dominate, and the ADR does not guarantee the 2-minute target (architecture/adr/2-use-graphql-api-gateway.md)."
+}

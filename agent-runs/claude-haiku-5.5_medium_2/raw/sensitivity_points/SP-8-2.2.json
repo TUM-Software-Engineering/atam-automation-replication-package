@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-2.2",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-2.2",
+  "impact": -1,
+  "reasoning": "Compared with the considered alternative of direct HTTP or gRPC calls between services plus a broker client library per language (no sidecar on the synchronous path). S-2.2 measures the response time of add-to-cart and checkout-step API calls at normal load (average at most 1s, p95 at most 2s). These calls travel synchronously from the frontend through the GraphQL gateway, which forwards them via dapr service invocation (architecture/services/gateway.md, architecture/component-diagram.md), so each call crosses at least two dapr sidecars, where the direct alternative would cross one network hop. ADR-8 lists the sidecar on the path of every request between services as a bad consequence. This hurts the QA, but the effect should be small relative to the 1s budget and is feasible to mitigate, for example by sizing sidecar resources and keeping the synchronous path short. The asynchronous saga (architecture/checkout.md) and the cart's event subscriptions do not sit on the measured response path, so they do not affect this scenario. The decision also gives service invocation by application id and no per-language broker client, which has no foreseeable effect on response time in this scenario. The corpus does not quantify sidecar overhead, so the magnitude of the latency cost is an estimate."
+}

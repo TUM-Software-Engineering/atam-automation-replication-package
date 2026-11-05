@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-8.2",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-8.2",
+  "impact": 0,
+  "reasoning": "Compared with orchestration and bounded retries, no traffic surge or dependency failure is specified in the scale-down scenario. Choreography and indefinite retries do not directly determine the required instance utilization or autoscaling behavior."
+}

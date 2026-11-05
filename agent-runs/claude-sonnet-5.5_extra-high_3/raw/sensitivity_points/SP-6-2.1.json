@@ -1,0 +1,7 @@
+{
+	"id": "SP-6-2.1",
+	"decision_id": "ADR-6",
+	"scenario_id": "S-2.1",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternative of sending a synchronous request to the owning service to verify a referenced entity: ADR-6 governs how a service validates a foreign ID when it creates a relation (a write path, e.g. a catalog product variant referencing a TaxRate or Media, or a cart/wishlist/review referencing a product variant). The search scenario is a pure read path: the customer query goes through the gateway (ADR-2) to the catalog service, which owns products, variants, categories, characteristics and their values (ADR-3) and answers ranking and facet counts from its own database (ADR-4). Neither alternative adds or removes a hop, query or lookup on this path, so the response time, p95 and error rate under 5-10x Black Friday load are determined by other decisions (catalog query and index design, offset pagination with totalCount in ADR-5, gateway and sidecar overhead in ADR-2 and ADR-8, scaling of the catalog service). The only indirect effects are marginal: with the chosen option, creating or updating catalog data does not depend on synchronous calls to the tax or media service, and the event-driven imports run asynchronously off the read path, whereas the synchronous alternative would add rare write-time calls that do not touch search traffic. No foreseeable impact on performance in this scenario."
+}

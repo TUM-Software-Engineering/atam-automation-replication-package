@@ -1,0 +1,7 @@
+{
+	"id": "SP-6-2.2",
+	"decision_id": "ADR-6",
+	"scenario_id": "S-2.2",
+	"impact": 2,
+	"reasoning": "Compared with the considered alternative of sending a synchronous request to the owning service to verify each referenced entity: in the add-to-cart path the shopping cart must validate that the product variant (catalog) and the user exist (architecture/services/shoppingcart.md lists subscriptions to catalog/product-variant/created and user/user/created for exactly this purpose). With the chosen event-based import, validation is a local lookup in the cart service's own database, so add-to-cart adds no network hop to catalog or user and its latency does not depend on the availability or load of those services. With the synchronous alternative, every add-to-cart would add at least one inter-service round trip (through Dapr) and inherit the tail latency of the catalog service, which makes the 1s average / 2s p95 target harder to meet. The negative effect (delayed or missed events can cause temporary inconsistencies, e.g. a not-yet-imported or already-deleted variant) concerns correctness rather than response time in this scenario, and the extra storage and event handling happen off the request path. Under normal business hours load the latency benefit is direct and helps achieve the response time target, although other decisions (gateway, Dapr, databases) also contribute to the overall response time."
+}

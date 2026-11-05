@@ -1,0 +1,7 @@
+{
+	"id": "SP-4-5.4",
+	"decision_id": "ADR-4",
+	"scenario_id": "S-5.4",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternative of one shared database (the alternative that makes the largest difference here, since it would allow cross-context transactions): S-5.4 requires exactly one order and no duplicate charge when the customer resubmits payment under latency. Preventing this is an idempotency concern of the checkout entry point and of the consumers of the saga events. ADR-7 already states that choreography delivers events at least once and consumers must tolerate redelivery, and the saga spans several services whose steps are separate local transactions under any of the ADR-4 options. A shared database would let a duplicate-order check and the payment record share one transaction, but a duplicate charge also depends on the external payment provider, which no database choice covers, so the benefit is small. Under ADR-4 the order service can enforce uniqueness with a constraint in its own database, and the payment service can do the same for its charges. The one negative effect is that this deduplication has to be implemented once per language stack and relies on convention, because there is no shared code; this is a minor mitigable cost (an agreed idempotency-key convention). Against the prescribed-stack option the difference is similarly marginal, since the same per-service idempotency would be needed. Positive and negative effects roughly cancel, so there is no foreseeable net impact."
+}

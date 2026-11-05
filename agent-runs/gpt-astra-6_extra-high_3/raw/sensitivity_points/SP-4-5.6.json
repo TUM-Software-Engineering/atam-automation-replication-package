@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.6",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.6",
+  "impact": -2,
+  "reasoning": "Compared with the shared-database alternative considered in ADR-4, service-owned databases prohibit a transaction spanning Order and Payment. Order is recorded as PLACED before payment succeeds, and each saga participant commits locally; architecture/checkout.md explicitly accepts temporary inconsistency during execution and compensation. A shared database would permit atomic coordination of internal order/payment records, though it would still not make an external payment provider part of that transaction. The chosen boundary therefore makes the scenario's fully-confirmed-or-fully-rolled-back outcome materially harder to achieve (-2). ADR-7 provides final-failure events and compensation, but the documented payment-failed reaction releases Inventory items; it does not document complete reversal of every earlier local effect or a bounded outcome for a persistent timeout (architecture/checkout.md; architecture/services/order.md; architecture/services/payment.md; architecture/services/inventory.md and their domain diagrams). This is a structural consistency disadvantage, not an assumption about an undocumented implementation defect."
+}

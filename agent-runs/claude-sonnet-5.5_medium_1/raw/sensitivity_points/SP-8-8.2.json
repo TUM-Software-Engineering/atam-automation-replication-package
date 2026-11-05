@@ -1,0 +1,7 @@
+{
+	"id": "SP-8-8.2",
+	"decision_id": "ADR-8",
+	"scenario_id": "S-8.2",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternative of direct HTTP/gRPC calls plus a broker client library per language (the alternative with the largest difference, since the service mesh option differs only for synchronous traffic): the scenario asks that services with more than 2 active instances do not stay below 10% load for more than 30 minutes when traffic drops overnight. Whether and how fast instances are scaled down is determined by the autoscaling policy and orchestrator, which the architecture documentation does not define or tie to ADR-8; ADR-4 only states that services are scaled independently. Dapr neither enables nor prevents scale-down: a sidecar runs with every service instance and is removed together with it, so instance counts follow the same policy under either option. Service discovery by application id also means that instances leaving the pool do not require clients to be reconfigured, which is equally achievable with the alternative through a service registry or Kubernetes DNS. Small negative effects exist: each instance carries an additional sidecar container, so the resource saving per removed instance is slightly larger but the baseline overhead per remaining instance is higher, and sidecar or Redis availability is a shared dependency that stays up at low load. These effects are minor and roughly offset each other, so no foreseeable net impact on this scenario is expected."
+}

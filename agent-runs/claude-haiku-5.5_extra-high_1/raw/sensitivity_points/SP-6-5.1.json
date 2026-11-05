@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-5.1",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-5.1",
+  "impact": 1,
+  "reasoning": "Compared with the considered alternative of sending a synchronous request to the owning service to verify that the referenced ID is valid, which makes the largest difference in this scenario. Positive effect: with the chosen import-by-event approach, creating a relation needs no synchronous call to the owning service, so an unavailable instance of that service does not add a failure path to relation creation, which helps keep the user-visible error rate below 1%. Negative effect: if an instance of the importing service fails while it consumes creation events, the import of a newly created entity is delayed until dapr redelivers the event, so a relation to that entity could be rejected for a short time. The corpus does not describe how often this happens or how long redelivery takes. Net effect is small and positive (rated 1): S-5.1 concerns one unspecified instance, and the corpus is silent on replica counts, health checks and failover, which mainly determine the outcome of an instance failure and are not part of this ADR. The chosen option does not change the 5-minute recovery target."
+}

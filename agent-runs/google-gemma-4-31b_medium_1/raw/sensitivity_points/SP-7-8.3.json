@@ -1,0 +1,7 @@
+{
+	"id": "SP-7-8.3",
+	"decision_id": "ADR-7",
+	"scenario_id": "S-8.3",
+	"impact": 1,
+	"reasoning": "Compared with orchestration, choreography's loose coupling ensures that there is no central coordinator that must be scaled alongside the participants. This supports the ability to scale only the affected services (e.g. just the search service) without unnecessary scaling of a coordinator. The effect is small as the coordinator in an orchestration pattern would likely be a lightweight service."
+}

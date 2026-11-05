@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-5.6",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-5.6",
+  "impact": 0,
+  "reasoning": "Compared with the considered alternative REST, which makes the largest difference in this scenario: the 'no partial order state' and rollback guarantee of S-5.6 comes from the event-based buy saga (checkout.md; ADR-6, ADR-7), in which each service commits its local transaction and compensates on final-failure events exchanged via Dapr pub/sub (ADR-8). The gateway is only the entry point that forwards each request to one respective service (services/gateway.md). It is not part of the saga or of the compensation path, so choosing GraphQL over REST does not change whether a failed payment leads to a rollback or to a fully confirmed order. The only difference that touches this scenario is the client-facing error model: a GraphQL response can carry partial data together with errors, while REST returns a single status per request. The corpus does not document whether the frontend relies on this, and the gateway description shows no mutation that combines order and payment calls in one request, so the effect on the 100% fully-confirmed-or-rolled-back measure is not foreseeable. Net effect: no foreseeable impact on the reliability QA in this scenario (0). The GraphQL choice does add authorization complexity (ADR-2), which does not bear on this scenario."
+}

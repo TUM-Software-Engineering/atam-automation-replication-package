@@ -1,0 +1,86 @@
+[
+  {
+    "id": "SP-8-2.1",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-2.1",
+    "impact": 0,
+    "reasoning": "Compared with direct HTTP/gRPC plus per-language broker clients, Dapr has no foreseeable impact on this scenario; the measured concern is outside inter-service communication behavior."
+  },
+  {
+    "id": "SP-8-2.2",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-2.2",
+    "impact": 0,
+    "reasoning": "Compared with direct HTTP/gRPC plus per-language broker clients, Dapr has no foreseeable impact on this scenario; the measured concern is outside inter-service communication behavior."
+  },
+  {
+    "id": "SP-8-2.3",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-2.3",
+    "impact": 0,
+    "reasoning": "Compared with direct HTTP/gRPC plus per-language broker clients, Dapr has no foreseeable impact on this scenario; the measured concern is outside inter-service communication behavior."
+  },
+  {
+    "id": "SP-8-5.1",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-5.1",
+    "impact": 1,
+    "reasoning": "Compared with direct HTTP/gRPC plus per-language broker clients, Dapr offers consistent discovery and communication across stacks, modestly supporting availability through standardized service invocation and pub/sub. Dapr and the event bus remain operational dependencies."
+  },
+  {
+    "id": "SP-8-5.2",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-5.2",
+    "impact": 1,
+    "reasoning": "Compared with direct HTTP/gRPC plus per-language broker clients, Dapr offers consistent discovery and communication across stacks, modestly supporting availability through standardized service invocation and pub/sub. Dapr and the event bus remain operational dependencies."
+  },
+  {
+    "id": "SP-8-5.3",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-5.3",
+    "impact": 0,
+    "reasoning": "Compared with direct HTTP/gRPC plus per-language broker clients, Dapr has no foreseeable impact on this scenario; the measured concern is outside inter-service communication behavior."
+  },
+  {
+    "id": "SP-8-5.4",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-5.4",
+    "impact": 1,
+    "reasoning": "Compared with direct HTTP/gRPC plus per-language broker clients, Dapr standardizes service invocation and pub/sub across stacks, modestly supporting reliable transaction coordination. The benefit is limited because delivery and retry behavior depends on platform configuration."
+  },
+  {
+    "id": "SP-8-5.5",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-5.5",
+    "impact": 1,
+    "reasoning": "Compared with direct HTTP/gRPC plus per-language broker clients, Dapr standardizes service invocation and pub/sub across stacks, modestly supporting reliable transaction coordination. The benefit is limited because delivery and retry behavior depends on platform configuration."
+  },
+  {
+    "id": "SP-8-5.6",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-5.6",
+    "impact": 1,
+    "reasoning": "Compared with direct HTTP/gRPC plus per-language broker clients, Dapr standardizes service invocation and pub/sub across stacks, modestly supporting reliable transaction coordination. The benefit is limited because delivery and retry behavior depends on platform configuration."
+  },
+  {
+    "id": "SP-8-8.1",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-8.1",
+    "impact": 0,
+    "reasoning": "Compared with direct HTTP/gRPC plus per-language broker clients, Dapr has no foreseeable impact on this scenario; the measured concern is outside inter-service communication behavior."
+  },
+  {
+    "id": "SP-8-8.2",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-8.2",
+    "impact": 0,
+    "reasoning": "Compared with direct HTTP/gRPC plus per-language broker clients, Dapr has no foreseeable impact on this scenario; the measured concern is outside inter-service communication behavior."
+  },
+  {
+    "id": "SP-8-8.3",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-8.3",
+    "impact": 1,
+    "reasoning": "Compared with direct HTTP/gRPC plus per-language broker clients, Dapr offers consistent discovery and communication across stacks, modestly supporting availability through standardized service invocation and pub/sub. Dapr and the event bus remain operational dependencies."
+  }
+]

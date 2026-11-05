@@ -1,0 +1,7 @@
+{
+	"id": "SP-2-2.2",
+	"decision_id": "ADR-2",
+	"scenario_id": "S-2.2",
+	"impact": 1,
+	"reasoning": "Compared with the considered alternative of using a REST API, GraphQL supports the performance efficiency of the cart and checkout flow by allowing the frontend to fetch all required data for a checkout step in a single request. This reduces the number of network round trips between the client and the backend, which directly helps in achieving the target average response time of 1s. However, the effect is considered small because the overall interaction speed is also significantly influenced by the processing time of the underlying backend services and inter-service communication, which may supersede the gains from reducing round trips during normal business hours load."
+}

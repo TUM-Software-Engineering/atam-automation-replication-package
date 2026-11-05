@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-2.1",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-2.1",
+  "impact": 0,
+  "reasoning": "Compared with the considered alternative of synchronously asking the owning service whether a referenced entity is valid, importing related entities through creation events has no foreseeable direct effect on this product-search scenario. ADR-6 governs validation when a cross-service relation is created, whereas S-2.1 reads and filters existing catalog data. The Catalog service owns products, variants, categories and characteristics together (architecture/services/catalog.md and diagrams/services/catalogDomainModel.hyl); the diagram and service description identify imported TaxRate and Media references but do not describe per-search foreign-entity validation. Therefore removing synchronous validation from relation creation does not establish a latency or error-rate improvement for ranked search and facet counts at 5-10x load. The choice may change background import traffic, but its volume and contention with search are undocumented, so neither a benefit nor a penalty against the 500-800ms average and 2s p95 target is inferred (requirements/atam-scenarios.md, P1; requirements/non-functional-requirements.md, NFR-1.1)."
+}

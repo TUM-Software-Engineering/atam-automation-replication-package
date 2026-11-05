@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-8.1",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-8.1",
+  "impact": 1,
+  "reasoning": "Compared with a shared database or a prescribed common stack, service-owned databases and independent stacks let teams scale service capacity without coordinating with every other service. This supports responding to a flash-sale surge, although the ADR does not specify automatic scaling or ensure that databases and all bottlenecks can scale within two minutes."
+}

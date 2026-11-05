@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-2.2",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-2.2",
+  "impact": 2,
+  "reasoning": "Choreography avoids synchronous calls between services. The checkout step API only needs to publish an event and return a response, rather than waiting for a coordinator or the next service to respond synchronously. This supports lower response times for individual checkout steps compared to a potentially synchronous Orchestration approach."
+}

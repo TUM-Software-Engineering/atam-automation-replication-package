@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.2",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.2",
+  "impact": 0,
+  "reasoning": "Compared with the considered alternative of retrying failed steps up to n times and treating exhaustion as an unrecoverable failure, which makes the largest difference in this scenario because it bounds the retry load a failing service can receive during a peak event. The scenario concerns the review service, which is not a participant in the buy saga (architecture/checkout.md lists ShoppingCart and Return as the only non-saga subscribers of order events, and review subscribes only to user/created and catalog/product-variant/created). The choice of indefinite retries therefore does not govern how the review outage is handled, and the browse, cart and checkout path is not coordinated by ADR-7 in this scenario. The documented consequence that retries against an unavailable or saturated service add load does not reach the scenario's measure directly, since the scenario requires no complete request failure and the saga's transient-error handling is not invoked by review requests; the corpus does not document whether review event redelivery shares the event bus in a way that would add load to checkout. Choreography, the other chosen option, also has no coordinator on the checkout path, so the outage does not propagate through a central component. Graceful degradation of reviews depends on the gateway and frontend (ADR-2), not on ADR-7. The net effect of this decision in the scenario is no foreseeable impact."
+}

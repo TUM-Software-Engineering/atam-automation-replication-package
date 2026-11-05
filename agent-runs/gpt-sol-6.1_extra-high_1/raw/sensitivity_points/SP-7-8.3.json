@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-8.3",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-8.3",
+  "impact": 0,
+  "reasoning": "Compared with ADR-7's considered orchestration alternative, checkout choreography does not change the ability to scale the catalog/search hotspot while checkout traffic remains stable. ADR-7 coordinates the order, inventory, discount, payment and shipment saga; catalog supplies product events to other services but the documented buy chain does not use catalog as a saga coordination step (architecture/adr/7-saga-and-retry-policy.md; architecture/checkout.md; architecture/services/catalog.md; diagrams/component.hyl; diagrams/services/catalogDomainModel.hyl). Introducing a checkout coordinator would not itself merge catalog capacity with checkout, and retaining choreography does not supply catalog autoscaling. The bounded-retry alternative likewise changes failed checkout processing rather than the search capacity boundary; assuming a checkout retry storm would contradict the scenario's stable-checkout setting without additional evidence. Independent service/persistence boundaries and discovery are more relevant to this request, while ADR-7 provides no two-minute hotspot recovery mechanism (requirements/atam-scenarios.md, SC3; requirements/non-functional-requirements.md, NFR-5.3). No foreseeable directional impact of this decision on the specified search-only scaling outcome is established."
+}

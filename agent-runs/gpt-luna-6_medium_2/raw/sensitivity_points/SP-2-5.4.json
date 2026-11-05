@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-5.4",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-5.4",
+  "impact": 0,
+  "reasoning": "Compared with REST, the ADR's chosen GraphQL API does not specify request deduplication, idempotency keys, or transaction semantics for a retried payment submission. REST likewise has no such guarantees documented here. The GraphQL gateway provides a unified API, but the ADR gives no basis to expect it to prevent or worsen duplicate orders or charges; the exactly-once outcome therefore has no foreseeable impact from this decision."
+}

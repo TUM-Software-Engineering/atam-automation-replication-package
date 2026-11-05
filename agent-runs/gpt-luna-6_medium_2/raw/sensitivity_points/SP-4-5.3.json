@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.3",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.3",
+  "impact": 1,
+  "reasoning": "Compared with the shared-database option, the chosen service-owned databases and stacks let the affected service be deployed or rolled back without coordinating changes through a shared schema, modestly helping to halt a faulty rollout and restore a stable version. The ADR does not define rollout, traffic-shift or error-detection mechanisms, while the additional stacks also increase operational burden."
+}

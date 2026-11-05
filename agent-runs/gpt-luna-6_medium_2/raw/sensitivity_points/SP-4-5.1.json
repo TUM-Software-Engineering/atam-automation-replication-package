@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.1",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.1",
+  "impact": 0,
+  "reasoning": "Compared with the alternative of one prescribed stack, the chosen per-service stacks and databases do not foreseeably change how traffic is routed away from a failed application instance or how healthy instances recover. The scenario concerns instance-level availability, while this ADR addresses service ownership, persistence and technology choices; no instance failover behavior is specified as a consequence."
+}

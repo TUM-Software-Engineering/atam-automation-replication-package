@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.6",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.6",
+  "impact": -2,
+  "reasoning": "Compared with the considered shared-database alternative: ADR-4 explicitly removes transactions spanning Order and Payment. A payment failure therefore cannot roll back both contexts through one database transaction; it requires distributed completion and compensation. architecture/checkout.md documents temporary inconsistencies and payment/payment/payment-failed releasing inventory, while the documented order compensation trigger concerns shipment failure. The corpus does not establish complete rollback of all order/payment state for every failed confirmation. Service isolation is beneficial for operation, but it does not offset the direct obstacle to this scenario's 100% atomic outcome. The shared-database alternative would permit a cross-context transactional boundary, although external payment-provider effects would still need handling."
+}

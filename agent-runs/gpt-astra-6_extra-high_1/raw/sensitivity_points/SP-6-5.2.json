@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-5.2",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-5.2",
+  "impact": 0,
+  "reasoning": "Compared with the considered alternative of synchronously validating foreign references at the owning service, ADR-6 has no foreseeable effect on graceful handling of the Review outage specified in S-5.2. Review is a consumer of User and Catalog entities, as documented in architecture/services/review.md and diagrams/services/reviewDomainModel.hyl; diagrams/component.hyl shows those imports toward Review, not core checkout services importing Review entities. Neither alternative therefore makes cart or order relation validation depend on Review availability. Product detail composition must still obtain review content from the unavailable Review service or omit it; ADR-6 does not specify gateway partial responses, optional review fields or frontend fallback behavior. Consequently its general reduction of entity-validation coupling cannot be credited with meeting this particular no-complete-request-failure requirement (requirements/atam-scenarios.md A2; requirements/non-functional-requirements.md NFR-2.4)."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-2.2",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-2.2",
+  "impact": 1,
+  "reasoning": "Compared with REST, GraphQL can combine data requests and avoid overfetching during cart and checkout interactions. This can reduce client round trips, but mutation processing and backend service latency still dominate; meeting the one-second target is not guaranteed."
+}

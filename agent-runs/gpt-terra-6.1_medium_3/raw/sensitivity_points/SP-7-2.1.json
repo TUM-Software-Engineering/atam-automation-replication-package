@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-2.1",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-2.1",
+  "impact": 0,
+  "reasoning": "Compared with orchestration, event choreography and retry policy coordinate the buy saga, not product search or its filters; no direct effect on search latency is documented."
+}

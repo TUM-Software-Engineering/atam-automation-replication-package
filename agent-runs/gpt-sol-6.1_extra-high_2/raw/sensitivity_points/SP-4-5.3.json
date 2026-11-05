@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.3",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.3",
+  "impact": 1,
+  "reasoning": "Compared with the considered shared-database alternative, the chosen service-owned databases allow a service release or schema migration to be rolled back without coordinating every other service against a shared schema. That independence is an explicit consequence of ADR-4 and supports limiting the affected rollout and returning it to a stable version within ten minutes. Choosing different stacks also increases the operations effort relative to a prescribed stack, but it does not erase the schema-isolation advantage over shared persistence. No deployment controller, mixed-version compatibility or rollback timing is documented, so the positive effect is limited rather than a guarantee of the scenario deadlines."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-8.2",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-8.2",
+  "impact": 0,
+  "reasoning": "Compared with orchestration, this saga coordination choice does not define automatic resource scaling or scale-down policy. With no incident or order flow specified in the low-traffic scenario, it has no foreseeable impact on scaling resources down."
+}

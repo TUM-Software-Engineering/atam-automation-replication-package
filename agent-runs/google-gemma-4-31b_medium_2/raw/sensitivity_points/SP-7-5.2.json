@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.2",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.2",
+  "impact": 0,
+  "reasoning": "The review service is not part of the checkout saga defined in ADR-7. Therefore, the choice of coordination pattern for the checkout process has no foreseeable impact on the availability of the review service or the graceful degradation of the product page."
+}

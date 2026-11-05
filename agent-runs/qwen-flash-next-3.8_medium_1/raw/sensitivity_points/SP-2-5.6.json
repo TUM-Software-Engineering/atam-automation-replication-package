@@ -1,0 +1,7 @@
+{
+	"id": "SP-2-5.6",
+	"decision_id": "ADR-2",
+	"scenario_id": "S-5.6",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternative REST (the closest listed option; gRPC Web differs no more for this scenario): ADR-2 only fixes the technology of the API gateway on the frontend request path (routing, authentication, unified data fetching). Scenario S-5.6 concerns data integrity when payment confirmation fails after the order workflow starts, and the architectural response to that is entirely on the asynchronous event path: the purely event-based buy saga (architecture/checkout.md) propagates payment/payment/payment-failed so Inventory releases the reserved items, and shipment creation failures trigger order compensation via order/order-compensation/created. These compensations are decided by ADR-6, ADR-7 and ADR-8 (dapr pub/sub), not by the gateway. Whether the frontend placed the order through a GraphQL, REST, or gRPC Web gateway, the same order-created event would enter the saga and the same compensating events would run, so the 100% fully-confirmed-or-fully-rolled-back outcome is unchanged. The ADR has no foreseeable impact on reliability/data integrity in this scenario."
+}

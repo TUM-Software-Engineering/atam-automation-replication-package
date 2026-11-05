@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-8.2",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-8.2",
+  "impact": 0,
+  "reasoning": "Compared with the considered alternative of synchronously validating foreign entities at their owners, ADR-6 changes the distribution of validation traffic but does not establish a different ability to remove underused application instances overnight. The imported references in ShoppingCart and Order are service-domain data (architecture/services/shoppingcart.md; architecture/services/order.md; diagrams/services/shoppingcartDomainModel.hyl; diagrams/services/orderDomainModel.hyl); no source describes them as instance-local session state or requires a minimum replica count to preserve them. ADR-6 explicitly makes communication overhead depend on how often imported entities are referenced, so lower user traffic alone does not determine whether its background import traffic is higher or lower than the alternative. Neither alternative specifies utilization measurement, scale-down thresholds, draining or the 30-minute control loop demanded by requirements/atam-scenarios.md SC2. The component and interaction diagrams likewise show communication paths rather than replica policies. Consequently no documented causal change to the more-than-two-underloaded-instances measure can be assigned to this decision."
+}

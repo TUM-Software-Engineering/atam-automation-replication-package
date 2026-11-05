@@ -1,0 +1,86 @@
+[
+  {
+    "id": "SP-4-2.1",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-2.1",
+    "impact": 1,
+    "reasoning": "Compared with a shared database, service-owned databases let a busy service be scaled without coordinating its persistence with other services; the chosen per-service stacks also permit a context-specific technology choice. This supports peak search performance, but the ADR names no search store, workload tuning, or latency result, so the effect is modest."
+  },
+  {
+    "id": "SP-4-2.2",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-2.2",
+    "impact": -1,
+    "reasoning": "Compared with the shared-database option, service-owned databases provide no cross-context queries or transactions, and data from other contexts is available as imported copies. A checkout step that needs current data across contexts may therefore require additional service coordination or encounter stale copies, which can hurt the one-second target; the effect is limited because the documented cart operation is within its own service and no latency path is specified."
+  },
+  {
+    "id": "SP-4-2.3",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-2.3",
+    "impact": -1,
+    "reasoning": "Compared with database-per-service using one prescribed stack, allowing each service its own stack increases build, upgrade, and operations effort and makes developers less interchangeable. That can make diagnosing a checkout regression harder within the response window. Independent deployment can help isolate a change, but no monitoring or rollback process is documented; the net effect is a modest negative."
+  },
+  {
+    "id": "SP-4-5.1",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-5.1",
+    "impact": 0,
+    "reasoning": "Compared with a shared database, separate service-owned databases isolate persistence ownership, but this ADR does not specify multiple application instances, health checks, or traffic routing. It therefore has no foreseeable effect on routing around one failed application instance."
+  },
+  {
+    "id": "SP-4-5.2",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-5.2",
+    "impact": 0,
+    "reasoning": "Compared with a shared database, a separate Review database could limit a database fault to that service, but this scenario says the Review service is unavailable and the ADR does not define dependency timeouts or partial page responses. Service ownership alone does not establish that browsing and checkout continue, so the net impact is not foreseeable."
+  },
+  {
+    "id": "SP-4-5.3",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-5.3",
+    "impact": 0,
+    "reasoning": "Compared with database-per-service using one prescribed stack, per-service stacks add build and operations effort, while independent deployment is available in both options. Neither stack choice documents rollout halting, error-rate detection, or traffic shifting, so the net effect on this failed-deployment measure is not foreseeable."
+  },
+  {
+    "id": "SP-4-5.4",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-5.4",
+    "impact": -1,
+    "reasoning": "Compared with the shared-database option, the chosen option explicitly has no transactions spanning contexts and allows only eventually consistent copies. If a retried checkout crosses the Order and Payment contexts, this makes preventing or resolving duplicate cross-context state harder. The effect is a limited negative: each service still commits locally, and the ADR does not specify the duplicate-submission path."
+  },
+  {
+    "id": "SP-4-5.5",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-5.5",
+    "impact": -1,
+    "reasoning": "Compared with a shared database, service-owned databases and imported copies provide no cross-context transaction and can expose stale data when a purchase races with updates. That can make order and inventory state harder to keep aligned within 30 seconds. Inventory owns the reservation operation, which can enforce stock locally, so the ADR is a limited negative rather than evidence that overselling will occur."
+  },
+  {
+    "id": "SP-4-5.6",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-5.6",
+    "impact": -1,
+    "reasoning": "Compared with the shared-database option, the chosen design has no transaction spanning Order and Payment and accepts eventual consistency, so a payment failure can leave local state temporarily partial while services react. The documented saga and compensation decisions provide recovery behavior, but they do not make local commits atomic; the net impact on the final-state requirement is negative but limited."
+  },
+  {
+    "id": "SP-4-8.1",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-8.1",
+    "impact": 1,
+    "reasoning": "Compared with a shared database, per-service databases and the explicit goal of independent service scaling let capacity be added where a journey is under pressure without coordinating every service. This supports the surge response, but the ADR does not specify autoscaling, provisioning speed, or redundancy, so it cannot ensure normalization within two minutes."
+  },
+  {
+    "id": "SP-4-8.2",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-8.2",
+    "impact": 1,
+    "reasoning": "Compared with a shared database, service-owned persistence allows service capacity to be adjusted independently and avoids requiring all services to share one scaling unit. That modestly supports reducing resources during low traffic. The ADR does not specify automatic scale-down or the two-instance utilization threshold."
+  },
+  {
+    "id": "SP-4-8.3",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-8.3",
+    "impact": 2,
+    "reasoning": "Compared with a shared database, the chosen option explicitly makes each service deployable and scalable without coordinating with other services, and each service owns its persistence. That directly supports scaling the search-related service while leaving checkout capacity unchanged. The ADR establishes this architectural capability, although it does not specify how operations achieve the two-minute response measure."
+  }
+]

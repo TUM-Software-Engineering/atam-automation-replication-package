@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-5.4",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-5.4",
+  "impact": 0,
+  "reasoning": "Compared with the considered REST alternative, GraphQL does not provide an application-level identity for repeated payment submissions or change the order/payment persistence boundary. architecture/adr/2-use-graphql-api-gateway.md describes unified fetching, typing and reduced overfetching, not duplicate suppression. architecture/checkout.md and architecture/services/order.md place order creation and subsequent payment processing in the event-based saga, and architecture/adr/7-saga-and-retry-policy.md explicitly requires consumers to tolerate redelivery. Switching the frontend API to REST would leave these responsibilities in place. Neither a deduplication contract nor its absence can be inferred solely from the protocol choice. Thus ADR-2 has no foreseeable differential effect on exactly one valid order and no duplicate charge in S-5.4: impact 0."
+}

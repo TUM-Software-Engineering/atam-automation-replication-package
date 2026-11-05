@@ -1,0 +1,7 @@
+{
+	"id": "SP-2-5.4",
+	"decision_id": "ADR-2",
+	"scenario_id": "S-5.4",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternative REST (the one that differs most for client-to-backend requests; gRPC Web is no better): the scenario requires that a retried payment submission under high latency yields exactly one order and no duplicate charge. The documentation provides no idempotency mechanism (no idempotency keys, deduplication) at the gateway or elsewhere, and ADR-2 does not address it. Whether a duplicate is prevented depends on the Order and Payment services and on the checkout saga (ADR-7, architecture/checkout.md, which notes that consumers can receive events more than once and must tolerate redelivery), not on the API technology. A GraphQL mutation and a REST POST are both non-idempotent by default and are equally retried by the client; GraphQL's single-request combination of data neither creates nor prevents duplicate submissions. The only minor effects are that GraphQL clients may bundle more work into one mutation, and that REST's HTTP verb semantics (e.g. PUT) could make idempotent design somewhat more conventional; both are small and equally mitigable by an explicit idempotency key in the order mutation. No foreseeable net impact."
+}

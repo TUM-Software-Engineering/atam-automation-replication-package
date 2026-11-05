@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-8.1",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-8.1",
+  "impact": 1,
+  "reasoning": "Compared with the considered alternative of synchronous owner validation, local imported references avoid multiplying owner-service validation requests as cart and order relation creation rises to ten times normal load. Their service pages and diagram sources show commonly reused User and ProductVariant references, making a small scaling benefit plausible. The effect is limited by the ADR own warning that imports can increase total communication for entities referenced less than once, and by event-bus and consumer capacity. ADR-6 does not provide autoscaling or establish that the unexpected surge settles within two minutes."
+}

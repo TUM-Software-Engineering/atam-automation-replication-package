@@ -1,0 +1,86 @@
+[
+  {
+    "id": "SP-4-2.1",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-2.1",
+    "impact": 1,
+    "reasoning": "Compared with database-per-service on one prescribed stack, independent databases and stacks let high-volume search-related services be scaled and tuned without scaling unrelated contexts; this is a modest support because runtime capacity and other decisions also govern latency."
+  },
+  {
+    "id": "SP-4-2.2",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-2.2",
+    "impact": 0,
+    "reasoning": "Compared with database-per-service on one prescribed stack, independent data stores could avoid shared persistence bottlenecks, but checkout crosses service boundaries and receives imported copies; no specific response-time effect is established for this normal-load scenario."
+  },
+  {
+    "id": "SP-4-2.3",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-2.3",
+    "impact": 0,
+    "reasoning": "Compared with database-per-service on one prescribed stack, separate stacks increase operational variety, but the scenario concerns detecting and mitigating a latency regression and the ADR documents no monitoring or rollback mechanism; no foreseeable direct impact."
+  },
+  {
+    "id": "SP-4-5.1",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-5.1",
+    "impact": 1,
+    "reasoning": "Compared with a shared database, independent service databases limit a single database failure from directly taking down every context and permit independent deployment and scaling; this modestly supports recovery, while instance routing and redundancy are not specified by this ADR."
+  },
+  {
+    "id": "SP-4-5.2",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-5.2",
+    "impact": 2,
+    "reasoning": "Compared with a shared database, service-owned databases and bounded contexts isolate the Review service data and avoid coupling shopping and checkout to its schema or database availability, helping graceful degradation when Review is unavailable."
+  },
+  {
+    "id": "SP-4-5.3",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-5.3",
+    "impact": -1,
+    "reasoning": "Compared with database-per-service on one prescribed stack, heterogeneous stacks multiply build and operations effort and can complicate coordinated rollout or rollback. This hurts safe deployment, though can be mitigated by service-specific rollout practices not detailed here."
+  },
+  {
+    "id": "SP-4-5.4",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-5.4",
+    "impact": -1,
+    "reasoning": "Compared with a shared database, service-owned databases preclude cross-context transactions and make consistency eventual, complicating exactly-once order/payment handling. The effect is mitigable through workflow-level idempotency, but this ADR does not specify it."
+  },
+  {
+    "id": "SP-4-5.5",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-5.5",
+    "impact": -1,
+    "reasoning": "Compared with a shared database, independently owned inventory data and imported copies make cross-context consistency eventual, which can complicate preventing oversell from stale data. Inventory reservation can address contention, but the ADR itself introduces this consistency burden."
+  },
+  {
+    "id": "SP-4-5.6",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-5.6",
+    "impact": -1,
+    "reasoning": "Compared with a shared database, service-owned databases rule out transactions spanning order and payment and explicitly make cross-context consistency eventual, making the fully confirmed-or-rolled-back outcome harder. Saga compensation is a feasible mitigation documented elsewhere in the architecture."
+  },
+  {
+    "id": "SP-4-8.1",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-8.1",
+    "impact": 2,
+    "reasoning": "Compared with a shared database, independently owned databases and stacks let hot services scale without scaling unrelated services, directly supporting independent capacity adjustment during the 10x surge."
+  },
+  {
+    "id": "SP-4-8.2",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-8.2",
+    "impact": 1,
+    "reasoning": "Compared with database-per-service on one prescribed stack, independent scaling can reduce resources in low-demand services without scaling every context together; this supports the scenario, although scaling policy and granularity are not specified."
+  },
+  {
+    "id": "SP-4-8.3",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-8.3",
+    "impact": 2,
+    "reasoning": "Compared with database-per-service on one prescribed stack, independent service ownership and scaling directly allow the search hotspot to gain capacity without scaling stable checkout services, supporting the stated measure."
+  }
+]

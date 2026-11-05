@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.6",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.6",
+  "impact": -1,
+  "reasoning": "Compared with the considered alternative of direct HTTP or gRPC calls plus a broker client library per language, which makes the largest difference here (the service mesh alternative also uses a per-language broker library on the asynchronous compensation path), Dapr hurts this scenario, but the effect is feasible to mitigate. S-5.6 relies on the payment-failed and order-compensation events being redelivered until the affected transactions are fully confirmed or fully rolled back. ADR-8 states that retry and redelivery are determined by Dapr and its configured component rather than by the services, and the corpus does not document that configuration (no retry policy, redelivery limit or dead-letter handling is described). The direct alternative gives each service full control over retries and timeouts, and the sidecar adds one more component on the event path, so the guarantee is harder to control and verify. The single pub/sub API across the Kotlin, Rust and TypeScript services partly offsets this, since one delivery policy applies to all participants. Net effect: -1, mitigable by defining and documenting the redelivery policy at the Dapr component level. The larger gaps for S-5.6 come from the saga of ADR-7, not from this decision: checkout.md lists only Inventory as reacting to payment-failed, order.md subscribes to no payment event, and shipments created on payment-enabled have no documented compensation when payment later fails."
+}

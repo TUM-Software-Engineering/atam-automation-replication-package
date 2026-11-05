@@ -1,0 +1,7 @@
+{
+	"id": "SP-2-8.3",
+	"decision_id": "ADR-2",
+	"scenario_id": "S-8.3",
+	"impact": 1,
+	"reasoning": "Compared with the considered alternative of a REST API gateway (the option that makes the largest difference in this scenario): the GraphQL gateway lets the frontend fetch exactly the data it needs in a single request and solves the N+1 request pattern, so a 3x spike in search traffic produces less request amplification and less data volume at the gateway and the hot catalog/search service. This makes it easier to resolve the bottleneck within the 2-minute target by scaling only the affected service, and the gateway forwards via dapr service invocation, so it load-balances automatically onto the newly scaled instances. A counter-effect exists: with GraphQL Mesh the shared gateway performs query planning and result aggregation, so the search hotspot also raises load on this single shared component, which can only be scaled as a whole (all journeys at once), slightly working against 'no unnecessary scaling of other components'; a REST gateway could partly absorb a read-heavy search spike via HTTP/browser caching instead. On net the effect is small and positive, because the actual ability to scale services independently is established by other decisions (service-owned autonomy in ADR-4, dapr addressing and sidecars in ADR-8), and the gateway technology choice only marginally influences how much the hotspot services must scale."
+}

@@ -1,0 +1,7 @@
+{
+	"id": "SP-2-5.1",
+	"decision_id": "ADR-2",
+	"scenario_id": "S-5.1",
+	"impact": 0,
+	"reasoning": "Compared with REST, the considered alternative that makes the largest difference in this scenario (the difference to gRPC Web is even smaller here): the required response to a failed application instance - rerouting traffic to healthy instances, keeping the user-visible error rate below 1% and recovering within 5 minutes - is produced by running multiple instances and by platform-level health checking and load distribution via Kubernetes and dapr service discovery (ADR-8), which behave the same for a GraphQL gateway, a REST gateway or gRPC Web. ADR-2 only fixes the API technology of the gateway; the gateway itself is the single entry point under every alternative (see the ADR context and ADR-9), so this choice adds no single point of failure of its own. REST's listed advantage of better browser caching could absorb a few requests from cache during the short failure window (cf. the cached-data fallback in NFR-2.4), but the scenario is resolved by instance-level traffic rerouting rather than client caches, and GraphQL's reduction of request count (solving the N+1 problem with a single composed request) roughly offsets that effect on the error-rate measure. Overall, this decision has no foreseeable impact on reliability in this scenario; the outcome is dominated by the platform redundancy and service-discovery decisions rather than by the gateway's API technology."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.6",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.6",
+  "impact": -1,
+  "reasoning": "Compared with direct HTTP or gRPC plus broker clients, Dapr makes compensation progress additionally dependent on sidecar availability and platform-controlled delivery behavior (architecture/adr/8-use-dapr.md; diagrams/componentInteraction.hyl). Payment failure and inventory release travel as events in architecture/checkout.md; retry or redelivery must preserve those compensations. A common API simplifies communication, but does not establish atomic publication or idempotent compensation. This adds a mitigable platform verification burden relative to direct client control. Missing business compensation paths or indefinite retry policy are not attributed to ADR-8, and neither alternative alone guarantees all transactions reach a terminal state."
+}

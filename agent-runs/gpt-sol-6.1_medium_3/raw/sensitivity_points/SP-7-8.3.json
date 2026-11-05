@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-8.3",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-8.3",
+  "impact": 0,
+  "reasoning": "Compared with orchestration and bounded retries, checkout choreography does not change the catalog search scaling boundary. The scenario keeps checkout stable; the checkout saga contains no search step (architecture/checkout.md; architecture/services/catalog.md; diagrams/component.hyl). No retry spillover into search is established, and autoscaling policy remains outside this ADR."
+}

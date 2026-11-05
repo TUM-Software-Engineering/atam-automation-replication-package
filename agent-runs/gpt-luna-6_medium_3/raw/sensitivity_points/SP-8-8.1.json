@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-8.1",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-8.1",
+  "impact": 1,
+  "reasoning": "Compared with direct HTTP/gRPC plus broker libraries, Dapr abstracts service discovery and supports swappable pub/sub components, helping operate multi-service deployments during traffic growth. It does not itself provide capacity scaling, so the support is limited."
+}

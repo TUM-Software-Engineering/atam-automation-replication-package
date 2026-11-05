@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-8.3",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-8.3",
+  "impact": 1,
+  "reasoning": "Compared with direct HTTP or gRPC plus broker clients, whose documented disadvantage is coupling to other services' host-and-port addresses, Dapr's application-id service discovery reduces caller coordination when adding capacity to the search-serving service. The architecture retains separate catalog and payment components, so the communication choice modestly supports changing the affected service's instance set without changing payment callers or their addresses. Independent service and database ownership comes from ADR-4, so it is not credited anew to Dapr; ADR-8 also provides no autoscaling or two-minute recovery guarantee. Each extra instance needs a sidecar, partially offsetting the support. The net effect is small and subordinate to scaling boundaries and operational policy, rated 1. Sources: architecture/adr/8-use-dapr.md; architecture/adr/4-service-autonomy.md; architecture/services/catalog.md; diagrams/component.hyl; requirements/atam-scenarios.md, SC3."
+}

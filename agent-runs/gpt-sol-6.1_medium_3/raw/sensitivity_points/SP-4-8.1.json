@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-8.1",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-8.1",
+  "impact": 2,
+  "reasoning": "Compared with a shared database, service-owned databases and stacks allow each context to add capacity without coordinating schema or service changes, and permit a suitable persistence model (architecture/adr/4-service-autonomy.md). The separated Catalog, Order and Inventory components and databases support scaling the actual bottlenecks (architecture/component-diagram.md; diagrams/componentInteraction.hyl). This directly supports accommodating the tenfold surge. Autoscaling triggers, provisioning delay and database capacity are undocumented, so two-minute normalization remains unproven."
+}

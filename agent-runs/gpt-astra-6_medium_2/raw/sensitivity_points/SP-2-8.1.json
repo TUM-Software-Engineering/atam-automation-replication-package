@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-8.1",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-8.1",
+  "impact": 1,
+  "reasoning": "Compared with REST, GraphQL's client-selected fields and combined requests can reduce overfetching and repeated frontend requests during a tenfold surge (architecture/adr/2-use-graphql-api-gateway.md). This provides a small capacity-efficiency benefit at the frontend/gateway boundary. REST's easier browser caching is a countervailing documented advantage, and GraphQL resolver work is unspecified. The gateway still forwards requests to services (architecture/services/gateway.md; diagrams/component.hyl), and this decision supplies no autoscaler or capacity policy. Service and database scaling dominate whether the two-minute normalization target is achieved."
+}

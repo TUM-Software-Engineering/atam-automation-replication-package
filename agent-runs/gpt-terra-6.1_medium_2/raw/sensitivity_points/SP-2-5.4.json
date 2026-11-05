@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-5.4",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-5.4",
+  "impact": 0,
+  "reasoning": "Compared with the considered REST gateway, GraphQL mutations do not themselves establish deduplication or idempotent payment and order processing. Duplicate-submission handling depends on transaction and service behavior, which the gateway API choice does not specify; no foreseeable difference in exactly-once outcomes follows from this decision."
+}

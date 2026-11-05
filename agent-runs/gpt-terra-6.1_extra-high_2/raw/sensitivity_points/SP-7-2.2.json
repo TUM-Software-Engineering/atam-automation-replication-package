@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-2.2",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-2.2",
+  "impact": 1,
+  "reasoning": "Compared with an orchestrator coordinating each checkout step, choreography lets services proceed from published events without waiting for a central coordinator; no synchronous calls between saga participants are required (architecture/adr/7-saga-and-retry-policy.md). This can reduce coordination delays, but event processing and backend work still determine checkout timing, and the one-second target is not demonstrated."
+}

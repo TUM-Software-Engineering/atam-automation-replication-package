@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-8.1",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-8.1",
+  "impact": 1,
+  "reasoning": "Compared with the considered alternative of sharing one database among all services (the option that makes the largest difference here, since it would be the only one that couples the services' scaling to a single shared data tier): ADR-4 gives each service its own database and lets a service be deployed and scaled without coordinating with other services (architecture/adr/4-service-autonomy.md, Consequences). This supports the flash-sale response, because capacity can be added per service and a single shared database is not a common bottleneck for all traffic. The effect is small, though: the surge is driven by a promotional event that loads the order-related journeys together, so the whole system must scale up, and the independence benefit matters less than in a hotspot case. The ADR also adds operational effort through multiple language stacks and two database technologies, which slows the team's ability to scale and tune each service, and the decision's own consequences say data is only available as imported copies with eventual consistency. The corpus does not document how the 2-minute normalization target is met for each service, so the magnitude of the effect is not determinable from it. The effect is most likely superseded by the scaling mechanisms of the deployment (for example the Kubernetes setup in architecture/adr/8-use-dapr.md), so the rating is 1."
+}

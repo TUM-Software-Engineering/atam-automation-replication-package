@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.5",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.5",
+  "impact": 0,
+  "reasoning": "Compared with direct HTTP or gRPC plus language-specific broker clients, Dapr changes event transport and controls redelivery, but neither option itself defines atomic reservation or stock-limit enforcement. architecture/services/inventory.md describes reservation outcomes, and diagrams/services/inventoryDomainModel.hyl shows ProductItem status and orderId; neither specifies concurrency control. Both alternatives transport the same saga events and could delay delivery. No configured Dapr-specific delay or reservation-semantic difference is documented that would establish a net effect on no oversell and the thirty-second update target. Missing concurrency evidence is therefore not assigned to ADR-8."
+}

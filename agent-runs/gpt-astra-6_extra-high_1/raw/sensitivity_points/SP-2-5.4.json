@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-5.4",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-5.4",
+  "impact": 0,
+  "reasoning": "Compared with the considered REST alternative, GraphQL does not by itself change whether a repeated payment or checkout submission creates duplicate business effects. architecture/adr/2-use-graphql-api-gateway.md chooses a unified typed interface and selectable responses, not a submission identity, idempotency contract or duplicate-detection policy. A single GraphQL request can still be repeated after an uncertain response, just as a REST request can; its type system does not equate two submissions with the same business transaction. architecture/services/order.md, diagrams/services/orderDomainModel.hyl, architecture/services/payment.md and diagrams/services/paymentDomainModel.hyl document order and payment entities and events but do not give ADR-2 a deduplication role. architecture/checkout.md places the work in local service transactions and the event saga, while architecture/services/gateway.md forwards the frontend request. Thus the exactly-one-order and no-duplicate-charge requirements in requirements/atam-scenarios.md (D1) and NFR-3.1 depend on business processing and retry semantics that remain necessary under either API choice. No GraphQL-specific change in this outcome is supported, and the zero rating does not assert that those requirements are already satisfied."
+}

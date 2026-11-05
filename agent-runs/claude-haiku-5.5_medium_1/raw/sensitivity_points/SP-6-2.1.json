@@ -1,0 +1,7 @@
+{
+	"id": "SP-6-2.1",
+	"decision_id": "ADR-6",
+	"scenario_id": "S-2.1",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternative of sending a synchronous request to the owning service to verify that a referenced entity is valid. ADR-6 governs how cross-service relations are created: the chosen option imports related entities from dapr creation events, while the alternative validates the ID with a synchronous call at relation creation time. Scenario S-2.1 (peak-time product search with filters, ranked results and facet counts, 5-10x load) is a read path over the catalog data that the search serves. The corpus does not document a separate search component; catalog.md places products, variants, categories and characteristics in the catalog service and lists only tax-rate and media imports as subscribed events. Neither option is invoked when a search query is executed, so the decision has no foreseeable effect on the search response time, error rate or facet computation in this scenario. The ADR's stated consequence that delayed events can cause temporary inconsistencies could affect data freshness of imported entities, but S-2.1 does not measure freshness, so this is not counted. The corpus is silent on how search is implemented (for example whether it uses the catalog database directly or an index fed by events), which limits how firmly the zero rating can be stated. Net effect: no foreseeable impact (0)."
+}

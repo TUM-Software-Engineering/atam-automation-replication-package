@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.2",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.2",
+  "impact": 1,
+  "reasoning": "Compared with the considered shared database, Review owns its persistence separately from Catalog, ShoppingCart, and Order, limiting direct database and schema coupling when Review is unavailable. This supports continued operation of unrelated services, but it does not itself ensure that gateway page composition handles a failed review request or degrades gracefully. The effect is modest and depends on failure handling outside this decision. Sources: architecture/adr/4-service-autonomy.md; architecture/services/review.md; architecture/services/gateway.md; requirements/atam-scenarios.md (A2)."
+}

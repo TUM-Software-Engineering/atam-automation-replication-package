@@ -1,0 +1,7 @@
+{
+	"id": "SP-8-2.3",
+	"decision_id": "ADR-8",
+	"scenario_id": "S-2.3",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternative of a service mesh for synchronous traffic plus a broker client library per language, which the ADR credits with retries, timeouts and telemetry without touching the services. The scenario asks for detection of a checkout latency regression within 5 minutes and mitigation within 15 minutes (NFR-6.6). Detection and rollback depend on monitoring and deployment tooling that the documented architecture does not attach to the communication mechanism; the ADR does not claim any telemetry from dapr, and ADR-2 puts tracing metadata at the gateway. Positive and negative effects roughly cancel. On the positive side, one uniform communication layer gives a single place to observe and tune inter-service calls across all three language stacks, and it is the same alternative-independent for the checkout chain. On the negative side, the sidecar sits on the path of every inter-service request and adds a hop that can itself contribute to latency, and retry and redelivery behaviour is determined at platform level, which can hide or mask a regressed dependency and makes the bottleneck harder to attribute. The corpus is silent on how the sidecar's metrics are used, so no net foreseeable impact on this scenario is documented."
+}

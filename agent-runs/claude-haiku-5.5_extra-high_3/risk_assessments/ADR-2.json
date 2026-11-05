@@ -1,0 +1,50 @@
+[
+  {
+    "id": "RA-2-2.1",
+    "decision_id": "ADR-2",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-2-2.1",
+      "SP-2-2.3"
+    ],
+    "risk_level": 1,
+    "description": "Under Black Friday load of 5-10x normal traffic, product search and browsing responses could exceed the 500-800ms average and the p95 of 2s required by RF-2.1. ADR-2 credits REST with good browser caching and credits the chosen GraphQL gateway with none, and the corpus documents no server-side caching of the search path. Repeated search and filter requests would therefore reach the gateway and the catalog service instead of being answered from caches. Separately, a sustained checkout latency increase after a release may take longer to attribute to a service, because all operations share one GraphQL endpoint and the frontend defines the query shapes (ADR-2). This could delay the start of mitigation that scenario S-2.3 requires within 15 minutes.",
+    "reasoning": "The risk is some rather than high. The response targets remain reachable without caching: NFR-1.1 accepts delays of 2-3 seconds for power users in high-load periods, and clients can request only the fields they need (ADR-2). However, the lost cache offload falls in the peak period the requirement is measured for, and the corpus documents no replacement for it. ADR-4 lets the catalog service that answers search be scaled and deployed without coordinating with other services, so capacity can be added where the search load lands and a regressed service can be rolled back on its own. ADR-6 keeps the media and tax rate data that search results need as imported copies in the catalog (catalog.md), so a search request does not need synchronous calls to other services at query time. These two decisions soften the capacity and fan-out aspects but do not restore cacheability. For the regression case, the ADR-2 context states that the gateway instruments requests with tracing metadata, and NFR-6.3 requires distributed tracing, but the corpus does not describe how either is implemented. The corpus also does not say whether discounts or sale prices are composed into search results, so the fan-out is not fully determined. The search and checkout response times at peak load should be closely monitored.",
+    "mitigating_decision_ids": [
+      "ADR-4",
+      "ADR-6"
+    ]
+  },
+  {
+    "id": "RA-2-5.1",
+    "decision_id": "ADR-2",
+    "refinement_id": "RF-5.1",
+    "sensitivity_point_ids": [
+      "SP-2-5.1",
+      "SP-2-5.2",
+      "SP-2-5.3"
+    ],
+    "risk_level": 1,
+    "description": "The product detail page is composed from catalog data and reviews in one GraphQL response (ADR-2). If the review service becomes unavailable during a high-load promotional event, the composed response could fail completely instead of hiding the reviews. That would violate the requirement that no complete request fails because of a non-critical service outage (S-5.2). Likewise, when one instance of a service that a composed query depends on fails at 10:00 on a weekday, the requests routed to that instance could fail for the whole view. This widens the user-visible impact and could push the error rate above 1% (S-5.1). A faulty release during business hours is also harder to detect and roll back. All operations share one GraphQL endpoint, so errors from one service are aggregated across all operations, and GraphQL can report resolver errors inside successful responses, which may not show in status-based monitoring. Detection within 5 minutes and rollback within 10 minutes could then slip (S-5.3).",
+    "reasoning": "The risk is some rather than high. A GraphQL composition does not by itself determine whether a failed part of a response fails the whole response. The corpus is silent on the nullability of the reviews field, on gateway timeouts and error handling, on replica counts and health checks, and on the signal used to detect a faulty release, so these outcomes cannot be settled from the documentation. The documented decisions soften part of the risk. ADR-4 gives each service its own database and independent deployment and scaling, so a review outage stays within the review service and its database. The component diagram (component.hyl) shows no link from the browse, cart or checkout components to Review, so these journeys are not affected, as S-5.2 requires. ADR-4 also allows a faulty release of one service to be rolled back without coordinating with other services. ADR-8 documents service discovery by application id, but no failover, timeout or retry behaviour for synchronous calls, so it is not counted as a mitigation. ADR-7 governs retries of the checkout saga's events and does not cover the synchronous product page path. Because the product detail response depends on a non-critical service within the same request, the reviews dependency should be closely monitored against the no-complete-failure measure.",
+    "mitigating_decision_ids": [
+      "ADR-4"
+    ]
+  },
+  {
+    "id": "RA-2-8.1",
+    "decision_id": "ADR-2",
+    "refinement_id": "RF-8.1",
+    "sensitivity_point_ids": [
+      "SP-2-8.1",
+      "SP-2-8.3"
+    ],
+    "risk_level": 1,
+    "description": "During a flash sale with 10x concurrent users (S-8.1), the core journeys may not stay available or normalize within 2 minutes. The chosen GraphQL gateway forgoes the browser caching that ADR-2 credits to REST, so repeated catalog and product reads reach the gateway and the services in full. In addition, a search surge (S-8.3) arrives at the same single GraphQL endpoint and gateway as checkout traffic. The capacity added to absorb the search load therefore also serves checkout, and scaling that avoids unrelated components may not be achievable at the gateway layer.",
+    "reasoning": "The risk is some rather than high. The services can be scaled independently: ADR-4 documents that a service can be deployed, scaled and migrated without coordinating with other services, so the catalog service that serves search can be scaled without scaling the checkout services. ADR-6 supports this for listings, because the data that catalog listings need is kept as imported copies (catalog.md imports Media and TaxRate), so a listing request does not need synchronous calls to other services. This limits how much load each surge request places on the rest of the system. These decisions do not address the shared gateway, which is the single entry point for all journeys under the chosen unified API (ADR-2, gateway.md). The corpus is silent on how the gateway is replicated or autoscaled, on the cost of composed queries, and on whether any server-side cache replaces the browser cache. The size of the gateway effect cannot be determined from the documentation, so the risk is limited to the shared gateway and the lost cache offload and should be closely monitored under surge conditions.",
+    "mitigating_decision_ids": [
+      "ADR-4",
+      "ADR-6"
+    ]
+  }
+]

@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.3",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.3",
+  "impact": 0,
+  "reasoning": "Compared with bounded retries, indefinite retries can mask an error in saga processing, but the scenario concerns detecting a bad rollout and shifting traffic. The decision does not prescribe release monitoring or traffic control; no direct impact on those measures is established."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.4",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.4",
+  "impact": -1,
+  "reasoning": "Compared with the considered alternative of direct HTTP or gRPC calls between services plus a broker client library per language, which gives each service full control over retries and timeouts. The scenario requires exactly one order and no duplicate charge when a customer resubmits payment. The duplicate itself originates in the client retry, which Dapr does not change. ADR-8 states that retry and redelivery behaviour is determined by Dapr and the configured component rather than by the services, so duplicate-prevention has to be reasoned about at platform level, and the sidecar adds a further delivery path. This hurts the QA, because redelivered payment or order events can lead to duplicate orders or charges that the services cannot control per service. The effect is feasible to mitigate: ADR-7 already requires consumers to tolerate redelivery, so idempotent handling of order and payment events, for example keyed on the checkout transaction, keeps the outcome unchanged regardless of the transport. The corpus does not document how this idempotency is implemented, so the mitigation is assumed rather than confirmed."
+}

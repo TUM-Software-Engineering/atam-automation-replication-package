@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-8.2",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-8.2",
+  "impact": 0,
+  "reasoning": "Compared with REST, GraphQL does not define capacity metrics, instance limits, or automatic scaling policies. There is no foreseeable effect on whether underused instances scale down within 30 minutes."
+}

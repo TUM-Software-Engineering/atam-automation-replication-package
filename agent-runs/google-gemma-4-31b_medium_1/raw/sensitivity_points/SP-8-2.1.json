@@ -1,0 +1,7 @@
+{
+	"id": "SP-8-2.1",
+	"decision_id": "ADR-8",
+	"scenario_id": "S-2.1",
+	"impact": -1,
+	"reasoning": "Compared with the alternative of direct HTTP/gRPC calls, the dapr sidecar is on the path of every request (as mentioned in ADR-8), adding a small amount of latency to each hop. During a peak-time product search (S-2.1) with many requests, this overhead can accumulate. This hurts performance efficiency, but the effect is feasible to mitigate through optimized sidecar configuration and network tuning."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-8.3",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-8.3",
+  "impact": 1,
+  "reasoning": "Compared with direct HTTP or gRPC plus language-specific broker clients coupled to service addresses, Dapr’s application-id discovery avoids changing callers’ host/port configuration when additional catalog instances are introduced (architecture/adr/8-use-dapr.md; architecture/services/gateway.md). Each instance has its own sidecar, consistent with the service communication pattern in diagrams/componentInteraction.hyl, so this modestly supports scaling the search hotspot independently. Service boundaries and database ownership are established elsewhere; Dapr does not supply the documented autoscaling trigger, metrics or a two-minute capacity guarantee. Its extra container overhead limits the benefit, which is therefore small."
+}

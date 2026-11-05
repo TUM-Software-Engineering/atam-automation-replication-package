@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.4",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.4",
+  "impact": -1,
+  "reasoning": "Compared with direct HTTP or gRPC plus broker clients, Dapr makes delivery, retry, and redelivery behavior depend on Dapr and the configured pub/sub component. That platform-level behavior must be configured and participants must safely handle repeated events to preserve one order and one charge; this is feasible to mitigate but not guaranteed by the ADR."
+}

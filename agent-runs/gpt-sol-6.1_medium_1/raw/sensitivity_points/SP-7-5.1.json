@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.1",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.1",
+  "impact": 1,
+  "reasoning": "Compared with bounded retries that turn exhaustion into final failure, indefinite retries allow work interrupted by a temporary application-instance failure to continue when a healthy instance is available, without abandoning an otherwise recoverable order. Choreography also avoids an orchestrator dependency (ADR-7). Routing and recovery within 5 minutes remain deployment responsibilities and retry timings are unspecified, so the availability benefit is limited."
+}

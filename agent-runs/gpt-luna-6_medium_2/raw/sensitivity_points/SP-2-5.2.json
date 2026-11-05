@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-5.2",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-5.2",
+  "impact": 0,
+  "reasoning": "Compared with REST, GraphQL's unified API can compose review data with the product detail response, but the ADR and architecture documentation do not specify how a failed review resolver is isolated or how partial results are handled. REST could also let the frontend request reviews separately and continue when that request fails. Since neither option is documented as providing the required graceful degradation, the API choice has no foreseeable net impact on keeping browsing, cart, and checkout operational during a review-service outage."
+}

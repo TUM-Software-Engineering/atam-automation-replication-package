@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-5.4",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-5.4",
+  "impact": 0,
+  "reasoning": "Compared with the considered alternative REST (the alternative with the largest difference in this scenario, since it offers the same per-service retry options and HTTP method semantics that GraphQL lacks by default, but the ADR does not argue about this). ADR-2 chooses GraphQL as one unified entry point for the frontend, with authentication and tracing at the gateway (architecture/adr/2-use-graphql-api-gateway.md; architecture/services/gateway.md). Its stated consequences concern data fetching, the type system, GraphiQL and authorization effort; none mention duplicate submits, idempotency keys or retries. The scenario D1 response (prevent duplicate order creation, exactly one order, no duplicate charge) depends on order and payment handling (NFR-3.1; ADR-7 retry policy; architecture/checkout.md), which the corpus does not tie to the gateway API technology. The corpus is silent on whether checkout mutations carry idempotency keys or how the gateway forwards retried requests. Judged only on what ADR-2 states, the choice of GraphQL over REST has no foreseeable impact on this scenario, so the impact is 0. Any effect would depend on undocumented implementation details (for example, whether GraphQL mutations are retried by the client or gateway) and is not inferred here."
+}

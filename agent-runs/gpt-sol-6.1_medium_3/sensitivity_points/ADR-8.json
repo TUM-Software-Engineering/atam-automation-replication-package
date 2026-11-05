@@ -1,0 +1,86 @@
+[
+  {
+    "id": "SP-8-2.1",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-2.1",
+    "impact": -1,
+    "reasoning": "Compared with direct HTTP or gRPC plus a broker client per language, Dapr inserts sidecars on the gateway-to-catalog request path (architecture/adr/8-use-dapr.md; architecture/services/gateway.md; diagrams/componentInteraction.hyl). Those extra processing hops consume part of the 500\u2013800ms average and 2s p95 budget under peak search traffic. This is a feasible-to-mitigate overhead through capacity and transport tuning, not evidence that the target is already missed; no latency measurements or sidecar sizing are documented. Logical service discovery helps operations but does not remove this request-path cost."
+  },
+  {
+    "id": "SP-8-2.2",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-2.2",
+    "impact": -1,
+    "reasoning": "Compared with direct HTTP or gRPC plus language-specific broker clients, every synchronous inter-service call traverses Dapr sidecars (architecture/adr/8-use-dapr.md; diagrams/componentInteraction.hyl). Gateway forwarding and the order service synchronous dependencies shown in diagrams/component.hyl therefore incur extra hops inside the 1s average checkout/cart budget. Pub/sub still avoids blocking for the whole saga (architecture/checkout.md), but that choreography is a separate decision. The incremental transport overhead is reasonably mitigable by sizing and tuning; its magnitude and actual target compliance are undocumented."
+  },
+  {
+    "id": "SP-8-2.3",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-2.3",
+    "impact": 0,
+    "reasoning": "Compared with the considered service mesh plus broker-client alternative, ADR-8 documents one communication API but no configured tracing, latency alerts, dashboards or release rollback integration. The mesh alternative explicitly offers telemetry; the corpus does not specify either option\u2019s end-to-end telemetry configuration or an integration that would establish a material difference in detecting a checkout regression within five minutes or starting mitigation within fifteen (architecture/adr/8-use-dapr.md; requirements/non-functional-requirements.md NFR-6.6). Sidecars add a possible latency source but do not themselves establish a different detection response, so no foreseeable net effect on this response measure is evidenced."
+  },
+  {
+    "id": "SP-8-5.1",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-5.1",
+    "impact": 1,
+    "reasoning": "Compared with direct HTTP or gRPC plus per-language broker clients coupled to host addresses, Dapr application-id addressing provides service discovery (architecture/adr/8-use-dapr.md). That reduces address coupling when a failed application instance is replaced and supports reaching available instances. The benefit is small: discovery is not a documented healthy-instance routing policy, and ADR-8 supplies no readiness, replica count, failover interval or restart guarantee; it also introduces a sidecar dependency. Thus it supports recovery but does not establish the below-1% error or five-minute recovery bounds (requirements/atam-scenarios.md A1)."
+  },
+  {
+    "id": "SP-8-5.2",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-5.2",
+    "impact": 0,
+    "reasoning": "Compared with direct HTTP or gRPC plus per-language broker clients, Dapr changes how the review endpoint is addressed but does not define the gateway\u2019s response to review unavailability. Neither ADR-8 nor architecture/services/gateway.md documents fallback, cached review data or partial-result handling. diagrams/component.hyl shows separate Review and core services, but that separation exists under both transport options. The missing graceful-degradation policy cannot be attributed to choosing Dapr rather than the considered direct alternative, so no foreseeable differential impact is established for S-5.2."
+  },
+  {
+    "id": "SP-8-5.3",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-5.3",
+    "impact": 0,
+    "reasoning": "Compared with direct HTTP or gRPC plus per-language broker clients, Dapr application-id discovery removes host-address configuration, but ADR-8 documents no version-aware traffic shifting, rollout checks or error-triggered rollback. The additional platform must be operated, yet no specific failed-release mechanism is documented that makes this scenario\u2019s five-minute detection and ten-minute rollback materially different. Requirements NFR-6.5 state the objective rather than an implementation (requirements/non-functional-requirements.md). No foreseeable differential impact is established on these release-control measures."
+  },
+  {
+    "id": "SP-8-5.4",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-5.4",
+    "impact": -1,
+    "reasoning": "Compared with direct HTTP or gRPC plus language-specific broker clients, which ADR-8 describes as giving services full control of retries and timeouts, Dapr places retry and redelivery behaviour in the platform and configured component (architecture/adr/8-use-dapr.md). In an already retried checkout, this makes reasoning about repeated downstream effects span both service handlers and platform delivery, increasing the work to ensure one order and no duplicate charge. Redelivery tolerance is explicitly required by ADR-7; architecture/services/order.md and architecture/services/payment.md do not document deduplication. This is a mitigable cross-layer control issue, not a claim that direct broker clients guarantee exactly-once effects or that duplicate charging is observed."
+  },
+  {
+    "id": "SP-8-5.5",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-5.5",
+    "impact": 0,
+    "reasoning": "Compared with direct HTTP or gRPC plus language-specific broker clients, Dapr changes event transport and controls redelivery, but neither option itself defines atomic reservation or stock-limit enforcement. architecture/services/inventory.md describes reservation outcomes, and diagrams/services/inventoryDomainModel.hyl shows ProductItem status and orderId; neither specifies concurrency control. Both alternatives transport the same saga events and could delay delivery. No configured Dapr-specific delay or reservation-semantic difference is documented that would establish a net effect on no oversell and the thirty-second update target. Missing concurrency evidence is therefore not assigned to ADR-8."
+  },
+  {
+    "id": "SP-8-5.6",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-5.6",
+    "impact": -1,
+    "reasoning": "Compared with direct HTTP or gRPC plus language-specific broker clients, Dapr adds a sidecar dependency for delivering the saga\u2019s outcome and compensation events (architecture/adr/8-use-dapr.md; diagrams/componentInteraction.hyl). architecture/checkout.md and architecture/services/inventory.md rely on payment-failed delivery to release inventory. Although both alternatives still depend on a broker and Dapr unifies cross-language delivery, an additional failed sidecar can postpone convergence and requires platform-level retry/redelivery reasoning. Recovery and duplicate-safe handlers can mitigate this incremental exposure; no guaranteed eventual delivery or recovery bound is documented. The rating does not attribute the saga\u2019s inherent temporary inconsistency or its compensation coverage to ADR-8."
+  },
+  {
+    "id": "SP-8-8.1",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-8.1",
+    "impact": -1,
+    "reasoning": "Compared with direct HTTP or gRPC plus per-language broker clients, each additional service instance requires another Dapr container and inter-service requests traverse sidecars (architecture/adr/8-use-dapr.md; diagrams/componentInteraction.hyl). At a sudden tenfold surge this increases the capacity and startup work needed to restore p95 latency within two minutes. Application-id discovery supports adding instances, but no documented autoscaling or provisioning policy establishes that it offsets the incremental resource footprint. The penalty is feasible to mitigate with capacity planning and tuning; no measured startup or saturation limit proves the target unachievable."
+  },
+  {
+    "id": "SP-8-8.2",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-8.2",
+    "impact": 0,
+    "reasoning": "Compared with direct HTTP or gRPC plus per-language broker clients, Dapr adds per-instance container overhead (architecture/adr/8-use-dapr.md). However, S-8.2 specifically measures whether services with more than two instances remain below 10% load for over thirty minutes, not container count or minimum infrastructure cost. ADR-8 defines neither scale-down policy nor a minimum service replica count, and the direct alternative supplies neither. Extra resource cost alone does not establish a foreseeable difference in this instance/load response measure; autoscaling configuration remains undocumented."
+  },
+  {
+    "id": "SP-8-8.3",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-8.3",
+    "impact": 1,
+    "reasoning": "Compared with direct HTTP or gRPC plus language-specific broker clients coupled to service addresses, Dapr\u2019s application-id discovery avoids changing callers\u2019 host/port configuration when additional catalog instances are introduced (architecture/adr/8-use-dapr.md; architecture/services/gateway.md). Each instance has its own sidecar, consistent with the service communication pattern in diagrams/componentInteraction.hyl, so this modestly supports scaling the search hotspot independently. Service boundaries and database ownership are established elsewhere; Dapr does not supply the documented autoscaling trigger, metrics or a two-minute capacity guarantee. Its extra container overhead limits the benefit, which is therefore small."
+  }
+]

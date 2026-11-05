@@ -1,0 +1,86 @@
+[
+  {
+    "id": "SP-6-2.1",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-2.1",
+    "impact": 0,
+    "reasoning": "Compared with synchronous requests to the owning service, importing entities for relation validation does not address product-search execution or ranking. The documented decision gives no basis for a foreseeable effect on this search response target."
+  },
+  {
+    "id": "SP-6-2.2",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-2.2",
+    "impact": 1,
+    "reasoning": "Compared with synchronous requests to the owning service, local event-imported entity checks remove a network round trip when adding a variant to a cart. ShoppingCart subscribes to catalog variant creation events for validation; other checkout and UI work still determines whether the latency targets are met."
+  },
+  {
+    "id": "SP-6-2.3",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-2.3",
+    "impact": 0,
+    "reasoning": "Compared with synchronous requests to the owning service, imported entity validation does not specify monitoring, detection, diagnosis, or rollback of a checkout performance regression."
+  },
+  {
+    "id": "SP-6-5.1",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-5.1",
+    "impact": 1,
+    "reasoning": "Compared with synchronous requests to the owning service, local imported entities allow relation validation to continue during a temporary owner-instance failure if the relevant event was already received. Routing to healthy instances and recovery time remain dependent on deployment and operational mechanisms; delayed imports can still prevent validation."
+  },
+  {
+    "id": "SP-6-5.2",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-5.2",
+    "impact": 0,
+    "reasoning": "Compared with synchronous requests to the owning service, importing referenced entities does not establish graceful degradation of product pages when the Review service itself is unavailable; browse and checkout are not documented as requiring a synchronous review validation."
+  },
+  {
+    "id": "SP-6-5.3",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-5.3",
+    "impact": 0,
+    "reasoning": "Compared with synchronous requests to the owning service, entity imports do not prescribe error detection, deployment halting, or traffic shifting to a stable version."
+  },
+  {
+    "id": "SP-6-5.4",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-5.4",
+    "impact": 0,
+    "reasoning": "Compared with synchronous requests to the owning service, event-based entity validation does not control duplicate payment submissions, order idempotency, or duplicate charges."
+  },
+  {
+    "id": "SP-6-5.5",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-5.5",
+    "impact": 0,
+    "reasoning": "Compared with synchronous requests to the owning service for entity validity, event imports validate references rather than available stock quantities. Inventory reservation in the checkout process governs competing purchases; neither option alone establishes stock-limit enforcement."
+  },
+  {
+    "id": "SP-6-5.6",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-5.6",
+    "impact": 0,
+    "reasoning": "Compared with synchronous requests to the owning service to validate referenced entities, local event imports do not define payment failure compensation or guarantee that an order is fully rolled back. The checkout failure model assigns compensation separately."
+  },
+  {
+    "id": "SP-6-8.1",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-8.1",
+    "impact": 1,
+    "reasoning": "Compared with synchronous requests to the owning service, using imported entities avoids a per-reference validation request on relation creation, reducing load coupling during a surge when entities are reused. Event import overhead and other capacity bottlenecks remain, so the effect alone does not establish the two-minute scaling or latency targets."
+  },
+  {
+    "id": "SP-6-8.2",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-8.2",
+    "impact": 0,
+    "reasoning": "Compared with synchronous requests to the owning service, event-imported entity checks do not specify autoscaling thresholds, instance counts, or how quickly excess capacity is removed at low load."
+  },
+  {
+    "id": "SP-6-8.3",
+    "decision_id": "ADR-6",
+    "scenario_id": "S-8.3",
+    "impact": 0,
+    "reasoning": "Compared with synchronous requests to the owning service, relation validation through imported entities does not determine whether a search hotspot can be scaled independently of checkout or resolved within two minutes."
+  }
+]

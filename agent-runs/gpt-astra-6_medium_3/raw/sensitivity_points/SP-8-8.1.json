@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-8.1",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-8.1",
+  "impact": -1,
+  "reasoning": "Compared with direct HTTP or gRPC plus broker clients, every added service instance must also run a Dapr sidecar (architecture/adr/8-use-dapr.md). At a sudden tenfold surge this increases resource and startup capacity needed to recover within two minutes; sidecars and the shared Redis event component must keep up with service growth (diagrams/componentInteraction.hyl). Logical discovery helps new instances communicate, but does not provision their resources or scale Redis. The net overhead is feasibly mitigable by capacity planning and deployment configuration; no autoscaling timings or capacity evidence establish target failure."
+}

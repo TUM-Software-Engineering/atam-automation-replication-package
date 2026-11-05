@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-5.4",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-5.4",
+  "impact": 0,
+  "reasoning": "Compared with synchronously asking an entity owner whether an ID is valid, validating that ID against an imported entity neither identifies repeated checkout submissions nor deduplicates order creation or payment capture. Both alternatives can validate the same legitimate user/product references for two submissions. ADR-6 supplies no checkout request identity or payment idempotency contract; its acknowledged stale-reference window is a different consistency concern. Therefore no differential in exactly-one-order/no-duplicate-charge behavior is established by this decision."
+}

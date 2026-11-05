@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.6",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.6",
+  "impact": -1,
+  "reasoning": "Compared with orchestration that tracks process state and decides compensation centrally, choreography allows local transactions to commit separately and explicitly accepts temporary inconsistency while failure and compensation events propagate. The documented payment-failure event releases inventory, but services can disagree during that interval, making an all-or-nothing outcome harder to ensure."
+}

@@ -1,0 +1,7 @@
+{
+	"id": "SP-2-5.4",
+	"decision_id": "ADR-2",
+	"scenario_id": "S-5.4",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternative REST, the option that would differ most in this scenario: REST offers HTTP method semantics (idempotent PUT with a client-chosen order ID, or an idempotency-key convention on POST) that could make a retried payment submission easier to deduplicate at the API edge, whereas GraphQL mutations are plain non-idempotent requests. But ADR-2 is about the API technology of the gateway (architecture/adr/2-use-graphql-api-gateway.md, architecture/services/gateway.md): the GraphQL Mesh gateway only routes requests and handles authentication, and neither option guarantees exactly-once order creation on its own. Whether a retried submission creates a second order or a second charge depends on how the Order service records the order (status PLACED, architecture/services/order.md) and how the event-based buy saga with indefinite retries handles redelivery (architecture/checkout.md, ADR-7, ADR-8). Duplicate detection must be implemented in those services in either case, and a client-generated request or order ID can be passed as a GraphQL mutation argument just as easily as in a REST request. The corpus does not document any idempotency mechanism for order placement or payment, so no foreseeable difference in the outcome (exactly one order, no duplicate charge) follows from the choice of GraphQL over REST or gRPC Web."
+}

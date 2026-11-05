@@ -1,0 +1,98 @@
+[
+  {
+    "id": "RA-7-5.2",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-7-5.4",
+      "SP-7-5.5"
+    ],
+    "risk_level": 2,
+    "description": "When checkout events are redelivered or an inventory step is repeatedly retried under contention, a handler may apply an order, payment, or reservation effect more than once, or retry traffic may prolong stale inventory state. This could violate the requirement for exactly-once processing, no duplicate charges, and inventory consistency within 30 seconds.",
+    "reasoning": "The refinement sets strict exactly-once and consistency outcomes. ADR-7 explicitly notes that consumers may receive an event more than once and must tolerate redelivery, and that indefinite retries against an unavailable or saturated service add load. The checkout documentation specifies compensating events for some final failures, but does not document idempotency or deduplication for repeated events or a backoff mechanism. ADR-4's per-service databases make cross-context transactions unavailable, and ADR-6's imported copies do not prevent repeated processing. Therefore the documented architecture does not establish that the negative impact is contained; under redelivery or sustained inventory saturation the NFR is likely to be violated unless these behaviors are addressed.",
+    "mitigating_decision_ids": [],
+    "importance": "High"
+  },
+  {
+    "id": "RA-4-5.2",
+    "decision_id": "ADR-4",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-4-5.4",
+      "SP-4-5.5",
+      "SP-4-5.6"
+    ],
+    "risk_level": 1,
+    "description": "During duplicate submissions, simultaneous purchases of the last units, or a payment failure after order creation, order, payment, and inventory may temporarily disagree or expose stale cross-context data because each service commits only to its own database. This can result in a duplicate order or charge, stale stock during checkout, or a partial order state while a failure is being resolved.",
+    "reasoning": "The requirement calls for exactly-once orders and payments, inventory reflected within 30 seconds, and no partial transaction states. ADR-4 explicitly rules out transactions across service contexts and accepts eventual consistency, so the requirement can be threatened in the stated retry, contention, and payment-failure conditions. ADR-7's event-based saga and compensating actions provide a documented path to resolve final failures, including releasing inventory after payment failure, which lowers the residual risk. However, the checkout documentation confirms that services remain temporarily inconsistent during the saga or compensation, and no decision guarantees exactly-once event handling or a 30-second bound; these consistency outcomes should be closely monitored.",
+    "mitigating_decision_ids": [
+      "ADR-7"
+    ],
+    "importance": "High"
+  },
+  {
+    "id": "RA-7-8.1",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-8.1",
+    "sensitivity_point_ids": [
+      "SP-7-8.1"
+    ],
+    "risk_level": 1,
+    "description": "During a sudden tenfold traffic surge, if a checkout participant becomes saturated, indefinite retries can add more work to that participant and prolong the period when checkout performance is degraded, delaying recovery beyond the two-minute target.",
+    "reasoning": "The ADR itself identifies added load on unavailable or saturated services as a drawback of indefinite retries, so the risk is relevant during the flash-sale surge. ADR-4 allows services to scale independently, and ADR-8 addresses services by logical application ID, which supports scaling a participant without changing callers. Those decisions soften the impact, but neither documents autoscaling thresholds, retry backoff, or capacity guarantees that ensure normalization within two minutes. The surge and recovery behavior should therefore be monitored, while the risk is not established as likely to violate the target in every such event.",
+    "mitigating_decision_ids": [
+      "ADR-4",
+      "ADR-8"
+    ],
+    "importance": "High"
+  },
+  {
+    "id": "RA-8-2.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-8-2.1",
+      "SP-8-2.2"
+    ],
+    "risk_level": 1,
+    "description": "During peak search traffic, or when cart and checkout requests make several synchronous service calls, Dapr's sidecar hop on each inter-service request could add enough latency to exceed the 500\u2013800 ms average search target or the 1 second cart and checkout target.",
+    "reasoning": "The negative effect is an added hop, not a documented bottleneck, and the ADR provides no latency measurements, so a violation is not established. The effect can be addressed through capacity and performance tuning. ADR-4 permits services to scale independently, which can help under load, but the sidecars scale with those instances and do not remove per-call overhead. The latency targets should therefore be monitored under realistic peak traffic.",
+    "mitigating_decision_ids": [
+      "ADR-4"
+    ],
+    "importance": "High"
+  },
+  {
+    "id": "RA-8-5.2",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-8-5.4",
+      "SP-8-5.5",
+      "SP-8-5.6"
+    ],
+    "risk_level": 1,
+    "description": "If Dapr redelivers an order, inventory, or payment event after a transient failure, a consumer that processes the event more than once could create a duplicate order or charge, reserve inventory twice, or leave order and payment state unresolved while the sidecar or event bus is unavailable.",
+    "reasoning": "The refinement requires exactly one order, no duplicate charge, timely inventory consistency, and fully resolved payment transactions. ADR-7 documents retries, failure events, and compensating actions, and explicitly requires consumers to tolerate redelivery, which softens the impact. However, neither ADR documents how duplicate processing is prevented or guarantees event delivery while Dapr or the event bus is unavailable. The residual risk warrants monitoring of checkout outcomes and the communication platform's behavior.",
+    "mitigating_decision_ids": [
+      "ADR-7"
+    ],
+    "importance": "High"
+  },
+  {
+    "id": "RA-8-8.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-8.1",
+    "sensitivity_point_ids": [
+      "SP-8-8.1",
+      "SP-8-8.2"
+    ],
+    "risk_level": 1,
+    "description": "During a sudden 10x traffic surge, the additional Dapr sidecar on every service instance consumes resources and adds inter-service communication overhead, which could slow recovery to the required performance range within two minutes. When traffic later falls, the sidecars also add per-instance resource use that can work against scaling down capacity.",
+    "reasoning": "The added resource demand and hop overhead are explicit consequences of ADR-8, but the ADR does not quantify them or show that they exceed available capacity. ADR-4 allows services to scale independently, which supports scaling for the surge and reducing capacity afterward, although it does not remove the sidecar cost. Because the flash-sale target is demanding and autoscaling policies and capacity margins are undocumented, response time and scale behavior should be monitored under peak conditions; the scale-down effect alone is unlikely to threaten the requirement.",
+    "mitigating_decision_ids": [
+      "ADR-4"
+    ],
+    "importance": "High"
+  }
+]

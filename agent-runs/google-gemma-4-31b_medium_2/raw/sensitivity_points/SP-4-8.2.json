@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-8.2",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-8.2",
+  "impact": 1,
+  "reasoning": "Compared with the considered alternative of a shared database, ADR-4 allows for more granular resource adjustment, as each service's data store can be scaled down independently. The effect is small as scaling is often managed at the infrastructure/container level."
+}

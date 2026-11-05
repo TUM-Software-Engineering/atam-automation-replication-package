@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-8.2",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-8.2",
+  "impact": 1,
+  "reasoning": "Compared with the considered alternative of orchestration (a dedicated component that drives the checkout steps and tracks process state): the chosen choreography adds no central coordinator, so no extra component has to be scaled down overnight, and each participating service can shrink to its own load without coordinating with a process manager. This supports the scale-down response, but the effect is small: the scenario measure concerns per-service instance load, which the saga style barely changes, and the decision is largely superseded by ADR-4 (independent deployment and scaling per service) and ADR-8 (dapr pub/sub, which buffers events during scale-down). A minor negative side effect is that indefinite retries against an instance that is being removed or is temporarily unavailable add load to the remaining instances, but at the overnight load of 10% this is unlikely to affect the 10% threshold measured in S-8.2. The architecture documentation (architecture/checkout.md, architecture/adr/7-saga-and-retry-policy.md) does not discuss scale-down behaviour of the saga, so this rating rests on the structural argument above."
+}

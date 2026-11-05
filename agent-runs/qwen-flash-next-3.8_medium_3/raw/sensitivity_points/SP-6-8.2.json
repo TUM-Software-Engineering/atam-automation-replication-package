@@ -1,0 +1,7 @@
+{
+	"id": "SP-6-8.2",
+	"decision_id": "ADR-6",
+	"scenario_id": "S-8.2",
+	"impact": 1,
+	"reasoning": "Compared with the considered alternative of sending a synchronous verification request to the owning service when creating a relation: because the chosen option imports related entities locally via Dapr creation events, creating a relation needs no runtime call to the owning service. During the overnight drop to 10% traffic (02:00-06:00), this lets each service scale down purely according to its own load: an owner service (e.g. product or user data) does not have to keep spare instances to answer synchronous validation requests triggered by other services' traffic, and callers cannot fail just because the owner was scaled down - supporting both the cost-reduction goal and the 'maintaining availability' part of the response, and keeping per-service load signals clean for the measure (no service with >2 instances below 10% load for >30 minutes). Under the alternative, cross-service verification traffic would inflate the owner's load with foreign work, distorting load-based scale-down and forcing reserved capacity off-peak. The effect is small, though: the import itself adds only modest background event processing that shrinks with off-peak traffic, and the dominant enablers of independent scale-down come from other decisions (ADR-4's independently deployable, service-owned databases and ADR-8's Dapr platform), so this decision's contribution is largely superseded. Hence +1 rather than +2."
+}

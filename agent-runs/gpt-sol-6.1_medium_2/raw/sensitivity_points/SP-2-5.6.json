@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-5.6",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-5.6",
+  "impact": 0,
+  "reasoning": "Compared with the considered REST alternative: GraphQL API composition is not a transaction spanning Order and Payment. The checkout remains a chain of local commits and events with distributed compensation (architecture/checkout.md), irrespective of frontend protocol. Neither the strict GraphQL type system nor requesting several fields together guarantees payment atomicity or rollback after a failed payment confirmation. ADR-2 does not alter any compensation event or handler, so it has no foreseeable differential impact on the fully-confirmed-or-fully-rolled-back requirement."
+}

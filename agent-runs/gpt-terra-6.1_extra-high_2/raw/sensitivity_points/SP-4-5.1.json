@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.1",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.1",
+  "impact": 0,
+  "reasoning": "Compared with a shared database, service-owned databases isolate persistence between contexts, but the stimulus is failure of one application instance at a customer-facing entry point. This decision does not specify healthy-instance routing, replication, or recovery; it has no foreseeable effect on that response."
+}

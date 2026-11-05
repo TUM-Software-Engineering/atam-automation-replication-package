@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.2",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.2",
+  "impact": 0,
+  "reasoning": "Compared with the direct-call alternative, Dapr provides service invocation and pub/sub but does not specify circuit breaking, optional-call behavior, or graceful degradation when Review is unavailable. The scenario requires shopping and checkout to continue despite that outage; the ADR has no foreseeable effect on that behavior."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-8.3",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-8.3",
+  "impact": 0,
+  "reasoning": "Compared with the considered orchestration alternative, checkout choreography and its retry limit have no foreseeable effect on independently scaling a search hotspot. The tripled traffic in this scenario is on search while checkout remains stable; architecture/checkout.md does not put Catalog search inside the saga, and diagrams/component.hyl preserves a separate Catalog component. An orchestrator for order processing would not merge Catalog and Payment deployment boundaries. Removing a coordinator is not therefore credited as resolving this particular hotspot, and persistent retry amplification is not assumed when the scenario reports no checkout failure. Service scaling boundaries and the two-minute operational response remain outside the effect of ADR-7 for this stimulus."
+}

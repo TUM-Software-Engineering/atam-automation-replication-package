@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.1",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.1",
+  "impact": 0,
+  "reasoning": "Compared with the considered orchestrated saga, choreography avoids a coordinator dependency for the checkout workflow, and indefinite retry can help a checkout step recover from a temporary outage. This scenario, however, specifically measures routing traffic to healthy application instances at customer-facing entry points; neither choice specifies instance routing or recovery, so no foreseeable effect on that measured response is established."
+}

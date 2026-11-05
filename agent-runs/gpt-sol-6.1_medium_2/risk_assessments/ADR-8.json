@@ -1,0 +1,50 @@
+[
+  {
+    "id": "RA-8-2.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-8-2.1",
+      "SP-8-2.2",
+      "SP-8-2.3"
+    ],
+    "risk_level": 1,
+    "description": "During 5-10x search traffic or a checkout latency regression, sidecar processing and contention can consume the search/cart/checkout response-time budgets, while locating whether delay originates in the application, sidecar or configured component can postpone mitigation beyond 15 minutes.",
+    "reasoning": "ADR-8 explicitly places an extra container on inter-service request paths; architecture/services/gateway.md and diagrams/componentInteraction.hyl include that layer in gateway forwarding. RF-2.1 requires 500-800ms average search, at most 1s cart/checkout averages and p95 at most 2s; S-2.3 also requires detection within five minutes and mitigation started within 15 minutes. ADR-2 reduces frontend overfetching and repeated requests, ADR-6 avoids synchronous checks for imported relations, and ADR-4 permits independently scaling the affected service and database. These soften load and latency, but none bounds sidecar overhead or supplies a documented cross-platform diagnostic procedure. Dapr provides a common API, which reduces language-specific variation, and no measurements show that its overhead is large enough to make violation likely. Residual level 1 therefore reflects response-time and diagnostic uncertainty under peak load or release regression, rather than a proven threshold failure or an assertion that Dapr has no telemetry.",
+    "mitigating_decision_ids": [
+      "ADR-2",
+      "ADR-4",
+      "ADR-6"
+    ]
+  },
+  {
+    "id": "RA-8-5.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-5.1",
+    "sensitivity_point_ids": [
+      "SP-8-5.1"
+    ],
+    "risk_level": 1,
+    "description": "After an application instance fails during business hours, customer requests can continue encountering an unavailable communication path if service recovery or routing does not also account for the Dapr sidecar, extending user-visible errors beyond the scenario's below-1% error rate or five-minute recovery target.",
+    "reasoning": "ADR-8 adds an operational dependency alongside every service instance, and the gateway depends on service invocation through it (architecture/services/gateway.md; diagrams/componentInteraction.hyl). Logical application-id discovery helps callers address replacement instances, but documented discovery alone does not establish healthy-instance selection or recovery timing. ADR-6 reduces synchronous dependencies when checking foreign entities, and ADR-7 keeps transiently failed saga steps eligible for retry without a central coordinator, so some backend work can resume after a temporary outage. Neither supplies customer-facing failover or an error-rate bound for this instance failure. The architecture does not document a single sidecar shared by all service replicas or prove a full outage, so level 2 would overstate the evidence. Level 1 captures an additional failure/recovery condition against an explicit availability target, with no documented measure establishing that condition is covered.",
+    "mitigating_decision_ids": [
+      "ADR-6",
+      "ADR-7"
+    ]
+  },
+  {
+    "id": "RA-8-5.2",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-8-5.4",
+      "SP-8-5.6"
+    ],
+    "risk_level": 1,
+    "description": "During a repeated payment submission or ambiguous payment timeout, service handling that is not aligned with platform retry/redelivery can repeat an order or payment side effect, or leave compensation incomplete, violating the exactly-one-order, no-duplicate-charge or fully-confirmed/fully-rolled-back requirements.",
+    "reasoning": "ADR-8 delegates delivery behaviour to Dapr and the configured component instead of retaining per-service client control. The checkout documentation routes payment outcomes and compensation through that layer (architecture/checkout.md; architecture/services/payment.md; architecture/services/inventory.md; architecture/services/order.md; diagrams/component.hyl). ADR-7 documents retries for transient faults and explicit final-failure events; Inventory releases reserved items on payment failure, while shipment failure triggers Order compensation. These are real recovery measures, but they do not establish the idempotency of repeated submissions, the acknowledgment/commit relationship, or duplicate-safe payment and compensation handlers. ADR-7 explicitly requires consumers to tolerate redelivery rather than documenting that this is implemented. The incremental risk assessed here is the alignment of service recovery with platform-owned delivery, not the whole saga consistency gap. Direct broker clients could also redeliver, and neither duplicate charges nor a particular failing delivery guarantee is proven for the configured component. Level 1 therefore identifies unresolved delivery coordination that can contribute to a strict integrity violation; the evidence does not establish that the Dapr choice itself is likely to cause one.",
+    "mitigating_decision_ids": [
+      "ADR-7"
+    ]
+  }
+]

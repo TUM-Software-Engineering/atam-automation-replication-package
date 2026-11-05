@@ -1,0 +1,7 @@
+{
+	"id": "SP-7-8.1",
+	"decision_id": "ADR-7",
+	"scenario_id": "S-8.1",
+	"impact": -1,
+	"reasoning": "ADR-7 adopts a choreography-based saga with a policy of indefinite retries for transient errors. In the event of a flash sale traffic surge (S-8.1), this policy can be detrimental to scalability: if a service becomes saturated, indefinite retries from other services can trigger a 'retry storm,' exacerbating the load and potentially causing a cascading failure. This makes it harder to maintain the p95 response time target and recover within 2 minutes. Compared to the alternative of limiting retries to 'n' times, which would bound the additional load and allow for faster failure detection, the chosen approach increases the risk of system instability under peak load. The impact is rated as -1 because this risk can be mitigated by implementing circuit breakers or utilizing the retry configurations of the Dapr sidecars (as mentioned in ADR-8)."
+}

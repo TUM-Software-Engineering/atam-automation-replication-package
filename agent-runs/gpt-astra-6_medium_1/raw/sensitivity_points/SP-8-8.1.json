@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-8.1",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-8.1",
+  "impact": -1,
+  "reasoning": "Compared with direct HTTP or gRPC plus broker clients, every additional service instance also requires a Dapr container, and every inter-service request passes through sidecars (architecture/adr/8-use-dapr.md). This adds capacity and startup work when absorbing a sudden 10x surge within two minutes. Logical discovery helps new instances be addressed and offsets part of that burden, but the sidecar resource requirement remains and communication-component capacity must be included in scaling. The net negative effect is feasibly mitigated by provisioning and tuning the platform. No startup measurements, autoscaling settings or broker topology are documented, so this is a modest architectural headroom concern rather than evidence that the target is impossible."
+}

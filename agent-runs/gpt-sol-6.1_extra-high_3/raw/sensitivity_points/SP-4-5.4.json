@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.4",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.4",
+  "impact": 0,
+  "reasoning": "Compared with the considered shared-database alternative, the database-ownership decision has no established direct effect on recognising a second customer submission as the same checkout. Order creation is owned by Order, and payment processing by Payment (architecture/services/order.md and payment.md and diagrams/services/orderDomainModel.hyl and paymentDomainModel.hyl). Neither ADR-4 option specifies a stable request identity, uniqueness rule or payment-provider deduplication. A shared database permits cross-context transactions but does not identify duplicate requests automatically; service-owned databases can enforce uniqueness within the owning context. Event redelivery is a separate concern explicitly discussed in ADR-7. The corpus does not justify attributing either prevention or creation of duplicate orders/charges to ADR-4 itself in this retry scenario."
+}

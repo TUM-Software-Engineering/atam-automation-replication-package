@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-8.1",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-8.1",
+  "impact": 1,
+  "reasoning": "Compared with synchronous validation by the owning service, importing references avoids repeated synchronous validation requests during cart relation creation and can reduce dependency pressure in a surge. Event delivery and other checkout capacity still govern scaling and latency."
+}

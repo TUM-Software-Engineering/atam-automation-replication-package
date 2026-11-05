@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-8.3",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-8.3",
+  "impact": 2,
+  "reasoning": "Compared with the considered shared database, separate service-owned databases allow the catalog/search service and its persistence capacity to be scaled without necessarily scaling checkout persistence or coordinating a shared schema. This directly supports the requested independent hotspot scaling. Actual bottleneck location, scaling automation, and resolution within two minutes are not established by the decision. Sources: architecture/adr/4-service-autonomy.md; architecture/services/catalog.md; requirements/atam-scenarios.md (SC3)."
+}

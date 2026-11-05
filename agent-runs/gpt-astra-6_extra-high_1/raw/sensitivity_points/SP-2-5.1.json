@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-5.1",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-5.1",
+  "impact": 0,
+  "reasoning": "Compared with the considered REST alternative, choosing GraphQL has no foreseeable direct effect on rerouting traffic after one application instance fails. architecture/adr/2-use-graphql-api-gateway.md assumes an API gateway for tracing and authentication before comparing GraphQL, REST and gRPC Web, so a gateway dependency cannot be attributed uniquely to the chosen protocol. architecture/services/gateway.md and diagrams/component.hyl show the gateway forwarding to services via Dapr; their logical components do not establish replica counts or failover behavior. Neither GraphQL aggregation nor its type system provides instance replacement, health-based routing or a five-minute recovery bound. The service autonomy and Dapr context in architecture/adr/4-service-autonomy.md, architecture/adr/8-use-dapr.md and diagrams/componentInteraction.hyl does not document a GraphQL-specific failover mechanism or disadvantage. The no-full-outage and below-1-percent-error targets from requirements/atam-scenarios.md (A1) consequently depend on deployment and routing behavior not specified by this decision. Zero rates the comparison with REST; it does not establish compliance or assume that the gateway is a single deployed instance."
+}

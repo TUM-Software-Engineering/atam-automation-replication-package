@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-5.2",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-5.2",
+  "impact": 0,
+  "reasoning": "Compared with the considered alternative of synchronously validating foreign references with their owning service, event-based entity imports do not change the relevant dependency direction in this scenario. Review imports users and product variants to validate its own records (architecture/services/review.md; diagrams/services/reviewDomainModel.hyl). Catalog, ShoppingCart and Order are not documented as creating relations that require Review to validate an entity, and diagrams/component.hyl shows User and Catalog supplying Review rather than Review supplying the checkout services. Hence switching Review's validation to synchronous calls would make Review depend on those owners, not make shopping or checkout depend on Review. The product-detail request still needs its review data to be handled as optional when Review is unavailable; ADR-6 does not specify this composition or error behavior in the GraphQL gateway or frontend (architecture/services/gateway.md; architecture/services/frontend.md). There is therefore no foreseeable difference attributable to ADR-6 in the graceful-degradation outcome required by requirements/atam-scenarios.md, A2, and NFR-2.4. General loose coupling from entity imports is not evidence that this particular Review outage is contained."
+}

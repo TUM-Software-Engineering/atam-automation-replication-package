@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.4",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.4",
+  "impact": -1,
+  "reasoning": "Compared with a shared database, order and payment have separate persistence and no cross-context transaction, making coordinated handling of retries and duplicate state more difficult. A shared database would not by itself prevent a duplicate external charge either; idempotent operations and coordination can mitigate the added difficulty, but are not established by this decision."
+}

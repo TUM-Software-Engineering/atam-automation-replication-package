@@ -1,0 +1,7 @@
+{
+	"id": "SP-8-5.4",
+	"decision_id": "ADR-8",
+	"scenario_id": "S-5.4",
+	"impact": 0,
+	"reasoning": "Dapr's pub/sub mechanism handles the delivery of events, but the prevention of duplicate order creation (S-5.4) is a business logic concern that must be implemented via idempotency in the receiving service. The choice of Dapr over other communication methods has no foreseeable impact on this specific quality goal."
+}

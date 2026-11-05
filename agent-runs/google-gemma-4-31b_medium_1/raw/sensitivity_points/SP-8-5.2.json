@@ -1,0 +1,7 @@
+{
+	"id": "SP-8-5.2",
+	"decision_id": "ADR-8",
+	"scenario_id": "S-5.2",
+	"impact": 0,
+	"reasoning": "Dapr's service invocation and pub/sub mechanisms provide a standard way to handle communication, but they do not inherently change the system's ability to degrade gracefully when a specific non-critical service (like the review service) becomes unavailable. This is primarily a matter of how the calling service handles the failure."
+}

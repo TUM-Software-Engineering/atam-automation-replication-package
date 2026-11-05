@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-2.2",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-2.2",
+  "impact": 1,
+  "reasoning": "Compared with REST, GraphQL can combine the fields needed for cart and checkout displays in one request and avoid overfetching (architecture/adr/2-use-graphql-api-gateway.md; architecture/services/frontend.md). Backend mutations and the event-based checkout process still dominate processing; no latency evidence establishes the one-second target."
+}

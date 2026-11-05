@@ -1,0 +1,7 @@
+{
+	"id": "SP-2-5.4",
+	"decision_id": "ADR-2",
+	"scenario_id": "S-5.4",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternative REST (the one that differs most from GraphQL for a checkout mutation): the scenario requires that a retried payment submission yields exactly one order and no duplicate charge. This depends on how the order and payment services deduplicate or resolve existing transaction state (NFR-3.1, the checkout saga in ADR-7 with its redelivery-tolerant consumers). The gateway (architecture/services/gateway.md) only routes and authenticates requests and forwards them via Dapr service invocation. Neither the ADR nor the architecture documentation assigns idempotency keys or duplicate detection to the gateway or to the API style. GraphQL mutations and REST POST requests are both non-idempotent by default, so a duplicate submit reaches the order service either way. REST might allow HTTP-level idempotency conventions slightly more naturally, and GraphQL lets the client combine several operations in one request, which could reduce the number of round trips and the chance of UI delay. Both effects are minor and undocumented, so no foreseeable net impact of the API technology choice on this scenario."
+}

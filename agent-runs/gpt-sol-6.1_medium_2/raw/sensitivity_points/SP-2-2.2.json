@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-2.2",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-2.2",
+  "impact": 1,
+  "reasoning": "Compared with the considered REST alternative: GraphQL allows the frontend to request just the cart or checkout confirmation fields required for the current interaction, and to combine needed backend data in one client request (architecture/adr/2-use-graphql-api-gateway.md; architecture/services/frontend.md). This modestly reduces payload and frontend request overhead. A cart mutation is not automatically faster merely because it uses GraphQL; the gateway still invokes services through Dapr, and the event-based checkout steps in architecture/checkout.md are unchanged. REST could implement aggregate endpoints, but that composition would require the additional design explicitly noted in the ADR. Net support is small; the one-second average remains unproven."
+}

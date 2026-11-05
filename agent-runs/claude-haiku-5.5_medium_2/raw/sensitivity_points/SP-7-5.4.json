@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.4",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.4",
+  "impact": -1,
+  "reasoning": "Compared with the considered alternative of orchestration: the chosen choreography has no component that holds the state of the whole checkout process, so nothing central can recognise that a second submit belongs to an order that is already in progress and reuse or resolve that transaction state, as the scenario response requires. Each service only sees its own local events, so duplicate prevention would have to be implemented per service. The chosen retry policy (retry transient errors indefinitely, with consumers allowed to receive events more than once) is at-least-once delivery, which adds a further risk of duplicate processing if consumers are not idempotent; ADR-7 acknowledges that consumers must tolerate redelivery, but neither ADR-7 nor checkout.md documents how this is done, and the corpus does not describe idempotency keys or deduplication at the Order service. The decision does not address the client-side duplicate submit itself, which is a separate request rather than a saga-internal retry. Net effect: negative. The effect is feasible to mitigate with idempotent consumers and order-level duplicate detection at the entry point of the checkout, which is why the impact is -1 rather than -2."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-8.1",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-8.1",
+  "impact": -1,
+  "reasoning": "Compared with the considered alternative of bounding retries (retry failed steps up to n times and treat exhaustion as an unrecoverable failure), which makes the largest difference in this scenario. ADR-7 chooses indefinite retries of transient errors, and in a 10x flash-sale surge retries against a saturated service add load to it (ADR-7, Indefinite Retries: 'retries against an unavailable or saturated service add load to it'). This works against the measure that performance normalizes within 2 minutes, because retry traffic is added on top of the surge while capacity is scaling up. A bounded policy would cap that amplification, but would turn an ordinary outage during scale-up into a failed order, so the alternative is not free either. The chosen choreography has a positive effect in this scenario: no central orchestrator sits on the checkout path that would itself have to scale with the 10x traffic (checkout.md states there is no orchestrator component), which supports the independent scaling required by NFR-5.3. The net effect is negative but feasible to mitigate, because the scaling response itself shortens how long retries run. The corpus is silent on retry backoff, retry limits, rate limiting and the concrete autoscaling mechanism, and ADR-8 states that retry behaviour is set by Dapr and its configured component, so the actual amplification under surge cannot be determined from the documentation."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-2.2",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-2.2",
+  "impact": 1,
+  "reasoning": "Compared with orchestration, choreography avoids a central coordinator driving the checkout steps and keeps service interactions event based. This can reduce coordination waits in the checkout path, though the benefit is small because this scenario measures a single API interaction and service work still dominates."
+}

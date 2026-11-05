@@ -1,0 +1,7 @@
+{
+	"id": "SP-2-8.2",
+	"decision_id": "ADR-2",
+	"scenario_id": "S-8.2",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternative REST, which makes the largest difference among the alternatives (gRPC Web differs mainly in wire efficiency and streaming): the scenario concerns scaling down instances overnight when traffic drops to 10% of normal load, so that no service with more than 2 active instances stays below 10% load for more than 30 minutes. ADR-2 only chooses the API technology of the gateway; the need for a single gateway as entry point (tracing, authentication) is given in the ADR context regardless of the option. Whether the gateway uses GraphQL Mesh or a REST router does not change how services or the gateway are scaled: scale-down depends on the deployment and autoscaling mechanism (Kubernetes deployment per architecture/adr/8-use-dapr.md, independent scaling per architecture/adr/4-service-autonomy.md), which the corpus does not describe in detail and which ADR-2 does not address. GraphQL lets the frontend combine data in one request and avoid overfetching, and REST would allow browser caching; both change request volume and load distribution somewhat, but at 10% load these effects do not influence whether idle instances are removed. The corpus does not state whether the gateway is stateless or how its replicas are scaled, so no foreseeable effect of the GraphQL choice on the scale-down scenario can be derived (architecture/services/gateway.md, architecture/adr/2-use-graphql-api-gateway.md)."
+}

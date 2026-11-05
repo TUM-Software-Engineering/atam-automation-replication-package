@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.3",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.3",
+  "impact": 0,
+  "reasoning": "Compared with database-per-service using one prescribed stack, per-service stacks add build and operations effort, while independent deployment is available in both options. Neither stack choice documents rollout halting, error-rate detection, or traffic shifting, so the net effect on this failed-deployment measure is not foreseeable."
+}

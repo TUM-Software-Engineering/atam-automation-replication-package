@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.6",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.6",
+  "impact": -1,
+  "reasoning": "Compared with orchestration, distributed choreography leaves services temporarily inconsistent during saga and compensation, hurting the requirement for fully confirmed or rolled-back outcomes; compensation mitigates it."
+}

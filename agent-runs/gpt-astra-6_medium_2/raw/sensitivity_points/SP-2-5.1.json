@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-5.1",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-5.1",
+  "impact": 0,
+  "reasoning": "Compared with REST, choosing GraphQL does not change the documented gateway-to-services topology (architecture/services/gateway.md; diagrams/component.hyl), establish healthy replica routing, or specify instance redundancy and recovery. A gateway could fail under either considered protocol; its mere presence is not a consequence unique to GraphQL. The corpus gives no protocol-specific failover behavior. Thus there is no foreseeable impact attributable to ADR-2 on recovery within five minutes and keeping instance-failure errors below 1%."
+}

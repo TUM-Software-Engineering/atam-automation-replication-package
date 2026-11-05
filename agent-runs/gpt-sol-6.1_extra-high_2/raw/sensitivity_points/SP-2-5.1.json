@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-5.1",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-5.1",
+  "impact": 0,
+  "reasoning": "Compared with the considered REST alternative, GraphQL does not change the documented failure-recovery topology of the customer-facing entry point. Both options still use the gateway to route to services, as described in architecture/services/gateway.md and diagrams/component.hyl. ADR-2 specifies neither replica count, failover routing nor automatic instance recovery for either option. A failed application instance consequently has no documented protocol-dependent change in its ability to meet the below-one-percent error rate and five-minute recovery measures."
+}

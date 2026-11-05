@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-8.1",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-8.1",
+  "impact": -1,
+  "reasoning": "Compared with direct HTTP or gRPC plus broker-client libraries, every added application instance must also run a Dapr sidecar, and traffic passes through that extra component. This increases the capacity provisioned and the runtime components that must be ready while a sudden 10x user surge is absorbed within 2 minutes. Logical application-id addressing supports adding instances without embedding their addresses in callers, partially offsetting the burden. However, no autoscaling, startup timing, or sidecar capacity configuration is documented. The net overhead is a feasible scaling concern, rated -1 rather than a claim that Dapr prevents horizontal scaling or necessarily misses the target. The shared broker's existence is common to both alternatives, not an incremental penalty. Sources: architecture/adr/8-use-dapr.md; architecture/component-diagram.md; diagrams/componentInteraction.hyl; requirements/atam-scenarios.md, SC1."
+}

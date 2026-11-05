@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-8.1",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-8.1",
+  "impact": 1,
+  "reasoning": "Compared with the considered REST alternative, the client-selected fields and combined data access explicitly described by ADR-2 can reduce per-user transferred data and consecutive frontend requests during a tenfold traffic surge. This is small support for keeping customer journeys responsive while capacity catches up, given the single GraphQL client and gateway route documented in architecture/services/frontend.md, architecture/services/gateway.md and diagrams/component.hyl. REST offers the opposing browser-caching advantage recorded in ADR-2; cache hit rates, resolver workload and gRPC Web binary-encoding gains are not documented, so the net support is modest and no exact capacity gain is claimed. GraphQL does not itself provide horizontal autoscaling, query-work bounds or the two-minute normalization mechanism, and no backend query batching is assumed. Those factors prevent a stronger rating."
+}

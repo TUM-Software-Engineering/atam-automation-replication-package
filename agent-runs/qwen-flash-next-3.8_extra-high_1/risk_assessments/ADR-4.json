@@ -1,0 +1,18 @@
+[
+  {
+    "id": "RA-4-5.2",
+    "decision_id": "ADR-4",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-4-5.4",
+      "SP-4-5.5",
+      "SP-4-5.6"
+    ],
+    "risk_level": 2,
+    "description": "Order, payment and inventory state are committed in three separate services' databases, so no checkout outcome can be settled or undone in one transaction and the guarantees of RF-5.2 hold only as long as the event-driven saga and its compensation run to completion. In the three scenarios behind this assessment the consequence is concrete: after a final payment failure, or after a reservation that fails because the last units were taken, the order record in the order service's own store stays at PLACED, since architecture/checkout.md has only Inventory release the product items for payment/payment/payment-failed and names no reacting service at all for inventory/product-item/reservation-failed - a partial order state of exactly the kind NFR-3.3 forbids. Under peak contention the order is recorded before Inventory reserves, so avoiding an oversell depends on the rejection event and the compensation landing within the 30-second window while the checkout path sees stock only as previously imported copies that can lag. And when a customer resubmits the checkout during high latency or a transient network fault, a second order and a second charge are possible, because no single store holds both the order and the payment fact, so nothing at the storage layer rejects the second attempt.",
+    "reasoning": "RF-5.2 is measured as exactly one valid order per checkout, no duplicate charge, 100% of affected transactions ending fully confirmed or fully rolled back, and inventory reflecting committed sales within 30 seconds; S-5.4, S-5.5 and S-5.6 are all High importance and the 100% measure leaves no tolerance for a single leftover partial order. The individual impacts are in principle addressable without undoing the decision - one order per submission key could be enforced inside the order service's own store, and ProductItem has exactly one owning service, so a reservation is a single conditional update in Inventory's own MongoDB rather than a distributed lock - but none of this is documented: no deduplication or idempotency key appears anywhere in the corpus, order/order-compensation/created is documented only for shipment/shipment/creation-failed, no subscriber for inventory/product-item/reservation-failed is listed, and architecture/services/inventory.md does not say how concurrent reservations are serialized. The choreography and failure events of ADR-7 are the only documented machinery that softens the impact, and they cover the discount, payment and shipment failures without undoing the order itself for a payment failure, while explicitly accepting temporary inconsistency during compensation and at-least-once delivery; ADR-6 adds imported copies that can lag and ADR-8 moves retry and redelivery behaviour into the dapr component outside the services' control, which are the conditions that produce duplicate submissions and redelivered events. Because cross-context transactions and a shared uniqueness constraint are excluded, no storage-layer mechanism catches the cases the compensation logic misses, so under the documented failure model a violation of NFR-3.1, NFR-3.2 or NFR-3.3 is likely in these scenarios unless the risk is addressed explicitly.",
+    "mitigating_decision_ids": [
+      "ADR-7"
+    ]
+  }
+]

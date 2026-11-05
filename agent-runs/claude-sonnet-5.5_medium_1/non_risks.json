@@ -1,0 +1,65 @@
+[
+  {
+    "id": "RA-2-8.1",
+    "decision_id": "ADR-2",
+    "refinement_id": "RF-8.1",
+    "sensitivity_point_ids": [
+      "SP-2-8.1"
+    ],
+    "risk_level": 0,
+    "description": "In a 10x flash-sale surge, the GraphQL gateway is on the critical path of every request and performs query composition and fan-out, which costs more CPU per request than plain REST routing and offers no HTTP caching to absorb part of the surge. If the gateway does not scale in step with the load, it could become the bottleneck and delay normalization of performance beyond 2 minutes.",
+    "reasoning": "The gateway is described as a stateless routing and authentication entry point that forwards via Dapr, so it can be scaled horizontally and independently of the downstream services, which ADR-4 allows to be scaled without coordination. The extra per-request cost is a moderate constant factor rather than a structural limit, and caching or capacity for the gateway can be handled in the implementation and deployment. The impact is too small to threaten the scalability requirement on its own.",
+    "mitigating_decision_ids": [
+      "ADR-4"
+    ],
+    "importance": "High"
+  },
+  {
+    "id": "RA-8-2.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-8-2.1",
+      "SP-8-2.2"
+    ],
+    "risk_level": 0,
+    "description": "Every synchronous service-to-service call passes through the caller's and the callee's dapr sidecar, and event chains behind checkout pass through the Redis event bus. Under Black Friday load, saturated or under-provisioned sidecars could add latency to search, cart and checkout calls and push response times beyond the 500-800ms average, 1s checkout average or 2s p95 targets.",
+    "reasoning": "The added cost is two local hops per inter-service call, typically milliseconds against budgets of 0.5-2s, where query execution dominates. The saga steps run asynchronously and do not block the checkout step confirmation. Sidecars run per service instance and therefore scale with it; ADR-4 allows each service to be scaled independently. Sizing sidecar resources and limiting chained synchronous calls is an implementation matter, so the impact is too small to threaten the performance requirement.",
+    "mitigating_decision_ids": [
+      "ADR-4"
+    ],
+    "importance": "High"
+  },
+  {
+    "id": "RA-4-2.1",
+    "decision_id": "ADR-4",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-4-2.3"
+    ],
+    "risk_level": 0,
+    "description": "After a release, a checkout latency regression may be detected or diagnosed more slowly than the 5 and 15 minute targets, because latency metrics, tracing hooks and anomaly detection have to be set up once per language stack and database technology, and the on-call team has to diagnose bottlenecks in stacks they may not all know. Inconsistent metrics between services could delay identifying the responsible service.",
+    "reasoning": "The per-stack effort is a real but limited cost, and the refinement's response times (500-800ms, 1s, p95 2s) are not threatened by it directly; only the speed of detecting and handling a regression is affected. Checkout requests enter through the GraphQL gateway, which is documented to instrument requests with tracing metadata (ADR-2), so end-to-end latency can be observed uniformly regardless of the service stack. Per-service deployment and ownership of databases also allows a regressing service to be rolled back without coordinating with others. Instrumenting each stack with standard metrics and tracing libraries is common practice and easy to handle in the implementation. The documentation is silent on a concrete monitoring and rollback mechanism, but nothing in it suggests that the impact is large enough to threaten the requirement.",
+    "mitigating_decision_ids": [
+      "ADR-2",
+      "ADR-8"
+    ],
+    "importance": "Medium"
+  },
+  {
+    "id": "RA-7-2.1",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-7-2.3"
+    ],
+    "risk_level": 0,
+    "description": "A sustained increase in checkout latency could stay undetected beyond the 5-minute detection target or take long to localise, because no component holds the end-to-end state or timing of a checkout and slow or saturated dependencies are retried silently instead of surfacing as errors. Cart and checkout response times could then stay above 1s (p95 above 2s) for longer than necessary.",
+    "reasoning": "The effect is limited to observability of the checkout path and does not itself slow down requests. The saga is documented as essentially linear, so per-step latency follows from the sequence of events, and NFR-6.3 together with the tracing metadata added at the gateway (ADR-2) and dapr pub/sub (ADR-8) provides the means to correlate steps across services. The negative impact is small and can be handled in the implementation by deriving step durations from traces and by monitoring retry counts, so it is too small to endanger the performance requirement.",
+    "mitigating_decision_ids": [
+      "ADR-2",
+      "ADR-8"
+    ],
+    "importance": "Medium"
+  }
+]

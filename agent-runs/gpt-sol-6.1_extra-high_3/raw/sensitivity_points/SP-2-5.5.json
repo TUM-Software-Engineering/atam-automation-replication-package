@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-5.5",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-5.5",
+  "impact": 0,
+  "reasoning": "Compared with the considered REST alternative, choosing GraphQL has no foreseeable effect on serializing competing reservations for the last units or meeting the thirty-second inventory-update target. GraphQL selects returned data and combines API access; it does not define stock locks, conditional updates or reservation transactions. architecture/checkout.md places reservation in Inventory after order/order/created, and diagrams/component.hyl shows that event relationship separately from frontend gateway access. The same reservation chain would remain with REST or gRPC Web. Neither a GraphQL response shape nor a combined request is evidence of consistent stock reads or a cross-service commit, so ADR-2 does not establish or weaken the required stock guarantee."
+}

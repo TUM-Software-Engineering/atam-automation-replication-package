@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.1",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.1",
+  "impact": 0,
+  "reasoning": "Compared with the considered shared-database alternative, service-owned databases do not themselves reroute traffic when one application instance crashes. diagrams/componentInteraction.hyl separates service, sidecar and database, and ADR-4 addresses ownership and stack choice rather than healthy-instance routing, replica counts or restart policy. The given stimulus is an application-instance failure rather than a shared-database failure. Although database isolation is useful for other fault classes, there is no documented differential effect here on sub-one-percent errors or five-minute instance recovery."
+}

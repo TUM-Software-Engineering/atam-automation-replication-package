@@ -1,0 +1,86 @@
+[
+  {
+    "id": "SP-8-2.1",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-2.1",
+    "impact": -1,
+    "reasoning": "Compared with direct HTTP or gRPC plus broker clients, each synchronous gateway-to-service call traverses Dapr sidecars, adding a processing and networking hop on the search path. Logical service discovery helps address instances, but does not establish faster search; the added latency is feasible to mitigate by capacity and tuning, and the documentation does not quantify it."
+  },
+  {
+    "id": "SP-8-2.2",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-2.2",
+    "impact": -1,
+    "reasoning": "Compared with direct HTTP or gRPC plus broker clients, sidecars are on each inter-service request path, and pub/sub adds platform processing to checkout events. This can consume some of the latency budget; imported data avoids some synchronous calls and careful capacity management can mitigate the overhead. No latency measurements are documented."
+  },
+  {
+    "id": "SP-8-2.3",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-2.3",
+    "impact": -1,
+    "reasoning": "Compared with a service mesh plus broker clients, whose option explicitly provides telemetry for synchronous traffic, the selected ADR does not establish equivalent tracing or metrics. Sidecars add another possible bottleneck to diagnose across checkout. Common monitoring could mitigate this, but the documented choice alone does not show detection or diagnosis within the scenario deadlines."
+  },
+  {
+    "id": "SP-8-5.1",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-5.1",
+    "impact": 1,
+    "reasoning": "Compared with direct HTTP or gRPC plus broker clients, Dapr service discovery lets callers address an application by ID instead of a fixed host and port, supporting replacement or discovery of service instances. The ADR does not specify health checks, traffic routing, replicas, or recovery timing, so it does not establish the required failover."
+  },
+  {
+    "id": "SP-8-5.2",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-5.2",
+    "impact": 0,
+    "reasoning": "Compared with direct HTTP or gRPC plus broker clients, Dapr provides invocation and discovery but the ADR does not specify a fallback when Review is unavailable. Review failure can still propagate to a composed page; neither option by itself establishes hiding reviews or preserving the rest of the request. No foreseeable difference in the stated graceful-degradation response is documented."
+  },
+  {
+    "id": "SP-8-5.3",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-5.3",
+    "impact": -1,
+    "reasoning": "Compared with a service mesh plus broker clients, which the ADR describes as providing synchronous telemetry, the selected Dapr decision does not specify telemetry to detect elevated errors during a rollout. Dapr also adds sidecars whose versions and failures can complicate operations. Monitoring and release controls can mitigate this; the ADR does not specify traffic shifting or rollback."
+  },
+  {
+    "id": "SP-8-5.4",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-5.4",
+    "impact": -1,
+    "reasoning": "Compared with direct calls and broker clients, where clients control retry behavior, Dapr component configuration determines event delivery and redelivery across the checkout saga. Redelivery can duplicate downstream processing unless consumers are idempotent; the same concern exists with broker clients, but the selected option makes delivery behavior a separate platform-level concern. Idempotency can mitigate this and is not established here."
+  },
+  {
+    "id": "SP-8-5.5",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-5.5",
+    "impact": -1,
+    "reasoning": "Compared with direct calls and broker clients with per-client control, Dapr and its configured pub/sub component determine delivery and redelivery of inventory-related events. Delay or repeat delivery can make the 30-second propagation requirement and safe handling of repeated reservation events harder. Local atomic stock control and appropriately configured delivery can mitigate this; neither guarantee follows from the ADR."
+  },
+  {
+    "id": "SP-8-5.6",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-5.6",
+    "impact": -1,
+    "reasoning": "Compared with direct calls and broker clients with per-client control over retry behavior, Dapr makes delivery and redelivery of payment failure and compensation events depend on the platform and component configuration. Delay or unavailability can postpone a final consistent state, and redelivery requires safe handlers. Reliable configuration and idempotent compensations can mitigate the effect, but this ADR does not guarantee them."
+  },
+  {
+    "id": "SP-8-8.1",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-8.1",
+    "impact": 1,
+    "reasoning": "Compared with direct HTTP or gRPC calls addressed by host and port, Dapr logical application IDs and service discovery support addressing instances as services scale during a surge. Every instance also needs a sidecar and the shared event bus must carry the traffic, adding resource and capacity demands. The net support is limited and does not establish the 10x or two-minute targets."
+  },
+  {
+    "id": "SP-8-8.2",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-8.2",
+    "impact": 0,
+    "reasoning": "Compared with direct calls and broker clients, Dapr adds a sidecar to every service instance and therefore resource overhead, but the stated measure concerns the number and load of application instances. The ADR defines no autoscaling or scale-down policy, so a difference in meeting that measure is not established."
+  },
+  {
+    "id": "SP-8-8.3",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-8.3",
+    "impact": 1,
+    "reasoning": "Compared with direct HTTP or gRPC calls addressed by host and port, Dapr application IDs and discovery help callers reach the scaled search service without manually tracking instance addresses. This supports independent scaling in a small way, while sidecars and shared infrastructure add capacity demands; the ADR specifies no autoscaler or two-minute guarantee."
+  }
+]

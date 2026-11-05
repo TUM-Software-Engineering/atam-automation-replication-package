@@ -1,0 +1,7 @@
+{
+	"id": "SP-4-8.2",
+	"decision_id": "ADR-4",
+	"scenario_id": "S-8.2",
+	"impact": 1,
+	"reasoning": "Compared with the considered alternative of one shared database for all services, which makes the largest difference in this scenario: the chosen option is documented to let a service be scaled without coordinating with other services (ADR-4, consequences), so each service can be scaled down on its own load, which the measure checks per service. Owning a database per service means that no shared data tier has to stay sized for all contexts at once. The shared-database option's documented drawbacks concern schema coupling and independent deployment rather than instance scaling, so for the instance-level measure the difference is small. The chosen option also has a negative side: multiple language stacks and two database technologies multiply the build, upgrade and operations effort (ADR-4), which makes configuring and verifying a scale-down policy for every service more work; this is feasible to mitigate. The corpus does not document the autoscaling mechanism, how databases are scaled, or any per-service scaling settings, so the net effect is a small positive that is likely superseded by the deployment platform and autoscaling configuration."
+}

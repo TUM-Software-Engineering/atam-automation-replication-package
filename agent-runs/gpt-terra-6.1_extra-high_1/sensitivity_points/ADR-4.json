@@ -1,0 +1,86 @@
+[
+  {
+    "id": "SP-4-2.1",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-2.1",
+    "impact": 2,
+    "reasoning": "Compared with the considered shared database, service-owned databases isolate catalog persistence from unrelated services and allow its capacity and data technology to be selected and scaled for search traffic. This supports the peak search response target, although the documentation does not establish search indexes, capacity, or measured latency and therefore does not demonstrate that the target will be met. See architecture/adr/4-service-autonomy.md and architecture/services/catalog.md."
+  },
+  {
+    "id": "SP-4-2.2",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-2.2",
+    "impact": -1,
+    "reasoning": "Compared with the considered shared database, separate service databases cannot perform cross-context queries or transactions and may require coordination between cart, order, inventory, and other contexts during checkout. Imported copies allow some local checks, including the cart's product-variant and user checks, which can mitigate extra communication. The documents do not establish the actual response times or which checkout interaction is on the critical path, so the size of any delay is uncertain. See architecture/adr/4-service-autonomy.md, architecture/services/shoppingcart.md and architecture/checkout.md."
+  },
+  {
+    "id": "SP-4-2.3",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-2.3",
+    "impact": -1,
+    "reasoning": "Compared with the considered database-per-service option with one prescribed stack, multiple languages, frameworks and database technologies increase the operational and diagnostic knowledge needed to find a checkout bottleneck quickly. Independent schema and service changes can make a targeted rollback easier, but the net effect on timely diagnosis is negative and can be mitigated by consistent monitoring and operational practice; neither detection nor mitigation timing is established by the decision. See architecture/adr/4-service-autonomy.md and requirements/non-functional-requirements.md, NFR-6.2 and NFR-6.6."
+  },
+  {
+    "id": "SP-4-5.1",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-5.1",
+    "impact": 0,
+    "reasoning": "Compared with the considered shared database, owning a database per service does not itself route traffic from a failed application instance to a healthy instance or establish recovery within five minutes. Both options can support multiple instances; the scenario depends on instance redundancy and traffic routing, which this ADR does not specify. See architecture/adr/4-service-autonomy.md and requirements/atam-scenarios.md, A1."
+  },
+  {
+    "id": "SP-4-5.2",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-5.2",
+    "impact": 0,
+    "reasoning": "Compared with the considered shared database, a review-owned database reduces persistence coupling, but the stated stimulus is failure of the review service itself. Separate databases do not determine whether product-page composition tolerates a missing review response or whether browsing and checkout continue. Thus no foreseeable difference in the specified response follows from this decision alone. See architecture/adr/4-service-autonomy.md, architecture/services/review.md and requirements/atam-scenarios.md, A2."
+  },
+  {
+    "id": "SP-4-5.3",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-5.3",
+    "impact": 1,
+    "reasoning": "Compared with the considered shared database, service ownership avoids blocking one service's deployment on another service's schema migration, so a problematic service release can be addressed without coordinating shared schema changes. Multiple stacks increase operational overhead and may complicate response. This supports containment only modestly: the ADR does not specify detection, rollout controls or traffic shifting, nor demonstrate the ten-minute target. See architecture/adr/4-service-autonomy.md and requirements/atam-scenarios.md, A3."
+  },
+  {
+    "id": "SP-4-5.4",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-5.4",
+    "impact": -1,
+    "reasoning": "Compared with the considered shared database, separate order and payment stores cannot use a transaction spanning the two contexts to coordinate their records when a submission is repeated. Both designs still need duplicate handling, particularly for the external payment interaction; local deduplication and coordinated processing can mitigate the effect, but the documentation does not establish an idempotency mechanism. Thus the decision makes the exactly-once outcome harder without proving duplicates will occur. See architecture/adr/4-service-autonomy.md, architecture/checkout.md and architecture/services/payment.md."
+  },
+  {
+    "id": "SP-4-5.5",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-5.5",
+    "impact": -1,
+    "reasoning": "Compared with the considered shared database, separate order and inventory databases do not support a cross-context transaction, so the order and reservation can temporarily diverge and the checkout cannot rely on one atomic combined commit. The inventory service owns the reservation step and can reject a failed reservation, providing a feasible place to mitigate contention. The documentation does not specify its concurrency control or guarantee the 30-second propagation target. See architecture/adr/4-service-autonomy.md, architecture/checkout.md and architecture/services/inventory.md."
+  },
+  {
+    "id": "SP-4-5.6",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-5.6",
+    "impact": -2,
+    "reasoning": "Compared with the considered shared database, service-owned order and payment stores cannot commit or roll back their records in one cross-context database transaction. The documented saga commits local steps and allows temporary inconsistency during compensation; its failure table says payment failure releases inventory but does not establish complete order rollback. Compensation can reduce the effect but the strict fully confirmed or fully rolled-back outcome is harder to establish, and an external payment provider would remain outside a shared database transaction too. See architecture/adr/4-service-autonomy.md and architecture/checkout.md."
+  },
+  {
+    "id": "SP-4-8.1",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-8.1",
+    "impact": 2,
+    "reasoning": "Compared with the considered shared database, per-service persistence lets capacity be scaled independently for the contexts stressed by a flash sale, avoiding a single shared persistence scaling boundary. Per-service technology choice also permits an appropriate persistence model. This helps accommodate the surge, but the ADR does not specify autoscaling behavior, capacity or evidence that tenfold traffic will normalize within two minutes. See architecture/adr/4-service-autonomy.md and requirements/atam-scenarios.md, SC1."
+  },
+  {
+    "id": "SP-4-8.2",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-8.2",
+    "impact": 1,
+    "reasoning": "Compared with the considered shared database, service-owned persistence permits capacity decisions for each context instead of requiring one database capacity decision for all services. The larger number of databases and technology stacks adds operating overhead, and the ADR specifies neither automatic scale-down nor instance thresholds. The benefit for reducing low-load resources is therefore modest and depends on operational mechanisms. See architecture/adr/4-service-autonomy.md and requirements/atam-scenarios.md, SC2."
+  },
+  {
+    "id": "SP-4-8.3",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-8.3",
+    "impact": 2,
+    "reasoning": "Compared with the considered shared database, service-owned databases remove a shared persistence scaling boundary, allowing catalog capacity to be adjusted without requiring the payment or other unrelated services' databases to scale with it. This directly supports independent hotspot scaling; the design does not specify the autoscaling mechanism or establish that the bottleneck is resolved within two minutes. See architecture/adr/4-service-autonomy.md and architecture/services/catalog.md."
+  }
+]

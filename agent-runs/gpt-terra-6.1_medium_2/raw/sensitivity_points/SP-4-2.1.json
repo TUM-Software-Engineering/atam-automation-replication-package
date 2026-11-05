@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-2.1",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-2.1",
+  "impact": 1,
+  "reasoning": "Compared with the considered shared database, separate service-owned databases let the Catalog persistence workload be provisioned independently and let the team choose a suitable data store for search. This can help isolate the search workload during the 5–10x traffic spike. Cross-context data must be imported or combined rather than queried in one database, which can add work, and the documentation does not establish search indexes, scaling behavior, or latency. The net effect on the stated response target is therefore modest. Sources: architecture/adr/4-service-autonomy.md; architecture/services/catalog.md; requirements/atam-scenarios.md (P1)."
+}

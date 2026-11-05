@@ -1,0 +1,7 @@
+{
+	"id": "SP-6-2.3",
+	"decision_id": "ADR-6",
+	"scenario_id": "S-2.3",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternative of sending a synchronous request to the owning service to verify each referenced entity: the scenario is about detecting a checkout latency regression within 5 minutes and starting mitigation (rollback or fix) within 15 minutes, which depends mainly on monitoring, alerting (NFR-6.6), tracing at the gateway (ADR-2) and the deployment and rollback process, none of which ADR-6 decides. ADR-6 has two small, opposing effects. Positive: because services validate references against locally imported copies, the checkout path (requirements/atam-scenarios.md, P3: 'Checkout API and dependent services') has fewer synchronous validation hops, so a regression in an owning service (for example Catalog or Address) does not show up directly as checkout latency, and the set of services to inspect for a synchronous bottleneck is smaller. Negative: a regression in an event producer or consumer appears as delayed or stale imported data (temporary inconsistency, as the ADR's consequences note) instead of as request latency, and asynchronous event flows are harder to follow with request-level latency monitoring when the team looks for the root cause. The corpus does not document the monitoring, tracing of Dapr events, or rollback mechanisms, so neither effect can be shown to change whether the 5-minute detection and 15-minute mitigation targets are met. The net impact on this scenario is not foreseeable, so it is rated 0."
+}

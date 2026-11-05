@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-2.3",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-2.3",
+  "impact": -1,
+  "reasoning": "Compared with a central orchestrator holding the process state, distributed choreography requires the team to inspect participating services and events to locate a slow checkout step. This can delay diagnosis; tracing and monitoring can feasibly mitigate the difficulty. The decision does not specify detection or rollback mechanisms. See architecture/adr/7-saga-and-retry-policy.md and requirements/non-functional-requirements.md NFR-6.3."
+}

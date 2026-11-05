@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-2.2",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-2.2",
+  "impact": 0,
+  "reasoning": "Compared with a shared database, private databases avoid shared contention but require imported cross-context data and prohibit cross-context queries/transactions (architecture/adr/4-service-autonomy.md). The actual checkout uses local work connected by events (architecture/checkout.md), while cart uses imported product data. No measured balance between local access and extra distributed processing is documented, so a net speed improvement or deterioration for the one-second interaction is not established."
+}

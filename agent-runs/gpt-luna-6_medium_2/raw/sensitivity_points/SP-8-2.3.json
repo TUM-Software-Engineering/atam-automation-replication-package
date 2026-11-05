@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-2.3",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-2.3",
+  "impact": 0,
+  "reasoning": "Compared with direct HTTP or gRPC and language-specific broker clients, Dapr adds a sidecar hop and centralizes delivery behavior at the platform level. The ADR does not specify latency monitoring, regression detection, or rollback mechanisms, so this communication choice has no foreseeable impact on detecting or mitigating a checkout performance regression."
+}

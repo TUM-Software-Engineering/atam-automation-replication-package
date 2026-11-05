@@ -1,0 +1,7 @@
+{
+	"id": "SP-2-5.1",
+	"decision_id": "ADR-2",
+	"scenario_id": "S-5.1",
+	"impact": 0,
+	"reasoning": "The choice of GraphQL as the API gateway technology does not inherently affect the system's ability to route traffic away from a failed instance to healthy ones. This availability is managed at the infrastructure/orchestration layer (e.g., Kubernetes, Load Balancer), and a REST or gRPC Web gateway would be subject to the same operational patterns. Therefore, the decision has no foreseeable impact on the reliability goal of maintaining availability during a single instance failure."
+}

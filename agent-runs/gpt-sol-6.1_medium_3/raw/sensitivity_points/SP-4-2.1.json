@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-2.1",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-2.1",
+  "impact": 1,
+  "reasoning": "Compared with the shared-database alternative, service-owned databases isolate search persistence from order/payment workloads and let Catalog use its own suitable model (architecture/adr/4-service-autonomy.md; architecture/services/catalog.md; diagrams/componentInteraction.hyl). This can reduce cross-context resource contention during peak search. The actual search plan and capacity are undocumented, so the performance support is small and does not establish the 500–800ms target."
+}

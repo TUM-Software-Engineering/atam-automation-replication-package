@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.2",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.2",
+  "impact": 1,
+  "reasoning": "Compared with a shared database, service-owned databases and independent service deployment reduce runtime and schema coupling between the review context and shopping contexts. This supports isolating an unavailable non-critical review service, though the ADR does not document gateway error handling or explicit graceful-degradation behavior, so the benefit is modest."
+}

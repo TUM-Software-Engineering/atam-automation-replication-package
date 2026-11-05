@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.5",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.5",
+  "impact": -1,
+  "reasoning": "Compared with bounded retries, the chosen indefinite retry policy can add load to an unavailable or saturated inventory service, as the ADR itself notes. Under peak contention for the last units, this may prolong pressure on the reservation path and make recovery harder. The inventory service does reserve items as part of the saga, but the ADR does not specify retry backoff or concurrency controls; the effect is feasible to mitigate with such controls."
+}

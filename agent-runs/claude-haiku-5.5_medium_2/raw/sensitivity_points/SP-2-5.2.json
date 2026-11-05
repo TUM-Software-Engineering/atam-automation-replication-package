@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-5.2",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-5.2",
+  "impact": -1,
+  "reasoning": "Compared with the considered alternative of REST, where the frontend requests reviews from their own endpoint separately from product, cart and checkout data. With the chosen GraphQL API, reviews are fetched through the single gateway endpoint, so a review outage can affect the same request that serves the product detail page; the ADR does not document whether the review field is nullable or whether partial responses with field-level errors are used, so the corpus is silent on whether a review failure is isolated to that field. This hurts the scenario's measure (no complete request failure caused by review outage) and makes it harder to achieve, but the effect is feasible to mitigate: GraphQL supports partial responses, so making the review field nullable and having the frontend hide reviews on error would keep browse, cart and checkout working. Browse, cart and checkout are not affected by this choice beyond the gateway, which every considered option also has. The gateway's own availability is not a differentiator between the options."
+}

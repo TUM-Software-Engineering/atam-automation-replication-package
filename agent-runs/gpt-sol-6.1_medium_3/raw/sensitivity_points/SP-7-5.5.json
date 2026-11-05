@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.5",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.5",
+  "impact": -1,
+  "reasoning": "Compared with bounded retries, indefinite retry can leave inventory reserved while a later discount/payment step remains unavailable or encounters an unclassified permanent error. Inventory reserves before these steps and releases on explicit final-failure events (architecture/checkout.md; architecture/services/inventory.md; diagrams/services/inventoryDomainModel.hyl). This delays settling stock and can obstruct the thirty-second consistency target during contention, whereas retry exhaustion would trigger final-failure handling. Reservation expiry/reconciliation and controlled retries can feasibly mitigate it; neither option documents reservation locking, so actual overselling is not asserted."
+}

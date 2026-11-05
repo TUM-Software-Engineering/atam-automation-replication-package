@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.2",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.2",
+  "impact": 0,
+  "reasoning": "Compared with the considered alternatives (orchestration instead of choreography, and retrying up to n times instead of indefinitely): neither alternative would change the outcome of this scenario. The stimulus is an outage of the Review service, which is not a participant in the buy saga documented in architecture/checkout.md: the saga involves only Order, Inventory, Discount, Payment, Shipment and Invoice, and the Review service merely subscribes to user and catalog events for validation (architecture/services/review.md). The scenario's graceful degradation (reviews hidden while the product page, browsing, cart and checkout continue) is a read-path concern handled by the GraphQL gateway's federation and the frontend, not by the saga's coordination style or retry policy. Choosing orchestration instead would have added an always-required coordinator on the checkout write path, and indefinite retries can add load to an already saturated service at peak, but neither effect is triggered by a Review outage, since no saga step depends on the Review service and no saga retries are provoked in this scenario. ADR-7 therefore has no foreseeable impact on reliability in S-5.2."
+}

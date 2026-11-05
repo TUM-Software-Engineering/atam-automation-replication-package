@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-2.1",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-2.1",
+  "impact": 0,
+  "reasoning": "Compared with the considered alternative of orchestration, ADR-7 changes the checkout saga rather than product search and filtering. architecture/checkout.md places Order, Inventory, Discount, Payment and Shipment in the buy chain, whereas architecture/services/catalog.md and its diagram source hold product/category search data. The scenario does not specify failed checkout steps or a retry backlog, so an indirect event-bus saturation effect must not be assumed. Neither coordination style implements ranking, facets or the peak-search response-time target; no foreseeable direct effect is established."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-8.3",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-8.3",
+  "impact": 2,
+  "reasoning": "Compared with ADR-4's considered shared-database alternative, service-owned persistence lets the search/catalog hotspot receive service and database capacity without requiring corresponding changes to checkout persistence. A shared database would remain a common capacity boundary even after only catalog application replicas were increased. Independent service scaling is an explicit ADR-4 driver and consequence; catalog owns product/category/filter data in PostgreSQL, while cart and order use their own MongoDB databases (architecture/adr/4-service-autonomy.md; architecture/services/catalog.md; architecture/services/shoppingcart.md; architecture/services/order.md; diagrams/services/catalogDomainModel.hyl; architecture/component-diagram.md; diagrams/componentInteraction.hyl). This directly supports resolving a threefold increase in search traffic without scaling unrelated checkout components. Per-service technology choice also permits tuning the affected persistence stack, though no particular tuning or search index is documented. The architecture provides the independent boundary, but no scaling policy, capacity estimate or startup-time evidence establishes that operations can resolve the bottleneck within two minutes (requirements/atam-scenarios.md, SC3; requirements/non-functional-requirements.md, NFR-5.3)."
+}

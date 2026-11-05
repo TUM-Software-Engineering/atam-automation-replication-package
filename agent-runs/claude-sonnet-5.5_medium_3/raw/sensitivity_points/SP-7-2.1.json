@@ -1,0 +1,7 @@
+{
+	"id": "SP-7-2.1",
+	"decision_id": "ADR-7",
+	"scenario_id": "S-2.1",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternative of orchestration (and, for the retry policy, of retrying up to n times): ADR-7 governs how the checkout saga (inventory reservation, discount validation, payment, invoicing, shipping) is coordinated and how failed steps are retried (architecture/checkout.md). Peak-time product search (S-2.1) is a synchronous read path through the gateway to the catalog service, which per architecture/services/catalog.md holds products, variants and categories in its own PostgreSQL database and takes no part in the order saga. Neither choreography nor orchestration, and neither indefinite nor bounded retries, puts a call or an event into the search request, so the average response time, p95 and error rate of search are determined by other decisions (ADR-2 gateway, ADR-3 catalog merge, ADR-5 pagination, ADR-8 Dapr invocation) and by the search implementation, which the corpus does not describe. The only indirect effect is that indefinite retries against a saturated service add load to it (named as a bad consequence in the ADR); during Black Friday this could weigh on shared infrastructure, but the retried steps are in services other than catalog, and the corpus does not document shared resources that would couple them to search. Orchestration would not change this materially. No foreseeable impact."
+}

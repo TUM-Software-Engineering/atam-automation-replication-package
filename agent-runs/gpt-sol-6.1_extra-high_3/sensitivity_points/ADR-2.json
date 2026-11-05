@@ -1,0 +1,86 @@
+[
+  {
+    "id": "SP-2-2.1",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-2.1",
+    "impact": 1,
+    "reasoning": "Compared with the considered REST alternative, GraphQL lets the frontend request only the product, variant and category fields needed for the filtered search result and combine related data in one client request. ADR-2 explicitly identifies less overfetching and fewer consecutive client requests; the catalog model contains the associated product, variant and category data (architecture/services/catalog.md; diagrams/services/catalogDomainModel.hyl), so this is a small support for the 500-800ms average target under peak load. REST has the countervailing browser-caching advantage stated in ADR-2, and gRPC Web has a more efficient binary protocol, but neither is documented with a workload-specific cache policy or measured advantage here. REST is the comparison with the clearest documented difference in fetching shape. The net support is limited: GraphQL does not itself establish efficient database queries, resolver batching, ranking, facet computation or bounded gateway work, and its single client request must not be equated with elimination of backend N+1 queries. The response-time target remains dependent on those undocumented details."
+  },
+  {
+    "id": "SP-2-2.2",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-2.2",
+    "impact": 1,
+    "reasoning": "Compared with the considered REST alternative, the chosen unified GraphQL API permits the frontend to request the cart update result and the related fields needed to render the next checkout interaction together, rather than relying on multiple fixed-shape resource requests. This follows the explicit data-combination and overfetching rationale of ADR-2, the GraphQL client described in architecture/services/frontend.md, and the cart and checkout journey in diagrams/user-journeys/journey-ordering.mmd. The effect is a small support for the one-second average target. This is a capability, not evidence that a particular mutation bundles all work. The event-based checkout chain and local transactions described in architecture/checkout.md remain unchanged; GraphQL does not make them one atomic operation or remove their latency. REST browser caching provides little offset for a customer-specific cart mutation, while gRPC Web binary efficiency is not quantified. No documented timing data justifies a rating of 2."
+  },
+  {
+    "id": "SP-2-2.3",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-2.3",
+    "impact": 0,
+    "reasoning": "Compared with the considered REST alternative, no foreseeable change in the five-minute regression-detection and fifteen-minute mitigation targets follows from choosing GraphQL. ADR-2 motivates providing a gateway partly by the need for tracing metadata, but a gateway would also be present with REST or gRPC Web. architecture/services/gateway.md documents GraphQL Mesh routing through Dapr; it does not document per-operation latency metrics, alert thresholds, tracing coverage or rollback control. The existence of a unified schema and GraphiQL is not evidence of production regression detection, and REST being easier for operations is not enough to infer a concrete timing disadvantage. All considered API options leave this scenario dependent on the same unspecified observability and release mechanisms."
+  },
+  {
+    "id": "SP-2-5.1",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-5.1",
+    "impact": 0,
+    "reasoning": "Compared with the considered REST alternative, choosing GraphQL has no foreseeable effect on routing traffic away from a failed application instance or recovering within five minutes. ADR-2 chooses the gateway API technology, while architecture/services/gateway.md and diagrams/component.hyl show the same frontend-to-gateway-to-services boundary irrespective of the API alternative. Neither GraphQL, REST nor gRPC Web supplies the replica count, health checks, traffic routing or instance replacement policy required by this scenario. A single gateway component in the diagram is not evidence of a single deployed instance, and no such implementation assumption is made. Availability of the entry point remains an unestablished deployment property rather than a consequence of this protocol choice."
+  },
+  {
+    "id": "SP-2-5.2",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-5.2",
+    "impact": 0,
+    "reasoning": "Compared with the considered REST alternative, no determinate net effect on graceful degradation during a Review outage is documented. ADR-2 allows one GraphQL request to combine backend data, and requirements/domain-requirements.md FR-2.13 requires reviews on product detail pages. However, architecture/services/gateway.md and diagrams/component.hyl do not specify which fields are composed together, their nullability, failure boundaries, timeout policy or frontend handling. GraphQL composition therefore cannot be credited with isolating Review failures, nor treated as necessarily failing the whole request. REST resource separation would permit independent review retrieval but would not itself guarantee the required page behaviour either; gRPC Web likewise does not establish it. The required ability to continue browse, cart and checkout must be established by handling policies beyond ADR-2."
+  },
+  {
+    "id": "SP-2-5.3",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-5.3",
+    "impact": 0,
+    "reasoning": "Compared with the considered REST alternative, the GraphQL API choice has no foreseeable effect on detecting a bad rollout within five minutes and completing traffic shifting within ten minutes. ADR-2 discusses typing, API exploration and implementation difficulty, but no deployment strategy, health gating or rollback mechanism. architecture/services/gateway.md specifies the gateway stack and forwarding role without a version-routing policy. A strongly typed API is not evidence that a runtime error-rate regression cannot occur. REST and gRPC Web could use the same deployment control, so all considered options leave the requested recovery behaviour unestablished."
+  },
+  {
+    "id": "SP-2-5.4",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-5.4",
+    "impact": 0,
+    "reasoning": "Compared with the considered REST alternative, GraphQL does not change the exactly-once order and no-duplicate-charge outcome for a customer who submits twice. The GraphQL client sends requests through the gateway (architecture/services/frontend.md; architecture/services/gateway.md), but ADR-2 specifies no request identity, idempotency contract or deduplication state. A GraphQL mutation is not intrinsically exactly-once across two client requests. The order event and subsequent payment workflow in architecture/services/order.md and architecture/checkout.md remain the same under REST or gRPC Web. There is consequently no foreseeable integrity benefit or penalty attributable to this API choice; the missing duplicate-submit guarantees must not be inferred from the chosen protocol."
+  },
+  {
+    "id": "SP-2-5.5",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-5.5",
+    "impact": 0,
+    "reasoning": "Compared with the considered REST alternative, choosing GraphQL has no foreseeable effect on serializing competing reservations for the last units or meeting the thirty-second inventory-update target. GraphQL selects returned data and combines API access; it does not define stock locks, conditional updates or reservation transactions. architecture/checkout.md places reservation in Inventory after order/order/created, and diagrams/component.hyl shows that event relationship separately from frontend gateway access. The same reservation chain would remain with REST or gRPC Web. Neither a GraphQL response shape nor a combined request is evidence of consistent stock reads or a cross-service commit, so ADR-2 does not establish or weaken the required stock guarantee."
+  },
+  {
+    "id": "SP-2-5.6",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-5.6",
+    "impact": 0,
+    "reasoning": "Compared with the considered REST alternative, GraphQL has no foreseeable effect on whether a failed payment eventually leaves a fully confirmed or fully compensated order. architecture/checkout.md documents local commits, event propagation and service-specific compensation, independent of the frontend API technology. ADR-2 does not alter that coordination or introduce a transaction spanning Order and Payment. Its ability to combine fields in one request must not be interpreted as atomicity across services. REST and gRPC Web would expose the same underlying workflow, and none of the three API alternatives determines the completeness of the documented failure handling."
+  },
+  {
+    "id": "SP-2-8.1",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-8.1",
+    "impact": 1,
+    "reasoning": "Compared with the considered REST alternative, the client-selected fields and combined data access explicitly described by ADR-2 can reduce per-user transferred data and consecutive frontend requests during a tenfold traffic surge. This is small support for keeping customer journeys responsive while capacity catches up, given the single GraphQL client and gateway route documented in architecture/services/frontend.md, architecture/services/gateway.md and diagrams/component.hyl. REST offers the opposing browser-caching advantage recorded in ADR-2; cache hit rates, resolver workload and gRPC Web binary-encoding gains are not documented, so the net support is modest and no exact capacity gain is claimed. GraphQL does not itself provide horizontal autoscaling, query-work bounds or the two-minute normalization mechanism, and no backend query batching is assumed. Those factors prevent a stronger rating."
+  },
+  {
+    "id": "SP-2-8.2",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-8.2",
+    "impact": 0,
+    "reasoning": "Compared with the considered REST alternative, choosing GraphQL has no foreseeable impact on removing underutilized instances within thirty minutes overnight. ADR-2 specifies the frontend API and data-selection contract, not replica minima, utilization metrics or scale-down control. architecture/services/gateway.md and diagrams/component.hyl retain a gateway and separate services under either option. Neither GraphQL nor REST or gRPC Web determines how many instances remain active or whether low-load services can be consolidated. A possible payload-efficiency difference does not establish any material change to the scenario measure without a documented utilization or scaling policy."
+  },
+  {
+    "id": "SP-2-8.3",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-8.3",
+    "impact": 0,
+    "reasoning": "Compared with the considered REST alternative, a unified GraphQL API does not merge the deployment or persistence boundaries of the search-related Catalog service and the checkout services. architecture/services/gateway.md describes request forwarding, and diagrams/component.hyl retains those distinct components. The ability to scale Catalog independently follows from those service boundaries rather than from GraphQL instead of REST or gRPC Web. No gateway capacity limit or scaling coupling is documented that would require unrelated services to grow when search traffic triples. Therefore ADR-2 has no foreseeable net impact on independent hotspot scaling, and it does not establish the two-minute resolution target."
+  }
+]

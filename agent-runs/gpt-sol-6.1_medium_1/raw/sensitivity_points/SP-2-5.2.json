@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-5.2",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-5.2",
+  "impact": 0,
+  "reasoning": "Compared with REST, GraphQL makes composing review and product data convenient, but architecture/adr/2-use-graphql-api-gateway.md and architecture/services/gateway.md do not specify error isolation, field nullability, timeouts or fallback behavior for an unavailable review service. The component diagram source diagrams/component.hyl shows review as a separate service, not mandatory runtime failure propagation. Thus neither guaranteed graceful degradation nor whole-request failure can be inferred from the API choice; no foreseeable directional impact is established."
+}

@@ -1,0 +1,42 @@
+[
+  {
+    "id": "RA-8-2.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": ["SP-8-2.1", "SP-8-2.2"],
+    "risk_level": 0,
+    "description": "Every synchronous service-to-service call passes through the caller's and the callee's dapr sidecar, and event chains behind checkout pass through the Redis event bus. Under Black Friday load, saturated or under-provisioned sidecars could add latency to search, cart and checkout calls and push response times beyond the 500-800ms average, 1s checkout average or 2s p95 targets.",
+    "reasoning": "The added cost is two local hops per inter-service call, typically milliseconds against budgets of 0.5-2s, where query execution dominates. The saga steps run asynchronously and do not block the checkout step confirmation. Sidecars run per service instance and therefore scale with it; ADR-4 allows each service to be scaled independently. Sizing sidecar resources and limiting chained synchronous calls is an implementation matter, so the impact is too small to threaten the performance requirement.",
+    "mitigating_decision_ids": ["ADR-4"]
+  },
+  {
+    "id": "RA-8-5.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-5.1",
+    "sensitivity_point_ids": ["SP-8-5.3"],
+    "risk_level": 1,
+    "description": "During a rollout of a faulty service version, traffic cannot be shifted to the stable version by the communication layer, because both versions share one application id and dapr provides no documented weighted routing or per-version error telemetry. Asynchronous events continue to be delivered to the faulty version. Detection and rollback may then exceed the 5 and 10 minute targets, and the failing version can affect requests during business hours. Also, an unavailable sidecar or Redis event bus affects both synchronous and asynchronous communication at once, which could fail requests that should have degraded gracefully.",
+    "reasoning": "Version-aware routing and telemetry are not part of ADR-8 and the architecture documentation does not describe the deployment or progressive delivery mechanism, so nothing documented ensures fast detection or traffic shifting. No other decision in decisions.json covers this. The gap is plausibly closable in the deployment platform and is limited to rollout situations, so it is not rated high, but the recovery time and the shared bus dependency should be monitored closely.",
+    "mitigating_decision_ids": []
+  },
+  {
+    "id": "RA-8-5.2",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": ["SP-8-5.4", "SP-8-5.5"],
+    "risk_level": 1,
+    "description": "Retry and redelivery of events is determined by dapr and the Redis component, not by the services. Combined with indefinite retries, events such as order/order/created, discount/order/validation-succeeded and payment-enabled may be delivered more than once under high latency or transient network errors. If a consumer does not deduplicate, this could cause a duplicate inventory reservation, a duplicate charge or shipment, or inventory that lags behind committed sales by more than 30 seconds when the bus is saturated.",
+    "reasoning": "ADR-7 explicitly requires consumers to tolerate redelivery, and choreography with local transactions in each service (ADR-4) keeps reservation correctness in the owning service. However, the documentation does not state that Inventory, Payment or Shipment actually deduplicate redelivered events, nor describe dapr retry limits, dead-lettering or Redis durability. Because delivery behaviour sits at platform level, it cannot be bounded per service. The exactly-once and no-duplicate-charge goals therefore depend on undocumented idempotency, which should be closely monitored.",
+    "mitigating_decision_ids": ["ADR-7", "ADR-4"]
+  },
+  {
+    "id": "RA-8-8.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-8.1",
+    "sensitivity_point_ids": ["SP-8-8.1"],
+    "risk_level": 1,
+    "description": "At 10x concurrent users, the shared Redis event bus and state store do not scale with the individual services, and every scaled-out instance needs an additional sidecar. The bus could become a common bottleneck or availability dependency, and platform-level redelivery together with indefinite retries could add load to already saturated services. Performance might then not normalize within 2 minutes, or scaling services independently would not suffice.",
+    "reasoning": "Sidecars scale with their service instances and services are scaled independently (ADR-4), and the broker is a replaceable dapr component, so no fundamental obstacle is documented. However, the architecture does not describe how the Redis bus is sized or scaled, and ADR-7's indefinite retries amplify load on saturated services. Since the shared bus capacity is undocumented, the scalability target should be closely monitored under surge load.",
+    "mitigating_decision_ids": ["ADR-4"]
+  }
+]

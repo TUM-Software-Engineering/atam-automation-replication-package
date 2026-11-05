@@ -1,0 +1,7 @@
+{
+	"id": "SP-6-5.3",
+	"decision_id": "ADR-6",
+	"scenario_id": "S-5.3",
+	"impact": 0,
+	"reasoning": "The decision to use an event-driven approach for entity consistency (ADR-6) by importing related entities locally, rather than using synchronous verification requests, primarily affects the coupling and runtime dependency between services. Scenario S-5.3 focuses on the ability to detect a failed deployment and roll back traffic to a stable version within a strict timeframe (10 minutes). This process is primarily handled by the deployment orchestration and traffic management layer, which is independent of the internal mechanism used for entity consistency. While the use of a local cache introduces a theoretical risk that a buggy version could corrupt local data—potentially complicating the recovery after a rollback—this is a secondary effect compared to the infrastructure-level traffic shift. Compared to the alternative of using synchronous requests to verify entities, ADR-6 does not significantly hinder or help the specific goal of rapid traffic rollback in this scenario."
+}

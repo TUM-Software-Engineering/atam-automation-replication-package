@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-2.2",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-2.2",
+  "impact": 2,
+  "reasoning": "Compared with synchronous requests to the owning service for every relation check, local imported IDs remove owner round trips when adding variants to carts and creating orders. ShoppingCart imports User and ProductVariant; Order imports users, addresses and product versions (architecture/services/shoppingcart.md; architecture/services/order.md and their domain diagrams). Repeated references make the ADR-6 communication saving applicable and help the 1s API target. Delayed imports can reject newly created valid references, but do not remove this latency benefit."
+}

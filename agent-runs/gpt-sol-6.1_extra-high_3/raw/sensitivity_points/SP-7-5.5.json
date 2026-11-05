@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.5",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.5",
+  "impact": 0,
+  "reasoning": "Compared with the considered orchestration alternative, the selected choreography does not change the documented authoritative reservation step: Inventory reserves the ProductItems and emits reservation-succeeded or reservation-failed (architecture/services/inventory.md; architecture/checkout.md). diagrams/services/inventoryDomainModel.hyl models per-item reservation status and order identity, but no locking or conditional update algorithm. That same local reservation transaction could be driven by an orchestrator, and neither option inherently prevents oversell or guarantees propagation within thirty seconds. High contention alone is not documented as a transient error subject to indefinite retry; insufficient stock has an explicit failure event. Event delays or unbounded retry after another failure could worsen timing, but that additional failure is not part of the stated scenario. No foreseeable net difference on its stock-limit and update measures is therefore established for ADR-7."
+}

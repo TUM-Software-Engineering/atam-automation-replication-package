@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-5.5",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-5.5",
+  "impact": 0,
+  "reasoning": "Compared with synchronous owner validation, importing a referenced ProductVariant validates entity existence, not available stock or exclusive reservation. Inventory owns ProductItems and reserves them on order/order/created, publishing reservation success or failure (architecture/services/inventory.md; diagrams/services/inventoryDomainModel.hyl; architecture/checkout.md). ADR-6's stale-reference concern cannot by itself be treated as stale stock authority. Neither considered entity-validation option guarantees atomic reservation or the thirty-second stock propagation target in requirements/atam-scenarios.md D2, so no net effect on that scenario is established."
+}

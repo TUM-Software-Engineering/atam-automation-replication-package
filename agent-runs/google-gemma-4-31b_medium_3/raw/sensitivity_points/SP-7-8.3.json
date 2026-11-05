@@ -1,0 +1,7 @@
+{
+	"id": "SP-7-8.3",
+	"decision_id": "ADR-7",
+	"scenario_id": "S-8.3",
+	"impact": 0,
+	"reasoning": "The decision ADR-7 defines the coordination (choreography) and retry policy (indefinite retries) for the checkout process. In scenario S-8.3, the system experiences a traffic surge specifically in the search functionality while the checkout process remains stable. Since the checkout coordination and retry mechanisms are not involved in search operations, this decision has no foreseeable impact on the ability to scale the search service independently. Comparing with the considered alternative of using a central orchestrator for checkouts, the outcome for this specific scenario remains unchanged as the orchestrator would also be under stable load."
+}

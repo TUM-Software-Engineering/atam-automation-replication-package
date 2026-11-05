@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-2.3",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-2.3",
+  "impact": 1,
+  "reasoning": "Compared with direct HTTP/gRPC plus broker libraries, Dapr provides consistent service invocation and platform-level telemetry opportunities that can help locate regressions, though the ADR does not specify detection or alerting. This is a small support."
+}

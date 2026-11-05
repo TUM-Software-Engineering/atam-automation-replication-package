@@ -1,0 +1,86 @@
+[
+  {
+    "id": "SP-7-2.1",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-2.1",
+    "impact": 0,
+    "reasoning": "Compared with orchestration and bounded retries, the event-driven checkout saga and indefinite retries do not affect the product-search path in this scenario; search does not run through the order saga."
+  },
+  {
+    "id": "SP-7-2.2",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-2.2",
+    "impact": 1,
+    "reasoning": "Compared with orchestration that coordinates steps across services, choreography avoids synchronous calls between checkout participants, which can reduce cross-service waiting for an individual checkout step. The benefit is small because the architecture does not specify API response timing, and later saga events can still delay end-to-end order completion."
+  },
+  {
+    "id": "SP-7-2.3",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-2.3",
+    "impact": -1,
+    "reasoning": "Compared with orchestration, choreography leaves the checkout process state distributed across events and services, so locating a latency bottleneck after a release requires following the event-driven flow rather than inspecting one process state. That can make the required diagnosis and mitigation slower, although request tracing is a stated system requirement."
+  },
+  {
+    "id": "SP-7-5.1",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-5.1",
+    "impact": 1,
+    "reasoning": "Compared with an orchestrator that every participant depends on, choreography removes a shared coordinator whose instance failure could halt checkout progress. Indefinite retries also let a step resume after a temporary instance outage, modestly supporting recovery; recovery still depends on the failed participant becoming available."
+  },
+  {
+    "id": "SP-7-5.2",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-5.2",
+    "impact": 0,
+    "reasoning": "Compared with orchestration and bounded retries, ADR-7 coordinates the order saga, not the Review service or product-page composition. It does not determine whether the page degrades gracefully when reviews are unavailable."
+  },
+  {
+    "id": "SP-7-5.3",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-5.3",
+    "impact": 0,
+    "reasoning": "Compared with orchestration and bounded retries, ADR-7 does not specify deployment rollout, failure detection, or rollback mechanisms. The chosen coordination and retry policy has no foreseeable effect on the stated deployment response."
+  },
+  {
+    "id": "SP-7-5.4",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-5.4",
+    "impact": -1,
+    "reasoning": "Compared with orchestration and a bounded retry policy, choreography can redeliver events and retries continue until success; ADR-7 therefore requires consumers to tolerate duplicate delivery. A repeated checkout event could create duplicate order or payment work unless consumers handle it idempotently, which makes the exactly-once outcome harder to achieve, though it is feasible to mitigate in service implementations."
+  },
+  {
+    "id": "SP-7-5.5",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-5.5",
+    "impact": -1,
+    "reasoning": "Compared with orchestration and bounded retries, choreography can redeliver reservation events and indefinite retries can repeat them. Consumers are required to tolerate redelivery, but no reservation idempotency mechanism is documented; this creates a manageable risk of repeated reservation work under contention and can undermine the no-oversell target."
+  },
+  {
+    "id": "SP-7-5.6",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-5.6",
+    "impact": -1,
+    "reasoning": "Compared with orchestration that tracks process state and decides compensation centrally, choreography allows local transactions to commit separately and explicitly accepts temporary inconsistency while failure and compensation events propagate. The documented payment-failure event releases inventory, but services can disagree during that interval, making an all-or-nothing outcome harder to ensure."
+  },
+  {
+    "id": "SP-7-8.1",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-8.1",
+    "impact": -1,
+    "reasoning": "Compared with orchestration and bounded retries, choreography avoids a central coordinator bottleneck and synchronous calls, but ADR-7 says retries against an unavailable or saturated service add load and are retried indefinitely. During a 10x surge, that retry load can worsen saturation and threaten core-journey availability; the effect is mitigated if services remain available."
+  },
+  {
+    "id": "SP-7-8.2",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-8.2",
+    "impact": 0,
+    "reasoning": "Compared with orchestration and bounded retries, no traffic surge or dependency failure is specified in the scale-down scenario. Choreography and indefinite retries do not directly determine the required instance utilization or autoscaling behavior."
+  },
+  {
+    "id": "SP-7-8.3",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-8.3",
+    "impact": 0,
+    "reasoning": "Compared with orchestration and bounded retries, ADR-7 governs the checkout flow, while this scenario scales the search hotspot with checkout stable. It does not change the search service scaling boundary."
+  }
+]

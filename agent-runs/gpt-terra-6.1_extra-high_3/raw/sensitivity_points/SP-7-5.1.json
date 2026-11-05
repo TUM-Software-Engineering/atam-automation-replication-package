@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.1",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.1",
+  "impact": 0,
+  "reasoning": "Compared with central orchestration, a choreographed checkout has no coordinator dependency and retries transient faults, but this scenario measures routing away from a failed customer-facing instance. The decision does not define that routing or the recovery deadline. See architecture/adr/7-saga-and-retry-policy.md."
+}

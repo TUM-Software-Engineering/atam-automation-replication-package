@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.5",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.5",
+  "impact": -1,
+  "reasoning": "Compared with the shared-database option, separate service-owned databases mean checkout relies on inventory data exchanged between contexts rather than a cross-context transaction, and the ADR says imported copies can be eventual. This raises the risk of stale stock during concurrent purchases and makes the 30-second checkout consistency target harder, although the inventory service can still enforce reservations locally and publish outcomes through the documented event flow."
+}

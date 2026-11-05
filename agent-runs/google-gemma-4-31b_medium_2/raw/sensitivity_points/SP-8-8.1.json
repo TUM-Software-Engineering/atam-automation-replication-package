@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-8.1",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-8.1",
+  "impact": 0,
+  "reasoning": "Dapr sidecars introduce some resource overhead (CPU/Memory), which could slightly increase the cost of scaling. However, the decoupling of the service from the concrete broker allows the broker infrastructure to be scaled independently and transparently, which is a benefit for handling sudden surges. These effects largely cancel each other out."
+}

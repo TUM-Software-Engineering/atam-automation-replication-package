@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.6",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.6",
+  "impact": -1,
+  "reasoning": "Compared with the considered alternative of a shared database, ADR-4 precludes the use of ACID transactions across the Order and Payment services. This makes it harder to ensure no partial order states exist, requiring the implementation of compensating transactions, which is a feasible but more complex mitigation."
+}

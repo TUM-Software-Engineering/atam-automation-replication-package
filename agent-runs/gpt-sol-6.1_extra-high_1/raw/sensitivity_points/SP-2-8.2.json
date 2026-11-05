@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-8.2",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-8.2",
+  "impact": 0,
+  "reasoning": "Compared with the considered REST alternative, choosing GraphQL does not provide the mechanism that observes low service utilization and removes excess instances overnight. ADR-2 specifies the frontend API's unified schema, field selection and composition; it does not prescribe minimum replica counts, utilization measurement, scaling thresholds or scale-down delays (architecture/adr/2-use-graphql-api-gateway.md). The gateway and component documentation likewise describe request routing and service communication rather than automatic capacity retirement (architecture/services/gateway.md; architecture/component-diagram.md; diagrams/component.hyl; diagrams/componentInteraction.hyl). GraphQL's reduced overfetching can change resource demand, and REST's browser caching may also change it, but neither establishes whether a service with more than two instances remains below ten-percent utilization for more than thirty minutes. That response requires an operational scaling policy under either API technology (requirements/atam-scenarios.md, SC2; requirements/non-functional-requirements.md, NFR-5.2). The service independence documented in ADR-4 is preserved with either frontend protocol (architecture/adr/4-service-autonomy.md). With no documented protocol-specific obstacle or scale-down facility, ADR-2 has no foreseeable attributable effect on this scenario, and the required scale-down behaviour remains unproven."
+}

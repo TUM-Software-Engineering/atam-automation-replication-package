@@ -1,0 +1,7 @@
+{
+	"id": "SP-2-5.4",
+	"decision_id": "ADR-2",
+	"scenario_id": "S-5.4",
+	"impact": 0,
+	"reasoning": "Preventing duplicate orders is a matter of implementing idempotency and transaction management in the backend services (e.g., Order and Payment services). Whether the request arrives via a GraphQL mutation or a REST POST request does not change the requirements or the implementation of the backend's consistency mechanisms."
+}

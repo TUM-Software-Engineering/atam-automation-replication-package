@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-5.2",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-5.2",
+  "impact": 0,
+  "reasoning": "Compared with synchronous owning-service checks, imported references do not alter the response to unavailable Review reads. The documented shopping/cart/order foreign references do not require Review, while Review is a distinct component (architecture/services/shoppingcart.md; architecture/services/order.md; diagrams/component.hyl). The ADR governs creation of relations rather than optional page-field error handling, so graceful degradation remains unspecified by either option."
+}

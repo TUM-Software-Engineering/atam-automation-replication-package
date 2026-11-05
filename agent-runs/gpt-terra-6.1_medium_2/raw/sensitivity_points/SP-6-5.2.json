@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-5.2",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-5.2",
+  "impact": 0,
+  "reasoning": "Compared with synchronous validation at the owning service, local entity imports decouple the service creating a relation from its owners. The review service imports user and catalog entities; the documentation does not establish that browsing, cart or checkout create relations requiring synchronous validation with Review, nor that this decision controls product-page composition when Review is unavailable. No foreseeable effect on this specific outage response is established."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.5",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.5",
+  "impact": 0,
+  "reasoning": "Compared with the considered direct HTTP/gRPC calls plus broker clients alternative, the documentation gives no transport-specific change to atomic stock reservation or a delivery bound that changes the no-oversell and 30-second measures. architecture/services/inventory.md and diagrams/services/inventoryDomainModel.hyl make Inventory authoritative for ProductItem reservations, and architecture/checkout.md triggers reservation through order/order/created. Both the chosen and alternative arrangements retain a broker and the same event-driven reservation sequence. Dapr adds intermediary work and controls retry/redelivery configuration, but the corpus supplies neither a configured delay nor a different delivery guarantee for the alternative. Stock concurrency control remains a service-level concern. Missing atomic-reservation or timing details are evidence gaps, not evidence that choosing Dapr changes the scenario's integrity outcome."
+}

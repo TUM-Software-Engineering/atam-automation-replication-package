@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-5.6",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-5.6",
+  "impact": 0,
+  "reasoning": "Compared with the considered REST alternative, the GraphQL gateway has no foreseeable direct effect on restoring order/payment consistency after payment confirmation fails. architecture/adr/2-use-graphql-api-gateway.md selects an API for fetching and combining backend data, not a transaction coordinator or compensation protocol. architecture/checkout.md documents local commits, event-based progression, retries for transient faults and dedicated final-failure events; architecture/services/payment.md describes provider status callbacks through a separate REST API and payment outcome events. architecture/services/order.md, diagrams/services/orderDomainModel.hyl, diagrams/services/paymentDomainModel.hyl and diagrams/component.hyl place order and payment state in separate services. These responsibilities and the failure paths do not become atomic merely because the frontend uses one GraphQL interface, and substituting REST at the gateway would not provide rollback either. The requirement that 100 percent of affected transactions finish fully confirmed or fully rolled back (requirements/atam-scenarios.md, D3; NFR-3.3) is therefore determined by the saga and service behavior outside ADR-2. Zero reports the absence of a differential API-choice effect, without assuming that every compensation path is implemented or that the requirement is satisfied."
+}

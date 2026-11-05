@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-2.1",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-2.1",
+  "impact": -1,
+  "reasoning": "Compared with direct HTTP or gRPC plus broker clients, each synchronous gateway-to-service call traverses Dapr sidecars, adding a processing and networking hop on the search path. Logical service discovery helps address instances, but does not establish faster search; the added latency is feasible to mitigate by capacity and tuning, and the documentation does not quantify it."
+}

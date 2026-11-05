@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.6",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.6",
+  "impact": -2,
+  "reasoning": "Compared with centrally orchestrated compensation, choreography leaves failure detection and compensation to each participant, while indefinite retries can leave an unclassified persistent error unresolved. Payment failure triggers inventory release, but the documented model does not establish complete order rollback or a bounded final outcome for every affected transaction."
+}

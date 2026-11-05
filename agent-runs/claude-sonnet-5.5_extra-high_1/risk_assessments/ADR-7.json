@@ -1,0 +1,33 @@
+[
+  {
+    "id": "RA-7-2.1",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-7-2.3"
+    ],
+    "risk_level": 1,
+    "description": "After a release that slows down one step of the checkout (for example the stock reservation in Inventory or the start of the payment), the regression can be noticed late or be hard to localize, so detection within 5 minutes and mitigation within 15 minutes may be missed. The progress of a checkout is spread over events between Order, Inventory, Discount, Payment and Shipment, no component records the duration of a checkout as a whole, and transient errors are retried without a failure event. A slow or saturated step therefore shows up as a growing gap between events and as hidden retries instead of as an error rate or a latency figure of one component. The retries also keep loading the regressed service and can prolong the slowdown after a rollback.",
+    "reasoning": "The requirement is about response times of the customer-facing checkout and cart APIs, and about detecting and mitigating regressions in them quickly. A slowdown of the synchronous path (gateway to Order) is covered by the general monitoring requirements (NFR-6.2, NFR-6.3, NFR-6.6) and by the tracing metadata that the gateway adds to requests (ADR-2), independent of ADR-7. The asynchronous steps after the order is recorded do not add to the API response time. The gap is in the event chain: the documentation does not state that traces are propagated through the pub/sub events, that the duration of the whole saga is measured, or that retry counts or retry age are visible, and the decision explicitly removes the failure event that would signal a struggling step. Localizing the slow step requires correlating events across all participating services, which is slower than reading it from one place. The impact is limited because per-service metrics should still point to the slow service, ADR-4 lets the regressed service be rolled back on its own, and the scenario has medium importance. Because nothing in the documentation ensures end-to-end visibility of the checkout chain, the detection and mitigation targets should be monitored closely. No documented decision removes the gap, so the risk is not 0. It is not 2, because the synchronous API latency, which is what the performance target measures, stays observable.",
+    "mitigating_decision_ids": [
+      "ADR-2",
+      "ADR-4"
+    ]
+  },
+  {
+    "id": "RA-7-5.2",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-7-5.4",
+      "SP-7-5.5",
+      "SP-7-5.6"
+    ],
+    "risk_level": 2,
+    "description": "Checkouts can end in a state that is neither fully confirmed nor fully rolled back, and duplicate effects are possible. (1) When the payment finally fails, only Inventory reacts by releasing the product items. The invoice is already created on discount/order/validation-succeeded and the shipments are already created on payment/payment/payment-enabled, which is published before the payment is captured. Order, Invoice and Shipment have no documented reaction to payment-failed, so an order can stay PLACED with an invoice and shipments (and possibly fulfillment) behind it. (2) inventory/product-item/reservation-failed has no documented subscriber, so the losing attempts for the last units of a low-stock item have no documented path to a rejected order and may stay PLACED. (3) Consumers must tolerate redelivery, but no idempotency or deduplication is documented for reservation, invoicing, payment or shipment, so a repeated submit or a redelivered event can reserve stock twice, issue a second invoice or start a second payment, and indefinite retries re-execute payment steps whose outcome may be unknown. (4) No component holds the state of the checkout, so a step that keeps retrying (for example during a payment provider outage) leaves the order in limbo with stock reserved and nothing detects a stuck checkout.",
+    "reasoning": "The requirement is strict: exactly one valid order, no duplicate charge, and 100% of affected transactions either fully confirmed or fully rolled back. With choreography, this guarantee exists only if every participant subscribes to every relevant failure event and handles events idempotently. ADR-7 itself lists that verifying all failure paths requires inspecting all participants, and the documented failure model in architecture/checkout.md shows that this is not complete: the compensation table lists three failure events, and payment-failed triggers only the release of inventory, while discount failure and reservation failure never reach the order. A declined or timed-out payment is a frequent production event, not a rare corner case, so the partial state is likely to occur unless the missing reactions are added, which makes this a high risk under the anchors. The indefinite retry policy adds to this, because only errors that are classified as final failures produce events and no timeout or stuck-saga detection exists. The other decisions do not close the gap. ADR-4 gives Inventory a local, authoritative reservation transaction, which prevents oversell in the reservation itself, but it also makes cross-service consistency eventual and provides no transaction across services. ADR-8 leaves redelivery to dapr and its configured component, so it creates duplicates rather than preventing them. ADR-6 only concerns imported entities. Duplicate order prevention at submission is also not covered by any decision.",
+    "mitigating_decision_ids": [
+      "ADR-4"
+    ]
+  }
+]

@@ -1,0 +1,7 @@
+{
+	"id": "SP-2-8.1",
+	"decision_id": "ADR-2",
+	"scenario_id": "S-8.1",
+	"impact": 1,
+	"reasoning": "Compared with the considered alternative REST, which the ADR records as good for browser caching and as more difficult to combine data from different sources, and which does not let the frontend define the data to fetch (architecture/adr/2-use-graphql-api-gateway.md). GraphQL lets the frontend fetch all data of a composed view in one request and avoids overfetching. Under a 10x promotional surge (S-8.1, NFR-5.1) this reduces the number of requests per journey that reach the gateway and the services, which supports maintaining capacity and the p95 target. The opposing effect is that GraphQL queries typically do not benefit from browser caching the way REST GET requests do, so browsing reads cannot be offloaded to browser caches. The corpus documents no cache or CDN (diagrams/component.hyl), so this loss is not compensated in the documented architecture; NFR-2.4 mentions serving cached data, but no cache is described. The corpus is also silent on bounding the cost of client-defined queries at the gateway, which is a gap rather than an established effect. All options route traffic through the gateway, so the single entry point does not distinguish them. The net effect is small and likely superseded by ADR-4 (services scale independently), ADR-8 (Kubernetes deployment with dapr sidecars) and ADR-7 (retries add load to saturated services), which determine the scaling behaviour more than the API style."
+}

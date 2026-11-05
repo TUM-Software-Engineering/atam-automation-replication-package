@@ -1,0 +1,20 @@
+[
+  {
+    "id": "RA-8-2.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-8-2.1",
+      "SP-8-2.2"
+    ],
+    "risk_level": 0,
+    "description": "Extra sidecar processing on gateway and inter-service calls consumes part of the search and cart/checkout latency budgets, especially when request volume rises.",
+    "reasoning": "The documented negative effect is bounded extra transport work per call, rather than a documented serialized bottleneck or unbounded operation (architecture/adr/8-use-dapr.md; diagrams/componentInteraction.hyl). ADR-2 reduces overfetching and consecutive client requests; ADR-6 avoids synchronous foreign-entity checks; ADR-7 keeps the saga event-based rather than requiring a synchronous chain (architecture/adr/2-use-graphql-api-gateway.md; architecture/adr/6-check-entity-consistency.md; architecture/adr/7-saga-and-retry-policy.md; architecture/checkout.md). These soften the number of latency-sensitive calls. Ordinary implementation sizing and transport tuning should make the incremental sidecar overhead manageable; no documented timing or capacity constraint makes this overhead itself a credible violation of the 500\u2013800ms search or 1s cart/checkout averages. This level-0 assessment concerns ADR-8\u2019s incremental overhead, and does not certify end-to-end target compliance or assume undocumented tuning already exists.",
+    "mitigating_decision_ids": [
+      "ADR-2",
+      "ADR-6",
+      "ADR-7"
+    ],
+    "importance": "High"
+  }
+]

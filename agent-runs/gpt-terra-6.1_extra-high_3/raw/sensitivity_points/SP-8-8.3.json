@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-8.3",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-8.3",
+  "impact": 0,
+  "reasoning": "Compared with direct HTTP or gRPC plus broker libraries, logical application IDs allow service instances to be addressed without fixed hosts, but the ADR does not specify autoscaling policies or require unrelated services to scale with the search service. Its sidecar accompanies each affected instance; no difference in independently scaling unrelated services is established (architecture/adr/8-use-dapr.md)."
+}

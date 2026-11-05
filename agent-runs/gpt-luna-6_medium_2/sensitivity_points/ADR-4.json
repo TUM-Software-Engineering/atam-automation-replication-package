@@ -1,0 +1,86 @@
+[
+  {
+    "id": "SP-4-2.1",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-2.1",
+    "impact": 1,
+    "reasoning": "Compared with the shared-database option, the chosen per-service databases and stacks let the catalog/search service scale and tune its persistence independently during the 5\u201310x search surge. That supports the latency target, although request composition and other bottlenecks can still dominate, and multiple stacks add operational overhead."
+  },
+  {
+    "id": "SP-4-2.2",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-2.2",
+    "impact": 0,
+    "reasoning": "Compared with the shared-database option, the chosen design avoids database-level cross-service coordination but requires the cart and checkout services to communicate across service boundaries, with context data available as imported copies. Those effects pull in opposite directions for one-second cart and checkout responses, and the architecture does not specify enough latency or query detail to foresee a net impact in this normal-load scenario."
+  },
+  {
+    "id": "SP-4-2.3",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-2.3",
+    "impact": 1,
+    "reasoning": "Compared with the shared-database option, service-owned databases and stacks allow a checkout service release or migration to be isolated and rolled back without coordinating schema changes across services, which modestly supports mitigation of a checkout latency regression. The ADR does not specify monitoring or rollback mechanisms, and operating multiple stacks adds overhead, so this is only a small benefit."
+  },
+  {
+    "id": "SP-4-5.1",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-5.1",
+    "impact": 0,
+    "reasoning": "Compared with the alternative of one prescribed stack, the chosen per-service stacks and databases do not foreseeably change how traffic is routed away from a failed application instance or how healthy instances recover. The scenario concerns instance-level availability, while this ADR addresses service ownership, persistence and technology choices; no instance failover behavior is specified as a consequence."
+  },
+  {
+    "id": "SP-4-5.2",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-5.2",
+    "impact": 1,
+    "reasoning": "Compared with the shared-database option, the chosen service-owned persistence keeps the review service's data and schema within its own bounded context, reducing the chance that review changes or database issues directly constrain browsing, cart and checkout. This modestly supports isolation, but the ADR does not specify timeouts or graceful-degradation handling, and the review service still has to be isolated by the calling path."
+  },
+  {
+    "id": "SP-4-5.3",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-5.3",
+    "impact": 1,
+    "reasoning": "Compared with the shared-database option, the chosen service-owned databases and stacks let the affected service be deployed or rolled back without coordinating changes through a shared schema, modestly helping to halt a faulty rollout and restore a stable version. The ADR does not define rollout, traffic-shift or error-detection mechanisms, while the additional stacks also increase operational burden."
+  },
+  {
+    "id": "SP-4-5.4",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-5.4",
+    "impact": -1,
+    "reasoning": "Compared with the shared-database option, the chosen per-service databases prevent a single transaction from spanning order and payment contexts; the ADR explicitly accepts eventual consistency between contexts. This makes exactly-once order and charge handling harder, though the documented event-based saga and compensating actions provide a feasible way to resolve retries and failures."
+  },
+  {
+    "id": "SP-4-5.5",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-5.5",
+    "impact": -1,
+    "reasoning": "Compared with the shared-database option, separate service-owned databases mean checkout relies on inventory data exchanged between contexts rather than a cross-context transaction, and the ADR says imported copies can be eventual. This raises the risk of stale stock during concurrent purchases and makes the 30-second checkout consistency target harder, although the inventory service can still enforce reservations locally and publish outcomes through the documented event flow."
+  },
+  {
+    "id": "SP-4-5.6",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-5.6",
+    "impact": -1,
+    "reasoning": "Compared with the shared-database option, the chosen per-service databases disallow a transaction spanning order and payment, and the checkout documentation confirms that local commits and event propagation leave cross-service state temporarily inconsistent during a saga or compensation. This conflicts with atomic order/payment handling, but the documented failure events and compensating actions provide a feasible path to a fully resolved terminal state."
+  },
+  {
+    "id": "SP-4-8.1",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-8.1",
+    "impact": 2,
+    "reasoning": "Compared with the shared-database option, service-owned databases and independently chosen stacks preserve service-level deployment and scaling autonomy, so capacity can be increased for the components stressed by a 10x flash-sale surge without forcing changes to the rest of the system. This directly supports scaling to the demand, although the ADR does not itself specify autoscaling policies and operating multiple stacks adds overhead."
+  },
+  {
+    "id": "SP-4-8.2",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-8.2",
+    "impact": 1,
+    "reasoning": "Compared with the shared-database option, independent service ownership allows capacity to be adjusted for each service as overnight demand falls, avoiding a single shared persistence tier that can constrain independent resource decisions. This is a small benefit because automatic scaling policies and instance thresholds are not specified, and the one-prescribed-stack alternative would still retain per-service databases and deployment autonomy."
+  },
+  {
+    "id": "SP-4-8.3",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-8.3",
+    "impact": 2,
+    "reasoning": "Compared with the shared-database option, service-owned databases and independently chosen stacks allow the search/catalog service to be scaled without coordinating persistence changes or scaling unrelated checkout components. This directly supports the scenario's independent hotspot scaling goal, though autoscaling behavior and the two-minute response are not guaranteed by this ADR alone."
+  }
+]

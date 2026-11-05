@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-5.6",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-5.6",
+  "impact": -1,
+  "reasoning": "Compared with synchronous validation by the owning service, event imports can leave a referenced entity temporarily inconsistent when events are delayed. That can complicate cross-service order/payment state during a partial failure; the impact is feasible to mitigate through the workflow's failure handling, but the ADR itself does not ensure atomic completion."
+}

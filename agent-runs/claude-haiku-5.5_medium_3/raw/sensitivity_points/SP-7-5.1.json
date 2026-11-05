@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.1",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.1",
+  "impact": 1,
+  "reasoning": "Compared with the considered alternative of orchestration (a dedicated component drives the checkout steps and decides compensation centrally): the chosen choreography has no coordinator that every checkout step depends on, so a failure of one application instance does not stall the process as a whole. Its in-flight work is held by the event bus and retried until it succeeds (checkout.md, Failure Model), so an instance failure during business hours does not turn into a failed order. This supports RF-5.1 (no complete request failure caused by a non-critical outage, recovery without manual intervention), but the effect is small: the scenario is about routing traffic to healthy instances, which is handled by the platform and the gateway (ADR-8, Dapr), not by the saga policy, and the scenario is not checkout-specific. The negative side is that indefinite retries against a failed or saturated instance add load (ADR-7, Indefinite Retries), and choreography makes the services temporarily inconsistent while a compensation propagates (checkout.md, Consistency). Neither effect is decisive for the 5-minute recovery or the sub-1% error-rate measure in this scenario. The net effect is a small positive impact, and it is likely superseded by the platform-level failover that the decision does not address. The corpus does not document instance counts or health-check settings, so the size of the effect cannot be quantified."
+}

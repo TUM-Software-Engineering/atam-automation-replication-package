@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-2.1",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-2.1",
+  "impact": -1,
+  "reasoning": "Compared with direct HTTP or gRPC calls plus per-language broker clients, Dapr puts a sidecar on the path of every inter-service request. During peak-time search, that extra hop can add latency to service calls used to assemble results and facets. The ADR provides no measurements, so this is a limited performance concern."
+}

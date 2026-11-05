@@ -1,0 +1,7 @@
+{
+	"id": "SP-6-5.6",
+	"decision_id": "ADR-6",
+	"scenario_id": "S-5.6",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternative of sending a synchronous request to the owning service to validate a referenced entity: ADR-6 only governs how relations to foreign entities are validated when they are created (importing entities from dapr creation events instead of querying the owner). The scenario concerns a payment confirmation failing after the order workflow has started. Whether that ends in a fully confirmed or fully rolled back order is determined by the choreographed buy saga and its compensation events (architecture/checkout.md: payment/payment/payment-failed makes Inventory release the reserved items), which is the subject of ADR-7, not ADR-6. Importing entities neither adds nor removes a compensation step in that path. There is a small indirect effect: delayed events, such as deletions, can leave an imported copy stale, so an order might reference an entity that no longer exists and fail later in the saga instead of at creation time, which slightly widens the set of failure paths the compensation must cover. The affected paths still end in the same final-failure and compensation mechanism, and the ADR notes exceptions where the import approach is not applicable. This is not a foreseeable impact on the 100% commit-or-rollback measure, so the effect is rated as none."
+}

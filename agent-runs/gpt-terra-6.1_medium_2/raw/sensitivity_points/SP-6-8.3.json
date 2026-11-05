@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-8.3",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-8.3",
+  "impact": 0,
+  "reasoning": "Compared with synchronously validating references at entity owners, importing related entities affects relation creation, whereas the scenario concerns a search-read hotspot while checkout is stable. The documentation does not establish that this validation choice determines search scaling boundaries or the two-minute resolution target."
+}

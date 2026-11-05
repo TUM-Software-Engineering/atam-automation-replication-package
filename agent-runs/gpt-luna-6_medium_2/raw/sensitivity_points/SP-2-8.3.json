@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-8.3",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-8.3",
+  "impact": 0,
+  "reasoning": "Compared with REST, GraphQL provides a unified frontend API and combines data from backend services, but the ADR and gateway documentation do not specify that this changes the services' independent scaling boundaries. Requests are routed to the respective service, and the scenario's ability to scale search separately from checkout depends on service and infrastructure configuration not established by this API decision. Thus there is no foreseeable impact on independent hotspot scaling."
+}

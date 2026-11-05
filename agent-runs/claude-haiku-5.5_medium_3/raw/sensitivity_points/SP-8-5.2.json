@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.2",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.2",
+  "impact": -1,
+  "reasoning": "Compared with the considered alternative of a service mesh for the synchronous traffic plus a broker client library per language: the ADR lists retries, timeouts and telemetry for synchronous traffic as a benefit of the mesh that requires no changes to the services, whereas the chosen Dapr sidecar option is documented for one communication API across Kotlin, Rust and TypeScript, decoupling from the broker, and service discovery by application id. The ADR does not document any timeout, circuit breaker or fallback behaviour for service invocation, so it is silent on how a failing review service is kept from blocking browse, cart and checkout. The Dapr sidecar also sits on the path of every request, and the ADR states that retry behaviour is determined by Dapr and its configured components rather than by the services. This hurts the scenario, because the graceful degradation (hiding reviews while shopping and checkout continue) must be ensured at the platform or gateway level instead of being part of the communication decision. The effect is feasible to mitigate: Dapr's resiliency configuration or a fallback in the TypeScript gateway can provide timeouts and degradation, which the corpus does not describe. Review events are a separate concern, since the review service only subscribes to user and catalog events and the scenario is about synchronous unavailability, so the pub/sub half has no foreseeable impact here."
+}

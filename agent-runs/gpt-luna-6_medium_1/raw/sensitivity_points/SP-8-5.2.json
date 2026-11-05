@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.2",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.2",
+  "impact": 1,
+  "reasoning": "Compared with direct HTTP/gRPC plus per-language broker clients, Dapr offers consistent discovery and communication across stacks, modestly supporting availability through standardized service invocation and pub/sub. Dapr and the event bus remain operational dependencies."
+}

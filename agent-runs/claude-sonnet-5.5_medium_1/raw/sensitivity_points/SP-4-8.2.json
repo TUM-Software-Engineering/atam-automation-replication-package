@@ -1,0 +1,7 @@
+{
+	"id": "SP-4-8.2",
+	"decision_id": "ADR-4",
+	"scenario_id": "S-8.2",
+	"impact": 1,
+	"reasoning": "Compared with the considered alternative of one shared database (the largest difference for scaling): scale-down in S-8.2 is a per-service instance-count decision driven by that service's own load. Because each service owns its database and is deployed and scaled without coordinating with others (ADR-4 consequences), an under-utilised service can drop its instances independently, and no shared database or schema couples the services' lifecycles. With a shared database, stateless service instances could still be scaled down the same way, and the database itself would remain a fixed cost, so the difference is small. The negative effects of ADR-4 (more databases and stacks to operate, two database technologies) add some always-on baseline resources, and per-stack differences in startup behaviour or autoscaling configuration add operations effort. They do not prevent scale-down. The scale-down mechanism itself (automatic scaling policy, thresholds, evaluation window) is not defined by this ADR and is likely to dominate the outcome, e.g. Dapr sidecars (ADR-8) and the orchestrator's autoscaler. The net effect is a small positive one."
+}

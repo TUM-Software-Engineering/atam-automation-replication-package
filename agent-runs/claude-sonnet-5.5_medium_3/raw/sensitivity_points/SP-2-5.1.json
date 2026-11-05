@@ -1,0 +1,7 @@
+{
+	"id": "SP-2-5.1",
+	"decision_id": "ADR-2",
+	"scenario_id": "S-5.1",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternative of REST (the alternative with the largest difference here; gRPC Web differs even less): in S-5.1 one application instance fails and traffic must be routed to healthy instances with an error rate below 1% and recovery within 5 minutes. This depends on redundant instances, health-based routing, restarts and Dapr service invocation (ADR-8), not on the API style the gateway exposes to the frontend. A REST gateway would be the same single entry point and would face the same instance-failure handling. The documentation does not describe a GraphQL-specific failover or retry mechanism. A small negative effect is conceivable, because one GraphQL query can fan out to several services, so a single failed instance can fail more of a composed response; a small positive effect is conceivable, because one request replaces several round trips. Neither is documented as significant, so the net effect is no foreseeable impact. The gateway itself is a possible single point of failure, but that follows from having a gateway (ADR-9 and the gateway description), not from choosing GraphQL."
+}

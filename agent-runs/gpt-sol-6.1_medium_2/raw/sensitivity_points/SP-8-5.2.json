@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.2",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.2",
+  "impact": 0,
+  "reasoning": "Compared with direct HTTP or gRPC calls plus per-language broker clients, the chosen Dapr transport does not itself change the documented response to an unavailable Review service. Review remains a separate service reached through the gateway, and its domain model imports User and ProductVariant rather than being a prerequisite of the buy saga (architecture/services/review.md; diagrams/services/reviewDomainModel.hyl; architecture/checkout.md). Both transport choices still require the page/gateway to handle the failed review request while returning useful product data. Neither ADR-8 nor the component communication diagrams specify cached reviews, partial-result handling or a fallback. Rate 0 for this specific Review outage scenario: platform failure risks must not be substituted for the stipulated failure of Review, and graceful degradation cannot be credited merely from logical discovery."
+}

@@ -1,0 +1,7 @@
+{
+	"id": "SP-2-8.2",
+	"decision_id": "ADR-2",
+	"scenario_id": "S-8.2",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternative REST (the alternative with the most distinct runtime profile in the ADR, e.g. browser caching instead of client-defined queries): ADR-2 decides only which API technology the gateway exposes to the frontend. Scaling down overnight depends on whether services can reduce their instance counts automatically when load falls to 10% of normal, which the corpus attributes to independently deployable and scalable services (ADR-4) running with dapr sidecars on Kubernetes (ADR-8); NFR-5.2 states the requirement, but no document describes an autoscaling mechanism. Neither GraphQL nor REST changes this: the gateway is a single entry point that forwards requests via dapr service invocation (architecture/services/gateway.md) under either option, and the gateway itself can be scaled down the same way. GraphQL's reduced overfetching and request batching might lower backend load slightly, but at 10% of normal load this does not affect whether instances stay underutilized for more than 30 minutes, and REST's browser caching would have a similarly marginal effect. The corpus is silent on the scaling policy, so no foreseeable impact of the API technology choice on this scenario can be derived."
+}

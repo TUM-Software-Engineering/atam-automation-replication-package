@@ -1,0 +1,7 @@
+{
+	"id": "SP-4-8.3",
+	"decision_id": "ADR-4",
+	"scenario_id": "S-8.3",
+	"impact": 2,
+	"reasoning": "Compared with the alternative of a shared database: this scenario directly tests independent scaling. The chosen architecture allows the system to respond to a hotspot in the search service by scaling only the search-related infrastructure. In a shared database model, search-induced load would impact the shared resource, forcing a costly and potentially disruptive scale-up of the entire database tier to maintain performance for other services."
+}

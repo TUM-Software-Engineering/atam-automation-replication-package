@@ -1,0 +1,17 @@
+[
+	{
+		"id": "RA-6-5.2",
+		"decision_id": "ADR-6",
+		"refinement_id": "RF-5.2",
+		"sensitivity_point_ids": [
+			"SP-6-5.6"
+		],
+		"risk_level": 1,
+		"description": "Checkouts can end in a partial order state when an order is accepted on stale imported data and a later saga step then fails. The Order service validates users, addresses, coupons, tax rates, shipment methods and product variant versions against local copies built from creation events. If a deletion or change event is delayed, for example during production incidents with event backlog, an order can be placed with a reference that is no longer valid. A downstream step such as discount validation or payment then fails mid-saga, and the order, inventory and payment views stay inconsistent until compensation has propagated. If no compensation covers that failure path, the order stays inconsistent for good. This conflicts with the requirement that 100% of affected transactions end fully confirmed or fully rolled back, with no partial order state.",
+		"reasoning": "On its own, the impact is moderate. The inconsistency ADR-6 introduces is temporary (ADR-6 consequences), and the requirement concerns the end state of a transaction, not the window while it is in flight. ADR-7 partly mitigates it. The choreographed saga re-validates discounts in step 3 before payment, and final failures are published as dedicated events so that participants can undo their local work (architecture/checkout.md). Many stale-reference cases are therefore caught before payment and lead to compensation. ADR-8 delivers the delayed events through Dapr pub/sub with platform-managed redelivery, so the imported copies converge eventually. These mitigations are not sufficient to rule out the impact. The documented compensation table only releases inventory on discount/order/validation-failed and payment/payment/payment-failed. Order compensation (order/order-compensation/created) is triggered only by shipment/shipment/creation-failed (architecture/services/order.md), so the corpus documents no path that rolls back the order record itself after a payment or validation failure. ADR-7 also notes that verifying every failure path requires inspecting all services. Stale imported references add failures that only surface late in the saga, so more transactions depend on these incomplete compensation paths. The underlying gap lies mainly in the compensation design rather than in ADR-6, so this is not rated as a likely violation. Still, the share of transactions left in a non-final state after payment or validation failures should be monitored closely.",
+		"mitigating_decision_ids": [
+			"ADR-7",
+			"ADR-8"
+		]
+	}
+]

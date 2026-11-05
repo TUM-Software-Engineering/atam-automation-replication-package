@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-8.3",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-8.3",
+  "impact": 0,
+  "reasoning": "Compared with synchronous checks when creating foreign-entity relations, imports do not alter the documented filtered-search read path. Catalog owns the product/category data in architecture/services/catalog.md and diagrams/services/catalogDomainModel.hyl, and the scenario increases searches while checkout remains stable. No search-time relation creation or validation fan-out is documented. Independent service scaling is primarily established by ADR-4; ADR-6 adds no foreseeable effect on resolving this search-only hotspot within two minutes."
+}

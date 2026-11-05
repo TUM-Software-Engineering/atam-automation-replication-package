@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-2.3",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-2.3",
+  "impact": 0,
+  "reasoning": "Compared with synchronous owner validation, local imports change the latency sources but provide no regression detection, diagnostic instrumentation, rollback or mitigation mechanism. Requirements/atam-scenarios.md P3 measures detection and mitigation time, rather than baseline latency. ADR-6 does not prescribe telemetry for either option; the checkout saga and communication layers remain separate decisions. There is no supported basis to claim a net change in the five-minute detection or fifteen-minute mitigation outcome."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.3",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.3",
+  "impact": 1,
+  "reasoning": "Compared with a shared database, service-owned databases permit a service to be deployed and migrated without coordinating another service\u2019s schema, reducing the potential scope of a failed service rollout. The decision does not itself provide error detection, rollback, or traffic shifting."
+}

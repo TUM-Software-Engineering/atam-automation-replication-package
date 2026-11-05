@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.1",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.1",
+  "impact": -1,
+  "reasoning": "Compared with direct HTTP/gRPC plus broker libraries, every service instance depends on its Dapr sidecar for communication, creating an additional failure point during instance disruption. The effect is mitigable through platform health checks and redundant instances."
+}

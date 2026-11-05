@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.4",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.4",
+  "impact": -1,
+  "reasoning": "Compared with centrally tracked orchestration, choreography distributes saga state and allows event redelivery, which requires consumers to tolerate repeated events and complicates avoiding duplicate payment effects. Indefinite retry helps transient faults recover but can repeat an operation; the ADR does not establish idempotency for submission or consumers (architecture/adr/7-saga-and-retry-policy.md). Deduplication is feasible, but this decision does not assure exactly one order or charge."
+}

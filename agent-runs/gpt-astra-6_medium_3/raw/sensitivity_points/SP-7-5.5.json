@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.5",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.5",
+  "impact": -1,
+  "reasoning": "Compared with bounded retries, indefinite retries can retain reservations and delay inventory convergence when contention or a stalled downstream step persists, with no deadline enforcing the thirty-second target. Local ProductItem reservation still provides a stock-control boundary, so overselling is not established merely by choreography. Retry pacing and explicit reservation lifecycle handling can mitigate the adverse timing effect (architecture/checkout.md; architecture/services/inventory.md; diagrams/services/inventoryDomainModel.hyl)."
+}

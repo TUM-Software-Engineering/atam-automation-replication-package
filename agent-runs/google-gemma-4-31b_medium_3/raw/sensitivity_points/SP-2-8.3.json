@@ -1,0 +1,7 @@
+{
+	"id": "SP-2-8.3",
+	"decision_id": "ADR-2",
+	"scenario_id": "S-8.3",
+	"impact": 0,
+	"reasoning": "The decision to use a GraphQL API Gateway (ADR-2) concerns the communication protocol and data fetching strategy between the frontend and the backend. The scenario S-8.3 focuses on the ability to scale backend services independently when one service (Search) experiences a traffic spike while others (Checkout) remain stable. Independent scaling is achieved through the deployment architecture (e.g., microservices deployed in containers with independent auto-scaling policies) and is not dependent on whether the gateway uses GraphQL, REST, or gRPC Web. Compared with the considered alternative of using a REST API, the choice of GraphQL has no foreseeable impact on the ability to achieve independent hotspot scaling."
+}

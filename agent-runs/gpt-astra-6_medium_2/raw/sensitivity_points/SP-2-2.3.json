@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-2.3",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-2.3",
+  "impact": 0,
+  "reasoning": "Compared with REST, the GraphQL choice does not establish detection, metrics, tracing propagation, deployment rollback or mitigation timing. The ADR motivates having a gateway partly for tracing metadata, but a REST gateway would also be a gateway; crediting gateway existence to GraphQL would conflate the options (architecture/adr/2-use-graphql-api-gateway.md). GraphQL Mesh routing is documented in architecture/services/gateway.md, but operation-level latency instrumentation is not. No supported change in the five-minute detection or fifteen-minute mitigation outcome follows from this protocol choice alone."
+}

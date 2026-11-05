@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.4",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.4",
+  "impact": -1,
+  "reasoning": "Compared with orchestration's explicit process state, choreography distributes the knowledge needed to recognize already-performed work across services and events. ADR-7 explicitly acknowledges event redelivery and the need for consumers to tolerate it; architecture/checkout.md starts a chain from order creation and payment processing. This adds a feasible but nontrivial deduplication burden when a delayed customer submission is retried, hurting the exactly-one-order/no-duplicate-charge target in requirements/atam-scenarios.md D1. An orchestrator would still need request idempotency and safe payment effects, so it is not an automatic guarantee either. Stable request identities and idempotent consumers could mitigate the added burden, but are not documented as implemented."
+}

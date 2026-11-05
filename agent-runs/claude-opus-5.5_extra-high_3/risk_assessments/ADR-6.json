@@ -1,0 +1,17 @@
+[
+	{
+		"id": "RA-6-5.2",
+		"decision_id": "ADR-6",
+		"refinement_id": "RF-5.2",
+		"sensitivity_point_ids": [
+			"SP-6-5.6"
+		],
+		"risk_level": 1,
+		"description": "When a payment fails finally after payment/payment/payment-enabled has been published, copies of the order held by other services can stay in a state that looks confirmed. The Return service has imported the Order from order/order/created and the Shipment created on payment-enabled. The Invoice service has created an invoice from the order payload. The Shipment service holds the order data from payment-enabled. Under ADR-6, services validate relations against these imported copies instead of the owner's current state, so a copy only reaches the rolled-back state when a further event reaches it and is processed. Until then, or if no such event is ever consumed, follow-up work such as a return and refund can be based on an order whose payment failed. The transaction then does not end fully rolled back across the system. During incident conditions, delayed or redelivered events also widen the window in which these partial states can be seen.",
+		"reasoning": "The refinement requires 100% of affected transactions to end either fully confirmed or fully rolled back, with no partial order states. ADR-6 does not cause the payment failure, and it does not decide how compensation works. Its effect is indirect: it adds places where an order's state has to be rolled back, and each of those places depends on an event arriving. ADR-7 covers this in principle. Final failures are published as dedicated events, each affected participant undoes its own local work, and indefinite retries together with dapr redelivery (ADR-8) make sure a published compensation event eventually reaches every subscriber. So the temporary inconsistency named in ADR-6 closes over time and does not by itself break an end-state measure. As documented, though, this coverage is incomplete. Only Inventory consumes payment/payment/payment-failed (architecture/checkout.md, architecture/services/inventory.md). The Return service subscribes to no cancellation or compensation event for the imported Order, and Invoice and Shipment do not react to a payment failure. ADR-6 allows exceptions where importing does not fit, but none is documented for these relations. Whether the imported copies end up rolled back therefore depends on compensation paths the documentation does not contain. ADR-7 itself notes that checking every failure path means inspecting all participating services. The main gap is in the saga's compensation design (ADR-7). ADR-6 contributes the extra copies, not the missing compensation, so the residual risk is 1: the final state of imported order copies after failed payments should be closely monitored so that the refinement is not violated.",
+		"mitigating_decision_ids": [
+			"ADR-7",
+			"ADR-8"
+		]
+	}
+]

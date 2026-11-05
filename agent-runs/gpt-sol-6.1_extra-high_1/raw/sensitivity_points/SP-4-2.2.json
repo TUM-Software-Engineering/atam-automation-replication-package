@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-2.2",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-2.2",
+  "impact": 0,
+  "reasoning": "Compared with ADR-4's considered shared-database alternative, no directional change to the normal-load add-to-cart and individual checkout-step API latency is established. ShoppingCart and Order each use MongoDB and import referenced entities; their documented domain models allow their own updates using locally held references (architecture/services/shoppingcart.md; architecture/services/order.md; diagrams/services/shoppingcartDomainModel.hyl; diagrams/services/orderDomainModel.hyl). Database ownership enables isolation and independent tuning, while losing cross-context joins and transactions can require coordination, but the corpus supplies no normal-load contention, query cost or API completion boundary showing which effect changes this scenario's 1s average and p95 <=2s. The multi-service event chain is documented in architecture/checkout.md and diagrams/component.hyl, and its particular choreography and retries are chosen by ADR-7 rather than by ADR-4 alone. Substituting a shared database therefore does not by itself establish a shorter API path or change when the frontend receives step confirmation. The rating records no foreseeable directional effect of this decision on these API latency targets, not evidence that the targets are achieved (architecture/adr/4-service-autonomy.md; requirements/atam-scenarios.md, P2; requirements/non-functional-requirements.md, NFR-1.2)."
+}

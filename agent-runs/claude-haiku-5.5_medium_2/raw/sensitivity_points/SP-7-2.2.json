@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-2.2",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-2.2",
+  "impact": 0,
+  "reasoning": "Compared with the considered alternative of orchestration (a dedicated component that drives the checkout steps and tracks the process state): the chosen choreography with indefinite retries has no foreseeable impact on the response time of the add-to-cart and checkout step APIs under normal business-hours load. The buy saga (checkout.md) runs as an event-based chain that starts after the order is placed (order/order/created); the steps are not part of the synchronous request path measured in S-2.2, and the ShoppingCart service only consumes order/order/created to remove the ordered items from the cart, which is not a synchronous dependency of the cart update. Positive and negative effects both stay outside the measured response times: the absence of a central coordinator avoids an extra component on any path (a plus for latency, but the ADR does not state that an orchestrator would be on the synchronous path, so this is inferred rather than documented), and indefinite retries add load only against unavailable or saturated services (ADR-7), which S-2.2 does not assume. The corpus is silent on whether the checkout step API waits for any saga step, so the rating assumes it does not. The effect on the scenario is therefore neutral."
+}

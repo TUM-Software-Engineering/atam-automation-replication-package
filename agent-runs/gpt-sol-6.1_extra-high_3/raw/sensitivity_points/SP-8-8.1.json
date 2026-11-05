@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-8.1",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-8.1",
+  "impact": 1,
+  "reasoning": "Compared with the considered direct HTTP/gRPC calls plus broker clients alternative, Dapr's logical application-id discovery lets services address the same logical target as its instances expand, reducing caller/address coordination during the unexpected 10x surge. ADR-8 provides one communication API for Kotlin, Rust and TypeScript; architecture/services/gateway.md and diagrams/componentInteraction.hyl show its invocation path. This is modest support for rapid horizontal expansion. Every new instance also requires a sidecar, and Redis-backed pub/sub/state capacity remains a separate deployment concern, increasing the resource/operational work during scale-out. No autoscaling trigger, provisioning time or platform throughput is documented, so the net support does not establish 2-minute normalization or the 2-3s p95 target. The service and persistence boundaries chosen elsewhere dominate actual scalability."
+}

@@ -1,0 +1,34 @@
+[
+  {
+    "id": "RA-4-2.1",
+    "decision_id": "ADR-4",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-4-2.2",
+      "SP-4-2.3"
+    ],
+    "risk_level": 0,
+    "description": "If a checkout latency regression crosses service boundaries, separate data ownership can add coordination or stale-copy handling, while the different service stacks can make bottleneck diagnosis take longer. Those effects could delay restoring a response time over the one-second checkout target after a release.",
+    "reasoning": "The requirement sets a one-second average target for cart and checkout operations. The negative points identify possible cross-context coordination and more diagnostic effort, but do not identify a synchronous cross-service path for the measured cart update or a demonstrated latency increase. The documented checkout is an event-based chain of local transactions (ADR-7), and ADR-2 provides a unified GraphQL API and identifies tracing metadata as a gateway concern. These documented choices soften the likely impact; the remaining stack-specific diagnostic effort is not shown to threaten the latency target and can be handled in implementation, so this is not a residual risk.",
+    "mitigating_decision_ids": [
+      "ADR-2",
+      "ADR-7"
+    ]
+  },
+  {
+    "id": "RA-4-5.2",
+    "decision_id": "ADR-4",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-4-5.4",
+      "SP-4-5.5",
+      "SP-4-5.6"
+    ],
+    "risk_level": 2,
+    "description": "If a payment submission is repeated or payment finally fails after an order has been recorded, Order and Payment can commit different local states because no transaction spans their databases. A placed order can remain while the failure event releases its inventory reservation, or repeated order processing can create duplicate transaction effects; cross-service inventory state may also remain stale beyond the required 30 seconds.",
+    "reasoning": "The refinement requires exactly one valid order, no duplicate charges, all affected transactions fully confirmed or fully rolled back, and inventory reflected within 30 seconds. ADR-7 mitigates transient errors with retries and uses failure events for compensation, but the documented payment-failure reaction releases inventory and does not list an Order compensation; the checkout documentation also accepts inconsistency while compensation propagates without a time bound. No documented decision provides cross-context atomicity or specifies idempotent handling for repeated submissions. The saga therefore softens but does not prevent the negative impact, and payment failure or retries can leave a partial or duplicate outcome that violates the requirement, making this a high risk.",
+    "mitigating_decision_ids": [
+      "ADR-7"
+    ]
+  }
+]

@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-5.3",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-5.3",
+  "impact": 0,
+  "reasoning": "Compared with the considered REST alternative, the GraphQL gateway decision does not define deployment health checks, staged rollout, traffic shifting, or rollback timing. architecture/adr/2-use-graphql-api-gateway.md addresses API representation and composition, and architecture/services/gateway.md identifies GraphQL Mesh and Dapr forwarding; neither documents a release-control mechanism. Both alternatives retain a gateway and the service deployment boundaries described by architecture/adr/4-service-autonomy.md. Schema composition adds implementation work, but no particular breaking-schema rollout is specified by S-5.3, so it is not evidence of a protocol-caused failure of the five-minute detection or ten-minute rollback target. Impact is 0; this rating leaves the undocumented rollout behavior unresolved rather than assuming it succeeds."
+}

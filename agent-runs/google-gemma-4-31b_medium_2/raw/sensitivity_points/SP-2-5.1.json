@@ -1,0 +1,7 @@
+{
+	"id": "SP-2-5.1",
+	"decision_id": "ADR-2",
+	"scenario_id": "S-5.1",
+	"impact": 0,
+	"reasoning": "Compared with REST, the use of GraphQL has no foreseeable impact on the system's ability to route traffic to healthy instances after an application instance fails."
+}

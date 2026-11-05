@@ -1,0 +1,7 @@
+{
+	"id": "SP-7-5.5",
+	"decision_id": "ADR-7",
+	"scenario_id": "S-5.5",
+	"impact": -1,
+	"reasoning": "Compared with the considered alternative of retrying failed steps up to n times and treating exhaustion as an unrecoverable failure: the chosen indefinite retries do not change where stock is checked (the Inventory service reserves the ProductItems at the head of the saga, so the oversell guard itself is unaffected), but a reservation held by a saga step that keeps failing is never released by the failure path, so low-stock units can stay blocked for an unbounded time. The bounded alternative would publish a final failure and release the reservation through the existing compensation. ADR-7 itself accepts temporary inconsistency between services during the saga, which makes the 30-second inventory freshness target of S-5.5 unbounded in the presence of persistent transient errors. The effect is feasible to mitigate, for example by adding a retry bound or timeout for the reservation step, so the rating is -1 rather than -2. The corpus does not document how stock reservation is made atomic inside the Inventory service, so the oversell analysis rests on the saga's ordering only."
+}

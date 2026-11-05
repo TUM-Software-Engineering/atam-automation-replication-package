@@ -1,0 +1,19 @@
+[
+	{
+		"id": "RA-4-5.2",
+		"decision_id": "ADR-4",
+		"refinement_id": "RF-5.2",
+		"sensitivity_point_ids": [
+			"SP-4-5.4",
+			"SP-4-5.5",
+			"SP-4-5.6"
+		],
+		"risk_level": 1,
+		"description": "The exactly-once and no-partial-state outcomes of RF-5.2 in the checkout path depend on application-level checks in each service instead of a database guarantee, because each service owns its database and, as ADR-4 records, there are no transactions spanning contexts and consistency between contexts is eventual. For the three data-integrity scenarios this means: a customer's repeated submission during high latency or transient network problems can reach order creation and payment more than once, so duplicate orders or a duplicate charge appear unless the checkout path itself collapses the retried submission (S-5.4, NFR-3.1); the order is recorded as PLACED before the Inventory service asynchronously checks and reserves the ProductItems, so attempts for the last units are let through initially and any stock view outside the Inventory service is an imported copy of an earlier state, so overselling or a stale stock view materialises if reservation and compensation do not settle within the 30-second window (S-5.5, NFR-3.2); and when payment fails finally, order, inventory, discount and shipment state has to be undone participant by participant through events, so a participant that does not receive or mis-executes its compensating action leaves a partial order state rather than a fully rolled-back one (S-5.6, NFR-3.3). Since the same decision also lets each service choose its language and database, these integrity and compensation rules exist once per stack on convention rather than in shared code, so they can diverge on exactly the failure paths the measures count.",
+		"reasoning": "The documented decisions soften but do not remove the impact. ADR-7 supplies a defined saga with dedicated final-failure events and explicit compensating actions (release of product items on discount and payment failure, order compensation on shipment creation-failed) and tolerates redelivery; ADR-8's dapr pub/sub provides uniform delivery with retry and redelivery across the Kotlin, Rust and TypeScript stacks, which levels the per-stack transport concern that ADR-4's polyglot half creates. The residual impact is still above zero: ADR-7 states as a consequence that services are temporarily inconsistent while a compensation propagates and that verifying every failure path requires inspecting all participants, the corpus documents no idempotency or deduplication mechanism for placing an order or for the payment step, no subscriber to inventory/product-item/reservation-failed is documented, and the Order service's documented subscriptions contain no reaction to payment/payment/payment-failed (only shipment creation-failed triggers order compensation), so the corpus is silent on how an order already recorded as PLACED reaches a fully rolled-back state in the scenarios the refinement is measured against. It is not level 2 either: each enforcement point lies inside one service's own database, so contention on the last units is serialised in the Inventory service's own store and oversell remains preventable, the compensation events release items safely, and the 30-second propagation window is reachable over the event bus; the remaining checks stay within a single service's ownership and are ordinary implementation work rather than something the architecture blocks. The refinement's measures in these scenarios therefore need close monitoring rather than redesign.",
+		"mitigating_decision_ids": [
+			"ADR-7",
+			"ADR-8"
+		]
+	}
+]

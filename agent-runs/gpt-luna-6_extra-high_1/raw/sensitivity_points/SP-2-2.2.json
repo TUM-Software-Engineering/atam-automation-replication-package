@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-2.2",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-2.2",
+  "impact": 1,
+  "reasoning": "Compared with REST, GraphQL gives the frontend one unified API and can avoid multiple consecutive requests when a cart or checkout response needs data from several services. This modestly supports the one-second interaction target; the ADR does not specify operation latency or execution limits."
+}

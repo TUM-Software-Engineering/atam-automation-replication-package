@@ -1,0 +1,7 @@
+{
+	"id": "SP-6-5.2",
+	"decision_id": "ADR-6",
+	"scenario_id": "S-5.2",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternative of sending a synchronous request to the owning service to verify that an entity ID is valid: ADR-6 only governs how a service validates references to foreign entities when creating cross-service relations, and in this scenario the review service is the unavailable party. In the documented architecture no other service imports or references review entities (no service subscribes to review creation events; only the review service itself imports user and product-variant entities, see architecture/services/review.md), so neither the chosen event-import approach nor the synchronous-verification alternative would place a call to the review service on the browse, cart, or checkout request paths. The graceful degradation of the product detail page (hiding reviews) is handled by the frontend and GraphQL gateway on read, not by entity-consistency checks on relation creation, so the scenario's measures - browse, cart, and checkout remain operational with no complete request failure caused by the review outage - are unaffected by this decision either way. The chosen option's loose-coupling benefit would only materialize for services referencing review entities, which none documented do, and the acknowledged risk of delayed deletion events causes only temporary inconsistencies that do not threaten this availability measure."
+}

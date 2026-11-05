@@ -1,0 +1,7 @@
+{
+	"id": "SP-2-5.6",
+	"decision_id": "ADR-2",
+	"scenario_id": "S-5.6",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternative with the largest difference, REST (gRPC Web would be equivalent here): the scenario concerns a payment failure after the order workflow has started, and whether the order ends fully confirmed or fully rolled back. That outcome is determined entirely inside the backend by the event-based buy saga (architecture/checkout.md, ADR-7): Order publishes order/order/created, Inventory, Discount and Payment each commit locally and publish their outcome through dapr pub/sub (ADR-8), and compensation is triggered by failure events such as payment/payment/payment-failed, which makes Inventory release the reserved items. The gateway (architecture/services/gateway.md) only routes the frontend's requests via dapr service invocation and takes no part in the saga, so the choice of GraphQL, REST or gRPC Web for the frontend-to-gateway API does not change how partial failures are detected, retried or compensated. Any of the three would carry the same placeOrder request and the same order-status query. A minor indirect effect is conceivable, since GraphQL lets the frontend fetch the order status together with related data in one request, but this concerns reading the outcome rather than reaching a consistent one, and it is not a foreseeable effect on the 100% confirmed-or-rolled-back measure. Therefore the ADR has no foreseeable impact on the QA in this scenario."
+}

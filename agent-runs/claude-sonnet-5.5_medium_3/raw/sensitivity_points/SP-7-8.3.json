@@ -1,0 +1,7 @@
+{
+	"id": "SP-7-8.3",
+	"decision_id": "ADR-7",
+	"scenario_id": "S-8.3",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternative of orchestration (the alternative with the largest difference here): the scenario is a 3x search traffic spike while checkout is stable, so the services to scale are the search-facing ones (catalog, gateway), which do not take part in the buy saga described in architecture/checkout.md. The choreography with indefinite retries only governs Order, Inventory, Discount, Payment, Shipment and Invoice, whose load does not change. A central orchestrator would be one more checkout component, but it would not need scaling in this scenario either, so the 2-minute resolution and the no-unnecessary-scaling criteria do not depend on the choice. A small side effect is that choreography has no shared coordinator that could couple the scaling of checkout services, and indefinite retries add load only to a saturated checkout service, which is not the case here. Both effects are negligible for this scenario, so no foreseeable impact."
+}

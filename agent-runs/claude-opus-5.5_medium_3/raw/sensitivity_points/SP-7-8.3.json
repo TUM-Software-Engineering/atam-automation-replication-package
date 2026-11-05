@@ -1,0 +1,7 @@
+{
+	"id": "SP-7-8.3",
+	"decision_id": "ADR-7",
+	"scenario_id": "S-8.3",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternative of orchestration (the option that would differ most, since it adds a central orchestrator component to the buy process): ADR-7 only governs how the buy saga across Order, Inventory, Discount, Payment, Invoice and Shipment is coordinated and how failed steps are retried (architecture/checkout.md). In this scenario the hotspot is search traffic while checkout stays stable, so the saga participants carry no extra load and neither choreography nor an orchestrator would need to scale. Scaling only the affected search-related services within 2 minutes, without scaling unrelated components, depends on independent deployability and scalability per service (ADR-4) and on the deployment and autoscaling setup, which the corpus does not describe in detail. The indefinite-retry policy only adds load when a saga participant is unavailable or saturated, which is not the case here. Choreography avoids a coordinator that might otherwise have to be scaled together with checkout, but that effect does not arise when checkout is stable. The decision therefore has no foreseeable impact on scalability in this scenario."
+}

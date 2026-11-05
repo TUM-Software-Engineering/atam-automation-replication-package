@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-2.3",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-2.3",
+  "impact": 0,
+  "reasoning": "Compared with REST, the choice of GraphQL does not specify latency alerts, trace propagation implementation, dashboards or rollback mechanisms. ADR-2 mentions tracing metadata as motivation for a gateway, which could equally accompany REST; architecture/services/gateway.md describes routing/authentication, not detection or release control. No foreseeable differential effect on the five-minute detection and fifteen-minute mitigation measures is established (requirements/atam-scenarios.md, P3)."
+}

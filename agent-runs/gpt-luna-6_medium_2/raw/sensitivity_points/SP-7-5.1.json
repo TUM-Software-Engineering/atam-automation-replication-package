@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.1",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.1",
+  "impact": 1,
+  "reasoning": "Compared with orchestration, choreography removes a single coordinator on which every checkout participant depends, modestly supporting availability if one application component fails. Indefinite retries also allow transient participant failures to recover without abandoning a step. However, the scenario concerns routing around a failed instance and meeting a recovery target, which the ADR does not configure; its contribution is small."
+}

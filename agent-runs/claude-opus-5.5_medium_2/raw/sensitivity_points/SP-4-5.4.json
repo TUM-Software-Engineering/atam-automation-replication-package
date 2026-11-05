@@ -1,0 +1,7 @@
+{
+	"id": "SP-4-5.4",
+	"decision_id": "ADR-4",
+	"scenario_id": "S-5.4",
+	"impact": -1,
+	"reasoning": "Compared with the considered alternative that makes the largest difference here, a shared database: with one database, the order record and the payment state could be checked and written in one transaction or guarded by one uniqueness constraint, so a retried submission could be detected atomically across order and payment. Under ADR-4, the order (Rust, MongoDB) and payment (TypeScript/NestJS, MongoDB) services each own their data, there are no transactions spanning contexts, and the payment service works only on the order it receives through events (architecture/checkout.md). Preventing a duplicate charge therefore depends on two separate mechanisms: duplicate-order prevention local to the order service, and idempotent handling of order events in the payment service, which ADR-7 already requires because events can be redelivered. ADR-4 also makes idempotency a cross-cutting concern implemented once per stack by convention rather than as shared code, which the one-prescribed-stack alternative would avoid. On the positive side, the core of the scenario, creating exactly one order, is a local check inside the order service's own database, which ADR-4 does not hinder. The negative effect is feasible to mitigate with an idempotency key on order placement and consumers deduplicating by order ID; the corpus (NFR-3.1, scenario D1) states the requirement but documents no such mechanism, so whether it exists is not stated."
+}

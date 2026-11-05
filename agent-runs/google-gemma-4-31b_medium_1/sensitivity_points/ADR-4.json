@@ -1,0 +1,86 @@
+[
+  {
+    "id": "SP-4-2.1",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-2.1",
+    "impact": 2,
+    "reasoning": "Compared with the alternative of a shared database: the chosen option allows the search service to use a technology specifically optimized for search (e.g., a search engine like Elasticsearch or a tailored NoSQL store), which is crucial for meeting the 500-800ms response time target during peak load (5-10x). A shared relational database would likely introduce bottlenecks and limit the ability to use the most performant tool for the job."
+  },
+  {
+    "id": "SP-4-2.2",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-2.2",
+    "impact": 1,
+    "reasoning": "Compared with the alternative of a shared database: by ensuring that the cart and checkout services have their own dedicated databases, the system avoids the resource contention and lock-wait issues typical of a shared database architecture, especially during periods of high activity. This supports the requirement for response times under 1s. While other factors also influence latency, avoiding a shared database bottleneck is a distinct advantage."
+  },
+  {
+    "id": "SP-4-2.3",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-2.3",
+    "impact": 2,
+    "reasoning": "Compared with the alternative of a shared database: the isolation provided by per-service databases prevents a 'noisy neighbor' effect where a performance regression in one service's data access layer (e.g., due to a bad query after a release) impacts others. In a shared database scenario, a single inefficient query could saturate the shared DB's CPU or I/O, causing a system-wide regression and making it harder to isolate and mitigate the problem."
+  },
+  {
+    "id": "SP-4-5.1",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-5.1",
+    "impact": 2,
+    "reasoning": "Compared with the alternative of a shared database: using per-service databases eliminates the database as a single point of failure for the entire system. If the database for one service fails, only that service is affected; other services continue to function. In contrast, a shared database architecture means a database outage results in a complete system failure, which would make achieving the goal of tolerating partial failures impossible."
+  },
+  {
+    "id": "SP-4-5.2",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-5.2",
+    "impact": 2,
+    "reasoning": "Compared with the alternative of a shared database: the architectural decision to separate databases ensures that a failure in the Review service's persistence layer cannot cascade to the critical shopping and checkout paths. With a shared database, a failure or performance collapse in the Review service's data access could consume shared resources (like connection pools), potentially bringing down the entire system even if the Review service itself is non-critical."
+  },
+  {
+    "id": "SP-4-5.3",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-5.3",
+    "impact": 2,
+    "reasoning": "Compared with the alternative of a shared database: independent databases allow for independent schema evolutions. A failed deployment involving a database migration is confined to the affected service, allowing other services to remain stable. In a shared database environment, a botched migration on a core table could lead to a system-wide outage and make rollbacks significantly more complex and risky."
+  },
+  {
+    "id": "SP-4-5.4",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-5.4",
+    "impact": 0,
+    "reasoning": "Compared with the alternative of a shared database: the decision to have per-service databases doesn't directly enable or disable the implementation of idempotency. The checkout service can still use a strongly consistent relational database in both architectural options to prevent duplicate orders. While per-service databases avoid general resource contention, they do not fundamentally change the approach to solving this specific data integrity issue."
+  },
+  {
+    "id": "SP-4-5.5",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-5.5",
+    "impact": 1,
+    "reasoning": "Compared with the alternative of a shared database: allowing the inventory service to choose its own stack enables the use of specialized high-concurrency persistence (e.g., Redis for atomic decrements) to handle stock limits without blocking. While a shared relational database could also handle this with locking, the per-service approach prevents this high-contention operation from impacting the performance of unrelated services."
+  },
+  {
+    "id": "SP-4-5.6",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-5.6",
+    "impact": -2,
+    "reasoning": "Compared with the alternative of a shared database: ADR-4 explicitly removes the possibility of distributed ACID transactions across contexts. This makes the requirement for '100% of affected transactions end fully confirmed or fully rolled back' significantly harder to implement, necessitating complex patterns like Sagas or compensating transactions. A shared database would have allowed a simple atomic transaction to guarantee this integrity, making the chosen option a significant detriment to this specific quality attribute."
+  },
+  {
+    "id": "SP-4-8.1",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-8.1",
+    "impact": 2,
+    "reasoning": "Compared with the alternative of a shared database: per-service databases are essential for horizontal scalability. During a flash sale, the search and product services can be scaled out along with their respective databases without being limited by the capacity of a single, monolithic database. A shared database would inevitably become the primary bottleneck, limiting the system's ability to handle a 10x increase in concurrent users."
+  },
+  {
+    "id": "SP-4-8.2",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-8.2",
+    "impact": 1,
+    "reasoning": "Compared with the alternative of a shared database: independent databases allow for more granular resource management. During off-peak hours, the database for a less-used service can be scaled down independently to reduce costs. While the impact is smaller than for scaling up, it still provides more flexibility than a shared database where the instance size must accommodate the most demanding service."
+  },
+  {
+    "id": "SP-4-8.3",
+    "decision_id": "ADR-4",
+    "scenario_id": "S-8.3",
+    "impact": 2,
+    "reasoning": "Compared with the alternative of a shared database: this scenario directly tests independent scaling. The chosen architecture allows the system to respond to a hotspot in the search service by scaling only the search-related infrastructure. In a shared database model, search-induced load would impact the shared resource, forcing a costly and potentially disruptive scale-up of the entire database tier to maintain performance for other services."
+  }
+]

@@ -1,0 +1,7 @@
+{
+	"id": "SP-8-5.4",
+	"decision_id": "ADR-8",
+	"scenario_id": "S-5.4",
+	"impact": 0,
+	"reasoning": "The scenario S-5.4 concerns the prevention of duplicate orders and charges when a user retries a submission due to UI delay. This requirement for idempotency is primarily addressed at the application level (e.g., using a unique request ID), which is independent of the communication transport. Compared with the alternative of using direct HTTP/gRPC calls and language-specific broker clients, the use of Dapr for inter-service communication does not significantly change the effort or feasibility of achieving this goal. While Dapr's pub/sub provides at-least-once delivery, which requires idempotency in consuming services, this is already a consequence of the choreography-based saga decided in ADR-7. Therefore, ADR-8 has no foreseeable impact on the quality attribute in this scenario."
+}

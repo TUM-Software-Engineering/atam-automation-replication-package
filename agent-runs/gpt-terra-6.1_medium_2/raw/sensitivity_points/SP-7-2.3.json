@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-2.3",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-2.3",
+  "impact": -1,
+  "reasoning": "Compared with the considered dedicated orchestrator, choreography distributes the checkout process state and failure handling across events and services. This can make identifying the source of a sustained checkout regression harder because there is no central process state to inspect; distributed monitoring and tracing can mitigate the effect. The ADR does not establish that detection or mitigation will meet the stated deadlines."
+}

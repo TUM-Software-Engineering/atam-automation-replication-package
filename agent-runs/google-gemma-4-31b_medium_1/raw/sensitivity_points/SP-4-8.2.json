@@ -1,0 +1,7 @@
+{
+	"id": "SP-4-8.2",
+	"decision_id": "ADR-4",
+	"scenario_id": "S-8.2",
+	"impact": 1,
+	"reasoning": "Compared with the alternative of a shared database: independent databases allow for more granular resource management. During off-peak hours, the database for a less-used service can be scaled down independently to reduce costs. While the impact is smaller than for scaling up, it still provides more flexibility than a shared database where the instance size must accommodate the most demanding service."
+}

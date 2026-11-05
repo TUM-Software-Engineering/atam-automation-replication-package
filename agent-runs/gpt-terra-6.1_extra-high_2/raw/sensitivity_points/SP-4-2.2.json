@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-2.2",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-2.2",
+  "impact": -1,
+  "reasoning": "Compared with a shared database, separate databases preclude cross-context queries and transactions; checkout must use imported copies or service interactions rather than a single cross-context database operation. Local copies can reduce read latency, but interactions and synchronization may add delay. The effect is feasible to mitigate; the documentation does not establish that the latency target will be missed."
+}

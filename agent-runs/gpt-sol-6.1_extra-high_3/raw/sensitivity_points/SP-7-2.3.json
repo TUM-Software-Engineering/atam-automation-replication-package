@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-2.3",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-2.3",
+  "impact": -1,
+  "reasoning": "Compared with the considered orchestration alternative, choreography makes locating a checkout regression more laborious because the process state and step transitions are distributed across participating services rather than explicitly tracked by one component. ADR-7 itself identifies the distributed process and absence of whole-process state; architecture/checkout.md identifies the Order, Inventory, Discount, Payment and Shipment chain to inspect. This hurts identification and the fifteen-minute mitigation-start target, but the effect is feasible to mitigate with implementation-level event correlation and per-step timing. The saga is explicitly linear and no step joins multiple predecessors, so the last event already narrows the position and avoids the more serious tracing complexity of arbitrary joins. Indefinite retries can additionally keep a slow or failing stage pending without a final-failure event, whereas bounded retries would force an outcome; neither option itself supplies the five-minute monitoring detector. The net effect is -1 rather than claiming that the targets cannot be met."
+}

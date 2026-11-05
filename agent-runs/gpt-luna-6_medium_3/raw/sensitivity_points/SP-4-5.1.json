@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.1",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.1",
+  "impact": 1,
+  "reasoning": "Compared with a shared database, independent deployment and databases reduce the chance that a failure or migration in one service forces a system-wide outage; instance routing and recovery remain necessary."
+}

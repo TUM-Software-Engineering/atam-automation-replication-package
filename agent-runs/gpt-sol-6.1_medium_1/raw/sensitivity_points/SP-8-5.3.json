@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.3",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.3",
+  "impact": -1,
+  "reasoning": "Compared with direct HTTP or gRPC plus broker clients, Dapr adds a platform and a per-instance communication container that operations must distinguish from an application failure while shifting traffic to a stable version (architecture/adr/8-use-dapr.md). This increases the operational surface within the ten-minute rollback window. The documented decision supplies neither rollout control nor readiness/version routing guarantees, so it cannot itself ensure or preclude the target. Coordinating sidecar readiness and testing rollback procedures can feasibly mitigate the additional operational burden."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-8.2",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-8.2",
+  "impact": 0,
+  "reasoning": "Compared with synchronous foreign-ID verification, event-imported IDs alter communication volume but specify no instance floor, utilization trigger, or scale-down behavior. At low overnight demand neither strategy determines whether excess instances persist for 30 minutes. There is no foreseeable effect on this scaling response attributable to ADR-6."
+}

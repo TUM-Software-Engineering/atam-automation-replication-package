@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.3",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.3",
+  "impact": -1,
+  "reasoning": "Compared with bounded retries that terminate a defective step after exhaustion, indefinite retries can keep replaying work against a newly defective service while distributed saga state complicates identifying outstanding work (architecture/adr/7-saga-and-retry-policy.md; architecture/checkout.md). This can prolong recovery pressure during rollback; bounded retry reduces that persistence but can fail legitimate orders. Rollout controls and retry backoff could feasibly mitigate it, but no automatic detection or ten-minute rollback guarantee is documented."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-8.3",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-8.3",
+  "impact": -1,
+  "reasoning": "Compared with direct HTTP or gRPC and per-language broker clients, scaling a hot service also scales its sidecars and imposes extra resource demand on its communication path. Logical discovery supports addressing scaled instances, but the ADR does not specify scaling decisions or timing; sidecar capacity overhead is mitigable (architecture/adr/8-use-dapr.md)."
+}

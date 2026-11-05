@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-2.3",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-2.3",
+  "impact": -1,
+  "reasoning": "Compared with the considered alternative of a service mesh for synchronous traffic plus a broker client library per language, which ADR-8 credits with retries, timeouts and telemetry for synchronous calls without touching the services. The dapr option hurts this scenario mainly in locating and mitigating a checkout latency regression. Detection (NFR-6.6) does not depend on the communication mechanism. ADR-8 states that the sidecar is on the path of every request between services, so every synchronous checkout call passes through dapr, and a latency regression can originate in that layer as well as in the services. Retry and redelivery are determined by dapr and the configured component rather than by the services, so slowdowns caused by retries have to be analysed at platform level within the 15-minute mitigation window. ADR-8 does not document any telemetry or tracing provided by dapr, so whether the team can pinpoint the bottleneck through it is not determinable from the corpus. Mitigating factors: the broker and state components can be changed without changing any service, and one communication API covers all three language stacks, so a uniform response across services is possible. The net effect is negative but feasible to mitigate, hence -1. The componentInteraction diagram also shows an Experiment Config Sidecar between each service and its dapr sidecar that the prose does not describe, so it was not weighted."
+}

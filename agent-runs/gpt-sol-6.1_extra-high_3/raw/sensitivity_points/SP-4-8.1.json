@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-8.1",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-8.1",
+  "impact": 2,
+  "reasoning": "Compared with the considered shared-database alternative, service-owned databases and stack choices let individual contexts expand their application/persistence capacity without coordinating schema or technology changes across all services. ADR-4 states independent scalability as a decision driver and consequence; architecture/component-diagram.md and diagrams/componentInteraction.hyl show associated service databases, while architecture/services/catalog.md and payment.md demonstrate distinct PostgreSQL and MongoDB workloads. This helps absorb a 10x surge without making every context share one persistence scaling boundary. Multiple stacks increase operational setup effort, but do not remove the independent capacity boundaries. The decision materially supports scalability; the 2-minute normalization time, horizontal database capacity and automatic scaling rules remain undocumented, so this rating describes architectural support rather than demonstrated target attainment."
+}

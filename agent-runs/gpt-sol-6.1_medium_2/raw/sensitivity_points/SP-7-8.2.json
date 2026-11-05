@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-8.2",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-8.2",
+  "impact": 0,
+  "reasoning": "Compared with the considered alternative of bounded retries, indefinite retries would retain more work during a persistent failure, but this scenario only specifies a normal overnight traffic drop and no failed dependency or outstanding backlog. Neither retry choice defines a utilization trigger or minimum replica policy. Likewise, orchestration could introduce coordinator resources but its scale-down behavior is unspecified. The documented linear choreography in architecture/checkout.md is therefore insufficient to predict a different outcome for the requirement on underutilized services above two instances; a failure-induced backlog is not assumed."
+}

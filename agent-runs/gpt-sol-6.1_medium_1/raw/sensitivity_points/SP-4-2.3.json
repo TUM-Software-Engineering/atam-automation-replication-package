@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-2.3",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-2.3",
+  "impact": -1,
+  "reasoning": "Compared with database-per-service on one prescribed stack, per-service languages and frameworks multiply the instrumentation, debugging and deployment tooling needed to identify a checkout bottleneck and start mitigation within fifteen minutes. This operational burden is explicit in architecture/adr/4-service-autonomy.md; Order uses Rust/MongoDB whereas Inventory uses TypeScript/MongoDB. Isolation permits targeted mitigation, but consistent metrics and traces across stacks require additional work. Standardized telemetry and release procedures can feasibly mitigate the net negative effect; their implementation is not documented."
+}

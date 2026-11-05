@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.6",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.6",
+  "impact": -1,
+  "reasoning": "Compared with the shared-database option, the chosen per-service databases disallow a transaction spanning order and payment, and the checkout documentation confirms that local commits and event propagation leave cross-service state temporarily inconsistent during a saga or compensation. This conflicts with atomic order/payment handling, but the documented failure events and compensating actions provide a feasible path to a fully resolved terminal state."
+}

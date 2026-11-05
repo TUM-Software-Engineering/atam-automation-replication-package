@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-5.5",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-5.5",
+  "impact": 0,
+  "reasoning": "Compared with REST or gRPC Web, GraphQL does not change inventory ownership, reservation concurrency, or transaction boundaries. The ADR provides no basis for a different oversell outcome."
+}

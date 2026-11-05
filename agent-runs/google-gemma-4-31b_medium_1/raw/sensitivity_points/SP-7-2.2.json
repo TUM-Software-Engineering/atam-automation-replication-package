@@ -1,0 +1,7 @@
+{
+	"id": "SP-7-2.2",
+	"decision_id": "ADR-7",
+	"scenario_id": "S-2.2",
+	"impact": 1,
+	"reasoning": "Compared with the alternative of orchestration, the chosen choreography avoids a central coordinator that could become a performance bottleneck or introduce synchronous wait times. While choreography may introduce eventual consistency delays, it supports the perceived responsiveness of individual checkout steps. The effect is small as other factors like network latency and database performance likely dominate."
+}

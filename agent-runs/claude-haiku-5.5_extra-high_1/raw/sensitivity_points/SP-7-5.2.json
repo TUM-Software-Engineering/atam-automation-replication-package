@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.2",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.2",
+  "impact": 0,
+  "reasoning": "No considered alternative makes a difference in this scenario. The closest is retrying failed steps up to n times with exhaustion treated as an unrecoverable failure, because it is the only option that changes retry load on other services, and even that does not reach the review path. The review service is not a participant in the buy saga: architecture/checkout.md lists the saga steps (order, inventory, discount, payment, shipment, with invoice and shopping cart as side subscribers) and does not include review. architecture/services/review.md shows that review only subscribes to user and catalog events and publishes none, and the review service does not appear in diagrams/componentInteraction.hyl. A review outage therefore reaches neither the choreographed chain nor its retry policy, so choreography, orchestration and both retry policies leave browse, cart and checkout equally unaffected by it. Indefinite retries would matter only if a saga service were saturated during the high-load promotional event (architecture/adr/7-saga-and-retry-policy.md notes that retries add load to saturated services), but S-5.2 does not stimulate that, so this is not a foreseeable effect here. Graceful degradation of the product detail page is not decided by ADR-7, and the architecture documentation does not describe how the gateway composes that page or handles a failed review field, so the corpus is silent on how the response measure is achieved."
+}

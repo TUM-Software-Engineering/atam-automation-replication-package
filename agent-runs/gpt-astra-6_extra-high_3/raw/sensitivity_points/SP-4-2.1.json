@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-2.1",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-2.1",
+  "impact": 1,
+  "reasoning": "Compared with ADR-4's shared-database alternative, service-owned persistence lets the catalog's search workload be scaled and tuned without competing with every other context in the same database or coordinating their schema changes. The catalog owns products, variants, categories and filter characteristics in PostgreSQL (architecture/services/catalog.md; diagrams/services/catalogDomainModel.hyl), so the main search data is within one service rather than requiring cross-context queries. This supports performance at 5-10x load, although no search indexing strategy, capacity figures, query plan or scaling latency is documented. Gateway composition and the actual search implementation still determine whether the 500-800ms average and 2s p95 are achieved. The positive effect is therefore limited (+1), not evidence that the response-time target is met."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-2.2",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-2.2",
+  "impact": 1,
+  "reasoning": "Compared with REST, the unified GraphQL API can combine the data needed to display the updated cart and checkout step without consecutive client fetches and overfetching (architecture/adr/2-use-graphql-api-gateway.md). This is a small latency benefit: mutations still reach services via Dapr (architecture/services/gateway.md), and the event-based checkout work in architecture/checkout.md is unchanged. A single GraphQL request does not establish backend batching or completion of the saga within one second."
+}

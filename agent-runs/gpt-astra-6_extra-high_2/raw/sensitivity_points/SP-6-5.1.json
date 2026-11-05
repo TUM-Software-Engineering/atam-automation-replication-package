@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-5.1",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-5.1",
+  "impact": 1,
+  "reasoning": "Compared with the considered alternative of synchronously asking the owning service to validate every foreign reference, imported entities reduce the propagation of an owner-instance failure into otherwise healthy services. For already imported users, product variants and addresses, ShoppingCart and Order can perform their documented existence checks without a successful call to the owner (architecture/services/shoppingcart.md; architecture/services/order.md; diagrams/services/shoppingcartDomainModel.hyl; diagrams/services/orderDomainModel.hyl). This helps contain user-visible failures during the business-hours instance outage in requirements/atam-scenarios.md, A1. The effect is limited: ADR-6 supplies neither healthy-instance routing nor instance restart, and does not protect requests sent directly to the failed gateway or service. References whose creation events have not arrived can still be unavailable. Dapr invocation and the service topology remain as documented in architecture/adr/8-use-dapr.md, diagrams/component.hyl and diagrams/componentInteraction.hyl. Thus the decision modestly supports the below-1% error objective through reduced synchronous dependency exposure, while the five-minute recovery and no-full-outage outcome depend primarily on deployment and routing behavior that this ADR does not specify."
+}

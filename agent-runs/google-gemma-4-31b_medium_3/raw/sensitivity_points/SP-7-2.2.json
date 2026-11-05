@@ -1,0 +1,7 @@
+{
+	"id": "SP-7-2.2",
+	"decision_id": "ADR-7",
+	"scenario_id": "S-2.2",
+	"impact": 1,
+	"reasoning": "The choice of choreography supports Performance Efficiency in scenario S-2.2 because it enables asynchronous coordination of the checkout process. This allows the system to provide quick step confirmations to the user without blocking the API response on the completion of all distributed transactions, helping to meet the target of <1s average response time. Compared with the alternative of orchestration—particularly if implemented synchronously—the choreography approach avoids the latency associated with a central coordinator waiting for multiple synchronous service calls. While 'indefinite retries' could potentially increase load during failures, the positive impact of choreography on interaction speed during normal business hours is the dominant factor."
+}

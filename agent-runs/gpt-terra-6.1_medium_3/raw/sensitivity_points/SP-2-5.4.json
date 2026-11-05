@@ -1,0 +1,1 @@
+{"id":"SP-2-5.4","decision_id":"ADR-2","scenario_id":"S-5.4","impact":0,"reasoning":"Compared with REST, GraphQL does not establish payment submission deduplication or transaction identity. Those guarantees depend on order and payment handling, not the selected gateway API technology."}

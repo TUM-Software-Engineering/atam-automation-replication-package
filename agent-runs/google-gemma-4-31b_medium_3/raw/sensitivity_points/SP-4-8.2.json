@@ -1,0 +1,7 @@
+{
+	"id": "SP-4-8.2",
+	"decision_id": "ADR-4",
+	"scenario_id": "S-8.2",
+	"impact": 1,
+	"reasoning": "Compared with the considered alternative of using a shared database, the decision to use service-owned databases and independent technology stacks supports the goal of scaling down resources to reduce costs. This decoupling allows each service to be scaled down independently based on its own actual load without coordinating with or impacting other services. The impact is rated as 1 because while it provides the architectural enablement for independent scaling, the actual execution of the scaling process depends on operational tooling and infrastructure decisions."
+}

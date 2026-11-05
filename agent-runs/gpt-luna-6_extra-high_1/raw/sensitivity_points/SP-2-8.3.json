@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-8.3",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-8.3",
+  "impact": 0,
+  "reasoning": "Compared with REST, GraphQL offers a unified client API, but the ADR does not define service scaling boundaries or resource allocation. The architecture keeps services distinct; this API choice neither specifies nor prevents scaling the search-related service without scaling checkout."
+}

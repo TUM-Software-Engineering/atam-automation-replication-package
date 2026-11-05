@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-8.2",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-8.2",
+  "impact": 0,
+  "reasoning": "Compared with direct calls and broker clients, Dapr adds a sidecar to every service instance and therefore resource overhead, but the stated measure concerns the number and load of application instances. The ADR defines no autoscaling or scale-down policy, so a difference in meeting that measure is not established."
+}

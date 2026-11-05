@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-8.2",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-8.2",
+  "impact": 0,
+  "reasoning": "Compared with the considered orchestration alternative, choreography removes a dedicated coordinator component but does not change the mechanism that reduces replicas of the existing services after traffic falls to 10% in S-8.2. architecture/adr/7-saga-and-retry-policy.md and architecture/checkout.md specify event participation and retries, not minimum replica counts, utilization thresholds or scale-down delays. Persisting retry backlog could affect resource use if a dependency were failing, but the scenario specifies low traffic rather than an unresolved incident; that additional condition is not assumed. The bounded-retry alternative therefore supplies no demonstrated change to the criterion that instances with under 10% load not remain overprovisioned for 30 minutes. Impact is 0, without asserting that automatic scale-down is implemented."
+}

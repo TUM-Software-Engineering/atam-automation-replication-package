@@ -1,0 +1,7 @@
+{
+	"id": "SP-8-8.3",
+	"decision_id": "ADR-8",
+	"scenario_id": "S-8.3",
+	"impact": 1,
+	"reasoning": "Compared with the considered alternative of direct HTTP/gRPC calls plus a broker client library per language (the alternative that differs most for this scenario): when search traffic triples, only the search-related service instances need to be scaled. With Dapr, every instance runs its own sidecar, so the communication capability scales with the instance, and callers address the target by application id, so added replicas are reachable without reconfiguring callers or other services. This supports independent hotspot scaling (ADR-4 already provides the autonomy needed for it), but the effect is small: Kubernetes service discovery and load balancing would give direct calls the same behaviour, and the 2-minute resolution time is dominated by the deployment platform and autoscaling configuration, which are not documented in the architecture. Negative effects are minor in this scenario: each additional replica brings an extra sidecar container (slightly more resource use per scaled instance), the sidecar sits in the request path, and the shared Redis event bus and state store (ADR-8) could become a common bottleneck, but this is only relevant if the search spike produces heavy event traffic, and the architecture documentation does not indicate this. Net effect: a small positive impact."
+}

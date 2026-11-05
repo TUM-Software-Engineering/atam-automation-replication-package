@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-2.1",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-2.1",
+  "impact": -1,
+  "reasoning": "Compared with the considered direct HTTP/gRPC calls plus a broker client per language alternative, Dapr adds intermediary processing on the synchronous gateway-to-Catalog search path. architecture/services/gateway.md says every forwarded request uses Dapr service invocation; architecture/component-diagram.md and diagrams/componentInteraction.hyl show the sidecar path, and ADR-8 explicitly lists its presence on every inter-service request as a negative consequence. At 5-10x load the additional processing and resource demand make the 500-800ms average and 2s p95 budget harder than the direct path. Logical discovery and a common communication API help operations but do not remove per-request overhead. The effect is feasible to mitigate through capacity planning and measurement; no overhead measurements or capacity limits establish that Dapr by itself causes a target breach."
+}

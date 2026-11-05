@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-8.1",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-8.1",
+  "impact": -1,
+  "reasoning": "Compared with direct service communication, running an additional sidecar for every service instance adds resource overhead, and the sidecar remains on the path of inter-service calls. At 10x concurrent load this can modestly reduce headroom for maintaining performance, although Dapr provides common communication and service discovery and no capacity figures are documented."
+}

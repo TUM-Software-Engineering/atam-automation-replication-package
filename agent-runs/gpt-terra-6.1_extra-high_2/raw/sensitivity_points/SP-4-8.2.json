@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-8.2",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-8.2",
+  "impact": 0,
+  "reasoning": "Compared with a shared database, separate databases add infrastructure to operate, but the specified measure concerns the load and number of application service instances. The decision does not define autoscaling, minimum instance counts, or the reaction to reduced traffic, so no effect on the stated response is established."
+}

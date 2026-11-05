@@ -1,0 +1,16 @@
+[
+  {
+    "id": "RA-6-5.2",
+    "decision_id": "ADR-6",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-6-5.5"
+    ],
+    "risk_level": 0,
+    "description": "Asynchronous import of related entity data may result in services relying on stale information, potentially leading to attempts to process orders for entities that no longer exist or are invalid.",
+    "reasoning": "The risk of inconsistent data during the initial check is mitigated by the Saga process (ADR-7). The actual state change (e.g., inventory reservation) is performed by the service owning the data, which acts as the final authority. If the entity is invalid or unavailable, the reservation fails and the Saga triggers the necessary compensations to ensure data integrity.",
+    "mitigating_decision_ids": [
+      "ADR-7"
+    ]
+  }
+]

@@ -1,0 +1,49 @@
+[
+  {
+    "id": "RA-8-2.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-8-2.1",
+      "SP-8-2.2",
+      "SP-8-2.3"
+    ],
+    "risk_level": 1,
+    "description": "During 5–10x search traffic or checkout interactions with a one-second target, the per-instance Dapr sidecar on each inter-service request can consume part of the latency budget; if that overhead pushes responses past the stated targets, users see slower journeys. A Dapr-related latency regression could also take longer to isolate because the ADR does not specify monitoring of the sidecar path.",
+    "reasoning": "The performance targets are tight, and ADR-8 explicitly places a sidecar on every service-to-service request. The GraphQL gateway decision (ADR-2) can combine frontend data requests and reduce some request fan-out, but it does not remove the Dapr hop between backend services. The expected overhead is a concern to monitor rather than a likely failure by itself, since the architecture does not quantify the overhead or show that it exceeds the targets.",
+    "mitigating_decision_ids": [
+      "ADR-2"
+    ]
+  },
+  {
+    "id": "RA-8-5.2",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-8-5.4",
+      "SP-8-5.5",
+      "SP-8-5.6"
+    ],
+    "risk_level": 1,
+    "description": "If a Dapr sidecar or the Redis pub/sub component is unavailable or delayed during checkout, reservation, payment, or compensation events can be delayed, leaving order, payment, and inventory records temporarily inconsistent or preventing a transaction from reaching its confirmed or rolled-back state.",
+    "reasoning": "The requirement demands exactly one order, no duplicate charge, and a fully confirmed or fully rolled-back result. ADR-7 provides retries for transient errors and compensation events for final failures, and it requires consumers to tolerate redelivery; these measures mitigate ordinary transient failures and duplicate delivery. They still rely on the Dapr event path, whose retry and redelivery behavior is platform-configured, and the architecture does not document delivery guarantees or availability behavior for the Kubernetes Redis component. The residual concern merits monitoring, but the documented saga flow reduces the likelihood of a lasting inconsistent transaction.",
+    "mitigating_decision_ids": [
+      "ADR-7"
+    ]
+  },
+  {
+    "id": "RA-8-8.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-8.1",
+    "sensitivity_point_ids": [
+      "SP-8-8.1",
+      "SP-8-8.2"
+    ],
+    "risk_level": 1,
+    "description": "During a sudden 10x traffic surge, per-instance Dapr sidecars and the shared pub/sub component can become additional capacity constraints, slowing core journeys or delaying recovery of performance. At low overnight traffic, sidecar resource overhead on every active service instance can also reduce the efficiency of scaling down.",
+    "reasoning": "ADR-4 enables services to scale independently, which helps add capacity to a hot service, and the sidecar scales with that service instance. However, ADR-4 does not address the capacity or scaling of the shared Dapr components, and ADR-8 records the extra container overhead without sizing or scaling details. These concerns could affect the two-minute normalization and cost-oriented scale-down targets, but the architecture does not establish that the components will be saturated; this warrants monitoring rather than a high-risk rating.",
+    "mitigating_decision_ids": [
+      "ADR-4"
+    ]
+  }
+]

@@ -1,0 +1,7 @@
+{
+	"id": "SP-2-5.3",
+	"decision_id": "ADR-2",
+	"scenario_id": "S-5.3",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternative REST (the option that would differ most in this scenario), choosing GraphQL as the API technology of the gateway has no foreseeable impact on detecting a faulty rollout within 5 minutes and shifting traffic back within 10 minutes. ADR-2 decides only how the frontend talks to the backend. Detection and rollback depend on the deployment and release control mechanisms (scenario artifact, NFR-6.5), such as blue-green or gradual rollouts, monitoring and traffic routing. None of the ADRs or the architecture documentation (architecture/services/gateway.md, overview.md) describes these mechanisms, so the corpus is silent on how a rollout is halted. Two minor effects could pull in opposite directions, but the corpus does not document either. First, GraphQL usually reports errors in the response body instead of in HTTP status codes, which could make error-rate detection based on status codes harder than with REST. Second, the gateway combines the service APIs into one schema with GraphQL Mesh, so a faulty new service version that changes its schema could also affect the unified API. Neither effect is documented, and both depend on monitoring and deployment choices outside this ADR. The net effect is therefore rated as no foreseeable impact."
+}

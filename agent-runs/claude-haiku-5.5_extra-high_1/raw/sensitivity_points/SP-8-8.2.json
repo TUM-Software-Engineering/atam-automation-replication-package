@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-8.2",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-8.2",
+  "impact": 0,
+  "reasoning": "Compared with the considered alternative of direct HTTP or gRPC calls plus a broker client library per language, which the ADR describes as coupling services to each other's addresses and as running no sidecar per instance. Dapr service invocation addresses services by application id, so instances can be removed during the scale-down without callers being reconfigured. The ADR lists this as a benefit, and it supports the response of scaling down while maintaining availability. Against this, every service instance runs an additional sidecar container, so each instance keeps a fixed overhead that does not shrink with load, which works against the cost goal stated in the response. The measure (no service with more than 2 instances below 10% load for more than 30 minutes) depends on the scaling mechanism and the load metric. The corpus names neither, so ADR-8 does not determine whether the measure is met. The two effects roughly offset, so the net impact is 0. The corpus is silent on graceful draining and on how in-flight events are redelivered when instances are removed during scale-down; this is not counted in the rating."
+}

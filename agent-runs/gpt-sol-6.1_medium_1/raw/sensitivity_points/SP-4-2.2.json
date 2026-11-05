@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-2.2",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-2.2",
+  "impact": -1,
+  "reasoning": "Compared with a shared database, service-owned databases prohibit cross-context joins and transactions (architecture/adr/4-service-autonomy.md). Cart and checkout must use imported product data and local steps rather than one database operation, as architecture/services/order.md and architecture/checkout.md describe. This adds coordination and propagation latency to a one-second interaction budget. Local copies avoid repeated remote reads and independent resources reduce contention, so the net negative effect is feasible to mitigate and is not a measured target violation."
+}

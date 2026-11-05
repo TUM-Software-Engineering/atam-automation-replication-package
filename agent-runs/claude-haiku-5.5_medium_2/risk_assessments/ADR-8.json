@@ -1,0 +1,64 @@
+[
+  {
+    "id": "RA-8-2.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-8-2.1",
+      "SP-8-2.2",
+      "SP-8-2.3"
+    ],
+    "risk_level": 1,
+    "description": "Search, browsing, cart and checkout requests each cross at least one additional Dapr sidecar on the synchronous path. At Black Friday load of 5-10x normal traffic, the added sidecar latency and the CPU and memory the sidecars consume on every service instance could push average search response times above 800ms, or p95 above 2s, failing the performance measure of S-2.1. The effect is most likely when the gateway and catalog instances are saturated, because their sidecars compete with the services for the same resources. A latency regression after a release (S-2.3) would also be harder to localize, because retries and delivery behaviour are configured at platform level.",
+    "reasoning": "The refinement requires average response times of 500-800ms for search and browsing, at most 1s for cart and checkout, and p95 at most 2s at peak. ADR-8 states that the sidecar is on the path of every request between services, so each synchronous hop adds overhead on the caller and callee side. The corpus does not quantify this overhead or the sidecar resource limits, so the remaining margin is unknown. The dominant cost of search lies in the catalog's PostgreSQL queries, which limits the share of the budget the hop consumes, and sidecar resources and instance counts can be sized at deployment. These points keep the impact manageable, but the overhead is not negligible at peak load. ADR-6 reduces synchronous calls only when relations are created, for example when a cart item references a product variant, and does not cover search. The impact is therefore not easy to rule out, and the search and checkout response times, including sidecar resource use under peak, should be closely monitored.",
+    "mitigating_decision_ids": [
+      "ADR-6"
+    ]
+  },
+  {
+    "id": "RA-8-5.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-5.1",
+    "sensitivity_point_ids": [
+      "SP-8-5.3"
+    ],
+    "risk_level": 1,
+    "description": "If a new version introduces an elevated error rate during business hours, the rollout may not be halted and traffic may not be shifted to the stable version within the 5-minute detection and 10-minute rollback targets of S-5.3. Users would then keep receiving errors from the faulty version for longer than the measure allows, and the 99% uptime target between 06:00 and 23:59 would be at risk.",
+    "reasoning": "The refinement requires 99%+ uptime during business hours and recovery within 2-5 minutes. ADR-8 documents service invocation by application id and service discovery, but the corpus documents no telemetry, traffic shifting, or canary capability for synchronous calls. The architecture does not describe the rollout mechanism behind NFR-6.5 or the observability behind NFR-6.2. The service mesh alternative in ADR-8 would have offered telemetry and traffic control for synchronous traffic, so the chosen option leaves these capabilities to mechanisms that the corpus does not define. ADR-4 lets each service be deployed without coordinating with other services, which limits a faulty release to one service and makes rolling back that service alone possible. ADR-7 states that transient errors are retried until they succeed, so temporary failures during recovery resolve without manual intervention. These decisions cover part of the scenario, but detection and traffic shifting remain undocumented, so the rollout and rollback behaviour should be closely monitored against the 5- and 10-minute targets.",
+    "mitigating_decision_ids": [
+      "ADR-4",
+      "ADR-7"
+    ]
+  },
+  {
+    "id": "RA-8-5.2",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-8-5.4",
+      "SP-8-5.5",
+      "SP-8-5.6"
+    ],
+    "risk_level": 2,
+    "description": "Dapr retries and redelivers order, payment and reservation events outside the services' control. Under retries, timeouts or sidecar and event bus interruptions, one checkout could result in a duplicate payment charge, a second order from a resubmitted request, or a double stock reservation with a false stock-out. Compensation events could also be processed more than once, or the corpus does not say how they are protected if publication fails after the local commit, so an order could end in a partial state rather than fully confirmed or fully rolled back.",
+    "reasoning": "The refinement requires exactly one valid order per checkout, no duplicate charges, and that every affected transaction ends fully confirmed or fully rolled back. ADR-8 places retry and redelivery behaviour in Dapr and the configured component rather than in the services. ADR-7 accepts redelivery by requiring consumers to tolerate it, but the corpus does not describe how this is realized: no idempotency keys, deduplication, or transactional publication is documented for any service, and checkout.md states that the services are inconsistent with each other while the saga runs. The sensitivity point for S-5.5 attributes no-oversell to an atomic reservation in the inventory service, but the corpus does not document such a mechanism, and ADR-6 concerns entity references rather than stock. ADR-7 softens the impact because it names redelivery tolerance as a requirement and makes each step a local transaction with compensation, but these are statements of intent and do not show that the handlers are idempotent. Duplicate and partial-state outcomes are therefore likely under the retry and outage conditions of S-5.4 to S-5.6 unless the risk is addressed in the implementation.",
+    "mitigating_decision_ids": [
+      "ADR-7"
+    ]
+  },
+  {
+    "id": "RA-8-8.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-8.1",
+    "sensitivity_point_ids": [
+      "SP-8-8.1"
+    ],
+    "risk_level": 1,
+    "description": "During a 10x traffic surge, the additional sidecar container in every service instance consumes capacity that would otherwise serve requests, and the shared Redis event bus and state store could saturate. New capacity could then arrive too late, or core journeys could slow beyond the p95 of 2-3s, so that the 2-minute normalization target and availability of core journeys are not met during the spike.",
+    "reasoning": "The refinement requires that core journeys remain available at 10x concurrent users, that performance normalizes within 2 minutes, and that no unrelated service is scaled unnecessarily. ADR-8 accepts one sidecar per service instance and an operational dependency on the sidecar and the event bus, and the Kubernetes deployment uses Redis for both the event bus and the state store. Dapr's application-id addressing lets new replicas be reached without reconfiguring callers, which supports scaling. However, the corpus does not document the autoscaling mechanism, its triggers, Redis throughput, or sidecar resource limits, so whether the 2-minute target holds cannot be established from the documentation. ADR-4 allows each service to be deployed and scaled without coordinating with other services, which supports the independent-scaling measure, and ADR-6 removes synchronous validation calls when relations are created, which reduces the synchronous load a surge places on the services. These decisions soften the impact, but the sidecar overhead per instance and the shared event bus remain, so the scaling behaviour under surge should be closely monitored.",
+    "mitigating_decision_ids": [
+      "ADR-4",
+      "ADR-6"
+    ]
+  }
+]

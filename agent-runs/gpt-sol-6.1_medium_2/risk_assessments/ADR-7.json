@@ -1,0 +1,61 @@
+[
+  {
+    "id": "RA-7-2.1",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-7-2.3"
+    ],
+    "risk_level": 1,
+    "description": "After a release slows checkout, the team may miss the five-minute detection or fifteen-minute mitigation-start target because process progress and timing are distributed across service-local state and events instead of being visible as one tracked process.",
+    "reasoning": "S-2.3 makes rapid diagnosis part of the performance requirement. ADR-7 and architecture/checkout.md document an essentially linear chain, so the most recent event can identify its position and there is no complex join to reconstruct; this limits the diagnostic burden. ADR-2 also identifies gateway tracing metadata as a driver, providing a partial entry-point aid, but neither it nor the gateway service page establishes propagation and timing visibility across the asynchronous chain. NFR-6.2, NFR-6.3 and NFR-6.6 require metrics, tracing and detection rather than documenting an existing solution. The burden is therefore a conditional operational risk, not evidence that every release will miss the target. No documented measure establishes the specified detection and mitigation times.",
+    "mitigating_decision_ids": [
+      "ADR-2"
+    ]
+  },
+  {
+    "id": "RA-7-5.1",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-5.1",
+    "sensitivity_point_ids": [
+      "SP-7-5.3"
+    ],
+    "risk_level": 1,
+    "description": "A faulty rollout that causes repeated checkout-step errors without an explicit final-failure event can remain active and accumulate pending work, delaying recognition of customer impact and restoration of normal checkout beyond the five-minute detection and ten-minute rollback targets.",
+    "reasoning": "ADR-7 explicitly retries errors for as long as they persist when they are neither transient nor published as final. architecture/checkout.md confirms that transient-class errors are absent from the failure event stream. This can obscure failure progress even though customer-facing errors or latency may still reveal the incident. ADR-4 permits independent service deployment without schema coordination, and ADR-6 permits unaffected services to validate previously imported references locally; these soften propagation and make a focused rollback possible. Neither documents automatic detection of repeated retries, traffic shifting or disposition of pending work after rollback. S-5.3 is consequently exposed to missed recovery windows, although the impact is not an inevitable full outage and actual duration is not supplied.",
+    "mitigating_decision_ids": [
+      "ADR-4",
+      "ADR-6"
+    ]
+  },
+  {
+    "id": "RA-7-5.2",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-7-5.4",
+      "SP-7-5.5",
+      "SP-7-5.6"
+    ],
+    "risk_level": 2,
+    "description": "A checkout step whose persistent error never becomes a final-failure event can remain indefinitely between local commits, leaving an order neither fully confirmed nor fully rolled back. Redelivered work during duplicate submission also exposes repeated order/payment effects, and retry load under inventory contention can delay the required thirty-second stock-update outcome.",
+    "reasoning": "NFR-3.1 and NFR-3.3 require exactly one order and a terminal confirmed-or-rolled-back result for every affected transaction; S-5.5 additionally requires timely inventory consistency. ADR-7 accepts temporary inconsistency, redelivery and indefinite retry of unclassified persistent errors. architecture/checkout.md documents compensation for known final failures, including inventory release on payment failure, but lists Order compensation for shipment creation failure and does not establish complete order/payment rollback for every payment-confirmation failure. Local ProductItem reservations in architecture/services/inventory.md and diagrams/services/inventoryDomainModel.hyl constrain oversell exposure; they do not establish deduplication, bounded completion or complete compensation. ADR-6 checks entity existence rather than operation uniqueness; ADR-8 delegates delivery behavior to the configured platform without documenting exactly-once processing or a terminal-outcome bound. No other evaluated decision prevents the persistent-stall case, which is likely to violate the all-transactions terminal-outcome requirement when it occurs. Missing implementation details are not treated as proof that duplicates actually occur.",
+    "mitigating_decision_ids": []
+  },
+  {
+    "id": "RA-7-8.1",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-8.1",
+    "sensitivity_point_ids": [
+      "SP-7-8.1"
+    ],
+    "risk_level": 2,
+    "description": "When the unexpected tenfold flash-sale surge saturates a checkout participant, retrying failed work indefinitely can prolong saturation and accumulate unfinished transactions, preventing core journeys from staying responsive and performance from normalizing within two minutes.",
+    "reasoning": "ADR-7 explicitly states that retries add load to unavailable or saturated services and that persistent errors may be retried indefinitely. The positive removal of a central coordinator does not remove a saturated participant. ADR-4 allows independently scaling its service and database, ADR-6 avoids repeated synchronous owner validations for reused references, and ADR-8 provides logical application addressing and service discovery; these support capacity adaptation and limit some incidental load. None documents retry pacing, a bound on outstanding work or an autoscaling response that contains retry amplification within the two-minute recovery target. Under the specified surge with a saturated dependency, repeated failed work can compete with new work and delay catch-up. The residual risk is high for that condition; no specific saturation threshold or measured violation rate is asserted.",
+    "mitigating_decision_ids": [
+      "ADR-4",
+      "ADR-6",
+      "ADR-8"
+    ]
+  }
+]

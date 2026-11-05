@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-2.2",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-2.2",
+  "impact": 1,
+  "reasoning": "Compared with REST, GraphQL gives the frontend one API request to fetch the data needed for a cart update or checkout step and can avoid some consecutive requests. The effect is small because service-side work and any sequential checkout interactions remain, and the ADR does not state latency characteristics."
+}

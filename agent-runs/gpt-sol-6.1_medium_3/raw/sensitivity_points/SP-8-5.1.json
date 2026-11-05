@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.1",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.1",
+  "impact": 1,
+  "reasoning": "Compared with direct HTTP or gRPC plus per-language broker clients coupled to host addresses, Dapr application-id addressing provides service discovery (architecture/adr/8-use-dapr.md). That reduces address coupling when a failed application instance is replaced and supports reaching available instances. The benefit is small: discovery is not a documented healthy-instance routing policy, and ADR-8 supplies no readiness, replica count, failover interval or restart guarantee; it also introduces a sidecar dependency. Thus it supports recovery but does not establish the below-1% error or five-minute recovery bounds (requirements/atam-scenarios.md A1)."
+}

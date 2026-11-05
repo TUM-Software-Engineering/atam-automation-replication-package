@@ -1,0 +1,60 @@
+[
+  {
+    "id": "RA-7-2.1",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-7-2.2",
+      "SP-7-2.3"
+    ],
+    "risk_level": 1,
+    "description": "Checkout confirmation can remain delayed when a step repeatedly fails, and a production regression can take longer than 15 minutes to diagnose because progress is distributed across the event chain rather than held as complete process state.",
+    "reasoning": "ADR-7 and architecture/checkout.md document a linear chain, making the last published event useful for locating progress, and ADR-6 removes synchronous owner-ID checks from cart/order relation creation. These constrain latency and diagnostic complexity. However, retries have no documented completion bound and no documented telemetry closes the 5-minute detection and 15-minute mitigation requirement. The corpus does not establish that checkout APIs wait for the entire saga, so an inevitable violation of the normal-load 1s API target cannot be concluded; residual operational risk remains rather than a demonstrated general failure.",
+    "mitigating_decision_ids": [
+      "ADR-6"
+    ]
+  },
+  {
+    "id": "RA-7-5.1",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-5.1",
+    "sensitivity_point_ids": [
+      "SP-7-5.3"
+    ],
+    "risk_level": 1,
+    "description": "After a faulty release, repeated attempts can prolong affected checkout work without publishing a terminal failure, allowing detection or rollback to exceed the scenario limits while customers remain affected.",
+    "reasoning": "The documented indefinite retry policy treats only recognized final errors as failure events, so a new persistent release defect may remain in retry. ADR-4 permits independent deployments and avoids blocking rollback on another service schema, softening recovery costs. The linear saga also limits process-state complexity, but neither feature supplies the required 5-minute detection or 10-minute traffic shift. ADR-8 delegates retry behavior to platform components without documenting alarms or retry timing. Rollback is not inherently prevented, so this is some risk requiring close observation rather than a necessary outage.",
+    "mitigating_decision_ids": [
+      "ADR-4"
+    ]
+  },
+  {
+    "id": "RA-7-5.2",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-7-5.4",
+      "SP-7-5.5",
+      "SP-7-5.6"
+    ],
+    "risk_level": 2,
+    "description": "A persistent payment-stage error that is never classified as final can leave an order and its inventory reservation partially committed indefinitely. Duplicate deliveries can also repeat side effects unless each consumer prevents them, threatening exactly-one-order and no-duplicate-charge requirements.",
+    "reasoning": "Architecture/checkout.md documents local commits, inventory releases on explicit discount/payment failure, and order compensation on shipment failure. These address known final failures, and the Inventory domain model places ProductItems under one owner rather than proving overselling from replicated stock. Nevertheless ADR-7 explicitly retries unclassified persistent errors forever and requires consumers to tolerate redelivery. Neither the order/payment models nor ADR-8 document duplicate suppression, completion bounds, or a complete rollback for every partial outcome. ADR-6 validates entity existence rather than transaction identity and ADR-4 explicitly excludes cross-context transactions. The requirement that 100% finish confirmed or fully rolled back is therefore likely to fail when an unclassified persistent fault occurs; the documented compensation does not eliminate that condition.",
+    "mitigating_decision_ids": []
+  },
+  {
+    "id": "RA-7-8.1",
+    "decision_id": "ADR-7",
+    "refinement_id": "RF-8.1",
+    "sensitivity_point_ids": [
+      "SP-7-8.1"
+    ],
+    "risk_level": 2,
+    "description": "During a tenfold traffic surge, retries against a saturated checkout participant can add continuing work faster than it is drained, keeping core journeys slow beyond the required 2-minute normalization window.",
+    "reasoning": "ADR-7 explicitly acknowledges extra load from retries against unavailable or saturated services and defines no exhaustion bound. Removing a coordinator avoids one shared bottleneck; ADR-4 allows independent service/database scaling, and ADR-6 reduces synchronous foreign-ID validation traffic. These soften load but do not bound retry amplification or backlog clearance. ADR-8 specifies platform-controlled delivery behavior without a documented pacing or backpressure configuration. Thus under saturation the chosen unbounded policy is likely to undermine rapid normalization despite independent scaling; no undocumented autoscaling or retry settings are assumed.",
+    "mitigating_decision_ids": [
+      "ADR-4",
+      "ADR-6"
+    ]
+  }
+]

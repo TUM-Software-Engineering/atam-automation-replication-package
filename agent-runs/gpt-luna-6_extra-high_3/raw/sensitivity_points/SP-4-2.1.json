@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-2.1",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-2.1",
+  "impact": 1,
+  "reasoning": "Compared with a shared database, service-owned databases and independent service stacks let the relevant browsing or catalog service be scaled and changed without coordinating every service. This supports peak search capacity, but the ADR does not specify search indexing, query performance, or automatic scaling, so the effect is modest."
+}

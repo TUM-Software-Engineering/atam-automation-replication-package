@@ -1,0 +1,62 @@
+[
+  {
+    "id": "RA-8-2.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-8-2.1",
+      "SP-8-2.2",
+      "SP-8-2.3"
+    ],
+    "risk_level": 1,
+    "description": "Search and checkout latency could exceed their targets under load, or a regression could take longer to diagnose, because every inter-service request passes through an additional sidecar.",
+    "reasoning": "The documented architecture gives no sidecar latency budget or measured overhead, and does not specify how to isolate it during a regression. ADR-2 permits clients to request needed fields, but does not bound sidecar overhead; monitoring is needed to assess the residual threat.",
+    "mitigating_decision_ids": [
+      "ADR-2"
+    ]
+  },
+  {
+    "id": "RA-8-5.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-5.1",
+    "sensitivity_point_ids": [
+      "SP-8-5.1"
+    ],
+    "risk_level": 1,
+    "description": "A sidecar failure during a business-hours instance outage could prevent inter-service communication and increase user-visible errors or delay recovery.",
+    "reasoning": "The sidecar is an additional operational dependency. Logical service discovery does not establish that traffic is routed away from an unhealthy sidecar within the required five minutes, and no evaluated decision documents a guarantee that prevents this failure.",
+    "mitigating_decision_ids": [
+      "ADR-4"
+    ]
+  },
+  {
+    "id": "RA-8-5.2",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-8-5.4",
+      "SP-8-5.6"
+    ],
+    "risk_level": 1,
+    "description": "Duplicate submission or payment failure may leave duplicate effects or incomplete compensation if redelivery is mishandled or the Dapr sidecar or event bus interrupts delivery.",
+    "reasoning": "ADR-7 provides retry and compensation for transient and final failures, but delivery and redelivery are governed by Dapr and its component configuration, and documented compensation does not establish idempotency or completion for every interruption. The exact delivery configuration and end-to-end outcomes need monitoring.",
+    "mitigating_decision_ids": [
+      "ADR-7"
+    ]
+  },
+  {
+    "id": "RA-8-8.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-8.1",
+    "sensitivity_point_ids": [
+      "SP-8-8.1",
+      "SP-8-8.2"
+    ],
+    "risk_level": 1,
+    "description": "During a flash sale, extra per-instance sidecars and request-path overhead could slow scaling or consume capacity needed to restore performance; at low load the additional resources could impede efficient scale-down.",
+    "reasoning": "ADR-4 supports independent services, but does not bound sidecar startup time or resource usage. No capacity measurements or scaling policy establish that the two-minute and low-load targets are met; the effect should be monitored.",
+    "mitigating_decision_ids": [
+      "ADR-4"
+    ]
+  }
+]

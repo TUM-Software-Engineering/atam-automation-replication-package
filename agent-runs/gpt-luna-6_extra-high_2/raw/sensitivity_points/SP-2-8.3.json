@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-8.3",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-8.3",
+  "impact": 0,
+  "reasoning": "Compared with REST, GraphQL gives the frontend a unified API, while the documented gateway routes requests to services. The ADR does not describe per-service scaling controls or show that this API choice would cause unrelated services to scale, so no specific impact on independent hotspot scaling is established."
+}

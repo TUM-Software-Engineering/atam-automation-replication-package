@@ -1,0 +1,7 @@
+{
+	"id": "SP-7-2.2",
+	"decision_id": "ADR-7",
+	"scenario_id": "S-2.2",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternative of orchestration (the option that would change the runtime structure most), combined with bounded retries: the scenario measures the add-to-cart and checkout-step APIs under normal load. Add-to-cart is a local operation of the ShoppingCart service, and placing an order only records the order with status PLACED in the Order service and publishes order/order/created (architecture/checkout.md, step 1); the remaining saga steps (reservation, discount validation, payment, shipment) run asynchronously over dapr pub/sub after the response. ADR-7 governs only this asynchronous part. Choreography keeps the saga off the synchronous request path and avoids synchronous calls between participants, which is mildly favourable, but an orchestrator would also drive the steps asynchronously after the order is recorded, so the API latency would not differ noticeably; the corpus does not describe the orchestrator variant in a way that puts it on the request path. The negative consequence of indefinite retries, added load on an unavailable or saturated service, is relevant under failure or peak conditions, not under the normal business-hours load of this scenario, and bounded retries would not change the response time of these APIs either. Net, ADR-7 has no foreseeable impact on meeting the 1s average / 2s p95 target in this scenario."
+}

@@ -1,0 +1,7 @@
+{
+	"id": "SP-2-5.2",
+	"decision_id": "ADR-2",
+	"scenario_id": "S-5.2",
+	"impact": 1,
+	"reasoning": "GraphQL supports graceful degradation more naturally than REST. Because the GraphQL schema allows fields to be optional (nullable), the gateway can return `null` for the reviews field if the Review service is unavailable, while still delivering the rest of the product data. In a REST architecture, the frontend would either need to handle multiple separate calls and manage the failure of one, or the gateway would have to be explicitly programmed to handle partial failures for aggregated endpoints. GraphQL's built-in capability for partial results supports the QA goal of ensuring that core journeys (shopping and checkout) continue even when non-critical services (reviews) fail."
+}

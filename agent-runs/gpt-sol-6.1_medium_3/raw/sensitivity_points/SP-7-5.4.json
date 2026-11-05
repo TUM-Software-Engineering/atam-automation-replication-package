@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.4",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.4",
+  "impact": -1,
+  "reasoning": "Compared with orchestration, choreography distributes progress and duplicate-event handling across participants; indefinite retries further require repeated processing to be safe. ADR-7 explicitly requires consumers to tolerate redelivery but specifies no deduplication protocol (architecture/adr/7-saga-and-retry-policy.md; architecture/services/order.md; architecture/services/payment.md). This adds a feasible-to-mitigate reliability burden when a customer resubmits during latency, through idempotent handlers and stable submission identities. An orchestrator also needs API deduplication, so it is not assumed to guarantee exactly one charge; the negative rating concerns the additional distributed handling burden, not a proven duplicate charge."
+}

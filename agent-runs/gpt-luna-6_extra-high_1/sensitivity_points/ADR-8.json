@@ -1,0 +1,86 @@
+[
+  {
+    "id": "SP-8-2.1",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-2.1",
+    "impact": -1,
+    "reasoning": "Compared with the considered alternative of direct HTTP or gRPC calls plus a broker client library per language, the chosen Dapr path puts a sidecar on each inter-service request and adds a communication hop to the search and listing path. Under 5\u201310x campaign load this can consume some of the latency and capacity budget for the 500\u2013800 ms average and 2 s p95 targets. The architecture gives no measurements showing that the extra hop breaches those targets, so this is a limited performance penalty that can be addressed through implementation and capacity tuning."
+  },
+  {
+    "id": "SP-8-2.2",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-2.2",
+    "impact": -1,
+    "reasoning": "Compared with the considered alternative of direct HTTP or gRPC calls plus per-language broker clients, Dapr adds a sidecar hop to synchronous calls between the gateway and services in the cart and checkout path. That extra work can consume part of the 1 s average and 2 s p95 budget, especially where checkout traverses several services. No latency measurements establish a larger effect, so the impact is adverse but likely feasible to mitigate."
+  },
+  {
+    "id": "SP-8-2.3",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-2.3",
+    "impact": 0,
+    "reasoning": "Compared with direct HTTP or gRPC calls plus per-language broker clients, Dapr adds a communication layer that could itself be involved in a checkout latency regression. However, neither this ADR nor the architecture documentation specifies performance monitoring, tracing, alerting, or rollback behavior for Dapr, and it gives no basis to conclude that choosing Dapr changes the five-minute detection or fifteen-minute mitigation measure. The effect on this scenario is not foreseeable from the documented design."
+  },
+  {
+    "id": "SP-8-5.1",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-5.1",
+    "impact": 1,
+    "reasoning": "Compared with the considered alternative of direct HTTP or gRPC calls that address services by their concrete locations, Dapr service invocation addresses a logical application ID and provides service discovery. This modestly supports routing calls without coupling callers to a failed instance location. The ADR does not document health checks or failover timing, and each instance also depends on its sidecar, so it does not establish the scenario\u2019s error-rate or five-minute recovery targets."
+  },
+  {
+    "id": "SP-8-5.2",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-5.2",
+    "impact": 0,
+    "reasoning": "Compared with direct HTTP or gRPC calls plus per-language broker clients, Dapr changes how the gateway addresses the Review service but does not document a fallback when that service is unavailable. The review dependency would still fail under either communication choice, and the ADR does not specify graceful degradation or isolation behavior. No foreseeable impact on keeping browsing, cart, and checkout operational is documented."
+  },
+  {
+    "id": "SP-8-5.3",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-5.3",
+    "impact": 0,
+    "reasoning": "Compared with direct HTTP or gRPC calls plus per-language broker clients, Dapr introduces sidecars and a platform component that also have to be operated. The ADR does not define application rollout, health evaluation, traffic shifting, or rollback behavior, so it does not establish a change to the scenario\u2019s five-minute detection or ten-minute rollback measure. The effect on this deployment scenario is not foreseeable from the documented design."
+  },
+  {
+    "id": "SP-8-5.4",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-5.4",
+    "impact": -1,
+    "reasoning": "Compared with direct HTTP or gRPC calls plus broker clients whose retry behavior is controlled by each service, Dapr makes pub/sub delivery, retry, and redelivery behavior depend on Dapr and the configured component rather than the services. A repeated delivery in the checkout flow can therefore exercise a consumer more than once and complicate the exactly-once order and no-duplicate-charge outcome. The ADR does not document deduplication; consumers can still be implemented to tolerate redelivery, so the adverse effect is limited."
+  },
+  {
+    "id": "SP-8-5.5",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-5.5",
+    "impact": -1,
+    "reasoning": "Compared with direct HTTP or gRPC calls plus a broker client library per language, the chosen Dapr pub/sub path places delivery and redelivery behavior at the sidecar/component layer and adds that layer to the order-created event path used by Inventory. Under high contention, delay in delivering that event can delay the inventory reservation that guards against overselling and the 30-second reflection target. The same broker remains necessary with the alternative, and no delivery-delay data is documented, so this is a limited rather than decisive impact."
+  },
+  {
+    "id": "SP-8-5.6",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-5.6",
+    "impact": -1,
+    "reasoning": "Compared with direct HTTP or gRPC calls plus per-language broker clients, the Dapr choice adds an operational dependency: an unavailable sidecar or event bus affects both synchronous and asynchronous communication. In the event-based order and payment flow, this can delay failure and compensation events and leave services temporarily inconsistent after a payment failure. The documented retry behavior assumes temporary failures eventually clear, and the event bus is still needed with the alternative, so the impact is adverse but limited."
+  },
+  {
+    "id": "SP-8-8.1",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-8.1",
+    "impact": -1,
+    "reasoning": "Compared with direct HTTP or gRPC calls plus per-language broker clients, Dapr requires an additional sidecar container for every service instance and places that sidecar on each inter-service call. During a 10x surge this adds resource use and communication work to the services that must scale to keep core journeys responsive. The ADR documents logical discovery and broker abstraction as benefits, but does not show that they offset this overhead or guarantee the two-minute normalization target; the penalty is limited and can be addressed through capacity planning."
+  },
+  {
+    "id": "SP-8-8.2",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-8.2",
+    "impact": 0,
+    "reasoning": "Compared with direct HTTP or gRPC calls plus per-language broker clients, Dapr adds a sidecar to each service instance, which consumes some resources. The ADR describes the sidecar as per-instance, so it scales with the service rather than requiring an extra instance for every unrelated service. It documents no mechanism that prevents scaling down or achieving the stated load threshold, so the effect on this scenario is not foreseeable."
+  },
+  {
+    "id": "SP-8-8.3",
+    "decision_id": "ADR-8",
+    "scenario_id": "S-8.3",
+    "impact": 1,
+    "reasoning": "Compared with direct HTTP or gRPC calls that require callers to know service locations, Dapr service invocation uses logical application IDs and service discovery, modestly supporting changes in the number of instances for a hot service without changing callers. Each service instance has its own sidecar, so scaling the search service does not inherently require scaling unrelated services. The ADR does not describe autoscaling or guarantee the two-minute response measure; the independent-scaling benefit is therefore small."
+  }
+]

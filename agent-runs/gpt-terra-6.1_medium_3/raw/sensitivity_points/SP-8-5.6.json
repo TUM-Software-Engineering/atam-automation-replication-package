@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.6",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.6",
+  "impact": -1,
+  "reasoning": "Compared with direct HTTP or gRPC and per-language broker clients, Dapr makes retry and redelivery behavior depend on platform and component configuration, complicating verification that payment failure and compensation events are processed correctly. Consumer safeguards can mitigate this; the documented saga and its failure paths remain decisive (architecture/adr/8-use-dapr.md, architecture/checkout.md)."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-8.1",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-8.1",
+  "impact": -1,
+  "reasoning": "Compared with the considered bounded-retry alternative, retrying failed steps indefinitely can continue adding requests or deliveries to an already saturated checkout participant throughout the tenfold surge. ADR-7 explicitly identifies retry load against saturated services; architecture/checkout.md places several dependent event stages on each order path. This works against capacity catching up and normalizing performance within two minutes. Choreography provides the opposing benefit of avoiding a shared coordinator capacity dependency and allowing participants to process their own events, so it is not intrinsically unscalable. Retry backoff, jitter and concurrency control are feasible implementation mitigations, but none is documented and no measured capacity is available. The net effect is -1: the selected retry policy adds a controllable amplification burden compared with finite attempts, rather than proving that a retry storm occurs or that horizontal scaling cannot meet the target."
+}

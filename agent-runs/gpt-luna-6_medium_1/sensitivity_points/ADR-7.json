@@ -1,0 +1,86 @@
+[
+  {
+    "id": "SP-7-2.1",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-2.1",
+    "impact": 0,
+    "reasoning": "Compared with orchestration, choreography has no material effect on this scenario: it is not a checkout coordination or recovery scenario."
+  },
+  {
+    "id": "SP-7-2.2",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-2.2",
+    "impact": 0,
+    "reasoning": "Compared with orchestration, choreography has no material effect on this scenario: it is not a checkout coordination or recovery scenario."
+  },
+  {
+    "id": "SP-7-2.3",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-2.3",
+    "impact": 0,
+    "reasoning": "Compared with orchestration, choreography has no material effect on this scenario: it is not a checkout coordination or recovery scenario."
+  },
+  {
+    "id": "SP-7-5.1",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-5.1",
+    "impact": 0,
+    "reasoning": "Compared with orchestration, choreography has no material effect on this scenario: it is not a checkout coordination or recovery scenario."
+  },
+  {
+    "id": "SP-7-5.2",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-5.2",
+    "impact": 0,
+    "reasoning": "Compared with orchestration, choreography has no material effect on this scenario: it is not a checkout coordination or recovery scenario."
+  },
+  {
+    "id": "SP-7-5.3",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-5.3",
+    "impact": 0,
+    "reasoning": "Compared with orchestration, choreography has no material effect on this scenario: it is not a checkout coordination or recovery scenario."
+  },
+  {
+    "id": "SP-7-5.4",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-5.4",
+    "impact": 1,
+    "reasoning": "Compared with bounded retries, indefinite retries can recover transient failures without abandoning a valid checkout, supporting integrity. The effect is limited because prolonged/non-transient failures and duplicate delivery still require correct compensation and idempotency."
+  },
+  {
+    "id": "SP-7-5.5",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-5.5",
+    "impact": 1,
+    "reasoning": "Compared with bounded retries, indefinite retries can recover transient failures without abandoning a valid checkout, supporting integrity. The effect is limited because prolonged/non-transient failures and duplicate delivery still require correct compensation and idempotency."
+  },
+  {
+    "id": "SP-7-5.6",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-5.6",
+    "impact": 1,
+    "reasoning": "Compared with bounded retries, indefinite retries can recover transient failures without abandoning a valid checkout, supporting integrity. The effect is limited because prolonged/non-transient failures and duplicate delivery still require correct compensation and idempotency."
+  },
+  {
+    "id": "SP-7-8.1",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-8.1",
+    "impact": 0,
+    "reasoning": "Compared with orchestration, choreography has no material effect on this scenario: it is not a checkout coordination or recovery scenario."
+  },
+  {
+    "id": "SP-7-8.2",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-8.2",
+    "impact": 0,
+    "reasoning": "Compared with orchestration, choreography has no material effect on this scenario: it is not a checkout coordination or recovery scenario."
+  },
+  {
+    "id": "SP-7-8.3",
+    "decision_id": "ADR-7",
+    "scenario_id": "S-8.3",
+    "impact": 0,
+    "reasoning": "Compared with orchestration, choreography has no material effect on this scenario: it is not a checkout coordination or recovery scenario."
+  }
+]

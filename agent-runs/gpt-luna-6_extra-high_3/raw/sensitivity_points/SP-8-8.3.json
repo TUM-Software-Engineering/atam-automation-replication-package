@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-8.3",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-8.3",
+  "impact": 1,
+  "reasoning": "Compared with direct calls that depend on concrete service addresses, Dapr service invocation uses logical application IDs, which supports routing between independently scaled services without embedding instance addresses in callers. This is a small benefit to independent hotspot scaling; the sidecar still has to scale with each service."
+}

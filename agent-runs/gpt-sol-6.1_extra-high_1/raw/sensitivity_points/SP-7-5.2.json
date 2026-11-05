@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.2",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.2",
+  "impact": 0,
+  "reasoning": "Compared with the considered alternatives of centralized orchestration and bounded retries, the chosen choreography and indefinite retry policy operate on buy-saga participants. Review is not in the documented buy-process chain and publishes no event that checkout waits for (architecture/adr/7-saga-and-retry-policy.md; architecture/checkout.md; architecture/services/review.md; diagrams/services/reviewDomainModel.hyl). Its documented imports are users and catalog product references, and the component model shows those dependencies into Review (architecture/component-diagram.md; diagrams/component.hyl). Replacing choreography with an orchestrator for the same participants would therefore not make Review required for browsing, cart or checkout, and the saga retry policy is not exercised by a Review outage. The customer-visible requirement to hide unavailable reviews while preserving a product-detail response depends on gateway/frontend composition and error handling, which ADR-7 does not define (requirements/atam-scenarios.md, A2; requirements/non-functional-requirements.md, NFR-2.4). A general absence of a coordinator is useful elsewhere but does not change this specific failure. Impact 0 reflects no foreseeable net effect on the requested graceful degradation."
+}

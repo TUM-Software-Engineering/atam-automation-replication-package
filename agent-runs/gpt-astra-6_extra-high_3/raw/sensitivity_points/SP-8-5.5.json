@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.5",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.5",
+  "impact": -1,
+  "reasoning": "Compared with direct calls plus broker client libraries, the Dapr choice adds sidecar delivery stages between the order event and Inventory and between subsequent inventory-related events and their consumers (architecture/adr/8-use-dapr.md; diagrams/componentInteraction.hyl). Inventory reserves ProductItems on order/order/created and updates status on Shipment events (architecture/services/inventory.md; diagrams/services/inventoryDomainModel.hyl; architecture/checkout.md). Under peak contention, an overloaded delivery stage can add queueing and retry delay, reducing headroom for the 30-second visibility target. This is a limited, operationally manageable negative impact; no latency or backlog measurements establish that 30 seconds is exceeded. The rating concerns timeliness, not a claim that Dapr necessarily permits overselling: local stock reservation semantics remain the Inventory service's responsibility, and both alternatives still use a broker and the same saga."
+}

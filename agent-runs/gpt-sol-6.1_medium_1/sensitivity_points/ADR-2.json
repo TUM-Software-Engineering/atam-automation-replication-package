@@ -1,0 +1,86 @@
+[
+  {
+    "id": "SP-2-2.1",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-2.1",
+    "impact": 1,
+    "reasoning": "Compared with REST, GraphQL lets the client fetch search results and related fields in one request and avoid overfetching (architecture/adr/2-use-graphql-api-gateway.md). That modestly supports the 500-800ms search goal, but catalog filtering and facet computation dominate peak-load latency; neither query planning nor batching of backend work is guaranteed by the ADR. The gateway still forwards through Dapr (architecture/services/gateway.md). REST browser caching is a countervailing advantage, so the net benefit is small."
+  },
+  {
+    "id": "SP-2-2.2",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-2.2",
+    "impact": 1,
+    "reasoning": "Compared with REST, GraphQL can combine the cart and related product data the client requests, reducing client round trips and overfetching as described in architecture/adr/2-use-graphql-api-gateway.md. This modestly helps the one-second interaction target. The local cart update and event-coordinated checkout in architecture/checkout.md remain the main work; a unified query does not make their transactions faster or guarantee backend batching."
+  },
+  {
+    "id": "SP-2-2.3",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-2.3",
+    "impact": 0,
+    "reasoning": "Compared with REST, the GraphQL API choice has no foreseeable direct effect on detecting a sustained latency regression within five minutes or starting mitigation within fifteen minutes. The gateway context requires tracing metadata regardless of API technology (architecture/adr/2-use-graphql-api-gateway.md), and architecture/services/gateway.md specifies routing rather than monitoring thresholds or rollback control. Those mechanisms, rather than the query language, determine this scenario."
+  },
+  {
+    "id": "SP-2-5.1",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-5.1",
+    "impact": 0,
+    "reasoning": "Compared with REST, choosing GraphQL does not determine instance replication, health checks, failover routing or recovery time. An API gateway is contemplated for either protocol in architecture/adr/2-use-graphql-api-gateway.md; architecture/services/gateway.md does not specify instance redundancy. A central entry point therefore must not be attributed uniquely to GraphQL, and no protocol-specific effect on this single-instance crash scenario is established."
+  },
+  {
+    "id": "SP-2-5.2",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-5.2",
+    "impact": 0,
+    "reasoning": "Compared with REST, GraphQL makes composing review and product data convenient, but architecture/adr/2-use-graphql-api-gateway.md and architecture/services/gateway.md do not specify error isolation, field nullability, timeouts or fallback behavior for an unavailable review service. The component diagram source diagrams/component.hyl shows review as a separate service, not mandatory runtime failure propagation. Thus neither guaranteed graceful degradation nor whole-request failure can be inferred from the API choice; no foreseeable directional impact is established."
+  },
+  {
+    "id": "SP-2-5.3",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-5.3",
+    "impact": 0,
+    "reasoning": "Compared with REST, GraphQL does not select the release pipeline, health-based traffic shifting or rollback mechanism needed for the five-minute detection and ten-minute recovery targets. The gateway implementation uses GraphQL Mesh (architecture/services/gateway.md), but no schema rollout coupling or deployment strategy is specified. Attributing a failed rollout outcome to GraphQL would infer undocumented behavior."
+  },
+  {
+    "id": "SP-2-5.4",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-5.4",
+    "impact": 0,
+    "reasoning": "Compared with REST, GraphQL mutation requests do not establish checkout idempotency or payment deduplication. The ADR selects an API query technology, while architecture/checkout.md describes local order and payment steps and redeliverable events. Neither protocol alternative changes the documented absence of a client submission deduplication contract, so the exactly-one-order and no-duplicate-charge outcome has no foreseeable impact from this ADR."
+  },
+  {
+    "id": "SP-2-5.5",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-5.5",
+    "impact": 0,
+    "reasoning": "Compared with REST, GraphQL does not alter inventory reservation ownership or concurrency control. architecture/services/inventory.md assigns reservation to Inventory after order/order/created, and diagrams/services/inventoryDomainModel.hyl associates product items with order IDs and inventory status. The API format does not determine atomic reservation or propagation within thirty seconds, so no foreseeable impact is established for this low-stock contention scenario."
+  },
+  {
+    "id": "SP-2-5.6",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-5.6",
+    "impact": 0,
+    "reasoning": "Compared with REST, GraphQL does not change the order/payment compensation protocol. architecture/checkout.md uses local commits and failure events; neither a unified GraphQL API nor REST provides a transaction across those services. API composition therefore has no foreseeable effect on whether every failed payment ends in a fully rolled-back or confirmed order."
+  },
+  {
+    "id": "SP-2-8.1",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-8.1",
+    "impact": -1,
+    "reasoning": "Compared with REST, the GraphQL choice gives up the browser-caching advantage explicitly identified in architecture/adr/2-use-graphql-api-gateway.md. During a tenfold browse-heavy surge this can leave more repeated reads reaching the gateway and catalog, increasing capacity pressure. Reduced overfetching and combined client requests offset part of that cost. No cache or autoscaler implementation is documented, so the net negative effect is limited and feasibly mitigated by query-aware caching and capacity controls; the two-minute recovery target is not proven."
+  },
+  {
+    "id": "SP-2-8.2",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-8.2",
+    "impact": 0,
+    "reasoning": "Compared with REST, GraphQL does not set minimum replicas or automatic scale-down policy. architecture/services/gateway.md specifies request routing and GraphQL Mesh, not how instance counts respond to overnight utilization. API efficiency can affect baseline load, but the thirty-minute replica-utilization requirement is determined by scaling controls rather than this ADR, with no documented directional effect."
+  },
+  {
+    "id": "SP-2-8.3",
+    "decision_id": "ADR-2",
+    "scenario_id": "S-8.3",
+    "impact": 0,
+    "reasoning": "Compared with REST, GraphQL does not change the service boundaries or database ownership that allow Catalog to scale independently of checkout. architecture/services/gateway.md forwards requests to the respective services, and diagrams/component.hyl preserves distinct Catalog and Order components. A unified API is not documented as requiring unrelated components to be scaled, so no foreseeable impact on hotspot-only scaling is established."
+  }
+]

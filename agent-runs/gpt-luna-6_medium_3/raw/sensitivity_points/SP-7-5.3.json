@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.3",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.3",
+  "impact": 0,
+  "reasoning": "Compared with orchestration and bounded retries, the decision does not specify deployment rollout or rollback behavior, so no foreseeable impact."
+}

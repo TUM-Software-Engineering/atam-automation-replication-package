@@ -1,0 +1,65 @@
+[
+  {
+    "id": "RA-8-2.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-8-2.1",
+      "SP-8-2.2",
+      "SP-8-2.3"
+    ],
+    "risk_level": 1,
+    "description": "Search and cart/checkout responses may exceed their 500-800ms and one-second average targets during busy periods because each service invocation crosses Dapr sidecars; after a release, distinguishing sidecar delay from application delay may also slow regression diagnosis.",
+    "reasoning": "ADR-8 and diagrams/componentInteraction.hyl establish an extra request-path layer, but provide no measurements from which a likely target violation can be concluded. ADR-2 reduces overfetching and consecutive client requests; ADR-6 removes synchronous foreign-entity validation requests, partially offsetting overhead. ADR-2 mentions tracing metadata as a gateway concern, but does not document end-to-end sidecar diagnostics or automatic detection timing. These measures reduce work without demonstrating sufficient latency headroom or the five-minute detection target, leaving a performance concern to monitor rather than a demonstrated likely failure.",
+    "mitigating_decision_ids": [
+      "ADR-2",
+      "ADR-6"
+    ]
+  },
+  {
+    "id": "RA-8-5.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-5.1",
+    "sensitivity_point_ids": [
+      "SP-8-5.1",
+      "SP-8-5.3"
+    ],
+    "risk_level": 1,
+    "description": "A sidecar failure or delayed sidecar readiness during recovery or rollback may leave otherwise healthy application instances unreachable and prolong business-hours errors beyond the five-minute recovery or ten-minute traffic-shift target.",
+    "reasoning": "ADR-8 adds an operational dependency on each instance communication path. ADR-4 permits independent deployments, and ADR-7 avoids a central saga coordinator and retries transient failures, softening propagation and permitting eventual recovery. These decisions do not document sidecar health routing, rollout readiness, or a bounded restoration time. The sidecar is per instance rather than a documented single global synchronous proxy, so a full-system outage is not established. Residual recovery and rollback timing should be monitored; the evidence does not support claiming an inevitable or likely outage for every instance failure.",
+    "mitigating_decision_ids": [
+      "ADR-4",
+      "ADR-7"
+    ]
+  },
+  {
+    "id": "RA-8-5.2",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-8-5.4",
+      "SP-8-5.5",
+      "SP-8-5.6"
+    ],
+    "risk_level": 1,
+    "description": "Under duplicate submissions, event redelivery, or delayed payment-failure delivery, reservation/payment side effects may be repeated or compensation may lag, threatening exactly-once orders and charges, the thirty-second inventory bound, and convergence to a confirmed or rolled-back order.",
+    "reasoning": "ADR-8 places retry/redelivery semantics at platform/component level without documenting the effective delivery configuration or its alignment with consumer transactions. ADR-7 provides transient retries and explicit final-failure compensation; architecture/checkout.md and architecture/services/inventory.md document release of reserved items on payment failure. These soften lost-progress and final-failure consequences but do not establish duplicate suppression, atomic publication, payment idempotency, or bounded event delay. The domain diagrams show states and ownership, not those guarantees. Transport choice alone does not demonstrate duplicates or overselling, and direct clients would still need correctness handling. Residual platform-to-consumer delivery compatibility therefore warrants close monitoring rather than a claim that Dapr necessarily violates consistency.",
+    "mitigating_decision_ids": [
+      "ADR-7"
+    ]
+  },
+  {
+    "id": "RA-8-8.1",
+    "decision_id": "ADR-8",
+    "refinement_id": "RF-8.1",
+    "sensitivity_point_ids": [
+      "SP-8-8.1"
+    ],
+    "risk_level": 1,
+    "description": "During an unexpected tenfold surge, additional sidecar resources and readiness work for every new replica may delay usable service capacity beyond the two-minute normalization target.",
+    "reasoning": "ADR-4 allows independent service scaling, which constrains the expansion to affected services, and Dapr logical application addressing avoids fixed endpoint coupling. Neither establishes autoscaling triggers, startup duration, spare capacity, or sidecar readiness timing. The additional container per instance is documented, while its footprint and startup cost are not; hence it creates a capacity-response concern to monitor but does not establish likely failure. The documented independent scaling boundary softens the load increase without proving the tight normalization bound.",
+    "mitigating_decision_ids": [
+      "ADR-4"
+    ]
+  }
+]

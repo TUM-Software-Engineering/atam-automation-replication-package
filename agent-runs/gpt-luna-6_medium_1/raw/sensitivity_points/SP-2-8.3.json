@@ -1,0 +1,1 @@
+{"id":"SP-2-8.3","decision_id":"ADR-2","scenario_id":"S-8.3","impact":0,"reasoning":"Compared with REST, GraphQL's unified API and query selection do not establish that search services can scale independently of checkout. That capability depends on service deployment and scaling decisions, so this ADR has no foreseeable impact here."}

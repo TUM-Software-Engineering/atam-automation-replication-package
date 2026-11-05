@@ -1,0 +1,7 @@
+{
+	"id": "SP-4-5.4",
+	"decision_id": "ADR-4",
+	"scenario_id": "S-5.4",
+	"impact": -1,
+	"reasoning": "Compared with the considered alternative of a shared database, which would allow queries and transactions spanning contexts: ADR-4's service-owned databases explicitly rule out transactions spanning contexts, so the 'exactly one valid order, no duplicate charge' outcome in this scenario cannot be enforced by a single ACID transaction across the Order and Payment services. The ADR itself records this as a bad consequence ('consistency between contexts is eventual'), and the architecture relies on the event-based choreographed saga (ADR-7, architecture/checkout.md) whose consumers 'have to tolerate redelivery', while no idempotency or duplicate-detection mechanism for order placement or payment submission is documented anywhere in the corpus (cf. NFR-3.1 in requirements/non-functional-requirements.md). This hurts the reliability refinement RF-5.2 (Data Integrity & Consistency) in the duplicate-submit scenario. The effect is feasible to mitigate, though: each service can implement idempotent commands (e.g. an order-deduplication key checked within the Order service's own database, payment-side duplicate detection), which is why the rating is -1 rather than -2. The other considered alternative (database per service with one prescribed stack) would make no difference in this scenario, since cross-context transactions are impossible there as well."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-5.1",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-5.1",
+  "impact": 1,
+  "reasoning": "Compared with synchronous validation against the owning service, locally imported entities allow a service to validate a relation without depending on an immediate response from that service. This modestly supports continued operation during a partial service failure. The scenario is a generic application-instance outage, however, and the ADR does not specify instance failover or recovery behavior, so its contribution is limited."
+}

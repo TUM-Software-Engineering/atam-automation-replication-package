@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.6",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.6",
+  "impact": -1,
+  "reasoning": "Compared with direct HTTP/gRPC plus broker clients, compensation and progress events in the Dapr choice must also traverse sidecars, adding a delivery dependency during an incident. Architecture/checkout.md relies on payment/payment/payment-failed reaching Inventory to release items; architecture/services/order.md also depends on shipment failure events for compensation. ADR-8 explicitly warns that sidecar or event-bus unavailability affects communication and puts retry/redelivery behavior at platform level; diagrams/componentInteraction.hyl confirms the extra delivery stages. A failed or unavailable sidecar can therefore leave affected local states unresolved until delivery recovers, beyond the dependencies shared with a direct broker client. The small negative impact is feasible to mitigate operationally, and the documented retries in ADR-7 support eventual recovery from transient faults. ADR-8 does not itself add or remove a business compensation action, and the direct alternative also lacks cross-service atomicity; the rating is not a claim that it would guarantee complete rollback."
+}

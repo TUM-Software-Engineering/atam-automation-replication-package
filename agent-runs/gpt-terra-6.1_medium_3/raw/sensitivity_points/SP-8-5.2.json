@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.2",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.2",
+  "impact": 0,
+  "reasoning": "Compared with direct HTTP or gRPC and per-language broker clients, Dapr provides invocation and discovery but does not specify fallback or isolation for an unavailable review service. The response depends on how callers handle review failure, not established by ADR-8 (architecture/adr/8-use-dapr.md)."
+}

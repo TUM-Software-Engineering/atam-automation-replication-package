@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-8.2",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-8.2",
+  "impact": 0,
+  "reasoning": "Compared with orchestration, choreography avoids a coordinator but neither option specifies participant replica minima, autoscaling thresholds or draining behavior. Indefinite retries might keep work active after demand falls only if failures or backlog persist, neither of which is part of the stated low-traffic stimulus. The linear saga in architecture/checkout.md does not establish a scale-down rule. No net effect on the thirty-minute underutilization condition in requirements/atam-scenarios.md SC2 is therefore foreseeable from this ADR alone."
+}

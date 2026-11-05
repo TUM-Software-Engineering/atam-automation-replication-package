@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-8.3",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-8.3",
+  "impact": 0,
+  "reasoning": "Compared with orchestration, choreography concerns checkout coordination; this scenario has stable checkout and an independent search hotspot. The decision does not determine search service scaling or whether unrelated services are scaled."
+}

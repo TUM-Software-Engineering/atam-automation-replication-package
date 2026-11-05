@@ -1,0 +1,7 @@
+{
+	"id": "SP-7-5.5",
+	"decision_id": "ADR-7",
+	"scenario_id": "S-5.5",
+	"impact": -1,
+	"reasoning": "Compared with orchestration, choreography allows services to be temporarily inconsistent with each other while the saga runs (as mentioned in ADR-7). In a high-contention scenario like the last available units of a product (S-5.5), this temporary inconsistency can lead to a higher rate of compensation transactions (rolling back orders). This hurts data consistency during peak load, but the effect is feasible to mitigate by using a reservation pattern."
+}

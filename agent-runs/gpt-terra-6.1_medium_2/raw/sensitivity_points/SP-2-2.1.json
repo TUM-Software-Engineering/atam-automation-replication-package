@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-2.1",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-2.1",
+  "impact": 1,
+  "reasoning": "Compared with the considered REST gateway, GraphQL lets the frontend request only the fields needed for a search listing and combine data in one client request, potentially reducing overfetching and client round trips during peak traffic. REST offers better browser caching, while GraphQL query execution and backend fetching still determine server work; a single GraphQL request does not itself guarantee efficient backend batching. The documentation does not establish search implementation, caching, or workload measurements, so the likely benefit is limited and cannot establish the response-time or error-rate targets."
+}

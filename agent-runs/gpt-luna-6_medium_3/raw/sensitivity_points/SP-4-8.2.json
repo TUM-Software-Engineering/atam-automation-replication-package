@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-8.2",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-8.2",
+  "impact": 2,
+  "reasoning": "Compared with a shared database, per-service ownership enables scaling down each service independently with demand, avoiding forced capacity for unrelated services."
+}

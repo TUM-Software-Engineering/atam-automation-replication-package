@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-2.2",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-2.2",
+  "impact": -1,
+  "reasoning": "Similar to S-2.1, the use of Dapr sidecars for synchronous service invocation introduces additional latency compared to direct service-to-service communication. This negatively impacts the average and p95 response time targets for cart and checkout operations, though the effect is likely manageable."
+}

@@ -1,0 +1,7 @@
+{
+	"id": "SP-2-2.1",
+	"decision_id": "ADR-2",
+	"scenario_id": "S-2.1",
+	"impact": 2,
+	"reasoning": "Compared with the considered alternative of REST, GraphQL significantly supports the performance efficiency of peak-time product searches. By allowing the frontend to fetch ranked results and facet counts from multiple backend sources in a single request, it eliminates the N+1 problem and reduces the number of round trips between the client and server. This is critical under Black Friday load (5-10x normal), where reducing network overhead and latency is a primary driver for meeting the target response times (500-800ms average)."
+}

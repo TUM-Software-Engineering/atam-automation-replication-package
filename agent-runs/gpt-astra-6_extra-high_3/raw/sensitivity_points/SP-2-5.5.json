@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-5.5",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-5.5",
+  "impact": 0,
+  "reasoning": "Compared with the considered REST alternative, GraphQL does not select a different inventory reservation or concurrency-control policy. architecture/services/inventory.md and diagrams/services/inventoryDomainModel.hyl assign ProductItem reservation and its order reference to Inventory; architecture/checkout.md places reservation after order creation and before discount/payment continuation. The gateway routes operations and composes returned data (architecture/services/gateway.md; architecture/adr/2-use-graphql-api-gateway.md), while the consistency implications of local databases and imported references arise from ADR-4 and ADR-6. GraphQL typing or a unified response does not establish atomic stock reservation, and REST would not establish it either. No documented differential effect on overselling or the 30-second update measure in S-5.5 is attributable to ADR-2, so impact is 0."
+}

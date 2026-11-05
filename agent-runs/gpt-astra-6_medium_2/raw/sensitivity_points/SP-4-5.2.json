@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.2",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.2",
+  "impact": 0,
+  "reasoning": "Compared with a shared database, private persistence improves potential isolation from database faults and contention, but the stated stimulus is Review service unavailability, not shared persistence failure. Review is a separate application and does not participate in the buy saga (architecture/services/review.md; architecture/checkout.md; diagrams/component.hyl), which can remain true under either persistence option. ADR-4 does not define gateway partial-result or frontend fallback behavior. Therefore there is no specific supported difference in graceful degradation for this stimulus; a database-isolation advantage should not be substituted for an undocumented cause of the Review outage."
+}

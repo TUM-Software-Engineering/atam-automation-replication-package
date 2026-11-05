@@ -1,0 +1,7 @@
+{
+	"id": "SP-2-8.2",
+	"decision_id": "ADR-2",
+	"scenario_id": "S-8.2",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternative with the largest difference, REST (gRPC Web would behave the same): scale-down to 10% overnight load is governed by how instances are added and removed per service (autoscaling policy, ADR-4 service autonomy, per-instance dapr sidecars from ADR-8), not by the API style at the entry point. The gateway (GraphQL Mesh, TypeScript) is one more service that can be scaled down like any other; the documentation does not say that GraphQL makes it stateful or hard to shrink, and a REST gateway would be scaled the same way. GraphQL may have a minor effect on per-request gateway cost (query parsing, composing data from several services), which could change how many gateway instances are needed at 10% load, but ADR-2 and the gateway documentation give no basis for a foreseeable effect on the measure (no service with more than 2 instances stays below 10% load for more than 30 minutes). The scenario is also rated low importance. The ADR therefore has no foreseeable impact on the QA in this scenario."
+}

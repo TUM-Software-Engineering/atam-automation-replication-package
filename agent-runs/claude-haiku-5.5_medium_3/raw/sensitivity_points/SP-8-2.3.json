@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-2.3",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-2.3",
+  "impact": -1,
+  "reasoning": "Compared with the considered alternative of direct HTTP or gRPC calls between services plus a broker client library per language: the Dapr sidecar sits on the path of every synchronous request (ADR-8, Bad consequences), so checkout latency now passes through an additional shared component whose contribution has to be separated from application code when a regression is investigated. The ADR also places retry and redelivery behaviour in Dapr and its component configuration rather than in the services, so a latency or delivery regression must be reasoned about at the platform level, which slows bottleneck identification within the 15-minute mitigation target. A sidecar or event bus failure also affects both synchronous and asynchronous communication at once. The effect hurts the scenario but is feasible to mitigate: rollback of a release is independent of the communication mechanism, and Dapr's own telemetry can be enabled for the sidecar hop. The corpus does not document Dapr telemetry or tracing, so this mitigation is not confirmed by the architecture documentation. The alternative of direct calls would avoid the extra hop entirely, so it is the largest difference in this scenario."
+}

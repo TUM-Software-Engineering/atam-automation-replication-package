@@ -1,0 +1,7 @@
+{
+	"id": "SP-2-5.6",
+	"decision_id": "ADR-2",
+	"scenario_id": "S-5.6",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternative REST (the alternative most different in implementation effort; gRPC Web would behave the same here): ADR-2 only determines the API technology of the gateway through which the frontend places the order (architecture/services/gateway.md). Once the order is recorded with status PLACED, the rest of the buy saga, including the payment step and the reaction to payment/payment/payment-failed (Inventory releases the reserved product items), runs as event-based choreography over dapr pub/sub between backend services and never passes through the gateway (architecture/checkout.md, ADR-7, ADR-8). Whether a payment failure ends in a fully confirmed or fully rolled-back state is therefore decided by the saga, compensation and retry design, not by whether the gateway exposes GraphQL, REST or gRPC Web. The ADR's noted drawbacks (harder authorization, schema stitching) do not touch the compensation path. The corpus does not document any gateway-level transaction handling for checkout, so no foreseeable impact on this scenario follows from this decision."
+}

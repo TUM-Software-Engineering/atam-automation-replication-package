@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-2.3",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-2.3",
+  "impact": 0,
+  "reasoning": "The decision to use asynchronous imports versus synchronous requests does not fundamentally change the ability of the DevOps monitoring system to detect latency regressions or the team's ability to roll back deployments. While it changes where the bottleneck might occur, it has no foreseeable impact on the process of detection and mitigation defined in this scenario."
+}

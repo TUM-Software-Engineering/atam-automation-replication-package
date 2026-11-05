@@ -1,0 +1,50 @@
+[
+  {
+    "id": "RA-2-2.1",
+    "decision_id": "ADR-2",
+    "refinement_id": "RF-2.1",
+    "sensitivity_point_ids": [
+      "SP-2-2.1",
+      "SP-2-2.3"
+    ],
+    "risk_level": 1,
+    "description": "During Black Friday traffic (5-10x normal load), product search and browsing can miss the 500-800ms average and the 2s p95 target. The frontend sends every query to the single GraphQL endpoint of the gateway, so the many identical anonymous search and facet requests cannot be answered by browser, CDN or reverse-proxy caches. Each one reaches the GraphQL Mesh gateway, which parses, validates and plans it and then resolves its fields across services through dapr service invocation. An example is the media path of every result item: the catalog holds only imported media IDs, and only the media service can generate the pre-signed URLs. If these per-result lookups are not batched, the number of internal calls grows with result size and load. In addition, a sustained checkout latency regression after a release can stay hidden longer than the 5-minute detection target. Route-based latency metrics see only the one endpoint, where checkout operations are mixed with search and browsing traffic, and a composite query does not show which service behind it got slower.",
+    "reasoning": "The impact makes the performance target harder to reach at peak, but it does not make the target unreachable, so the latency has to be watched rather than being likely to fail. The gateway's overhead is a constant cost per request, and the main latency drivers of search lie elsewhere: the catalog's PostgreSQL search and facet queries, and offset pagination with totalCount. ADR-4 lets the catalog service be scaled out on its own, and ADR-8 lets the gateway reach added instances by application id, so the uncached load can be absorbed with more capacity. Neither replaces the caching that the decision gives up. The documentation describes no response cache, no persisted queries, no batching of lookups at the gateway and no scaling of the gateway itself. Caching search responses is also less simple than usual, because each request for a media path creates a new pre-signed URL. ADR-8 adds a sidecar hop to every call the gateway makes to resolve a field, so any fan-out multiplies under load. For regression detection, the gateway is meant to add tracing metadata to requests (ADR-2 context), and labelling metrics by GraphQL operation is a common gateway feature, but the documentation does not say that it is done. Peak search latency and per-operation checkout latency should therefore be monitored closely.",
+    "mitigating_decision_ids": [
+      "ADR-4",
+      "ADR-8"
+    ]
+  },
+  {
+    "id": "RA-2-5.1",
+    "decision_id": "ADR-2",
+    "refinement_id": "RF-5.1",
+    "sensitivity_point_ids": [
+      "SP-2-5.2",
+      "SP-2-5.3"
+    ],
+    "risk_level": 2,
+    "description": "When the review service fails during a promotional event, the product detail page can fail completely instead of only hiding the reviews, and browse, cart and checkout can slow down. The frontend loads product data and reviews with one GraphQL query, which the gateway composes from the catalog and review services. ADR-5's connection convention declares connections non-null (`EntityConnection!`), and it also covers connections to entities managed by another service. If the review connection follows it, the resolver error propagates upward and wipes out the whole product result. If the review service hangs instead of refusing connections, the gateway holds back the whole response until its call to the review service times out. These pending requests take up capacity of the gateway that also serves browse, cart and checkout. In a failed deployment, the faulty version's errors appear in the `errors` field of HTTP 200 responses on the single endpoint, so detection based on status codes and routes can miss the 5-minute target. If the faulty version changed its schema, rolling it back may also mean restoring the gateway's combined schema, which delays the traffic shift.",
+    "reasoning": "The scenario's measure, no complete request failure caused by a review outage, depends on three things that are not documented: nullable cross-service fields, a frontend client that renders partial responses, and timeouts on the gateway's calls to services. The only documented schema convention (ADR-5) works against the first. The documentation also does not say how the gateway builds its unified schema when a source service is unreachable, a point ADR-2 itself leaves open. ADR-4 and ADR-6 soften the impact. The review service runs and stores its data on its own, and the other services work with imported copies instead of calling it, so cart and checkout queries that select no review fields do not depend on it. They do not help the composed product detail request, which is where ADR-2 couples the two services. ADR-8 documents no timeouts or circuit breaking for service invocation, and leaves retry behaviour to the platform, so a hanging review service is not cut off quickly. Nothing else in the architecture provides the cached data or disabled features that NFR-2.4 expects. A review outage during a peak is therefore likely to cause complete product detail failures unless the risk is addressed. The deployment part (S-5.3) adds to the risk: the documentation describes no GraphQL-aware error metrics and no rollout mechanism that would make a failing version visible within 5 minutes.",
+    "mitigating_decision_ids": [
+      "ADR-4",
+      "ADR-6"
+    ]
+  },
+  {
+    "id": "RA-2-8.1",
+    "decision_id": "ADR-2",
+    "refinement_id": "RF-8.1",
+    "sensitivity_point_ids": [
+      "SP-2-8.1",
+      "SP-2-8.3"
+    ],
+    "risk_level": 1,
+    "description": "During a flash sale that brings 10x users within minutes, core journeys can stay above the 2-3s p95 target for longer than the 2 minutes allowed for normalization, or the gateway can saturate first. The many repeated reads of the promoted products all arrive as GraphQL requests at the single gateway endpoint, where no HTTP or CDN cache absorbs them. The gateway authenticates, parses and validates each request and fans it out to several services through dapr, so its own load and the load on the services grow with the surge until enough instances have been added. With a search hotspot, the extra search traffic runs on the same gateway instances that serve the stable checkout traffic, and the ingress cannot tell search operations apart on the single endpoint. Resolving the bottleneck within 2 minutes therefore requires the shared gateway to scale out together with the catalog service.",
+    "reasoning": "The impact makes the 2-minute target harder to meet, but horizontal scaling can absorb it. The documentation describes no state in the gateway, since tokens are verified per request, so it can be scaled out like the services. ADR-4 lets the catalog and other hot services be scaled independently, and with ADR-8's addressing by application id the gateway reaches added instances without reconfiguration. Search traffic passes through the gateway, so scaling the gateway for it is needed scaling, and the measure against unnecessary scaling is not threatened. However, the documentation describes no autoscaling, no reserve capacity for the gateway, no response cache and no persisted queries. The whole surge must therefore be absorbed by scaling out in time, and the query processing on every request makes the gateway the first tier to saturate. ADR-8 also adds a sidecar hop to every call the gateway fans out, which raises the internal load per request. The overhead grows linearly with traffic and the stateless gateway can be scaled out, so the target is not likely to be violated. Gateway saturation and the time to normalize after a surge should still be monitored closely.",
+    "mitigating_decision_ids": [
+      "ADR-4",
+      "ADR-8"
+    ]
+  }
+]

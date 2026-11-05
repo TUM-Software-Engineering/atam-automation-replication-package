@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-2.2",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-2.2",
+  "impact": 0,
+  "reasoning": "Compared with the considered alternative of orchestration, the chosen choreography distributes the same linear checkout steps across subscribers (architecture/checkout.md). It removes a coordinator dependency but uses event delivery between steps; the alternative could also drive those steps asynchronously. The cart service only removes ordered items on order creation, as documented in architecture/services/shoppingcart.md and its diagram source. Neither the API response boundary nor coordinator/event timing is specified, and normal business load does not itself imply failed steps requiring retries. There is insufficient evidence to rate a directional net latency difference for the one-second cart/checkout interaction target."
+}

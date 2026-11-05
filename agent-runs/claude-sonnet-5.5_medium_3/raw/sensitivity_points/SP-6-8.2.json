@@ -1,0 +1,7 @@
+{
+	"id": "SP-6-8.2",
+	"decision_id": "ADR-6",
+	"scenario_id": "S-8.2",
+	"impact": 1,
+	"reasoning": "Compared with the considered alternative of sending a synchronous request to the owning service to validate a referenced entity: with the chosen event-based import, a service's load at night depends only on its own traffic plus the small stream of creation events delivered via dapr pub/sub, so it can scale down to the load it sees. With synchronous validation, the owning service would receive validation calls from every service creating relations, and its load and minimum instance count would be coupled to its callers (and each caller would depend on it being up). This coupling would make it harder to meet the measure that no service with more than 2 instances stays below 10% load for more than 30 minutes. The effect is small: scale-down is mainly determined by the autoscaling setup and the service-owned deployments (ADR-4, ADR-8), the event volume at 10% traffic is low, and importing entities adds storage per service but no instance load. Imported copies can also be kept but do not prevent scaling down. The ADR documents no scaling behaviour, so the effect is minor and likely superseded by other decisions."
+}

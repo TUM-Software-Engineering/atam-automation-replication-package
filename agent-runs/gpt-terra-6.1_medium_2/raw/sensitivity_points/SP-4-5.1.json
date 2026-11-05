@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-5.1",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-5.1",
+  "impact": 1,
+  "reasoning": "Compared with the considered shared database, service-owned persistence separates service data and operations, which can reduce the blast radius of a service-specific persistence issue and allow affected services to be operated independently. However, the stimulus is failure of an application instance, and neither database ownership nor stack choice provides traffic routing, healthy replicas, or five-minute recovery by itself. The foreseeable contribution to this scenario is limited. Sources: architecture/adr/4-service-autonomy.md; requirements/atam-scenarios.md (A1)."
+}

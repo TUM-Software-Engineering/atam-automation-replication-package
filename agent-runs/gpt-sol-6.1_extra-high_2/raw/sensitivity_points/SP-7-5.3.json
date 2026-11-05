@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.3",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.3",
+  "impact": 0,
+  "reasoning": "Compared with the considered alternative of orchestration, the chosen distributed checkout process does not specify release health detection, a rollout halt, stable-version routing or rollback completion. The failed-deployment scenario does not identify a coordinator-specific fault or a process-contract incompatibility, so neither is assumed. Unbounded retries could prolong a particular failing workflow, but that is not evidence that traffic cannot be shifted to the stable release within ten minutes. No direct differential on the scenario's release-control outcome is established by ADR-7."
+}

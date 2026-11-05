@@ -1,0 +1,17 @@
+[
+  {
+    "id": "RA-4-5.2",
+    "decision_id": "ADR-4",
+    "refinement_id": "RF-5.2",
+    "sensitivity_point_ids": [
+      "SP-4-5.5",
+      "SP-4-5.6"
+    ],
+    "risk_level": 0,
+    "description": "The lack of distributed transactions across services prevents atomic updates to orders, payments, and inventory, potentially leading to partial order states (e.g., payment taken but inventory not reserved).",
+    "reasoning": "While ADR-4 prevents ACID transactions, ADR-7 implements a choreographed Saga pattern. This ensures that any failure in the checkout process triggers compensating transactions to undo previous steps, thereby preventing permanent partial order states and ensuring eventual consistency.",
+    "mitigating_decision_ids": [
+      "ADR-7"
+    ]
+  }
+]

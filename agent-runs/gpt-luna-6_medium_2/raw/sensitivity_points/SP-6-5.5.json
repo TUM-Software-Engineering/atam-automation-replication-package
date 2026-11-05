@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-5.5",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-5.5",
+  "impact": 0,
+  "reasoning": "Compared with a synchronous Catalog validation, importing ProductVariant references into Inventory avoids a cross-service check when the relation is created, but the low-stock outcome depends on reserving ProductItems and reflecting committed sales. The ADR addresses validity of referenced entities, not stock reservation, concurrency control, or inventory update timing. It therefore has no foreseeable impact on overselling in this scenario."
+}

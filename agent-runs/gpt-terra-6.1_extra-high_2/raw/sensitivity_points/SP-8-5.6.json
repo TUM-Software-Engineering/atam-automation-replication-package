@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.6",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.6",
+  "impact": -1,
+  "reasoning": "Compared with direct calls and broker clients with per-client control over retry behavior, Dapr makes delivery and redelivery of payment failure and compensation events depend on the platform and component configuration. Delay or unavailability can postpone a final consistent state, and redelivery requires safe handlers. Reliable configuration and idempotent compensations can mitigate the effect, but this ADR does not guarantee them."
+}

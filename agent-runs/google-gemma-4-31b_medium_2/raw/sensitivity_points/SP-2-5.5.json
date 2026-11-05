@@ -1,0 +1,7 @@
+{
+	"id": "SP-2-5.5",
+	"decision_id": "ADR-2",
+	"scenario_id": "S-5.5",
+	"impact": 0,
+	"reasoning": "Compared with REST, the choice of GraphQL does not affect how the system handles concurrent purchases of low-stock items, as this is a data consistency concern handled at the service and database level."
+}

@@ -1,0 +1,7 @@
+{
+	"id": "SP-7-8.2",
+	"decision_id": "ADR-7",
+	"scenario_id": "S-8.2",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternative of orchestration (the alternative with the largest difference here, since it adds a central component): S-8.2 asks that services with more than 2 instances do not stay below 10% load for more than 30 minutes during off-peak hours. The scale-down is driven by per-service load and the scaling infrastructure, which ADR-7 does not touch. Choreography adds no always-on orchestrator that would have to be scaled down or kept running, so there is no extra idle footprint, but the saving is small because an orchestrator would itself be one more service to scale. Indefinite retries could add load to a service that was just scaled down and is briefly unavailable, but this affects only the rare checkout steps that run overnight at 10% traffic and does not keep a service above the 10% load threshold. Neither effect is large enough to matter for this scenario, so no foreseeable impact is expected."
+}

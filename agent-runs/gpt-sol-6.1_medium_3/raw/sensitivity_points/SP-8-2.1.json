@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-2.1",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-2.1",
+  "impact": -1,
+  "reasoning": "Compared with direct HTTP or gRPC plus a broker client per language, Dapr inserts sidecars on the gateway-to-catalog request path (architecture/adr/8-use-dapr.md; architecture/services/gateway.md; diagrams/componentInteraction.hyl). Those extra processing hops consume part of the 500–800ms average and 2s p95 budget under peak search traffic. This is a feasible-to-mitigate overhead through capacity and transport tuning, not evidence that the target is already missed; no latency measurements or sidecar sizing are documented. Logical service discovery helps operations but does not remove this request-path cost."
+}

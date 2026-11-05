@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-8.3",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-8.3",
+  "impact": 0,
+  "reasoning": "Compared with the considered orchestrated checkout saga, ADR-7 concerns coordination of an order after placement. The scenario’s hotspot is search while checkout is stable, and the decision does not determine search-service scaling boundaries or the time to scale them."
+}

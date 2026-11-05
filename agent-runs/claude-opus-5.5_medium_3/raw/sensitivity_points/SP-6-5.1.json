@@ -1,0 +1,7 @@
+{
+	"id": "SP-6-5.1",
+	"decision_id": "ADR-6",
+	"scenario_id": "S-5.1",
+	"impact": 1,
+	"reasoning": "Compared with the considered alternative of sending a synchronous request to the owning service to verify each referenced entity ID: ADR-6 imports related entities via Dapr creation events, so creating a relation (for example a cart item referencing a product variant, or an order referencing an address) does not depend on the owning service being reachable at that moment. When one application instance fails, the failure therefore does not spread to dependent services' write operations through synchronous validation calls, which would otherwise fail or time out until traffic is rerouted; this limits user-visible errors during the failover window and supports the <1% error-rate target. The effect is small for this scenario: the scenario concerns the loss of a single instance with traffic routed to healthy replicas, so instance redundancy, routing and Dapr-based service invocation (ADR-8) dominate whether the error rate and 5-minute recovery targets are met, and the synchronous alternative would also mostly succeed against the remaining healthy instances. A minor negative side is that events missed or delayed by the failing instance can cause temporary inconsistencies in the imported data (as the ADR notes), but this affects consistency rather than availability. The corpus does not document the instance-replication or failover mechanisms, so the dominance of other mechanisms is an assumption based on the scenario's response description."
+}

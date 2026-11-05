@@ -1,0 +1,7 @@
+{
+	"id": "SP-2-5.5",
+	"decision_id": "ADR-2",
+	"scenario_id": "S-5.5",
+	"impact": 0,
+	"reasoning": "Compared with the considered alternative of a REST gateway (the option that differs most from GraphQL in how the frontend reaches the backend; gRPC Web would differ even less here): the scenario's outcome is decided in the inventory reservation step of the buy saga, not at the API entry point. Per architecture/checkout.md and architecture/services/inventory.md, the gateway only forwards the order-placement request to the Order service via dapr service invocation; the Inventory service then reserves ProductItems asynchronously in reaction to order/order/created and publishes reservation-succeeded or reservation-failed, and payment/discount failures release the reservation. Whether stock limits are enforced under contention, and whether committed sales are reflected within 30 seconds, depends on the Inventory service's local reservation transaction and on the event-based saga (ADR-6, ADR-7, ADR-8), none of which change with the API technology of the gateway. GraphQL's client-defined fetching could let the checkout UI read stock data with fewer requests, but stock shown to the client is not what prevents oversell; the server-side reservation is. A REST or gRPC Web gateway would route the same request to the same saga, so the decision has no foreseeable impact on data integrity in this scenario. The corpus does not document how the reservation handles concurrent requests, so this assessment rests only on the gateway's documented role."
+}

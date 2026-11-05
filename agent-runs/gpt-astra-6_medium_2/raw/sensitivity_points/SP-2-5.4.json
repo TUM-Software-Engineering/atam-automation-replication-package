@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-5.4",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-5.4",
+  "impact": 0,
+  "reasoning": "Compared with REST, GraphQL provides no documented request deduplication or atomic order/payment processing. The order service records PLACED orders and Payment acts later in the event-based saga (architecture/services/order.md; architecture/services/payment.md; architecture/checkout.md). Choosing a typed unified API neither identifies two submissions as the same business operation nor changes the service-owned transaction boundaries. The payment provider callback is itself a REST API. Thus ADR-2 has no foreseeable effect on exactly one order and no duplicate charge; idempotency remains necessary under both alternatives."
+}

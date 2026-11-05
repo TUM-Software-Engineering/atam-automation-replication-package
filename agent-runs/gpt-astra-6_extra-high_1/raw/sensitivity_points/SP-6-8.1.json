@@ -1,0 +1,7 @@
+{
+  "id": "SP-6-8.1",
+  "decision_id": "ADR-6",
+  "scenario_id": "S-8.1",
+  "impact": 2,
+  "reasoning": "Compared with the considered alternative of synchronously asking an owning service to validate every foreign reference, ADR-6 helps the cart and checkout path absorb the flash-sale surge without multiplying validation traffic to Catalog, User and other owners. ShoppingCart validates product variants and users from imports, and Order similarly imports several foreign references (architecture/services/shoppingcart.md; architecture/services/order.md; their domain-model sources). Repeated purchases of established promotional products can reuse those local references, so adding consumer capacity does not require an owner validation call for every added cart or order. This reduces a direct coupling between transaction growth and remote-service demand and supports maintaining core journeys at 10x load. ADR-6 also states that imports can cost more communication for entities referenced less than once; the magnitude therefore depends on reuse and event volume, which are not measured. New references still await import, and the shared event transport and remaining synchronous interactions shown in diagrams/component.hyl and diagrams/componentInteraction.hyl remain constraints. The choice materially supports scalability but does not itself provide autoscaling or establish the 2-minute normalization and p95 targets of requirements/atam-scenarios.md SC1."
+}

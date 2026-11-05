@@ -1,0 +1,7 @@
+{
+  "id": "SP-7-5.6",
+  "decision_id": "ADR-7",
+  "scenario_id": "S-5.6",
+  "impact": -2,
+  "reasoning": "Compared with bounded retries that convert exhaustion into a final failure, indefinite retries provide no terminal outcome for a persistent error not classified as final. A payment confirmation can therefore remain pending indefinitely, contradicting the all-transactions-confirmed-or-rolled-back target. Choreography avoids a coordinator dependency but distributes compensation; the documented payment-failed reaction releases inventory without documenting a complete order/payment rollback. These gaps make the outcome substantially harder to establish (architecture/adr/7-saga-and-retry-policy.md; architecture/checkout.md; architecture/services/order.md; architecture/services/payment.md)."
+}

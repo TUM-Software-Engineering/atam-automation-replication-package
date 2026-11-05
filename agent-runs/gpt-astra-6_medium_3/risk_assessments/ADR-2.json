@@ -1,0 +1,22 @@
+[
+  {
+    "id": "RA-2-5.1",
+    "decision_id": "ADR-2",
+    "refinement_id": "RF-5.1",
+    "sensitivity_point_ids": ["SP-2-5.2"],
+    "risk_level": 1,
+    "description": "During a review-service outage, a combined GraphQL product request could propagate the optional review failure into the core page response, preventing browsing despite healthy shopping services.",
+    "reasoning": "NFR-2.4 and S-5.2 explicitly require no complete request failure from a review outage. ADR-4 isolates service persistence, and ADR-6 removes many synchronous foreign-entity checks, reducing backend coupling. Neither establishes failure isolation in the GraphQL aggregate response. architecture/services/gateway.md documents forwarding through Dapr but no field nullability, timeout or partial-response behavior; diagrams/component.hyl confirms a shared gateway. The negative effect is not inevitable and remains an implementation concern, but the explicit no-failure target warrants monitoring rather than assuming that unspecified response handling prevents it. ADR-7 concerns checkout coordination and ADR-8 supplies transport, neither proves gateway-level degradation.",
+    "mitigating_decision_ids": ["ADR-4", "ADR-6"]
+  },
+  {
+    "id": "RA-2-8.1",
+    "decision_id": "ADR-2",
+    "refinement_id": "RF-8.1",
+    "sensitivity_point_ids": ["SP-2-8.1"],
+    "risk_level": 1,
+    "description": "During an unexpected tenfold surge, variable client-selected GraphQL aggregation may overload the gateway or its downstream services before capacity adapts, missing the two-minute normalization and 2-3s p95 targets.",
+    "reasoning": "ADR-2 reduces overfetching and round trips, but also contrasts GraphQL with REST's browser-caching advantage. ADR-4 permits independent service and database scaling, while ADR-8 supplies logical service discovery; these soften capacity-management constraints without bounding query work or establishing scaling speed. architecture/services/gateway.md specifies GraphQL Mesh forwarding, not query-cost policy, caching or capacity controls. ADR-6's local imports reduce some backend calls, but do not bound GraphQL aggregation. This is a conditional load risk warranting close monitoring, not evidence that a tenfold surge necessarily causes failure or proof of an implemented unbounded query interface.",
+    "mitigating_decision_ids": ["ADR-4", "ADR-6", "ADR-8"]
+  }
+]

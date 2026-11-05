@@ -1,0 +1,7 @@
+{
+  "id": "SP-8-5.3",
+  "decision_id": "ADR-8",
+  "scenario_id": "S-5.3",
+  "impact": 0,
+  "reasoning": "Compared with the considered service mesh plus broker clients, the chosen Dapr API changes the communication platform but does not specify version-aware traffic splitting, rollout health gates, automatic aborts or rollback. The mesh alternative documents telemetry, retries and timeouts, not a release-controller policy; assuming canary routing merely because it is a mesh would add undocumented behavior. ADR-8's per-instance sidecar is an additional operational component, while its uniform API simplifies platform handling across the stacks in ADR-4. Neither fact establishes a net difference in detecting the faulty application release within 5 minutes and shifting traffic within 10 minutes. Architecture/services/gateway.md and diagrams/componentInteraction.hyl describe request forwarding rather than deployment control, so this scenario is rated 0."
+}

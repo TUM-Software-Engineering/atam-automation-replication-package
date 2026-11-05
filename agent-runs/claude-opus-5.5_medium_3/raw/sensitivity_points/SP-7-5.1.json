@@ -1,0 +1,7 @@
+{
+	"id": "SP-7-5.1",
+	"decision_id": "ADR-7",
+	"scenario_id": "S-5.1",
+	"impact": 1,
+	"reasoning": "Compared with the considered alternative that makes the largest difference here, retrying failed steps up to n times and treating exhaustion as an unrecoverable failure: with indefinite retries, a checkout step whose handling instance fails unexpectedly is redelivered until a healthy instance processes it, so in-flight buy sagas are delayed rather than turned into failed orders (ADR-7 notes that a bound that is too low turns an ordinary outage into a failed order). Choreography also avoids the orchestration alternative's central orchestrator, whose instance failure would stall every running checkout. Both effects help keep the user-visible error rate low during a single-instance failure. On the negative side, ADR-7 states that retries against an unavailable or saturated service add load to it, which can strain the remaining healthy instances while the failed one recovers; this is feasible to mitigate. The effect is small overall: the scenario's core response (detecting the failed instance, routing traffic to healthy instances, recovering within 5 minutes) depends on redundancy, health checking and routing, which ADR-7 does not address and the corpus does not document (ADR-8 only states that each service instance runs a dapr sidecar). ADR-7 only governs the asynchronous checkout path, not synchronous requests that hit the failed instance."
+}

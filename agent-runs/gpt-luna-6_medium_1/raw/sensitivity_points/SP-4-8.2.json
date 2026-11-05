@@ -1,0 +1,7 @@
+{
+  "id": "SP-4-8.2",
+  "decision_id": "ADR-4",
+  "scenario_id": "S-8.2",
+  "impact": 1,
+  "reasoning": "Compared with database-per-service on one prescribed stack, independent scaling can reduce resources in low-demand services without scaling every context together; this supports the scenario, although scaling policy and granularity are not specified."
+}

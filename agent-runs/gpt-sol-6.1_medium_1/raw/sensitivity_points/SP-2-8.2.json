@@ -1,0 +1,7 @@
+{
+  "id": "SP-2-8.2",
+  "decision_id": "ADR-2",
+  "scenario_id": "S-8.2",
+  "impact": 0,
+  "reasoning": "Compared with REST, GraphQL does not set minimum replicas or automatic scale-down policy. architecture/services/gateway.md specifies request routing and GraphQL Mesh, not how instance counts respond to overnight utilization. API efficiency can affect baseline load, but the thirty-minute replica-utilization requirement is determined by scaling controls rather than this ADR, with no documented directional effect."
+}
