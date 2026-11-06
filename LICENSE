@@ -1,0 +1,23 @@
+Licenses of this replication package
+
+Copyright (c) 2026 Anonymous authors (withheld for double-anonymous review)
+
+The parts of this package are licensed as follows:
+
+- skill/: MIT License, see skill/LICENSE. This covers the instructions, the
+  prompts, the schemas, and the scripts of the skill.
+- analysis/: MIT License, see analysis/LICENSE.
+- case-study/: MIT License, see case-study/LICENSE. The documentation is
+  based on the MiSArch documentation (https://github.com/MiSArch/docs,
+  Copyright (c) 2023 MiSArch - A representable microservice reference
+  architecture, MIT License); the modifications are under the same license.
+  The JavaScript bundles in case-study/expert-view/assets/ contain
+  third-party code under the licenses given in the *.LICENSE.txt files next
+  to them.
+- expert-ratings/ (except expert-ratings/synthetic/): restricted to
+  non-commercial research use, without redistribution and without training
+  of models, see expert-ratings/LICENSE.
+- survey/, agent-runs/, expert-ratings/synthetic/ (random data, not the
+  experts' ratings), and all other files: Creative Commons Attribution
+  4.0 International (CC BY 4.0), see LICENSES/CC-BY-4.0.txt or
+  https://creativecommons.org/licenses/by/4.0/.

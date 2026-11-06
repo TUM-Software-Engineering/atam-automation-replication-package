@@ -1,0 +1,33 @@
+Expert Ratings License (research use only)
+
+Copyright (c) 2026 Anonymous authors (withheld for double-anonymous review)
+All rights reserved, except as granted below.
+
+This license covers the expert ratings in this folder: the archive
+`expert-ratings.zip` and every file extracted from it ("the Ratings").
+
+1. Permission. You may use the Ratings for non-commercial research, in
+   particular to reproduce the results of the accompanying paper and to
+   evaluate methods or systems against the Ratings as a benchmark.
+
+2. No redistribution. You may not publish, share, or redistribute the
+   Ratings, in whole or in part, in their original or a modified form, and
+   you may not store them in a publicly accessible location. This includes
+   individual ratings, rationales, and derived per-item reference values.
+   Aggregated results, such as agreement statistics or the scores of a
+   system evaluated against the Ratings, may be published.
+
+3. No training. You may not use the Ratings, in whole or in part, to train,
+   fine-tune, or otherwise adapt machine learning models, and you may not
+   include them in datasets or corpora that may be used for such purposes.
+
+4. Attribution. Publications that use the Ratings must cite the
+   accompanying paper.
+
+5. Disclaimer. The Ratings are provided "as is", without warranty of any
+   kind. In no event shall the authors be liable for any claim, damages, or
+   other liability arising from the use of the Ratings.
+
+The conditions protect the Ratings as a benchmark reference: once they are
+public or part of training data, later benchmark runs on this case study
+become meaningless.

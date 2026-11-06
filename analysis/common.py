@@ -1,11 +1,20 @@
 import json
+import os
 from pathlib import Path
 import re
+import sys
 
 import pandas as pd
 
 # Expert data of the replication package (see ../expert-ratings/README.md).
-DATA_DIR = Path(__file__).resolve().parent.parent / "expert-ratings"
+# EXPERT_RATINGS_DIR selects other data, e.g., the synthetic example in
+# ../expert-ratings/synthetic/ (see make_synthetic_ratings.py).
+DATA_DIR = Path(os.environ.get("EXPERT_RATINGS_DIR")
+                or Path(__file__).resolve().parent.parent / "expert-ratings").resolve()
+SYNTHETIC = (DATA_DIR / "SYNTHETIC").is_file()
+if SYNTHETIC:
+    print(f"WARNING: using SYNTHETIC expert ratings from {DATA_DIR}. "
+          "All results are random and NOT the results of the paper.", file=sys.stderr)
 CSV_PATH = DATA_DIR / "round-1-survey-export.csv"
 ROUND_2_DIR = DATA_DIR / "round-2"
 QUESTION_PATTERN = re.compile(r"ADR(\d+)(SC|P|A|D)(\d+)(EVAL|CONF|RISK|TEXT)")
