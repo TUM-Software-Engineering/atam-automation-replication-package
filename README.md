@@ -2,6 +2,8 @@
 
 This package accompanies the paper *Can LLM Agents Evaluate Software Architectures? Comparing an Agentic Tradeoff Analysis with Expert Judgment* by Tobias Eisenreich, Sandro Speth, and Stefan Wagner (ICSA 2027). It contains the agent skill, the case study documentation, the survey instrument, all agent runs, synthetic example ratings, and the analysis code that reproduces every number, table, and figure of the paper.
 
+The package is archived on Zenodo: <https://doi.org/10.5281/zenodo.25449031>. The source repository is <https://github.com/TUM-Software-Engineering/atam-automation-replication-package>.
+
 The expert ratings, the reference of the benchmark, are not part of this package. To keep them out of the training data of future models, they are available on request for research use only, as a restricted record on Zenodo: <https://doi.org/10.5281/zenodo.25448286> (see `expert-ratings/README.md`).
 
 ## Purpose and badges

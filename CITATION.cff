@@ -3,6 +3,7 @@ message: "If you use this replication package, please cite the paper (preferred-
 type: software
 title: "Replication Package: Can LLM Agents Evaluate Software Architectures? Comparing an Agentic Tradeoff Analysis with Expert Judgment"
 version: "1.0.0"
+doi: 10.5281/zenodo.25449031
 license:
   - MIT
   - CC-BY-4.0
