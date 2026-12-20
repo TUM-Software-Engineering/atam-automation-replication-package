@@ -4,12 +4,6 @@ Three versions of the skill were used in the study. Each run records the version
 
 The versions differ only in how a run is recorded and in the format of the YAML front matter. **The prompts, the schemas, and the scripts that derive tradeoffs, risk candidates, and risks are identical in all three versions.** The analysis results therefore do not depend on the version.
 
-## Anonymized review version
-
-For the double-anonymous review, the `$id` URLs of the six JSON schemas (`schemas/*.schema.json`) point to the placeholder domain `anonymous.example` instead of the authors' institution. The `$id` is an identifier only: no schema references another by it, and the validation does not resolve it. Nothing else differs from the version used in the study.
-
-Because the fingerprint hashes the raw bytes, the skill in this folder has the fingerprint `sha256:e8b1803c4de6994c5cda1b11ab391b09dd5f7c71ad8e59f8e94946bbee3c9e90` instead of `sha256:b924b0f1baef02ec553a8e0450a8149e61fd1892a1f838c21b921fb3016bc9fb`. Replacing `http://anonymous.example/schemas/` with the original URLs restores the fingerprint exactly. The published version after the review will contain the original URLs.
-
 ## How the versions were reconstructed
 
 The skill was developed in a git repository. Not every version was committed before it was used, and the fingerprints cannot be recomputed from the git history: the fingerprint hashes raw bytes, and git converted line endings (CRLF/LF) when files were stored, checked out, and edited. We therefore compared file contents while ignoring line endings, and we matched the versions to the dates on which the runs were completed. Only the last version is reproduced exactly; the assignment of the first two versions is our best reconstruction.
@@ -18,7 +12,7 @@ The skill was developed in a git repository. Not every version was committed bef
 
 ### `sha256:b924b0f1baef02ec553a8e0450a8149e61fd1892a1f838c21b921fb3016bc9fb` (this folder)
 
-Used by all runs completed from 1 November 2026 onwards. This folder contains this version, with the anonymized schema IDs described above; with the original IDs, its fingerprint is reproduced exactly.
+Used by all runs completed from 1 November 2026 onwards. This folder contains this version; its fingerprint is reproduced exactly.
 
 Changes compared to `4a2a6c6b…`, i.e., compared to the last commit plus the completion command (see below):
 

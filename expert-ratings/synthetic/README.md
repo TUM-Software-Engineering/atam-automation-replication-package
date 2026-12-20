@@ -2,7 +2,7 @@
 
 **The ratings in this folder are random. They are not the experts' ratings, and every number, table, and figure computed from them differs from the paper.**
 
-They exist only so that the analysis can be run without the password of the real ratings, for example to check that the code works. `analysis/make_synthetic_ratings.py` generates them with a fixed seed:
+They exist only so that the analysis can be run without the real ratings, which are available on request, for example to check that the code works. `analysis/make_synthetic_ratings.py` generates them with a fixed seed:
 
 - the same file formats as the real ratings (`round-1-survey-export.csv` and one workbook per rater in `round-2/`, see `../README.md`);
 - six raters "Synthetic S1" to "Synthetic S6", each QA rated by two of them (a different assignment than in the study);

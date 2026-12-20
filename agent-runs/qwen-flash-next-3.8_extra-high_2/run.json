@@ -2,7 +2,7 @@
   "started": "2026-10-27T17:25:56+01:00",
   "model": "qwen-3.8-flash-next_extra-high",
   "skill": {
-    "path": "C:/anonymous/workspace/.agents/skills/atam",
+    "path": "C:/research/atam-automation/.agents/skills/atam",
     "fingerprint": "sha256:b924b0f1baef02ec553a8e0450a8149e61fd1892a1f838c21b921fb3016bc9fb"
   },
   "inputs": {

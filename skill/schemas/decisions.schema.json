@@ -1,6 +1,6 @@
 {
 	"$schema": "https://json-schema.org/draft/2020-12/schema",
-	"$id": "http://anonymous.example/schemas/decisions.json",
+	"$id": "http://arise.se.tum.de/schemas/decisions.json",
 	"type": "array",
 	"items": {
 		"type": "object",

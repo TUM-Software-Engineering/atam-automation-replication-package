@@ -1,0 +1,48 @@
+cff-version: 1.2.0
+message: "If you use this replication package, please cite the paper (preferred-citation) and the package."
+type: software
+title: "Replication Package: Can LLM Agents Evaluate Software Architectures? Comparing an Agentic Tradeoff Analysis with Expert Judgment"
+version: "1.0.0"
+license:
+  - MIT
+  - CC-BY-4.0
+repository-code: "https://github.com/TUM-Software-Engineering/atam-automation-replication-package"
+keywords:
+  - software architecture evaluation
+  - ATAM
+  - architecture decision records
+  - large language models
+  - LLM agents
+  - expert judgment
+authors:
+  - family-names: Eisenreich
+    given-names: Tobias
+    orcid: "https://orcid.org/0009-0004-7168-251X"
+    affiliation: "Technical University of Munich"
+  - family-names: Speth
+    given-names: Sandro
+    orcid: "https://orcid.org/0000-0002-9790-3702"
+    affiliation: "University of Stuttgart"
+  - family-names: Wagner
+    given-names: Stefan
+    orcid: "https://orcid.org/0000-0002-5256-8429"
+    affiliation: "Technical University of Munich"
+preferred-citation:
+  type: conference-paper
+  title: "Can LLM Agents Evaluate Software Architectures? Comparing an Agentic Tradeoff Analysis with Expert Judgment"
+  authors:
+    - family-names: Eisenreich
+      given-names: Tobias
+      orcid: "https://orcid.org/0009-0004-7168-251X"
+    - family-names: Speth
+      given-names: Sandro
+      orcid: "https://orcid.org/0000-0002-9790-3702"
+    - family-names: Wagner
+      given-names: Stefan
+      orcid: "https://orcid.org/0000-0002-5256-8429"
+  collection-title: "2027 IEEE International Conference on Software Architecture (ICSA)"
+  conference:
+    name: "IEEE International Conference on Software Architecture (ICSA 2027)"
+  publisher:
+    name: IEEE
+  year: 2027

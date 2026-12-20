@@ -4,7 +4,7 @@ TODO.md
 # IDE settings
 .idea/
 
-# Expert ratings: never commit them unencrypted (only the encrypted archive)
+# Expert ratings: never commit them; they are available on request only (restricted Zenodo record)
 expert-ratings/round-1-survey-export.csv
 expert-ratings/round-2/
 

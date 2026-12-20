@@ -2,7 +2,7 @@
   "started": "2026-10-27T17:25:56+01:00",
   "model": "claude-sonnet-5.5-medium",
   "skill": {
-    "path": "C:/anonymous/workspace/.agents/skills/atam",
+    "path": "C:/research/atam-automation/.agents/skills/atam",
     "fingerprint": "sha256:ce00268dc44e9dfdbfadbd96e3f288512e02336492ee32dbd2cbd4053925644d"
   },
   "inputs": {

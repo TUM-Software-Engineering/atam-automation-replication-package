@@ -1,6 +1,6 @@
 {
 	"$schema": "https://json-schema.org/draft/2020-12/schema",
-	"$id": "http://anonymous.example/schemas/sensitivity-point.json",
+	"$id": "http://arise.se.tum.de/schemas/sensitivity-point.json",
 	"type": "object",
 	"title": "Sensitivity Point",
 	"description": "The impact of an ADR on the quality attribute in the context of a scenario. Each entry in `examples` is one complete, valid output.",

@@ -1,9 +1,9 @@
 """Generate SYNTHETIC expert ratings with the structure of the real ones.
 
-The real expert ratings are encrypted (see ../expert-ratings/README.md). This
-script writes random ratings in the same file formats to
-../expert-ratings/synthetic/, so that the analysis can be run without the
-password. The ratings are drawn at random; they do not resemble the experts'
+The real expert ratings are available on request only (see
+../expert-ratings/README.md). This script writes random ratings in the same
+file formats to ../expert-ratings/synthetic/, so that the analysis can be run
+without them. The ratings are drawn at random; they do not resemble the experts'
 ratings, and every number computed from them differs from the paper.
 
 Usage:

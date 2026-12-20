@@ -1,6 +1,6 @@
 {
 	"$schema": "https://json-schema.org/draft/2020-12/schema",
-	"$id": "http://anonymous.example/schemas/scenarios.json",
+	"$id": "http://arise.se.tum.de/schemas/scenarios.json",
 	"description": "The scenarios for one quality attribute, covering each of its refinements. Each entry in `examples` is one complete, valid output.",
 	"type": "array",
 	"items": {

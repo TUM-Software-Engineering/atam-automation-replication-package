@@ -1,4 +1,4 @@
-# SHA-256 of the pseudonymized expert ratings inside expert-ratings.zip (check with: sha256sum -c SHA256SUMS)
+# SHA-256 of the pseudonymized expert ratings in the restricted Zenodo record (check with: sha256sum -c SHA256SUMS)
 2ab065e25e16fae4e4c3c477f5cb6f698ebd539c366728b3c11c26fd02f6bf63  round-1-survey-export.csv
 c2f4a5a151ab2efbe7dfc114c66d27629a94d564c6b4c9a327fd44d79bcfb41f  round-2/Expert R1.xlsx
 24ebfa1859faf11a0868c6c08a434fa0a63bc59e407bb3023a6851c92ef4016e  round-2/Expert R2.xlsx

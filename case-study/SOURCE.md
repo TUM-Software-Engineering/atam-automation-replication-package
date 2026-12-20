@@ -10,7 +10,10 @@ The case study is MiSArch, a microservice-based e-commerce reference architectur
 
 ## Revised documentation
 
-The revised documentation is a fork of the original repository. For the review, the link to the fork is withheld; it will be added after the review. Both forms of the documentation in this folder were generated from the last commit of the fork, before the expert survey started.
+The revised documentation is a fork of the original repository:
+
+- Repository: <https://github.com/qw3ry/misarch-docs>, website: <https://qw3ry.github.io/misarch-docs>
+- Version: commit `b205e5d5f8` of 27 September 2026, the last commit before the expert survey started. Both forms of the documentation in this folder were generated from this commit.
 
 The revision kept the system and its existing decisions but restructured and extended their documentation, so that the requirements, the quality goals, and the decisions are documented explicitly:
 

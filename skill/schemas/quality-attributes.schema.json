@@ -1,6 +1,6 @@
 {
 	"$schema": "https://json-schema.org/draft/2020-12/schema",
-	"$id": "http://anonymous.example/schemas/quality-attributes.json",
+	"$id": "http://arise.se.tum.de/schemas/quality-attributes.json",
 	"description": "The quality attributes relevant to the system, each with its system-specific refinements. Each entry in `examples` is one complete, valid output.",
 	"type": "array",
 	"items": {

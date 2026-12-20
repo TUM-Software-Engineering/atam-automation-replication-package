@@ -1,10 +1,11 @@
 Expert Ratings License (research use only)
 
-Copyright (c) 2026 Anonymous authors (withheld for double-anonymous review)
+Copyright (c) 2026 Tobias Eisenreich, Sandro Speth, Stefan Wagner, and Technical University of Munich
 All rights reserved, except as granted below.
 
-This license covers the expert ratings in this folder: the archive
-`expert-ratings.zip` and every file extracted from it ("the Ratings").
+This license covers the expert ratings that are available on request as a
+restricted record on Zenodo, and every copy of them ("the Ratings"):
+`round-1-survey-export.csv` and the workbooks in `round-2/`.
 
 1. Permission. You may use the Ratings for non-commercial research, in
    particular to reproduce the results of the accompanying paper and to

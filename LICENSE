@@ -1,6 +1,6 @@
 Licenses of this replication package
 
-Copyright (c) 2026 Anonymous authors (withheld for double-anonymous review)
+Copyright (c) 2026 Tobias Eisenreich, Sandro Speth, Stefan Wagner, and Technical University of Munich
 
 The parts of this package are licensed as follows:
 
@@ -14,10 +14,12 @@ The parts of this package are licensed as follows:
   The JavaScript bundles in case-study/expert-view/assets/ contain
   third-party code under the licenses given in the *.LICENSE.txt files next
   to them.
-- expert-ratings/ (except expert-ratings/synthetic/): restricted to
-  non-commercial research use, without redistribution and without training
-  of models, see expert-ratings/LICENSE.
-- survey/, agent-runs/, expert-ratings/synthetic/ (random data, not the
-  experts' ratings), and all other files: Creative Commons Attribution
+- The expert ratings, which are not part of this package but available on
+  request as a restricted record on Zenodo: restricted to non-commercial
+  research use, without redistribution and without training of models, see
+  expert-ratings/LICENSE.
+- survey/, agent-runs/, expert-ratings/ (the description of the ratings and
+  the synthetic ratings, which are random data, not the experts' ratings),
+  and all other files: Creative Commons Attribution
   4.0 International (CC BY 4.0), see LICENSES/CC-BY-4.0.txt or
   https://creativecommons.org/licenses/by/4.0/.
